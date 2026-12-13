@@ -1,0 +1,52 @@
+import { useState } from 'react';
+
+const injections = [
+  { label: '只在左侧注入', left: 1, right: 0 },
+  { label: '只在右侧注入', left: 0, right: 1 },
+  { label: '两侧各注入 1', left: 1, right: 1 },
+  { label: '左进 1，右出 1', left: 1, right: -1 },
+];
+
+function thirds(n: number) {
+  return n % 3 === 0 ? String(n / 3) : String(n).replace('-', '−') + '/3';
+}
+
+export function CircuitBalanceLab() {
+  const [setting, setSetting] = useState(0);
+  const [grounded, setGrounded] = useState(true);
+  const { left, right } = injections[setting];
+  const floatingSolution = left + right === 0;
+  const potentials = grounded
+    ? '(' + thirds(2 * left + right) + ', ' + thirds(left + 2 * right) + ')'
+    : floatingSolution ? '(1 + t, t)，t 任取实数' : '无稳态解';
+  const bridge = grounded ? thirds(left - right) : floatingSolution ? String(left) : '无稳态读数';
+  return <section className="svd-lab vector-lab" aria-labelledby="circuit-title">
+    <div className="svd-lab-head"><h3 id="circuit-title">电流从哪里来，又从哪里走？</h3>
+      <p>图中每个电阻都是 1 kΩ。先让两侧各注入 1 mA，猜一猜中间电阻有多少电流，再断开两条接地支路。</p></div>
+    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 400 230" role="img" aria-label={'两节点由电阻相连，接地支路' + (grounded ? '接通' : '断开') + '。左、右注入电流分别为 ' + left + '、' + right + ' 毫安。'}>
+        <g fill="none" stroke="var(--ink)" strokeWidth="2.5">
+          <path d="M82 74 H168 l5 -8 8 16 8 -16 8 16 8 -16 8 16 8 -16 7 8 H318"/>
+          {[82,318].map(x => <g key={x} transform={'translate(' + x + ' 74)'}>
+            <circle r="4" fill="var(--ink)"/><path d="M0 0 V26 l-6 5 12 7 -12 7 12 7 -12 7 6 5 V76"/>
+            <path d={grounded ? 'M0 76 V104' : 'M0 76 l-11 16 M0 97 V104'}/>
+            <path d="M-13 104 H13 M-8 110 H8 M-3 116 H3"/>
+          </g>)}
+        </g>
+        <g fill="var(--ink)" fontSize="14" textAnchor="middle">
+          <text x="82" y="48">左节点 v₁</text><text x="318" y="48">右节点 v₂</text>
+          <text x="200" y="44">1 kΩ</text><text x="82" y="22">注入 {left} mA</text><text x="318" y="22">注入 {right} mA</text>
+          <text x="200" y="154">{grounded ? '两支路接通' : '两支路断开'}</text><text x="200" y="207">地电位 0 V</text>
+        </g>
+      </svg>
+    </div><div className="svd-panel">
+      <div className="vector-presets" role="group" aria-label="外部注入电流">{injections.map((v,i) =>
+        <button type="button" key={v.label} aria-pressed={i === setting} className={i === setting ? 'active' : ''} onClick={() => setSetting(i)}>{v.label}</button>)}</div>
+      <div className="vector-presets"><button type="button" onClick={() => setGrounded(!grounded)}>{grounded ? '断开两条接地支路' : '接通两条接地支路'}</button></div>
+      <dl className="svd-readout" aria-live="polite">
+        <div><dt>节点电压 (V)</dt><dd>{potentials}</dd></div>
+        <div><dt>中间电流，向右为正 (mA)</dt><dd>{bridge}</dd></div>
+      </dl>
+    </div></div>
+  </section>;
+}

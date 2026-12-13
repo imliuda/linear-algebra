@@ -1,0 +1,114 @@
+---
+title: "习题与答案"
+chapter: 19
+chapterLabel: "A5"
+chapterTitle: "数值稳定性与误差分析"
+part: "专题 A"
+volume: "专题 A"
+kind: "exercises"
+objectives: ["练习范数、条件数、误差界与误差预算"]
+prerequisites: ["topics/a/05/01", "topics/a/05/06"]
+keywords: ["范数", "条件数", "后向误差", "正则化", "误差预算"]
+difficulty: "advanced"
+estimatedMinutes: 60
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="A5.1" type="计算" difficulty={1}>
+计算 $x=(3,-4,0)^T$ 的 $\|x\|_1$、$\|x\|_2$、$\|x\|_\infty$。
+
+<Fragment slot="answer">
+$\|x\|_1=7$，$\|x\|_2=5$，$\|x\|_\infty=4$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.2" type="计算" difficulty={1}>
+对 $A=\begin{pmatrix}1&2\\-3&4\end{pmatrix}$，计算 $\|A\|_1$ 和 $\|A\|_\infty$。
+
+<Fragment slot="answer">
+列绝对值和：第一列 $4$，第二列 $6$，所以 $\|A\|_1=6$。行绝对值和：第一行 $3$，第二行 $7$，所以 $\|A\|_\infty=7$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.3" type="计算" difficulty={1}>
+对 $A=\operatorname{diag}(2,5)$，求 $\|A\|_2$ 与 $\kappa_2(A)$。
+
+<Fragment slot="answer">
+$\|A\|_2=5$，$\kappa_2=5/2=2.5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.4" type="计算" difficulty={1}>
+若 $\kappa(A)=10^3$，读数相对误差为 $10^{-5}$，解的相对误差上界是多少？
+
+<Fragment slot="answer">
+上界为 $10^3\times10^{-5}=10^{-2}$，即 $1\%$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.5" type="计算" difficulty={1}>
+为什么残差 $\|b-A\hat x\|$ 很小，解误差 $\|\hat x-x\|$ 仍可能很大？用公式说明。
+
+<Fragment slot="answer">
+因为 $\|\hat x-x\|=\|A^{-1}r\|\le\|A^{-1}\|\,\|r\|$，而 $\|A^{-1}\|$ 可能很大。相对形式为 $\|\delta x\|/\|x\|\le\kappa(A)\|r\|/\|b\|$，条件数把残差放大。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.6" type="计算" difficulty={1}>
+一个算法给出的解满足 $(A+\Delta A)\hat x=b$，$\|\Delta A\|/\|A\|=10^{-12}$。这说明了算法的什么性质？
+
+<Fragment slot="answer">
+这个输入上的相对后向误差至多为 $10^{-12}$。要对算法作后向稳定性判断，还需说明它对所讨论的一类输入都满足与舍入精度相称的误差界。要判断这一次的前向误差，还要看条件数。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.7" type="概念" difficulty={1}>
+对 $A=\operatorname{diag}(1,10^{-3})$，$\lambda=10^{-2}$。加上岭惩罚后，正规方程系数矩阵在第二个方向上的特征值从多少抬到多少？代价是什么？
+
+<Fragment slot="answer">
+从 $10^{-6}$ 抬到 $10^{-6}+10^{-2}\approx10^{-2}$，条件数大幅下降。代价是第二个方向的解被压缩，产生偏差。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.8" type="概念" difficulty={2}>
+若双精度 $\varepsilon_{\text{mach}}\approx2.2\times10^{-16}$，$\kappa(A)=10^{10}$，若只计舍入，且相对后向误差约为机器 epsilon，用最坏方向估计前向相对误差的量级和大致可信位数。
+
+<Fragment slot="answer">
+最坏方向的粗估量级是 $2.2\times10^{-6}$，对应约 5–6 位。具体右端和扰动方向可能给出更准确的解。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.9" type="概念" difficulty={1}>
+某反演问题有三项误差：读数噪声和标定偏差的相对上界分别为 $0.1$、$0.05$，另有已经换算到解端的相对模型误差上界 $0.2$。条件数为 $2$。总误差的粗略上界是多少？哪一项应优先改进？
+
+<Fragment slot="answer">
+噪声与标定经条件数放大：$2(0.1+0.05)=0.3$；加模型误差 $0.2$，上界约 $0.5$。模型误差和噪声是主导项，应优先改模型或降噪；标定贡献较小。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.10" type="建模" difficulty={2}>
+探头有两种增益设置，$A=\operatorname{diag}(1,0.1)$ 或 $B=10A$。两组读数的绝对噪声上界都是 $0.01$ mm，不考虑饱和。两者的条件数相同，能否据此断言在 $0.02$ mm 的位移误差要求下两者表现相同？如果噪声也随增益变成十倍呢？
+
+<Fragment slot="answer">
+两者的条件数都是 10，但最小奇异值分别为 0.1 和 1。对固定绝对噪声，位移误差上界分别为 $0.1$ 和 $0.01$ mm；前者在弱方向可超限，后者满足要求。如果第二组噪声同步放大十倍，第二组上界也回到 $0.1$ mm。要选增益，先弄清噪声在哪个环节进入。
+</Fragment>
+</Exercise>
+
+<Exercise number="A5.11" type="建模" difficulty={2}>
+一台位移仪只报告 $y=0.001x+e$，已知 $|e|\le0.001$，本次读数为 $y=0.002$。一位同学写了一个残差为零的求解程序，另一位提议用岭回归。只凭这一次读数，哪一种算法能保证对所有允许的真值都有 $|\hat x-x|\le0.5$？若固定探头增益，仪器的绝对噪声上界需要降到多少，直接反演才能达到要求？
+
+<Fragment slot="hint">
+先让噪声分别取两个端点，找出会产生同一读数的两个真位移。程序看见的输入完全相同时，它可以给出几个不同的确定答案？
+</Fragment>
+<Fragment slot="answer">
+$e=0.001$ 时 $x=1$，$e=-0.001$ 时 $x=3$，两者都产生读数 $0.002$。同一个估计值到这两个端点至少有一个距离不小于 $1$，所以只靠这条读数无法保证误差不超过 $0.5$。直接反演给出区间中点 $2$，最坏误差正好等于 $1$。岭回归若要给出更强的保证，需要额外限制真位移的范围。
+
+固定增益后，直接反演的误差是 $|e|/0.001$。若要求它至多为 $0.5$，读数噪声上界就须降到 $0.0005$ 或更小。
+</Fragment>
+</Exercise>

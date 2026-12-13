@@ -1,0 +1,114 @@
+---
+title: "习题与答案"
+chapter: 20
+chapterLabel: "A6"
+chapterTitle: "数据案例"
+part: "专题 A"
+volume: "专题 A"
+kind: "exercises"
+objectives: ["练习数据清洗、低秩压缩、正则化与验证设计"]
+prerequisites: ["topics/a/06/01", "topics/a/06/06"]
+keywords: ["数据案例", "奇异值分解", "岭回归", "验证", "复现"]
+difficulty: "advanced"
+estimatedMinutes: 70
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="A6.1" type="概念" difficulty={1}>
+同一份共享单车数据，按小时分析和按天分析各有什么优缺点？如果目标是“安排当晚的调度车”，应该选哪个？
+
+<Fragment slot="answer">
+按小时样本多、能看通勤高峰，但相邻小时高度相关；按天样本少、噪声平均，但掩盖早晚高峰。安排当晚调度车更关心一天的总量和高峰分布，可以按天建模总量、按小时建模形状，两者结合。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.2" type="概念" difficulty={1}>
+为什么不能用 `casual` 和 `registered` 预测 `cnt`？还有哪些类似的事后特征？
+
+<Fragment slot="answer">
+因为 `cnt = casual + registered`，用它们等于直接抄答案，上线时拿不到。类似的事后特征包括实际天气（而非预报）、未来滞后值、事后统计的站点流量。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.3" type="计算" difficulty={1}>
+在全量数据上计算均值和标准差，再切分训练/测试，会有什么后果？正确顺序是什么？
+
+<Fragment slot="answer">
+测试集信息通过均值和标准差泄漏进训练，验证分数偏乐观。正确顺序是先按时间切分，再只用训练集拟合标准化参数，最后用同一组参数变换验证集和测试集。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.4" type="概念" difficulty={1}>
+一个 $7\times24$ 矩阵，$k=3$ 的截断 奇异值分解需要多少个数？比原矩阵省多少？
+
+<Fragment slot="answer">
+$3(1+7+24)=96$ 个数；原矩阵 $168$ 个，省约 $43\%$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.5" type="概念" difficulty={1}>
+若奇异值为 $(10,4,2,1)$，保留前两项的 弗罗贝尼乌斯误差是多少？能量比例是多少？
+
+<Fragment slot="answer">
+误差范数 $\sqrt{2^2+1^2}=\sqrt5\approx2.24$。总能量 $100+16+4+1=121$，保留 $116$，比例约 $95.9\%$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.6" type="计算" difficulty={1}>
+写出岭回归的解，并说明 $\lambda$ 增大时偏差和方差各怎样变。
+
+<Fragment slot="answer">
+$\hat\beta_\lambda=(X^TX+\lambda I)^{-1}X^Ty$。$\lambda$ 增大，方差下降、偏差上升；太小则过拟合，太大则欠拟合。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.7" type="建模" difficulty={3}>
+为什么随机切分时间序列会高估性能？设计一个简单的滚动验证方案。
+
+<Fragment slot="answer">
+随机切分让较晚的记录进入训练集，预报较早时刻时就可能借用未来的水平。滚动方案：用前 12 个月训练、第 13 个月验证；再前移一个月，重复多次，取平均。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.8" type="建模" difficulty={3}>
+整体 RMSE 很低，但暴雨天误差很高。报告应该怎样呈现，才不会被平均值掩盖？
+
+<Fragment slot="answer">
+按天气、时段、星期分段报告 RMSE/MAE，并给出最差样本或最差一周；同时报告高租借量样本误差和相对误差。不要只给一个总体平均值。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.9" type="计算" difficulty={1}>
+列出复现一个数据实验至少需要的五项信息。
+
+<Fragment slot="answer">
+数据版本与获取方式、清洗规则、特征列表、训练/验证/测试时间边界、模型超参数与随机种子；还可加运行环境和评价脚本。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.10" type="建模" difficulty={2}>
+同事看到平均一周的秩二近似保留了 $99.80\%$ 的平方能量，打算向调度员承诺“下一小时的误差不到 $1\%$”。用本章实际数字指出他比较了哪两个对象。如果周六八点的均值重构得很准，还需要哪一项证据才能评估周六早班的调度预测？
+
+<Fragment slot="answer">
+$99.80\%$ 比较的是训练期 168 个格子的均值矩阵与它的秩二近似。每格均方根重构误差为 9.31 次/小时，换算相对范数还要对舍去的能量比例开平方。预测要逐小时比较未参与训练的真实租借次数与当时可给出的预测。日历模型在完整测试期的 RMSE 是 118.65 次/小时；若专问周六早班，应预先定义这些小时，另报该组测试样本数、MAE 或 RMSE 和高估低估的方向。
+</Fragment>
+</Exercise>
+
+<Exercise number="A6.11" type="建模" difficulty={2}>
+值班终端最多能存 70 个数。历史周表压到两项时全表每格均方根误差是 9.31 次，周五八点却从 412.09 变成 366.61。现在验收条件改为“平均误差仍按每格均方根不超过 10 次验收，另须把周五八点还原到与训练均值相差不超过 1 次”。你能在同一预算内修改传法吗？这能否同时保证下周五八点的预报也只差 1 次？
+
+<Fragment slot="hint">
+先算两项用了多少个数。如果收发双方已约定要特别核对哪个格子，还需要传整条周五曲线吗？
+</Fragment>
+<Fragment slot="answer">
+两项用了 64 个数。双方预先约定周五八点改用单独发送的训练均值，再传一个数 412.09 即可，共 65 个。这个格子的重构误差接近零，其他格子原样还原，全表的平方误差和只会减小，每格均方根仍不超过 10 次。这种传法允许在秩二重构后修正一个格子，最终表的秩可以超过二；本题约束的是存储数。若连位置也要传，另存星期和小时仍只用 67 个数。
+
+下周五八点的实际次数还未知。即使把历史均值传得完全准确，也要在后来的周五八点记录上评价预测误差。
+</Fragment>
+</Exercise>

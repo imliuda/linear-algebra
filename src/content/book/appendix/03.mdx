@@ -1,0 +1,34 @@
+---
+title: "习题导出"
+chapter: 32
+chapterLabel: "附"
+chapterTitle: "附录：符号、术语与资源"
+part: "附录"
+volume: "附录"
+kind: "section"
+section: 3
+objectives: ["能导出整本书的习题用于自测或整理"]
+prerequisites: []
+keywords: ["习题导出", "CSV", "JSON", "题库"]
+difficulty: "optional"
+estimatedMinutes: 5
+legacyIds: []
+order: 3
+---
+
+## 附.3.1 取一组题做自测
+
+用表格软件打开 [CSV 题库](/exports/question-bank.csv)，可以按章号、题型或难度筛选。自测时先隐藏答案列和提示列。部分习题提供提示，卡住时只看这一列，再回到草稿上继续做。给程序使用可取 [JSON 题库](/exports/question-bank.json)，每题都有题号、章号、章名、题型、难度、题干和答案，有提示的题另带 <code>hint</code> 字段。若想直接看排版好的公式，可进入相应章的习题页。
+
+## 附.3.2 用一道错题找到该补的步骤
+
+例如[第二章第 2.6 题](/book/core/02/exercises/#exercise-2.6)有两组账目，左边系数相同。先遮住答案，同时对两列右端做一次消元。若得到两份相同的解，分别把它们代回第一行：同一对数怎样能既给出 5 又给出 4？回到[同一组系数，多组右端](/book/core/02/05/)，追踪被漏掉的是哪一列。
+
+再自行改题。仍用左边 $x+2y$、$3x+4y$，把新账目的右端换为 $(7,17)$。先预测能否沿用原来的消元动作，再求解并用两条原式验算。
+
+<details>
+<summary>核对这份新账目</summary>
+
+第二行减第一行的三倍仍会消去 $x$，右端同步变为 $17-3\cdot7=-4$。所以 $-2y=-4$，得 $y=2$、$x=3$。代回得到 $3+2\cdot2=7$ 和 $3\cdot3+4\cdot2=17$。若算成同一组旧解，问题出在抄写或更新右端；若重新挑了一套完全不同的行变换，试着解释为何同一套操作在这里依然有效。
+
+</details>

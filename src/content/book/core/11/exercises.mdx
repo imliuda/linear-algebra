@@ -1,0 +1,176 @@
+---
+title: "习题与答案"
+chapter: 11
+chapterLabel: "11"
+chapterTitle: "对称矩阵、二次型与正定"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用谱定理、二次型、正定判据与 乔莱斯基检查本章"]
+prerequisites: ["core-11-06"]
+keywords: ["对称矩阵习题", "二次型", "正定", "乔莱斯基"]
+difficulty: "core"
+estimatedMinutes: 50
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="11.1" type="概念" difficulty={1}>
+把
+$$
+A=\begin{pmatrix}3&5\\-1&2\end{pmatrix}
+$$
+拆成对称部分与反对称部分。
+<Fragment slot="answer">
+$$
+S=\frac{A+A^T}{2}
+=\begin{pmatrix}3&2\\2&2\end{pmatrix},
+\qquad
+K=\frac{A-A^T}{2}
+=\begin{pmatrix}0&3\\-3&0\end{pmatrix}.
+$$
+直接相加回到 $A$。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.2" type="计算" difficulty={1}>
+求
+$$
+A=\begin{pmatrix}3&1\\1&3\end{pmatrix}
+$$
+的特征值，并写出正交对角化 $A=Q\Lambda Q^T$。
+<Fragment slot="answer">
+特征多项式为 $(3-\lambda)^2-1=0$，所以 $\lambda_1=4,\lambda_2=2$。单位特征向量取
+$$
+q_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+q_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+$$
+于是
+$$
+Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+\qquad
+\Lambda=\begin{pmatrix}4&0\\0&2\end{pmatrix}.
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="11.3" type="计算" difficulty={1}>
+选读 11.2 后再做。求旋转矩阵
+$$
+R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}
+$$
+的复特征值与一组复特征向量，并说明两组特征向量之间的关系。
+<Fragment slot="answer">
+特征方程为 $\lambda^2+1=0$，所以 $\lambda=\pm i$。对应
+$$
+v_+=\begin{pmatrix}1\\-i\end{pmatrix},
+\qquad
+v_-=\begin{pmatrix}1\\i\end{pmatrix}.
+$$
+它们互为共轭。实矩阵的复特征值与复特征向量都成共轭对出现。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.4" type="辨析" difficulty={2}>
+某二次型给 $(1,0)$、$(0,1)$、$(1,1)$ 的分数都是 $1$。有人说“既然三次相同，所有单位方向肯定都得 $1$ 分”。先从这三次读数找回对称矩阵，再选两支等长的箭头检验这句话。评分是否正定？
+
+<Fragment slot="hint">
+第三支箭头比头两支长。先把 $q(1,1)$ 中已经由两个对角元贡献的分数扣掉，再比较 $(1,1)$ 与 $(1,-1)$。
+</Fragment>
+<Fragment slot="answer">
+两个对角元都是 $1$，两处非对角元都是 $(1-1-1)/2=-1/2$。所以 $q(x,y)=x^2-xy+y^2$。$(1,1)$ 与 $(1,-1)$ 同长，分数分别为 $1$ 和 $3$，各自除以 $\sqrt2$ 后单位得分分别是 $1/2$ 和 $3/2$。配方得 $(x-y/2)^2+3y^2/4$，所有非零输入都得正分。正定可以和方向间的差异同时出现。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.5" type="概念" difficulty={1}>
+用顺序主子式判断
+$$
+A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}
+$$
+是否正定。
+<Fragment slot="answer">
+三个顺序主子式为
+$$
+\Delta_1=2\gt0,
+\qquad
+\Delta_2=2\cdot2-1=3\gt0,
+$$
+$$
+\Delta_3=2(4-1)-1(2-0)=6-2=4\gt0.
+$$
+全部为正，所以 $A$ 正定。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.6" type="计算" difficulty={2}>
+对
+$$
+A=\begin{pmatrix}2&1\\1&2\end{pmatrix},
+$$
+分别计算 $x=(1,0)$ 与 $x=(1,1)$ 处的 瑞利商，并写出所有可能取值的范围。
+<Fragment slot="answer">
+$R_A(1,0)=2/1=2$。$R_A(1,1)=6/2=3$。特征值是 $1$ 和 $3$，所以对所有 $x\neq0$，
+$$
+1\le R_A(x)\le3.
+$$
+最小值在 $(1,-1)$ 方向取得，最大值在 $(1,1)$ 方向取得。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.7" type="计算" difficulty={2}>
+把 $q(x,y)=9x^2+12xy+8y^2$ 配成两个平方项。用这个结果写出评分矩阵的 $LDL^T$ 分解及正对角乔莱斯基因子 $L_c$。有人用 $\|L_cv\|^2$ 来读位移 $v=(1,0)$ 的分数，怎样用原式核对乘法次序？
+
+<Fragment slot="answer">
+$q=9(x+2y/3)^2+4y^2=(3x+2y)^2+(2y)^2$。令 $L=\begin{pmatrix}1&0\\2/3&1\end{pmatrix}$、$D=\operatorname{diag}(9,4)$，则 $A=\begin{pmatrix}9&6\\6&8\end{pmatrix}=LDL^T$。$L_c=L D^{1/2}=\begin{pmatrix}3&0\\2&2\end{pmatrix}$。原式给 $(1,0)$ 的分数为 $9$；用 $L_cv=(3,2)$ 会读出 $13$。乘 $L_c^T$ 则得 $(3,0)$，长度平方为 $9$，与 $v^T L_cL_c^T v$ 一致。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.8" type="计算" difficulty={2}>
+设
+$$
+A=\begin{pmatrix}1&0\\0&-2\end{pmatrix},
+\qquad
+P=\begin{pmatrix}3&0\\0&1\end{pmatrix},
+\qquad
+B=P^TAP.
+$$
+求 $B$，并说明 $A$ 与 $B$ 是否合同、是否相似。
+<Fragment slot="answer">
+$$
+B=\begin{pmatrix}9&0\\0&-2\end{pmatrix}.
+$$
+$P$ 可逆，所以 $A$ 与 $B$ 合同。它们的惯性指数都是 $p=1,q=1,r=0$，但特征值从 $1,-2$ 变成了 $9,-2$，所以不相似。合同保持符号结构，不保持特征值。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.9" type="应用" difficulty={2}>
+两个读数方向分别为 $(1,0)$、$(1,1)$。设计一个变换，沿第一个方向放大两倍，沿第二个方向放大三倍。这样的变换是否存在？它在标准正交基下能由实对称矩阵表示吗？
+
+<Fragment slot="answer">
+两个方向独立，给定它们的像就确定了一个线性变换。由于 $(0,1)=(1,1)-(1,0)$，它被送到 $(3,3)-(2,0)=(1,3)$，所以标准矩阵是 $\begin{pmatrix}2&1\\0&3\end{pmatrix}$。也可以事先预判：这两个方向不垂直，而实对称矩阵对应不同特征值的方向必垂直。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.10" type="辨析" difficulty={2}>
+一台装置输出 $T(x,y)=(x-cy,cx+y)$，实数 $c$ 是未知设置。校验时只记录输入 $v$ 和输出 $Tv$ 的内积。无论怎样选输入，记录都与单位矩阵给出的分数相同。能据此断定 $T=I$ 吗？如果可以改记一项读数，怎样用一次试验确定 $c$？
+
+<Fragment slot="answer">
+直接相乘，$v^TTv=x(x-cy)+y(cx+y)=x^2+y^2$。两项含 $c$ 的贡献恰好抵消，评分只能读到 $T$ 的对称部分。改用 $v=(1,0)$，记录输出的第二坐标，$Tv=(1,c)$ 立刻给出 $c$。即使知道所有输入的分数，仍可能不知道输出箭头指向哪里。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.11" type="应用" difficulty={2}>
+两只传感器对位移 $(x,y)$ 分别读出 $x+y$ 和 $x-y$，报告按两读数的平方和评分。现在第二只的读数会乘上增益 $g$，第一只照旧。要求**每支单位位移至少得 $1$ 分**。设计方只试了 $(1,0)$ 和 $(0,1)$，都合格。你会补试哪个方向？找出所有合格的实数增益，并说明怎样覆盖没试过的方向。
+
+<Fragment slot="hint">
+选一支能使第一只完全没有读数的单位箭头，先找 $g$ 必须满足的条件。再把任意位移按两根对角线的单位方向分解。
+</Fragment>
+<Fragment slot="answer">
+取 $(1,-1)/\sqrt2$，此时只有第二只提供分数 $2g^2$，故必须有 $|g|\ge1/\sqrt2$。另一根单位方向 $(1,1)/\sqrt2$ 得 $2$ 分。一般单位位移在这两根单位轴上的坐标为 $u=(x+y)/\sqrt2$、$v=(x-y)/\sqrt2$，满足 $u^2+v^2=1$，得分为 $2u^2+2g^2v^2$。两个系数均至少为 $1$ 时，总分必定达标。原先只测横轴和纵轴，分数总为 $1+g^2$，甚至发现不了第二只增益已降为零。
+</Fragment>
+</Exercise>

@@ -1,0 +1,54 @@
+---
+import '@/styles/global.css';
+import book from '@/data/book.json';
+import OutlineSections from '@/components/ui/OutlineSections.astro';
+const chapter = book.chapters[0];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{book.title} · {book.subtitle}</title>
+    <meta name="description" content={`${book.title}，${book.subtitle}。从计算到结构，面向一学期课程的线性代数教材。`} />
+    <meta name="theme-color" content="#176d60" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={`${book.title} · ${book.subtitle}`} />
+    <meta property="og:description" content={`${book.title}，${book.subtitle}。从计算到结构，面向一学期课程的线性代数教材。`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Book',
+      name: book.title,
+      description: `${book.title}，${book.subtitle}。`,
+      inLanguage: 'zh-CN',
+      numberOfPages: 279,
+      bookEdition: book.edition,
+    })} />
+  </head>
+  <body>
+    <main class="home">
+      <div class="eyebrow">核心册 + 3 专题册 · 完整版</div>
+      <h1>{book.title}</h1>
+      <p class="subtitle">
+        在方格纸上，两种走法为什么能到同一个点？从这张图出发，用方程求走法，用矩阵记录变换，再研究哪些输入能从读数中恢复。
+        初学者可以顺读核心册。已有基础，可以按目录里的阅读路线进入数据分析、优化、信号或机器人专题。
+      </p>
+      <div class="home-actions">
+        <a href="/preface/">读前言 · 线性代数研究什么？</a>
+        <a class="secondary" href={chapter.route}>从第 1 章开始 →</a>
+        <a class="secondary" href="#outline">查看全书目录 ↓</a>
+        <a class="secondary" href="/search/">搜索全书</a>
+        <a class="secondary" href="/legacy.html">旧版链接兼容</a>
+      </div>
+
+      <h2 class="home-section-title">全书目录</h2>
+      <OutlineSections />
+
+      <p class="outline-foot"><a href="#outline">↑ 回到全书目录</a></p>
+    </main>
+  </body>
+</html>

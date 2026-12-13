@@ -1,0 +1,131 @@
+---
+title: "习题与答案"
+chapter: 24
+chapterLabel: "B4"
+chapterTitle: "复数空间、傅里叶与信号"
+part: "专题 B"
+volume: "专题 B"
+kind: "exercises"
+objectives: ["练习复数、离散傅里叶变换、卷积、采样与频谱分析"]
+prerequisites: ["topics/b/04/01", "topics/b/04/06"]
+keywords: ["复数", "离散傅里叶变换", "卷积", "采样", "混叠"]
+difficulty: "advanced"
+estimatedMinutes: 65
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+本页以 $X_k$ 表示正变换直接求和的系数，以 $c_k=X_k/\sqrt N$ 表示正交归一基下的坐标。
+
+<Exercise number="B4.1" type="计算" difficulty={1}>
+计算 $(1+i)(2-i)$ 和 $|3+4i|$。
+
+<Fragment slot="answer">
+$(1+i)(2-i)=2-i+2i-i^2=3+i$。$|3+4i|=5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.2" type="概念" difficulty={1}>
+把 $e^{i\pi/3}$ 写成实部加虚部。
+
+<Fragment slot="answer">
+$\cos(\pi/3)+i\sin(\pi/3)=\frac12+\frac{\sqrt3}{2}i$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.3" type="概念" difficulty={1}>
+对 $x=(1,-1,1,-1)^T$，离散傅里叶变换的哪个频点非零？
+
+<Fragment slot="answer">
+这是 $(-1)^n=e^{i\pi n}$，对应 $k=N/2=2$。$X_2=4$，其余为零。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.4" type="概念" difficulty={1}>
+离散傅里叶变换的帕塞瓦尔关系是什么？它对能量守恒有什么含义？
+
+<Fragment slot="answer">
+$\sum_{n=0}^{N-1}|x_n|^2=\frac1N\sum_{k=0}^{N-1}|X_k|^2$。换成 $c_k$ 后，两边的平方和完全相等，这才是酉换基的能量恒等式。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.5" type="计算" difficulty={1}>
+$x=(1,2,3,4)^T$，$h=(1,0,-1,0)^T$。求循环卷积 $y=x*h$。
+
+<Fragment slot="answer">
+$y_n=x_n-x_{n-2}$（下标模 4）：$y=(1-3,2-4,3-1,4-2)=(-2,-2,2,2)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.6" type="概念" difficulty={1}>
+$f_s=1000$ Hz，真实频率 $1300$ Hz，采样后看到多少 Hz？
+
+<Fragment slot="answer">
+$1300-1000=300$ Hz。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.7" type="概念" difficulty={1}>
+采样率为 8 kHz，麦克风测到一排零。有人因此断言，原声里没有 4 kHz 分量。给出一个可检验的反例，并说明怎样改动采集。
+
+<Fragment slot="answer">
+取 $x(t)=\sin(2\pi\,4000t)$，在 $t=n/8000$ 秒处每次都得到 $\sin(\pi n)=0$。改用 16 kHz 采样，第一个非零时刻 $t=1/16000$ 秒可读到 1。若已知最高频率为 4 kHz，要对任意相位保证恢复，可用高于 8 kHz 的采样率并在采样前限制带宽。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.8" type="概念" difficulty={1}>
+$f_s=2000$ Hz，采样 $0.5$ s，频率分辨率是多少？若想用普通幅度谱区分 $100$ Hz 与 $101$ Hz，补零和实录更久分别改变什么？
+
+<Fragment slot="answer">
+$N=1000$，$\Delta f=2000/1000=2$ Hz。两个成分只相差半个原始格距，不能仅凭两个格点的高低断定它们各成一峰。补零使频谱取值更密，延长实录才会使同类窗口的主瓣变窄。能否看见两峰还取决于窗口、振幅比和噪声。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.9" type="概念" difficulty={1}>
+为什么加汉恩窗能减少泄漏？代价是什么？
+
+<Fragment slot="answer">
+汉恩窗让窗口两端平滑到零，减少周期假设造成的不连续，从而压低旁瓣。代价是主瓣变宽，频率分辨率略降。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.10" type="应用" difficulty={2}>
+某实数序列有 8 个样本，按未归一化 DFT 算得 $X_0=8,\ X_2=4i$。已知除直流及这一对共轭分量外其余都为零。补全频谱，求平均值、振幅和第 1 个采样间隔后的读数。
+
+<Fragment slot="answer">
+$X_6=-4i$，平均值为 $8/8=1$，该对频点给出的振幅为 $2(4)/8=1$。以余弦为基准，相位是 $+\pi/2$，故 $x_n=1+\cos(\pi n/2+\pi/2)$。$n=1$ 时读数为零。若把共轭符号写反，重建出的序列将不再符合给定系数。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.11" type="应用" difficulty={3}>
+某装置的振动只可能是 300 Hz 或 700 Hz 的稳定单音，相位未知。按 1000 Hz 采样得到一个 300 Hz 的单边峰。若能原样复现实验，是继续录十秒，还是改用 1600 Hz 录一秒，更能判断原频率？说明还需要什么前提。
+
+<Fragment slot="answer">
+改用 1600 Hz。两种候选频率都低于新的奈奎斯特频率 800 Hz，实录一秒后分别落在第 300 和第 700 个正频率格。原采样率下两种候选都能产生 300 Hz 峰，记录更久不能消除这一歧义。结论使用了题设的候选频带和信号可重复性，采集通道也需要能传过这两个频率并抑制带外干扰。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.12" type="应用" difficulty={2}>
+有一支 100 Hz 的正弦和一支 101 Hz 的正弦，振幅都是 1，初相位都是零。以 1000 Hz 采样，从 $t=0$ 开始。甲实录一秒，乙只录前半秒再补零到 1000 点。两人都打算把第 100、900 格清零来删除 100 Hz。哪份记录能保证删除这一支音并精确保留另一支？从投影或时域解释。
+
+<Fragment slot="answer">
+甲的一秒内两支音分别完成 100 和 101 圈，都是 1000 点基上的整格单音。各自只占一对共轭频点，因此可以按题意分别删除和保留。乙的输入后半段是人为的零；每个原音都只保留了前 500 点，相当于额外乘了半秒矩形窗。即使第 100 格恰好对准 100 Hz，截短后的这支音在别的格也有投影，101 Hz 对第 100 格的投影同样没有消失。两份记录的格距虽然都是 1 Hz，同一删格操作的时域结果却不同。
+</Fragment>
+</Exercise>
+
+<Exercise number="B4.13" type="应用" difficulty={2}>
+仪器循环记录四个实数，只保存每个点与前一个点的平均值。这次保存的是 $(3,2.5,2,2.5)$。设计时还能额外保存一个数，你会选“四个原始读数之和”，还是“第零个原始读数”？选出能唯一复原输入的一项并说明原因。若第零个读数为 $4$，试着恢复其余三个，再用尚未使用的平均值核对。
+
+<Fragment slot="hint">
+把四个平均值都加起来，数一数每个原始读数出现几次。再单看第二个平均值：如果已经知道 $x_0$，这条记录里还剩几个未知数？
+</Fragment>
+
+<Fragment slot="answer">
+保存第零个读数。原始读数之和已经等于四个平均值之和，因为每个原始读数在求和时各出现两次、每次占一半。知道 $x_0=4$ 后，从第二个平均值起依次倒推，得到 $x_1=2(2.5)-4=1$，$x_2=2(2)-1=3$，$x_3=2(2.5)-3=2$。剩下的首尾平均值是 $(2+4)/2=3$。额外的一项测量之所以够用，是因为原先只缺交替成分的大小，而改变它一定会改变 $x_0$。
+</Fragment>
+</Exercise>

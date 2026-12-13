@@ -1,0 +1,264 @@
+import { useState } from 'react';
+
+const W = 500;
+const H = 380;
+
+function fmt(x: number) {
+  const v = Math.abs(x) < 1e-9 ? 0 : x;
+  return Number(v.toFixed(2)).toString().replace('-', '−');
+}
+
+function makePlot(xmin: number, xmax: number, ymin: number, ymax: number) {
+  const sx = (W - 50) / (xmax - xmin);
+  const sy = (H - 50) / (ymax - ymin);
+  return { x: (v: number) => 25 + (v - xmin) * sx, y: (v: number) => H - 25 - (v - ymin) * sy, xmin, xmax, ymin, ymax };
+}
+
+function Grid({ p }: { p: ReturnType<typeof makePlot> }) {
+  const lines = [];
+  for (let v = Math.ceil(p.xmin); v <= p.xmax; v += 1) lines.push(<line key={`x${v}`} x1={p.x(v)} y1={p.y(p.ymin)} x2={p.x(v)} y2={p.y(p.ymax)} />);
+  for (let v = Math.ceil(p.ymin); v <= p.ymax; v += 1) lines.push(<line key={`y${v}`} x1={p.x(p.xmin)} y1={p.y(v)} x2={p.x(p.xmax)} y2={p.y(v)} />);
+  return (
+    <g className="v-grid">
+      {lines}
+      <line className="v-axis" x1={p.x(p.xmin)} y1={p.y(0)} x2={p.x(p.xmax)} y2={p.y(0)} />
+      <line className="v-axis" x1={p.x(0)} y1={p.y(p.ymin)} x2={p.x(0)} y2={p.y(p.ymax)} />
+    </g>
+  );
+}
+
+export function DetLab({ slideAlongBase = false }: { slideAlongBase?: boolean }) {
+  const [a, setA] = useState(1.5);
+  const [d, setD] = useState(1);
+  const [b, setB] = useState(0.5);
+  const [slide, setSlide] = useState(0);
+  const p = slideAlongBase ? makePlot(-2, 6, -1, 6) : makePlot(-4.5, 5.5, -3, 4);
+  const c1: [number, number] = slideAlongBase ? [2, 1] : [a, 0];
+  const c2: [number, number] = slideAlongBase ? [1 + 2 * slide, 3 + slide] : [b, d];
+  const det = c1[0] * c2[1] - c1[1] * c2[0];
+  const point = c1.every(v => v === 0) && c2.every(v => v === 0);
+  const explanation = point ? '两列都为零，整块方格只留下原点。'
+    : det === 0 ? '两列只张成一条直线，单位方格的像是一条线段。'
+    : det < 0 ? '绕行方向翻转，有向面积为负。'
+    : '绕行方向保持，有向面积为正。';
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="det-title">
+      <div className="svd-lab-head">
+        <h3 id="det-title">{slideAlongBase ? "沿底边推移对边" : "底、高与剪切"}</h3>
+        <p>{slideAlongBase ? "绿色底边固定为 (2,1)。移动对边，观察第二列的横坐标什么时候变成零。" : "两列是 (a,0) 和 (b,d)。改变 a、b、d，观察平行四边形面积和定向。"}</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="行列式对应的平行四边形面积">
+            <Grid p={p} />
+            <polygon points={`${p.x(0)},${p.y(0)} ${p.x(c1[0])},${p.y(c1[1])} ${p.x(c1[0] + c2[0])},${p.y(c1[1] + c2[1])} ${p.x(c2[0])},${p.y(c2[1])}`} fill="var(--green)" fillOpacity={0.12} stroke="var(--green)" strokeWidth={2} />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(c1[0])} y2={p.y(c1[1])} stroke="var(--green)" strokeWidth={2.6} />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(c2[0])} y2={p.y(c2[1])} stroke="var(--orange)" strokeWidth={2.6} />
+            <text x={p.x(c1[0]) + 7} y={p.y(c1[1]) - 7} fill="var(--green)" fontSize={12}>c₁</text>
+            <text x={p.x(c2[0]) + 7} y={p.y(c2[1]) - 7} fill="var(--orange)" fontSize={12}>c₂</text>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            {slideAlongBase ? (
+              <label>沿底边平移的倍数 s <b>{fmt(slide)}</b>
+                <input type="range" min="-1" max="1" step="0.25" value={slide} onChange={(e) => setSlide(Number(e.target.value))} />
+              </label>
+            ) : (
+              <>
+                <label>水平倍率 a <b>{fmt(a)}</b>
+                  <input type="range" min="-2" max="3" step="0.1" value={a} onChange={(e) => setA(Number(e.target.value))} />
+                </label>
+                <label>高度 d <b>{fmt(d)}</b>
+                  <input type="range" min="-2" max="3" step="0.1" value={d} onChange={(e) => setD(Number(e.target.value))} />
+                </label>
+                <label>剪切 b <b>{fmt(b)}</b>
+                  <input type="range" min="-2" max="2" step="0.1" value={b} onChange={(e) => setB(Number(e.target.value))} />
+                </label>
+              </>
+            )}
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            {slideAlongBase && <div><dt>第二列 v + su</dt><dd>({fmt(c2[0])}, {fmt(c2[1])})</dd></div>}
+            <div><dt>行列式</dt><dd>{fmt(det)}</dd></div>
+            <div><dt>面积</dt><dd>{fmt(Math.abs(det))}</dd></div>
+          </dl>
+          <p className="svd-note">{explanation}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function DetParameterLab() {
+  const [t, setT] = useState(0);
+  const det = 4 - t * t;
+  const squareX = (v: number) => 140 + 30 * v;
+  const squareY = (v: number) => 190 - 30 * v;
+  const square = { x: squareX, y: squareY, xmin: -3, xmax: 5, ymin: -3, ymax: 5 };
+  const point = (x: number, y: number) => `${squareX(x)},${squareY(y)}`;
+  const graphX = (v: number) => 150 + 39 * v;
+  const graphY = (v: number) => 135 - 20 * v;
+  const graph = { x: graphX, y: graphY, xmin: -3, xmax: 3, ymin: -5, ymax: 4 };
+  const orientation = det === 0 ? '压成线段' : det > 0 ? '逆时针' : '顺时针';
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="det-parameter-title">
+      <div className="svd-lab-head">
+        <h3 id="det-parameter-title">同一块方格，两次压成线</h3>
+        <p>虚线围住原来的单位方格。实线围住变形后的方格，圆点标出第一列的终点，空心方块标出第二列的终点。曲线上的圆点记录这一次的有向面积。</p>
+      </div>
+      <div className="vector-controls">
+        <label>参数 t <b>{fmt(t)}</b>
+          <input type="range" min="-3" max="3" step="0.5" value={t} onChange={e => setT(Number(e.target.value))} />
+        </label>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 320 300" role="img" aria-label={`单位方格变形，第一条边到 (2, ${t})，第二条边到 (${t}, 2)，${orientation}`}>
+            <Grid p={square} />
+            <polygon points={[point(0, 0), point(2, t), point(2 + t, 2 + t), point(t, 2)].join(' ')}
+              fill="var(--green)" fillOpacity={0.16} stroke="var(--green)" strokeWidth={2.5} />
+            <rect x={squareX(0)} y={squareY(1)} width={30} height={30} fill="none" stroke="var(--muted)" strokeDasharray="3 3" />
+            <line x1={squareX(0)} y1={squareY(0)} x2={squareX(2)} y2={squareY(t)} stroke="var(--orange)" strokeWidth={3} />
+            <circle cx={squareX(2)} cy={squareY(t)} r={4} fill="var(--orange)" />
+            <rect x={squareX(t) - 6} y={squareY(2) - 6} width={12} height={12} fill="none" stroke="var(--green)" strokeWidth={2} />
+            <text x={squareX(2) + 6} y={squareY(t) + 16} fill="var(--ink)" fontSize={13}>第一步</text>
+            <text x={squareX(0) - 4} y={squareY(0) + 16} textAnchor="end" fill="var(--ink)" fontSize={13}>起点</text>
+          </svg>
+        </div>
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 300 270" role="img" aria-label={`参数与行列式曲线，当前点 (${t}, ${det})`}>
+            <Grid p={graph} />
+            <path d={`M ${graphX(-3)} ${graphY(-5)} Q ${graphX(0)} ${graphY(13)} ${graphX(3)} ${graphY(-5)}`}
+              fill="none" stroke="var(--green)" strokeWidth={2.5} />
+            <g fill="var(--ink)" fontSize={13}>
+              <text x={graphX(0)} y={25} textAnchor="middle">有向面积</text>
+              <text x={282} y={graphY(0) + 4}>t</text>
+              {[-2, 0, 2].map(v => <text key={v} x={graphX(v) + 4} y={graphY(0) + 16}>{fmt(v)}</text>)}
+              <text x={graphX(0) - 14} y={graphY(4)}>4</text>
+            </g>
+            <circle cx={graphX(t)} cy={graphY(det)} r={5} fill="var(--orange)" />
+          </svg>
+        </div>
+      </div>
+      <dl className="svd-readout" aria-live="polite">
+        <div><dt>有向面积</dt><dd>{fmt(det)}</dd></div>
+        <div><dt>沿四角绕行</dt><dd>{orientation}</dd></div>
+      </dl>
+    </section>
+  );
+}
+
+const toleranceRules = [
+  { name: '直线距离', measure: Math.hypot },
+  { name: '逐轴行程', measure: (x: number, y: number) => Math.abs(x) + Math.abs(y) },
+  { name: '最大轴偏差', measure: (x: number, y: number) => Math.max(Math.abs(x), Math.abs(y)) },
+] as const;
+const stations = [{ name: '甲', x: 3, y: -4 }, { name: '乙', x: 5, y: 0 }];
+
+export function ToleranceLab() {
+  const [rule, setRule] = useState(0);
+  const [limit, setLimit] = useState(5);
+  const p = { xmin: -7, xmax: 7, ymin: -7, ymax: 7,
+    x: (v: number) => 180 + 21 * v, y: (v: number) => 175 - 21 * v };
+  const radius = 21 * limit;
+  const diamond = [[limit,0], [0,limit], [-limit,0], [0,-limit]].map(([x,y]) => `${p.x(x)},${p.y(y)}`).join(' ');
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="tolerance-title">
+      <div className="svd-lab-head">
+        <h3 id="tolerance-title">换一条验收规定</h3>
+        <p>以目标为原点，每小格一毫米。阴影内和边界上的误差都合格。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 360 350" role="img" aria-label={`${toleranceRules[rule].name}不超过 ${limit} 毫米的区域，以及甲、乙的误差点`}>
+            <Grid p={p} />
+            <g fill="var(--green)" fillOpacity={0.13} stroke="var(--green)" strokeWidth={2}>
+              {rule === 0 && <circle cx={p.x(0)} cy={p.y(0)} r={radius} />}
+              {rule === 1 && <polygon points={diamond} />}
+              {rule === 2 && <rect x={p.x(-limit)} y={p.y(limit)} width={2 * radius} height={2 * radius} />}
+            </g>
+            <g fill="var(--ink)" fontSize={13}>
+              <text x={p.x(0) + 4} y={p.y(0) - 5}>目标</text>
+              <text x={p.x(7) - 5} y={p.y(0) + 20}>横向</text>
+              <text x={p.x(0) + 5} y={p.y(7) - 6}>纵向</text>
+              {stations.map(({ name, x, y }) => <g key={name}>
+                <circle cx={p.x(x)} cy={p.y(y)} r={4.5} fill="var(--orange)" />
+                <text x={p.x(x) + 6} y={p.y(y) - 6}>{name}</text>
+              </g>)}
+            </g>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-presets" role="group" aria-label="验收规定">
+            {toleranceRules.map(({ name }, i) => <button type="button" key={name}
+              aria-pressed={rule === i} className={rule === i ? 'active' : ''} onClick={() => setRule(i)}>{name}</button>)}
+          </div>
+          <div className="vector-controls"><label>允许上限（毫米）<b>{limit}</b>
+            <input type="range" min="1" max="7" step="1" value={limit} onChange={e => setLimit(Number(e.target.value))} />
+          </label></div>
+          <dl className="svd-readout" aria-live="polite">
+            {stations.map(({name, x, y}) => {
+              const value = toleranceRules[rule].measure(x, y);
+              return <div key={name}><dt>{name} ({x}, {fmt(y)})</dt><dd>{value} mm · {value <= limit ? '合格' : '超限'}</dd></div>;
+            })}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function DotAngleLab() {
+  const [deg, setDeg] = useState(45);
+  const theta = (deg * Math.PI) / 180;
+  const p = { xmin: -1.6, xmax: 1.6, ymin: -0.4, ymax: 1.6,
+    x: (v: number) => W / 2 + 140 * v, y: (v: number) => 254 - 140 * v };
+  const a: [number, number] = [1, 0];
+  const b: [number, number] = [Math.cos(theta), Math.sin(theta)];
+  const dot = Math.cos(theta);
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="dot-title">
+      <div className="svd-lab-head">
+        <h3 id="dot-title">夹角决定内积符号</h3>
+        <p>单位向量 a 固定向右，转动 b。内积 a·b=cosθ：夹角小于 90° 为正，等于 90° 为零，大于 90° 为负。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两个单位向量的夹角与内积">
+            <defs>
+              <marker id="dot-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" /></marker>
+              <marker id="dot-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)" /></marker>
+            </defs>
+            <Grid p={p} />
+            <line x1={p.x(b[0])} y1={p.y(b[1])} x2={p.x(b[0])} y2={p.y(0)} stroke="var(--muted)" strokeDasharray="4 3" />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(a[0])} y2={p.y(a[1])} stroke="var(--green)" strokeWidth={2.6} markerEnd="url(#dot-a)" />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(b[0])} y2={p.y(b[1])} stroke="var(--orange)" strokeWidth={2.6} markerEnd="url(#dot-b)" />
+            <text x={p.x(a[0]) + 7} y={p.y(a[1]) + 16} fill="var(--green)" fontSize={12}>a</text>
+            <text x={p.x(b[0]) + 7} y={p.y(b[1]) - 7} fill="var(--orange)" fontSize={12}>b</text>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>夹角 θ（度） <b>{fmt(deg)}</b>
+              <input type="range" min="0" max="180" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} />
+            </label>
+          </div>
+          <div className="vector-presets">
+            <button type="button" onClick={() => setDeg(90)}>垂直</button>
+            <button type="button" onClick={() => setDeg(0)}>同向</button>
+            <button type="button" onClick={() => setDeg(180)}>反向</button>
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>cos θ</dt><dd>{fmt(dot)}</dd></div>
+            <div><dt>符号</dt><dd>{dot > 1e-9 ? '正' : dot < -1e-9 ? '负' : '零'}</dd></div>
+          </dl>
+          <p className="svd-note">从 b 的终点向水平轴作垂线。垂足的横坐标就是 a·b，它从同向时的 1 降到反向时的 −1。</p>
+        </div>
+      </div>
+    </section>
+  );
+}

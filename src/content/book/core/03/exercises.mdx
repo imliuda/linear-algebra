@@ -1,0 +1,142 @@
+---
+title: "习题与答案"
+chapter: 3
+chapterLabel: "03"
+chapterTitle: "矩阵与线性映射"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用线性性、核像、矩阵乘法检查本章"]
+prerequisites: ["core-03-06"]
+keywords: ["线性映射习题", "矩阵乘法", "核与像"]
+difficulty: "core"
+estimatedMinutes: 45
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="3.1" type="概念" difficulty={1}>
+判断下列映射是否线性：
+
+1. $T(x,y)=(2x,y)$；
+2. $T(x,y)=(x+1,y)$；
+3. $T(x,y)=(x^2,y)$。
+
+<Fragment slot="answer">
+第一条规则的确线性。对 $u=(a,b)$、$v=(d,e)$，有 $T(u+v)=(2a+2d,b+e)=T(u)+T(v)$，也有 $T(cu)=(2ca,cb)=cT(u)$。第二条在原点就失败，$T(0,0)=(1,0)$。第三条虽然把零送到零，但取 $u=(1,0)$，$T(2u)=(4,0)$，而 $2T(u)=(2,0)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.2" type="计算" difficulty={1}>
+$T:\mathbb R^2\to\mathbb R^2$ 的规则为 $T(x,y)=(x-y,0)$。求核与像，判断它是否单射、满射。如果把规定的输出空间改为横轴，哪些答案会变？
+
+<Fragment slot="answer">
+输出为零恰好要求 $x=y$，所以核是输入平面上的直线 $y=x$。所有输出都在横轴上，且任意 $(a,0)$ 都能由输入 $(a,0)$ 得到，所以像是整个横轴。输入 $(0,0)$ 和 $(1,1)$ 都落到零，单射条件失败。目标空间为平面时 $(0,1)$ 就无法到达，满射条件也失败。改以横轴为目标空间后，满射条件成立，核、像和单射的判断均如前。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.3" type="计算" difficulty={1}>
+已知 $T:\mathbb R^2\to\mathbb R^2$ 线性，且标准基的像为 $T(e_1)=(1,2)$、$T(e_2)=(-1,3)$。写出 $T$ 的矩阵，并求 $T(2,1)$。
+
+<Fragment slot="answer">
+矩阵按列排：
+
+$$
+A=\begin{pmatrix}1&-1\\2&3\end{pmatrix}.
+$$
+
+$T(2,1)=2(1,2)+1(-1,3)=(1,7)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.4" type="计算" difficulty={2}>
+$$
+A=\begin{pmatrix}1&2\\0&1\\2&-1\end{pmatrix},
+\qquad
+\mathbf x=\begin{pmatrix}3\\2\end{pmatrix}.
+$$
+
+求 $A\mathbf x$。
+
+<Fragment slot="answer">
+$3(1,0,2)+2(2,1,-1)=(7,2,4)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.5" type="计算" difficulty={2}>
+$$
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix},
+\qquad
+B=\begin{pmatrix}2&-1\\1&3\end{pmatrix}.
+$$
+
+求 $AB$ 和 $BA$，比较是否相等。
+
+<Fragment slot="answer">
+$$
+AB=\begin{pmatrix}4&5\\10&9\end{pmatrix},
+\qquad
+BA=\begin{pmatrix}-1&0\\10&14\end{pmatrix}.
+$$
+不相等，矩阵乘法一般不交换。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.6" type="概念" difficulty={1}>
+仪器 $A$ 读取一对数，输出它们的和。仪器 $B$ 把一个数 $t$ 变成 $(t,-t)$。两种顺序都能接。哪种接法一定输出零？给另一种接法选一个输入，让它的输出非零。
+
+<Fragment slot="answer">
+先做 $B$ 再做 $A$，任意 $t$ 都得到 $t+(-t)=0$，所以 $AB$ 是一个 $1\times1$ 零矩阵。先做 $A$ 再做 $B$，取 $(1,0)$，先得到 1，再得到 $(1,-1)$。第一次接法把 $B$ 的所有输出都送进了 $A$ 的核。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.7" type="计算" difficulty={1}>
+$u=(1,2)$，$v=(3,4)$。求外积 $uv^T$，并说明它的两列有什么关系。
+
+<Fragment slot="answer">
+$$
+uv^T=\begin{pmatrix}3&4\\6&8\end{pmatrix}.
+$$
+两列都是 $(1,2)$ 的倍数，所以两列共线。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.8" type="计算" difficulty={1}>
+仪表的两项读数是高度 $y$ 和差值 $x-y$。把它写成一个矩阵。笔尖从 $(3,2)$ 移到 $(4,2)$，哪项读数发生了变化？
+
+<Fragment slot="answer">
+两行依次是 $(0,1)$ 和 $(1,-1)$。原读数为 $(2,1)$，新读数为 $(2,2)$，只有差值增加了 $1$。向右走一步的变化量也可以直接从矩阵的第一列 $(0,1)^T$ 读出。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.9" type="概念" difficulty={1}>
+$A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。$t=2$ 时，核和像分别是什么？
+
+<Fragment slot="answer">
+$A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$。核是 $(1,-1)$ 张成的直线；像是 $(1,1)$ 张成的直线。矩阵把平面压成一条线。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.10" type="应用" difficulty={2}>
+绘图仪只保留每一步的水平位移。有人说“两个线性仪器的核与像都相同，它们就会画出同一张图”。你能用另一台仪器反驳他吗？只给一支测试箭头，使两台仪器的区别可见。
+
+<Fragment slot="answer">
+取 $T(x,y)=(x,0)$ 与 $S(x,y)=(2x,0)$。两者的核都是纵轴，像都是横轴，但输入 $(1,0)$ 时两个输出分别为 $(1,0)$ 和 $(2,0)$。核与像说明哪些差别消失、哪些位置可达，沿保留方向的倍率还可以不同。
+</Fragment>
+</Exercise>
+
+<Exercise number="3.11" type="应用" difficulty={2}>
+三支按钮的输出依次为 $(1,0,1)$、$(0,1,1)$、$(1,-1,0)$，每支都允许取任意实数倍。目标甲是 $(2,-1,1)$，目标乙是 $(2,-1,0)$。不用做整套消元，先找一条所有输出都遵守的规则，再为可达目标写出**全部**走法。
+
+<Fragment slot="hint">
+先核对每支按钮的第三项与前两项有什么关系。再盖住第三支按钮，试着用前两支拼出它的效果。
+</Fragment>
+
+<Fragment slot="answer">
+每支按钮的第三个数都等于前两个数之和，合成后仍然成立。甲符合，先可取系数 $(2,-1,0)$；乙违反，无解。第三支等于第一支减第二支。设第三支取 $t$ 份，前两项要求第一支取 $2-t$ 份、第二支取 $-1+t$ 份。代回第三项恒得 $1$。因此全部走法为 $(2-t,-1+t,t)$，$t$ 任取实数。
+</Fragment>
+</Exercise>

@@ -1,0 +1,130 @@
+---
+title: "习题与答案"
+chapter: 23
+chapterLabel: "B3"
+chapterTitle: "线性动态系统"
+part: "专题 B"
+volume: "专题 B"
+kind: "exercises"
+objectives: ["练习矩阵幂、稳定性、马尔可夫稳态与 PageRank"]
+prerequisites: ["topics/b/03/01", "topics/b/03/06"]
+keywords: ["矩阵幂", "谱半径", "马尔可夫链", "PageRank", "矩阵指数"]
+difficulty: "advanced"
+estimatedMinutes: 65
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="B3.1" type="计算" difficulty={1}>
+若 $A=V\operatorname{diag}(1,0.5)V^{-1}$，$x_0=3v_1+2v_2$。求 $x_k$，并说明 $k\to\infty$ 时的极限。
+
+<Fragment slot="answer">
+$x_k=3v_1+2(0.5)^kv_2\to3v_1$。沿 $v_1$ 的分量保持不变，沿 $v_2$ 的分量每步减半。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.2" type="概念" difficulty={1}>
+$A=\begin{pmatrix}0.6&0.8\\-0.8&0.6\end{pmatrix}$ 的特征值是什么？系统稳定吗？
+
+<Fragment slot="answer">
+特征值 $0.6\pm0.8i$，模为 $1$。系统临界稳定，轨迹是纯旋转，不衰减也不发散。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.3" type="计算" difficulty={1}>
+解 $x_{k+1}=0.5x_k+1$ 的不动点，并写出通项。
+
+<Fragment slot="answer">
+$x^*=0.5x^*+1\Rightarrow x^*=2$。$x_k=2+(x_0-2)0.5^k$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.4" type="计算" difficulty={1}>
+对 $A=\operatorname{diag}(-2,-3)$，写出 $e^{At}$，并判断稳定性。
+
+<Fragment slot="answer">
+$e^{At}=\operatorname{diag}(e^{-2t},e^{-3t})$。两个特征值实部都为负，稳定。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.5" type="概念" difficulty={1}>
+连续系统 $\dot x=-10x$，用前向欧拉，步长 $h=0.3$。离散系统稳定吗？
+
+<Fragment slot="answer">
+离散特征值 $1+h\lambda=1-3=-2$，模为 $2>1$，不稳定。需要 $h<0.2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.6" type="计算" difficulty={1}>
+$P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}$，求稳态分布。
+
+<Fragment slot="answer">
+$0.9\pi_1+0.2\pi_2=\pi_1\Rightarrow0.2\pi_2=0.1\pi_1\Rightarrow\pi_1=2\pi_2$。归一化得 $\pi=(2/3,1/3)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.7" type="概念" difficulty={1}>
+$P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 有稳态吗？迭代会收敛吗？
+
+<Fragment slot="answer">
+稳态唯一，为 $(1/2,1/2)$。从 $(s,1-s)$ 出发，下一步是 $(1-s,s)$，再一步回到原处。因此只有 $s=1/2$ 的分布保持不动，其他分布在两个位置交替。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.8" type="概念" difficulty={1}>
+$A=\begin{pmatrix}2&0\\0&1\end{pmatrix}$，从 $x_0=(1,1)^T$ 做幂迭代，主特征值和收敛比是多少？
+
+<Fragment slot="answer">
+主特征值 $2$，收敛比 $|\lambda_2/\lambda_1|=1/2$。迭代方向趋近 $(1,0)^T$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.9" type="概念" difficulty={1}>
+在四页案例中，从第 4 页出发，若遗漏补悬挂行，只把原链接矩阵按 $0.85$ 与均匀跳转混合，一步后各页概率是多少？修正后呢？
+
+<Fragment slot="answer">
+错误规则给每页 $0.15/4=0.0375$，总和只有 $0.15$。先把第 4 行补成均匀分布后，沿链分支与均匀跳转分支都按四等分处理，故每页得到 $0.85/4+0.15/4=0.25$。只看一次总和就能查出漏项。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.10" type="应用" difficulty={2}>
+两台装置从误差 1 出发。记录仪只在偶数秒采样，两台在第 0、2、4 秒都读作 $1,0.81,0.6561$。若每秒都乘同一个实数，这些数据能确定倍率吗？只加一次测量，什么时候最有用？
+
+<Fragment slot="answer">
+两秒倍率是 $0.81$，所以每秒倍率可以是 $0.9$ 或 $-0.9$。只增加偶数秒测量仍然分不出来。第 1 秒读数分别为 $0.9$ 和 $-0.9$，直接给出符号；其他奇数秒在无噪声时也能分辨。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.11" type="应用" difficulty={3}>
+甲乙两站分配共享单车。每天原在甲的车有 $1/4$ 转到乙，原在乙的车有 $1/2$ 转到甲，总数固定。初始全在乙，求两天后甲的比例，预测长期比例。最早哪天与长期比例的差小于一个百分点？
+
+<Fragment slot="answer">
+设甲的比例为 $s_k$。下一天 $s_{k+1}=0.75s_k+0.5(1-s_k)=0.5+0.25s_k$，解不动点得 $s^*=2/3$。从 $s_0=0$ 出发，$s_1=1/2,s_2=5/8$。误差大小为 $(2/3)(1/4)^k$。第 3 天是 $1/96>0.01$，第 4 天是 $1/384<0.01$，故最早第 4 天。把甲的长期流出量 $(2/3)(1/4)$ 与流入量 $(1/3)(1/2)$ 对照，两者相等。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.12" type="应用" difficulty={2}>
+保留 B3.6 的链接矩阵和第 4 页无出链时的均匀补法。只改所有页面共同使用的随机跳转分布，把它从 $(1/4,1/4,1/4,1/4)$ 改成 $(1/2,1/4,1/4,0)$。仍取 $\alpha=0.85$。不用算稳态，能否判断第一步以后页 1 与页 4 谁更高？随机跳转不再给每页都分到正数，B3.6 的误差上界还能用吗？
+
+<Fragment slot="answer">
+$P$ 的第 1 列与第 4 列相同，所以任意上一步分布经链接分配后，给这两页的概率相同。再加随机跳转，页 1 比页 4 多 $(1-0.85)(1/2-0)=0.075$，以后每次更新差距都正好是这个数。比较两种起始分布时，它们使用同一个跳转向量，相减后该项仍消失。$\ell_1$ 距离每步至多乘 $0.85$，所以相邻步推得的误差上界仍成立。这里可以直接用收缩论证，无需先断言新矩阵的每一项都大于零。
+</Fragment>
+</Exercise>
+
+<Exercise number="B3.13" type="建模" difficulty={2}>
+档案里只保存了下箱的轮末读数，依次为 $d_0=0,d_1=4,d_2=4,d_3=3$ 升。上箱起初有多少水也没有记下。有两种候选规则，都是上箱每轮送下一半，下箱则可能“先排一半，再收水”，也可能“先收水，再排一半”。在每一种规则下，求与记录相容的初始上箱水量。若只继续记录下箱每轮结束时的水量，能分辨这两种解释吗？若可在第 4 轮结束时额外读一次上箱，分别应当看到多少？
+
+<Fragment slot="hint">
+先从两种规则各自的第一轮反推初始水量。此后上箱每轮减半，比较每轮新送下的水有多少会留到本轮读表时。
+</Fragment>
+<Fragment slot="answer">
+先排再收时，第一轮下箱留下上箱初始水量的一半，所以初始上箱有 8 升。先收再排时，新送下的一半还会被排掉一半，所以初始上箱有 16 升。第二种解释的上箱在每一轮开始时恰好都是第一种的两倍，但从上箱进入下箱并能留到当轮结束的比例恰好减半。
+
+两种解释都给出 $d_k=8k/2^k$，所以即使无限期记录下箱的轮末水量也分不出来。第 4 轮结束时，上箱却应分别有 $8/2^4=0.5$ 升或 $16/2^4=1$ 升。只增加这个位置的一次准确读数，就能在两种候选解释间作出选择。
+</Fragment>
+</Exercise>

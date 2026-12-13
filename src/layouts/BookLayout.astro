@@ -1,0 +1,430 @@
+---
+import '@/styles/global.css';
+import 'katex/dist/katex.min.css';
+import book from '@/data/book.json';
+
+const { entry, headings = [], prerequisites = [], prev, next } = Astro.props;
+const data = entry.data;
+const chapters = book.chapters;
+const chapterGroups: Array<{ label: string; items: typeof chapters }> = [];
+for (const c of chapters) {
+  const label = c.volume ?? '其他';
+  const group = chapterGroups.find((g) => g.label === label);
+  if (group) group.items.push(c);
+  else chapterGroups.push({ label, items: [c] });
+}
+const chapter = chapters.find((c) => c.number === data.chapter);
+const sections = chapter?.sections ?? [];
+const isAppendix = (data.volume ?? data.part) === '附录';
+const hasExercises = chapter?.hasExercises !== false;
+const hasSummary = chapter?.hasSummary !== false;
+const labelText = String(data.chapterLabel ?? data.chapter);
+const chapterLabel = /^\d+$/.test(labelText) ? String(Number(labelText)) : labelText;
+const isCore = (data.volume ?? data.part) === '核心册';
+const isChapter = data.kind === 'chapter';
+const pageTitle = `${data.title} · ${book.title}`;
+const kicker = isAppendix
+  ? (isChapter ? '附录' : `附录 · 第 ${data.section} 节`)
+  : isChapter
+    ? (isCore ? `第 ${chapterLabel} 章` : `${data.volume ?? data.part} · ${chapterLabel}`)
+    : data.kind === 'exercises'
+      ? `第 ${chapterLabel} 章 · 习题`
+      : data.kind === 'summary'
+        ? `第 ${chapterLabel} 章 · 小结`
+        : `第 ${chapterLabel} 章 · 第 ${data.section} 节`;
+const reportTitle = encodeURIComponent(`[勘误] ${data.chapter}.${data.section ?? ''} ${data.title}`);
+const reportBody = encodeURIComponent(`页面：${Astro.url.pathname}\n\n问题：\n`);
+const reportBase = import.meta.env.PUBLIC_REPORT_URL;
+const reportUrl = reportBase
+  ? `${reportBase}${reportBase.includes('?') ? '&' : '?'}title=${reportTitle}&body=${reportBody}`
+  : `mailto:?subject=${reportTitle}&body=${reportBody}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={data.title + '：' + book.title} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={data.title + '：' + book.title} />
+    <meta property="og:type" content="article" />
+    <meta name="theme-color" content="#176d60" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('la-theme');
+        if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <button class="floating-menu" id="menu-toggle" type="button" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <div class="shell">
+
+      <div class="layout">
+        <aside class="sidebar" id="sidebar" tabindex="0" aria-label="全书目录" data-current-chapter={data.chapter} data-pagefind-ignore>
+          <div class="side-actions" role="group" aria-label="全书工具">
+            <a href="/" aria-label="全书首页" title="全书首页">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5 10 4l7 6.5"/><path d="M5 9.5V17h10V9.5"/></svg>
+            </a>
+            <button class="side-filter" id="unlearned-toggle" type="button" aria-label="只看未学习" title="只看未学习" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1v-6.5L3 4Z"/></svg>
+            </button>
+            <button id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="side-close" id="side-close" type="button" aria-label="关闭目录" title="关闭目录">×</button>
+          </div>
+          <div class="side-search">
+            <input id="side-search-input" type="search" placeholder="搜索章节、概念、公式…" aria-label="搜索全书" />
+            <a href="/search/">搜索</a>
+          </div>
+          {chapterGroups.map((group) => (
+            <Fragment>
+              <div class="side-group-label">{group.label}</div>
+              {group.items.map((c) => {
+            const isOpen = c.number === data.chapter;
+            const childId = `side-children-${c.number}`;
+            return (
+              <div class="side-chapter" data-chapter={c.number} data-progress-chapter={c.route.replace('/book/', '').replace(/\/$/, '')}>
+                <div class="side-chapter-row">
+                  <button
+                    class="side-toggle"
+                    type="button"
+                    aria-expanded={isOpen ? 'true' : 'false'}
+                    aria-controls={childId}
+                    aria-label={`展开或收起：${c.title}`}
+                  >
+                    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                      <path d="M4 2.5 8 6l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <a
+                    class="side-chapter-link"
+                    href={c.route}
+                    data-progress-id={c.route.replace('/book/', '').replace(/\/$/, '')}
+                    aria-current={Astro.url.pathname === c.route ? 'page' : undefined}
+                  >
+                    <span class="num">{c.label ?? String(c.number).padStart(2, '0')}</span>
+                    <span>{c.title}</span>
+                  </a>
+                </div>
+                <ul class="side-sections" id={childId} hidden={!isOpen}>
+                  {c.sections.map((s) => (
+                    <li>
+                      <a
+                        href={s.route}
+                        data-progress-id={s.route.replace('/book/', '').replace(/\/$/, '')}
+                        aria-current={Astro.url.pathname === s.route ? 'page' : undefined}
+                      >
+                        {s.number} {s.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+              })}
+            </Fragment>
+          ))}
+
+          <p class="side-empty" id="side-empty" hidden>所有章节都已标记完成。</p>
+        </aside>
+
+        <main id="main" class="main">
+          <article class="article prose" data-pagefind-body={data.kind !== 'exercises' ? '' : undefined} data-pagefind-ignore={data.kind === 'exercises' ? '' : undefined}>
+            <div hidden data-pagefind-meta="chapter">{chapter.title}</div>
+            <div hidden data-pagefind-meta="chapterLabel">{chapterLabel}</div>
+            <header class="article-header" data-pagefind-ignore>
+              <div class="article-kicker">{kicker}</div>
+              <h1 class="article-title">{data.title}</h1>
+              <div class="article-meta">
+                <span class="pill">{data.part}</span>
+                <span class={`pill ${data.difficulty}`}>
+                  {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
+                </span>
+                <span class="pill">约 {data.estimatedMinutes} 分钟</span>
+                {data.legacyIds?.length > 0 && <span class="pill">旧版锚点已兼容</span>}
+              </div>
+              {data.objectives?.length > 0 && !isChapter && (
+                <div class="objectives">
+                  <strong>{data.kind === 'section' ? '学完本节，你应该能' : isChapter ? '学完本章，你应该能' : '本章目标'}</strong>
+                  <ul>
+                    {data.objectives.map((o) => <li>{o}</li>)}
+                  </ul>
+                </div>
+              )}
+            </header>
+
+
+            <div class="article-grid">
+            {!isChapter && headings.length > 2 && (
+              <details class="page-toc" data-pagefind-ignore>
+                <summary>{isChapter ? '本章目录' : '本节目录'}</summary>
+                <ol>
+                  {headings.filter((h) => h.depth <= 3).map((h) => (
+                    <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+                  ))}
+                </ol>
+              </details>
+            )}
+
+            <div class="article-body">
+            <slot />
+
+            {isChapter && !isAppendix && (
+              <details class="page-toc" data-pagefind-ignore>
+                <summary>本章目录</summary>
+                <nav aria-label="本章目录">
+                  <ul>{sections.map(s => <li><a href={s.route}>{s.number} {s.title}</a></li>)}</ul>
+                  <p>
+                    {hasExercises && <a href={chapter.route + 'exercises/'}>习题与答案</a>}
+                    {hasExercises && hasSummary && ' · '}
+                    {hasSummary && <a href={chapter.route + 'summary/'}>小结与自测</a>}
+                  </p>
+                </nav>
+              </details>
+            )}
+
+            {isChapter && prerequisites.length > 0 && (
+              <nav aria-label="先修内容" data-pagefind-ignore>
+                <p><strong>本章会用到</strong></p>
+                <ul>{prerequisites.map((item: { route: string; title: string; number: string }) =>
+                  <li><a href={item.route}>{item.number} {item.title}</a></li>
+                )}</ul>
+              </nav>
+            )}
+
+            {data.kind === 'section' && (
+              <div class="progress-box" data-pagefind-ignore>
+                <input type="checkbox" id={`done-${entry.id}`} data-progress-section={entry.id} />
+                <label for={`done-${entry.id}`}>{isChapter ? '这一章我已经读完' : '这一节我已经读完，并能完成对应练习'}</label>
+              </div>
+            )}
+
+            <nav class="pager" aria-label="翻页" data-pagefind-ignore>
+              {prev ? (
+                <a href={prev.route}>
+                  <small>← 上一页</small>
+                  {prev.number ? `${prev.number} ${prev.title}` : prev.title}
+                </a>
+              ) : <span></span>}
+              {next ? (
+                <a href={next.route} style="text-align:right">
+                  <small>下一页 →</small>
+                  {next.number ? `${next.number} ${next.title}` : next.title}
+                </a>
+              ) : <span></span>}
+            </nav>
+
+            <p class="report" data-pagefind-ignore><a href={reportUrl}>发现错误？提交勘误 →</a></p>
+            </div>
+            </div>
+          </article>
+
+          <footer class="footer">
+            <p>{book.title} · {book.subtitle} · v{book.edition} · 内容采用 CC BY-NC-SA 4.0 许可（示例）</p>
+            <p>数学排版：KaTeX / MathML · 搜索：Pagefind · 构建：Astro</p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <div class="legacy-toast" id="legacy-toast" role="status" aria-live="polite" hidden></div>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const sidebar = document.getElementById('sidebar');
+        const menu = document.getElementById('menu-toggle');
+        const theme = document.getElementById('theme-toggle');
+        const search = document.getElementById('side-search-input');
+        const toast = document.getElementById('legacy-toast');
+
+        const setMenu = (open) => {
+          sidebar.classList.toggle('open', open);
+          menu.setAttribute('aria-expanded', String(open));
+          const main = document.getElementById('main');
+          if (main) {
+            if (open && window.matchMedia('(max-width: 920px)').matches) main.setAttribute('inert', '');
+            else main.removeAttribute('inert');
+          }
+        };
+
+        const keepSidebarPosition = () => {
+          const current = sidebar.querySelector('[aria-current="page"]');
+          try {
+            const saved = Number(sessionStorage.getItem('la-sidebar-scroll'));
+            if (Number.isFinite(saved)) sidebar.scrollTop = saved;
+          } catch (e) {}
+          if (!current) return;
+          const r = current.getBoundingClientRect();
+          const sr = sidebar.getBoundingClientRect();
+          if (r.top < sr.top + 8 || r.bottom > sr.bottom - 8) {
+            sidebar.scrollTop += r.top - sr.top - 72;
+          }
+        };
+        keepSidebarPosition();
+        const filterBtn = document.getElementById('unlearned-toggle');
+        const sideEmpty = document.getElementById('side-empty');
+        const progressKey = 'la-progress-v1';
+        const readProgress = () => {
+          try { return JSON.parse(localStorage.getItem(progressKey) || '{}') || {}; } catch (e) { return {}; }
+        };
+        const applyUnlearnedFilter = () => {
+          const on = filterBtn?.getAttribute('aria-pressed') === 'true';
+          let visible = 0;
+          document.querySelectorAll('.side-chapter').forEach((el) => {
+            const chapterId = el.getAttribute('data-progress-chapter') || '';
+            const sections = [...el.querySelectorAll('.side-sections a[data-progress-id]')];
+            const p = readProgress();
+            const chapterDone = !!p[chapterId];
+            const allSectionsDone = sections.length > 0 && sections.every((a) => !!p[a.getAttribute('data-progress-id')]);
+            const hideChapter = on && (chapterDone || allSectionsDone);
+            el.hidden = hideChapter;
+            if (hideChapter) return;
+            visible += 1;
+            sections.forEach((a) => {
+              const done = !!p[a.getAttribute('data-progress-id')];
+              const li = a.closest('li');
+              if (li) li.hidden = on && done;
+            });
+          });
+          if (sideEmpty) sideEmpty.hidden = !(on && visible === 0);
+        };
+        try {
+          filterBtn?.setAttribute('aria-pressed', String(localStorage.getItem('la-unlearned-only') === '1'));
+        } catch (e) {}
+        filterBtn?.addEventListener('click', () => {
+          const next = filterBtn.getAttribute('aria-pressed') !== 'true';
+          filterBtn.setAttribute('aria-pressed', String(next));
+          try { localStorage.setItem('la-unlearned-only', next ? '1' : '0'); } catch (e) {}
+          applyUnlearnedFilter();
+        });
+        applyUnlearnedFilter();
+
+        let sidebarScrollFrame = 0;
+        sidebar.addEventListener('scroll', () => {
+          cancelAnimationFrame(sidebarScrollFrame);
+          sidebarScrollFrame = requestAnimationFrame(() => {
+            try { sessionStorage.setItem('la-sidebar-scroll', String(sidebar.scrollTop)); } catch (e) {}
+          });
+        });
+        menu?.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+        document.getElementById('side-close')?.addEventListener('click', () => setMenu(false));
+        sidebar?.addEventListener('click', (e) => {
+          if (e.target.closest('a')) setMenu(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setMenu(false);
+        });
+        document.addEventListener('click', (e) => {
+          if (window.matchMedia('(max-width: 920px)').matches && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !menu.contains(e.target)) {
+            setMenu(false);
+          }
+        });
+
+        const markScrollableFormulas = () => {
+          document.querySelectorAll('.katex-display').forEach((el) => {
+            if (el.scrollWidth > el.clientWidth + 1) {
+              el.setAttribute('tabindex', '0');
+              el.setAttribute('role', 'group');
+              el.setAttribute('aria-label', '可横向滚动的公式');
+            } else {
+              el.removeAttribute('tabindex');
+              el.removeAttribute('role');
+              el.removeAttribute('aria-label');
+            }
+          });
+        };
+        markScrollableFormulas();
+        window.addEventListener('resize', markScrollableFormulas);
+
+        const openKey = 'la-side-open-v1';
+        const readOpenState = () => {
+          try { return JSON.parse(sessionStorage.getItem(openKey) || '{}') || {}; } catch (e) { return {}; }
+        };
+        const setChapterOpen = (chapterEl, open, persist = true) => {
+          const toggle = chapterEl.querySelector('.side-toggle');
+          const panel = chapterEl.querySelector('.side-sections');
+          if (!toggle || !panel) return;
+          toggle.setAttribute('aria-expanded', String(open));
+          panel.hidden = !open;
+          if (persist) {
+            const state = readOpenState();
+            state[chapterEl.dataset.chapter] = open;
+            try { sessionStorage.setItem(openKey, JSON.stringify(state)); } catch (e) {}
+          }
+        };
+        const savedOpenState = readOpenState();
+        const resolvedOpenState = { ...savedOpenState };
+        document.querySelectorAll('.side-chapter').forEach((el) => {
+          const hasSaved = Object.prototype.hasOwnProperty.call(savedOpenState, el.dataset.chapter);
+          const open = hasSaved ? !!savedOpenState[el.dataset.chapter] : el.dataset.chapter === sidebar.dataset.currentChapter;
+          resolvedOpenState[el.dataset.chapter] = open;
+          setChapterOpen(el, open, false);
+        });
+        try { sessionStorage.setItem(openKey, JSON.stringify(resolvedOpenState)); } catch (e) {}
+        document.querySelectorAll('.side-toggle').forEach((toggle) => {
+          toggle.addEventListener('click', () => {
+            const chapterEl = toggle.closest('.side-chapter');
+            const open = toggle.getAttribute('aria-expanded') === 'true';
+            setChapterOpen(chapterEl, !open);
+          });
+        });
+
+        theme?.addEventListener('click', () => {
+          const dark = root.dataset.theme === 'dark';
+          if (dark) delete root.dataset.theme;
+          else root.dataset.theme = 'dark';
+          try { localStorage.setItem('la-theme', dark ? 'light' : 'dark'); } catch (e) {}
+        });
+
+        search?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && search.value.trim()) {
+            location.href = '/search/?q=' + encodeURIComponent(search.value.trim());
+          }
+        });
+
+        const showToast = (text) => {
+          if (!toast) return;
+          toast.textContent = text;
+          toast.hidden = false;
+          clearTimeout(toast._timer);
+          toast._timer = setTimeout(() => { toast.hidden = true; }, 3800);
+        };
+        document.querySelectorAll('a.legacy-missing').forEach((a) => {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast('没有找到这个旧锚点对应的页面，请回到目录重新选择。');
+          });
+        });
+        document.querySelectorAll('.prose a[href^="#"]').forEach((a) => {
+          const id = a.getAttribute('href')?.slice(1);
+          if (!id || document.getElementById(id)) return;
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast('这个旧锚点在新版页面里没有对应位置；可以打开旧版页面查看。');
+          });
+        });
+
+        const key = 'la-progress-v1';
+        let progress = {};
+        try { progress = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+        document.querySelectorAll('[data-progress-section]').forEach((el) => {
+          const id = el.getAttribute('data-progress-section');
+          el.checked = !!progress[id];
+          el.addEventListener('change', () => {
+            progress[id] = el.checked;
+            try { localStorage.setItem(key, JSON.stringify(progress)); } catch (e) {}
+            applyUnlearnedFilter();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+---
+title: "习题与答案"
+chapter: 8
+chapterLabel: "08"
+chapterTitle: "内积、范数与正交"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用内积、范数、格拉姆矩阵与正交基检查本章"]
+prerequisites: ["core-08-06"]
+keywords: ["内积习题", "范数", "格拉姆矩阵", "正交化", "正交补"]
+difficulty: "core"
+estimatedMinutes: 50
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="8.1" type="计算" difficulty={1}>
+取 $u=(2,1)$，$v=(-1,3)$。求 $\langle u,v\rangle$、$\|u\|_2$、$\|v\|_2$ 和 $d(u,v)$。
+
+<Fragment slot="answer">
+$\langle u,v\rangle=2\cdot(-1)+1\cdot3=1$。
+
+$\|u\|_2=\sqrt5$，$\|v\|_2=\sqrt{10}$。
+
+$u-v=(3,-2)$，所以 $d(u,v)=\sqrt{9+4}=\sqrt{13}$。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.2" type="计算" difficulty={1}>
+取 $a=(1,2)$，$b=(2,1)$。求两个向量的夹角余弦，并判断夹角是锐角还是钝角。
+
+<Fragment slot="answer">
+$\langle a,b\rangle=1\cdot2+2\cdot1=4$，$\|a\|=\|b\|=\sqrt5$。
+
+$$
+\cos\theta=\frac{4}{5}.
+$$
+
+余弦为正，夹角是锐角，约为 $36.87^\circ$。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.3" type="计算" difficulty={1}>
+求 $x=(2,-3,6)$ 的 $\|x\|_1$、$\|x\|_2$ 和 $\|x\|_\infty$。
+
+<Fragment slot="answer">
+$\|x\|_1=2+3+6=11$。
+
+$\|x\|_2=\sqrt{4+9+36}=\sqrt{49}=7$。
+
+$\|x\|_\infty=\max(2,3,6)=6$。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.4" type="应用" difficulty={2}>
+校准一张斜步记录单时，只有尺，没有角度读数。沿第一种步子走一步长 $2$ 厘米，沿第二种走一步长 $3$ 厘米，两种各走一步的总位移长 $\sqrt{19}$ 厘米。能否据此确定格拉姆矩阵？用它预测第一种走两步、第二种退一步时的直线距离。若把整张图左右翻转，三次尺量能看出变化吗？
+
+<Fragment slot="hint">
+两个对角元直接来自头两次尺量。把第三次量得的长度平方写成 $\|b_1+b_2\|^2$，展开后还缺哪个数？
+</Fragment>
+<Fragment slot="answer">
+两种步长的平方分别为 $4$ 和 $9$。设 $h=\langle b_1,b_2\rangle$，第三次给出 $4+2h+9=19$，所以 $h=3$，$G=\begin{pmatrix}4&3\\3&9\end{pmatrix}$。对坐标 $(2,-1)$，长度平方是 $4\cdot 2^2+2\cdot 3\cdot2\cdot(-1)+9=13$，直线距离为 $\sqrt{13}$ 厘米。左右翻转保留全部长度和夹角，三次尺量都一样；若还关心两步围成的有向面积的符号，就得另外记下绕行方向。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.5" type="计算" difficulty={1}>
+对 $a_1=(1,1,0)$，$a_2=(1,0,1)$ 做 格拉姆–施密特，求正交归一基 $q_1,q_2$。
+
+<Fragment slot="answer">
+$q_1=\dfrac1{\sqrt2}(1,1,0)$。
+
+$$
+u_2=a_2-\langle a_2,q_1\rangle q_1
+=(1,0,1)-\frac12(1,1,0)
+=\left(\frac12,-\frac12,1\right).
+$$
+
+归一化：
+
+$$
+q_2=\frac{1}{\sqrt{3/2}}\left(\frac12,-\frac12,1\right)
+=\frac1{\sqrt6}(1,-1,2).
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="8.6" type="计算" difficulty={1}>
+判断
+
+$$
+Q=\begin{pmatrix}0&-1\\1&0\end{pmatrix}
+$$
+
+是否为正交矩阵，求 $\det Q$，并说明它表示的几何变换。
+
+<Fragment slot="answer">
+$$
+Q^TQ=
+\begin{pmatrix}0&1\\-1&0\end{pmatrix}
+\begin{pmatrix}0&-1\\1&0\end{pmatrix}
+=\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+$$
+
+所以 $Q$ 正交。$\det Q=0\cdot0-(-1)\cdot1=1$，它是逆时针旋转 $90^\circ$。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.7" type="计算" difficulty={2}>
+设
+
+$$
+A=\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+$$
+
+写出 $\operatorname{Row}(A)$、$\ker(A)$、$\operatorname{Col}(A)$ 和 $\ker(A^T)$，并验证两组正交直和。
+
+<Fragment slot="answer">
+秩为 $1$。行空间和列空间都沿 $(1,2)$：
+
+$$
+\operatorname{Row}(A)=\operatorname{Col}(A)=\operatorname{span}\{(1,2)\}.
+$$
+
+解 $Ax=0$ 得 $x_1+2x_2=0$，所以
+
+$$
+\ker(A)=\operatorname{span}\{(-2,1)\}.
+$$
+
+解 $A^Ty=0$ 同样得
+
+$$
+\ker(A^T)=\operatorname{span}\{(-2,1)\}.
+$$
+
+因为 $(1,2)\cdot(-2,1)=0$，且维数分别为 $1$ 和 $1$，所以
+
+$$
+\mathbb R^2=\operatorname{Row}(A)\oplus\ker(A)
+=\operatorname{Col}(A)\oplus\ker(A^T).
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="8.8" type="应用" difficulty={2}>
+两条可调方向为 $a_1=(1,1,0)$、$a_2=(0,1,1)$。有人把 $d=(1,0,-1)$ 当作“沿这两个方向都无法消去的误差”，理由是它与 $a_1+a_2$ 垂直。请判断，并找出所有与两个方向都垂直的误差。
+
+<Fragment slot="answer">
+$d\cdot a_1=1$，$d\cdot a_2=-1$。它们相加恰好抵消，但单个内积并不为零。实际上 $d=a_1-a_2$，这段误差完全可以沿两条方向消去。设误差为 $(x,y,z)$，分别检验给出 $x+y=0$、$y+z=0$。解为 $t(1,-1,1)$。它与两条方向分别垂直，因而也与它们的每个线性组合垂直。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.9" type="计算" difficulty={1}>
+取 $u=(1,2)$，$v=(3,1)$。求 格拉姆矩阵 $G$ 与 $\det G$，并说明它和面积的关系。
+
+<Fragment slot="answer">
+$u\cdot u=5$，$u\cdot v=5$，$v\cdot v=10$，所以
+
+$$
+G=\begin{pmatrix}5&5\\5&10\end{pmatrix},
+\qquad
+\det G=50-25=25.
+$$
+
+面积是 $\sqrt{25}=5$。直接算 $\det(u,v)=1\cdot1-2\cdot3=-5$，平方也是 $25$，一致。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.10" type="辨析" difficulty={2}>
+两组箭头的第一根都是 $(1,0)$，第二根分别是 $(0,0.01)$ 和 $(10,0.01)$。两张图围出的面积同样小。哪一组的两个方向更难分开？把每根箭头都缩放为单位长度，算出新面积，再解释旧面积为什么分辨不出它们。
+
+<Fragment slot="answer">
+两组原面积都是 $0.01$。第一组垂直，只是第二根很短，归一化后面积为 $1$。第二组的单位面积为 $0.01/\sqrt{100.0001}\approx0.001$，两根几乎同向。原面积同时受边长与夹角影响，归一化后才可以单独比较方向。
+</Fragment>
+</Exercise>
+
+<Exercise number="8.11" type="应用" difficulty={2}>
+一条槽沿 $a=(2,1)$ 方向，允许向前或后退。工件要补的位移是 $b=(1,3)$ 毫米。师傅说：“点积 $a\cdot b=5$，所以应沿槽走五毫米。”算出实际应走的长度和沿槽应走几个 $a$，再说明剩余误差为何不能靠沿槽再走一步来缩短。
+
+<Fragment slot="hint">
+先问 $a$ 本身有多长。若沿槽补了 $ta$，剩余的是 $b-ta$；沿槽的分量恰好补完时，它与 $a$ 的内积应是多少？
+</Fragment>
+<Fragment slot="answer">
+$a\cdot a=5$。令 $(b-ta)\cdot a=5-5t=0$，得 $t=1$，即走一个 $a$。实际长度是 $\sqrt5$ 毫米，也等于单位箭头 $a/\sqrt5$ 与 $b$ 的内积。余下 $r=(-1,2)$ 与 $a$ 垂直。若再走 $sa$，误差平方为 $\|r-sa\|^2=5+5s^2$，任何非零的 $s$ 都会把它增大。点积、实际走的长度和所走的步数在这里分别为 $5,\sqrt5,1$。
+</Fragment>
+</Exercise>

@@ -1,0 +1,137 @@
+---
+title: "习题与答案"
+chapter: 31
+chapterLabel: "C6"
+chapterTitle: "机器人运动学、视觉与综合项目"
+part: "专题 C"
+volume: "专题 C"
+kind: "exercises"
+objectives: ["练习正逆运动学、雅可比、阻尼与视觉伺服"]
+prerequisites: ["topics/c/06/01", "topics/c/06/06"]
+keywords: ["运动学", "雅可比", "逆运动学", "视觉伺服", "抓取"]
+difficulty: "advanced"
+estimatedMinutes: 70
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="C6.1" type="计算" difficulty={1}>
+两连杆 $l_1=l_2=1$，$q=(0^\circ,90^\circ)$。求末端位置。
+
+<Fragment slot="answer">
+$x=\cos0+\cos90=1$，$y=\sin0+\sin90=1$，末端 $(1,1)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.2" type="概念" difficulty={1}>
+第 1 题姿态的雅可比是什么？行列式是多少？
+
+<Fragment slot="answer">
+$J=\begin{pmatrix}-1&-1\\1&0\end{pmatrix}$，$\det J=1$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.3" type="概念" difficulty={1}>
+$q=(0,0)$ 时雅可比是什么？为什么奇异？
+
+<Fragment slot="answer">
+$J=\begin{pmatrix}0&0\\2&1\end{pmatrix}$，两列都沿 $y$ 方向，秩为 $1$，行列式为 $0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.4" type="计算" difficulty={1}>
+两连杆单位杆，目标 $(0,2)$。求一组关节角。
+
+<Fragment slot="answer">
+$q_1=90^\circ$，$q_2=0^\circ$：第一根杆竖直向上，第二根杆同向，末端 $(0,2)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.5" type="计算" difficulty={1}>
+目标 $(1,1)$ 的两组解是什么？肘部分别在哪？
+
+<Fragment slot="answer">
+$(0^\circ,90^\circ)$，肘部 $(1,0)$；$(90^\circ,-90^\circ)$，肘部 $(0,1)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.6" type="计算" difficulty={1}>
+$J=\begin{pmatrix}0&0\\2&1\end{pmatrix}$，$e=(1,0)^T$，$\lambda=1$。求阻尼最小二乘步长。
+
+<Fragment slot="answer">
+$J^T e=(0,0)^T$，因为误差与两列都垂直。$J^TJ+I=\begin{pmatrix}5&2\\2&2\end{pmatrix}$ 可逆，所以唯一最优步长为 $(0,0)^T$。也可直接看目标函数：关节怎样转，一阶预测的水平分量都为零；取零步能同时让竖直误差和步长惩罚为零。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.7" type="概念" difficulty={1}>
+$q=(0,90^\circ)$ 时 $|\det J|=1$，$q=(0,0)$ 时为 $0$。这说明什么？
+
+<Fragment slot="answer">
+前者各方向都能运动，后者处于奇异位形，末端一阶只能沿一个方向运动。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.8" type="概念" difficulty={1}>
+$Z=0.5$ m，$f_x=500$ px，像素误差 $2$ px。对应多少米？
+
+<Fragment slot="answer">
+$\delta X=Z\delta u/f_x=0.5\cdot2/500=0.002$ m $=2$ mm。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.9" type="计算" difficulty={1}>
+写出 eye-in-hand 的手眼标定方程，并说明各符号含义。
+
+<Fragment slot="answer">
+令 $E_i=T_{be_i}$、$C_i=T_{c_i m}$，$X=T_{ec}$ 把相机坐标换到末端坐标。固定板 $m$ 在基座中的位姿相同，所以 $E_1 X C_1=E_2 X C_2$。左乘 $E_2^{-1}$、右乘 $C_1^{-1}$，得到 $AX=XB$，其中 $A=E_2^{-1}E_1$、$B=C_2C_1^{-1}$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.10" type="迁移" difficulty={2}>
+两根单位杆伸直在 $(2,0)$。目标甲为 $(1.98,0)$，乙为 $(2.02,0)$。从伸直姿势出发，两次阻尼更新都给零步。能断言两个目标都不可达吗？为能到达的目标构造一组关节角。
+
+<Fragment slot="answer">
+两个误差都垂直于雅可比的列，线性模型无法区别它们。乙的距离超过杆长之和，确实不可达。对甲取 $q=(h,-2h)$，则指尖在 $(2\cos h,0)$。让 $h=\arccos(0.99)\approx8.11^\circ$ 即可。把真实正运动学代回能检验这一步。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.11" type="迁移" difficulty={2}>
+沿用项目内参。一个点落在 $(340,260)$，光轴深度可能是 250 mm 或 500 mm。分别给出相机坐标。单凭这个像素，能判断夹爪该下降多少吗？
+
+<Fragment slot="answer">
+两条归一化坐标均为 $20/500=0.04$，所以两种点为 $(10,10,250)$、$(20,20,500)$ mm。代回投影，它们给出同一像素。决定下降距离仍需平面高度、深度测量或其他独立几何信息。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.12" type="综合" difficulty={3}>
+在项目的初始拍照姿态看到 $(340,260)$，当前关节角是 $(0^\circ,90^\circ)$。写出桌面目标和两支候选解，检查限位，再决定是否需要水平移动。怎样验证实际抓取？
+
+<Fragment slot="answer">
+目标为 $(100,100)$ mm。候选为 $(0^\circ,90^\circ)$ 和 $(90^\circ,-90^\circ)$，都在限位内。当前就在第一种姿态，水平位移为零。这个判断只解决了平面对准；检查高度、夹爪接触后，仍要实际观察物块离开桌面并随夹爪移动。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.13" type="迁移" difficulty={2}>
+静止标记落在两张照片的水平中线上，两次朝向相同。相机向右平移 20 mm，焦距为 500 px，两次横坐标之差测得为 20 px。若每张图对横坐标的定位误差都不超过 1 px，深度可能在哪个区间？若改成只平移 2 mm，两张之差测得为 2 px，同样的像素精度能否给出有限的深度上界？其余参数均视为准确。
+
+<Fragment slot="answer">
+两次误差可能方向相反，差值误差至多 2 px。第一组的真实差值在 $[18,22]$ 内，故深度在 $[10000/22,10000/18]$ mm，约 $[454.55,555.56]$ mm。第二组的名义估计也是 500 mm，但真实差值可为任意接近零的正数，$1000/(u_1-u_2)$ 就可任意大。此时可给出 250 mm 的下界。相机虽拍了两次，太短的侧移仍很难区分远近。
+</Fragment>
+</Exercise>
+
+<Exercise number="C6.14" type="迁移" difficulty={2}>
+两根单位杆的指尖起初位于 $(1,1)$，关节角是 $(0,90^\circ)$。这次肘角已经达到上限，肩可以朝两边动。期望的一阶位移为 $(-h,0)$，其中 $h>0$，允许两方向都留有误差。若分别把不合限位的关节增量截到零，能得到什么？两方向误差按同一尺度计算时，找出使误差平方和最小的可行增量。
+
+<Fragment slot="hint">
+设肩、肘分别增加 $a,b$，先用 $J$ 写出指尖的两项变化，把肘的限位写成对 $b$ 的不等式。固定 $b$，哪一个 $a$ 能使剩下的平方和最小？
+</Fragment>
+
+<Fragment slot="answer">
+设肩、肘增量为 $a,b$，其中 $b\le0$。预测位移为 $(-a-b,a)$。理想解 $(0,h)$ 超出肘上限，逐项截断后得到零步。目标误差平方和为 $(h-a-b)^2+a^2$。固定 $b$，配方给出最优 $a=(h-b)/2$，对应误差平方和 $(h-b)^2/2$。在 $b\le0$ 内取 $b=0$ 最小，因此让肩转 $h/2$，肘保持不动。指尖向左、向上各移动约 $h/2$，误差平方和从零步的 $h^2$ 降到 $h^2/2$。若竖直位置必须严格不变，就得额外约束 $a=0$，届时这项折中不再可用。
+</Fragment>
+</Exercise>

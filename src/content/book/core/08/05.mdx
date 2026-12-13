@@ -1,0 +1,327 @@
+---
+title: "正交基、格拉姆–施密特与正交矩阵"
+chapter: 8
+section: 5
+chapterLabel: "08"
+chapterTitle: "内积、范数与正交"
+part: "核心册"
+volume: "核心册"
+kind: "section"
+objectives: ["能说明正交归一基为什么让坐标解耦", "能用 格拉姆–施密特 把一组基正交化", "能判断正交矩阵并解释它保持几何"]
+prerequisites: ["core-08-04"]
+keywords: ["正交基", "正交归一基", "格拉姆–施密特", "正交矩阵", "旋转", "反射"]
+difficulty: "core"
+estimatedMinutes: 40
+legacyIds: ["concept-025", "concept-025-def", "concept-025-properties", "concept-025-reason", "concept-026", "concept-026-def", "concept-026-properties", "concept-026-reason", "l22-s1", "orthogonal-geometry", "l24-s1", "concept-029", "concept-029-def", "concept-029-properties", "concept-029-reason", "l24-s2"]
+order: 5
+---
+
+import { ProjectionLab } from '../../../../components/labs/ProjectionLab';
+
+## 8.5.1 现象：东与北可以分开读
+
+一段移动
+
+$$
+v=\begin{pmatrix}3\\4\end{pmatrix}
+$$
+
+可以读成“向东 $3$、向北 $4$”。读东分量时，北分量不会干扰，因为两个方向垂直。
+
+如果基向量长度为 $1$，读数还可以直接用内积：
+
+$$
+c_1=e_1^Tv=3,
+\qquad
+c_2=e_2^Tv=4.
+$$
+
+这就是正交归一基的好处：每个系数独立读出，不需要解方程组。
+
+## 8.5.2 问题：普通基为什么让系数耦合
+
+用一组普通基 $b_1,\dots,b_n$ 表示 $v$：
+
+$$
+v=c_1b_1+\cdots+c_nb_n.
+$$
+
+要解出 $c_j$，一般要同时处理所有方程，因为 $b_j$ 可能在其他基向量方向上有分量。
+
+如果基向量两两正交，事情就简单了。把上式两边与 $b_j$ 作内积：
+
+$$
+\langle v,b_j\rangle
+=\sum_i c_i\langle b_i,b_j\rangle
+=c_j\langle b_j,b_j\rangle.
+$$
+
+除一下：
+
+$$
+c_j=\frac{\langle v,b_j\rangle}{\langle b_j,b_j\rangle}.
+$$
+
+如果还归一化，$\langle b_j,b_j\rangle=1$，就直接得到 $c_j=\langle v,b_j\rangle$。
+
+正交让一个方向上的测量不受其他方向干扰。这就是“解耦”。
+
+## 8.5.3 正交组与正交归一基
+
+一组非零向量如果两两内积为零，就叫**正交组**。如果每个向量长度还是 $1$，就叫**正交归一组**。如果它们张成整个空间，就是**正交归一基**。
+
+非零正交组一定线性无关。假设
+
+$$
+c_1q_1+\cdots+c_nq_n=0.
+$$
+
+两边与 $q_j$ 作内积，除第 $j$ 项外都消失：
+
+$$
+c_j\langle q_j,q_j\rangle=0.
+$$
+
+因为 $q_j\neq0$，所以 $c_j=0$。所有系数都为零，线性无关。
+
+正交归一基下还有勾股定理：
+
+$$
+\left\|\sum_i c_iq_i\right\|^2=\sum_i c_i^2.
+$$
+
+没有交叉项，因为不同基向量的内积为零。
+
+## 8.5.4 方法：格拉姆–施密特 正交化
+
+给一组线性无关的向量 $a_1,\dots,a_n$，想构造一组正交归一基 $q_1,\dots,q_n$，并且保持张成空间不变。
+
+先保留第一个方向：
+
+$$
+u_1=a_1,
+\qquad
+q_1=\frac{u_1}{\|u_1\|}.
+$$
+
+第二步已经有一支单位箭头 $q_1$，想让下一支与它垂直。如果从 $a_2$ 中扣去 $tq_1$，要扣多少才刚好？把“垂直”翻译成方程：
+
+$$
+0=\langle a_2-tq_1,q_1\rangle
+=\langle a_2,q_1\rangle-t.
+$$
+
+所以该扣的正是 $\langle a_2,q_1\rangle q_1$，这段沿旧方向的箭头叫 $a_2$ 在该方向上的投影。剩下的箭头归一化，便得到第二个方向：
+
+$$
+u_2=a_2-\langle a_2,q_1\rangle q_1,
+\qquad
+q_2=\frac{u_2}{\|u_2\|}.
+$$
+
+先试下图的两个极端位置。把 $b$ 转到 $90^\circ$，它整个留在残差里；转到 $180^\circ$，它完全沿着原来的直线，扣掉投影什么也不剩。图中固定的 $a=(3,0)$ 长度为 $3$，可以先把它除以 $3$ 得到单位箭头，再套上面的规则。
+
+<ProjectionLab client:visible />
+
+一般地，第 $k$ 步：
+
+$$
+u_k=a_k-\sum_{i=1}^{k-1}\langle a_k,q_i\rangle q_i,
+\qquad
+q_k=\frac{u_k}{\|u_k\|}.
+$$
+
+为什么逐项扣除时，刚消掉的分量不会重新出现？因为已有的 $q_i$ 两两垂直。用 $q_j$ 去量上式，求和里恰好只剩 $\langle a_k,q_j\rangle$ 一项，正好扣净。反过来，把扣去的几项加回 $u_k$ 又能拼出 $a_k$，所以到这一步为止，新旧向量组张成同一个空间。
+
+如果某一步 $u_k=0$，说明 $a_k$ 已经在前面向量张成的空间里，没有提供新方向。对线性无关组，这种情况不会发生。
+
+## 8.5.5 例题：把斜基改成正交归一基
+
+取
+
+$$
+a_1=\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+a_2=\begin{pmatrix}1\\0\end{pmatrix}.
+$$
+
+第一步：
+
+$$
+u_1=a_1=\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+q_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
+$$
+
+第二步，先算投影系数：
+
+$$
+\langle a_2,q_1\rangle
+=\frac1{\sqrt2}(1\cdot1+0\cdot1)
+=\frac1{\sqrt2}.
+$$
+
+减去投影：
+
+$$
+u_2=a_2-\frac1{\sqrt2}q_1
+=\begin{pmatrix}1\\0\end{pmatrix}
+-\frac12\begin{pmatrix}1\\1\end{pmatrix}
+=\begin{pmatrix}\frac12\\-\frac12\end{pmatrix}.
+$$
+
+归一化：
+
+$$
+q_2=\frac{u_2}{\|u_2\|}
+=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+$$
+
+于是
+
+$$
+Q=(q_1,q_2)
+=\frac1{\sqrt2}
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix}.
+$$
+
+直接验证：
+
+$$
+Q^TQ
+=\frac12
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix}
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix}
+=I.
+$$
+
+新基下，向量 $v=(3,4)$ 的坐标是
+
+$$
+c_1=q_1^Tv=\frac{3+4}{\sqrt2}=\frac7{\sqrt2},
+\qquad
+c_2=q_2^Tv=\frac{3-4}{\sqrt2}=-\frac1{\sqrt2}.
+$$
+
+检查长度：
+
+$$
+c_1^2+c_2^2=\frac{49}{2}+\frac12=25
+=\|v\|^2.
+$$
+
+坐标变了，长度没变。用正交矩阵换基，几何保持不变。
+
+## 8.5.6 正交矩阵：换基不改变几何
+
+实方阵 $Q$ 如果满足
+
+$$
+Q^TQ=I,
+$$
+
+就叫**正交矩阵**。等价地，它的列构成一组正交归一基；因为 $Q$ 是方阵，行也构成正交归一基。
+
+由 $Q^TQ=I$ 立刻得到
+
+$$
+Q^{-1}=Q^T,
+\qquad
+QQ^T=I.
+$$
+
+正交矩阵保持内积：
+
+$$
+(Qx)^T(Qy)=x^TQ^TQy=x^Ty.
+$$
+
+取 $y=x$，得到
+
+$$
+\|Qx\|=\|x\|.
+$$
+
+所以它也保持长度、距离和夹角。正交变换就是“不拉伸、不压缩、不改变角度”的变换。
+
+行列式也给出限制：
+
+$$
+\det(Q^TQ)=\det(Q)^2=1
+\quad\Longrightarrow\quad
+\det Q=\pm1.
+$$
+
+在平面内，$\det Q=1$ 对应绕原点旋转，$\det Q=-1$ 对应关于一条过原点直线的反射。到了更高维，符号仍能判断定向是否翻转。比如三维的 $-I_3$ 把所有向量反向，它的行列式为 $-1$，却没有一个逐点固定的平面。
+
+二维旋转矩阵
+
+$$
+R_\theta=
+\begin{pmatrix}
+\cos\theta&-\sin\theta\\
+\sin\theta&\cos\theta
+\end{pmatrix}
+$$
+
+是正交矩阵，行列式为 $1$。反射
+
+$$
+\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+$$
+
+也正交，行列式为 $-1$。
+
+正交矩阵的乘积、逆、转置仍然正交。正交不等于对称：旋转矩阵一般不对称；对称也不等于正交：$2I$ 对称，但会把长度放大两倍。
+
+## 8.5.7 检查：正交矩阵的列
+
+对上面的
+
+$$
+Q=\frac1{\sqrt2}
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix},
+$$
+
+两列分别是
+
+$$
+q_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+q_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+$$
+
+长度都是 $1$，内积
+
+$$
+q_1^Tq_2=\frac12(1-1)=0.
+$$
+
+所以 $Q$ 正交。它的行列式是
+
+$$
+\det Q=\frac12(1\cdot(-1)-1\cdot1)=-1,
+$$
+
+这是一个反射。
+
+当 $Q$ 用来翻译坐标时，$Q^T$ 把箭头读成各个方向的分量；当它直接作用于固定坐标中的箭头时，上例的 $Q$ 把箭头翻折。第五章区分过这两种用法，同一张正交表可以承担这两种不同的工作。
+
+<details data-pagefind-ignore>
+<summary>检查：$a_1=(1,1,0)$，$a_2=(1,0,1)$，格拉姆–施密特 得到的 $q_2$ 是什么？</summary>
+<p>$q_1=(1,1,0)/\sqrt2$。$u_2=a_2-\frac12(1,1,0)=(\frac12,-\frac12,1)$，归一化得 $q_2=(1,-1,2)/\sqrt6$。</p>
+</details>
+
+> 正交基让坐标逐个读出。下一节把这个想法推广到子空间：一个向量可以拆成“子空间内”与“子空间外”两部分。

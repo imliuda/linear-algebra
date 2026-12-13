@@ -1,0 +1,113 @@
+---
+title: "习题与答案"
+chapter: 18
+chapterLabel: "A4"
+chapterTitle: "统计几何与 主成分分析"
+part: "专题 A"
+volume: "专题 A"
+kind: "exercises"
+objectives: ["练习协方差、主成分分析、白化与异常检测的计算"]
+prerequisites: ["topics/a/04/01", "topics/a/04/06"]
+keywords: ["协方差", "特征值", "主成分", "马氏", "SPE"]
+difficulty: "advanced"
+estimatedMinutes: 60
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="A4.1" type="概念" difficulty={1}>
+数据 $(2,4),(4,6),(6,8)$ 的均值是多少？中心化后的三个点是什么？协方差矩阵是什么？
+
+<Fragment slot="answer">
+均值 $(4,6)$。中心化后 $(-2,-2),(0,0),(2,2)$。$X^TX=\begin{pmatrix}8&8\\8&8\end{pmatrix}$，$C=\frac12X^TX=\begin{pmatrix}4&4\\4&4\end{pmatrix}$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.2" type="计算" difficulty={1}>
+对第 1 题的 $C$，求特征值和单位主方向。
+
+<Fragment slot="answer">
+特征值 $8$ 和 $0$。主方向 $(1,1)/\sqrt2$ 对应 $8$，$(1,-1)/\sqrt2$ 对应 $0$。数据完全落在一条斜线上。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.3" type="计算" difficulty={1}>
+对第 1 题，第一主成分解释了多少方差？保留一个主成分时，三个样本的重构误差平方和是多少？逐样本平均是多少？
+
+<Fragment slot="answer">
+第一主成分解释 $8/(8+0)=100\%$ 的方差。三个点都在穿过均值的第一主轴上，重构后各自回到原位置。误差平方和为 $0$，逐样本平均也为 $0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.4" type="计算" difficulty={1}>
+把第 1 题的中心化点投影到主方向 $(1,1)/\sqrt2$，写出三个得分。
+
+<Fragment slot="answer">
+$(-2-2)/\sqrt2=-2\sqrt2$，$0$，$(2+2)/\sqrt2=2\sqrt2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.5" type="概念" difficulty={1}>
+若 $C=\begin{pmatrix}4&0\\0&1\end{pmatrix}$，白化变换 $C^{-1/2}$ 是什么？中心化后的点 $(2,3)$ 白化后是什么？
+
+<Fragment slot="answer">
+$C^{-1/2}=\operatorname{diag}(1/2,1)$。白化后 $(1,3)$。白化后到原点的欧氏距离是 $\sqrt{1^2+3^2}=\sqrt{10}$，等于白化前到中心的马氏距离。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.6" type="概念" difficulty={2}>
+对 $C=\begin{pmatrix}4&0\\0&1\end{pmatrix}$，中心 $(0,0)$，比较点 $(2,0)$ 和 $(0,2)$ 的欧氏距离与 马氏距离。
+
+<Fragment slot="answer">
+欧氏距离都为 $2$。马氏：$(2,0)$ 为 $\sqrt{4/4}=1$，$(0,2)$ 为 $\sqrt{4/1}=2$。第二个点在低方差方向上，统计上更远。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.7" type="概念" difficulty={1}>
+构造一个两类数据的例子，使分类信息在方差最小的方向上。
+
+<Fragment slot="answer">
+A 类：$(x_1,0)$，$x_1\in[-10,10]$；B 类：$(x_1,1)$，$x_1\in[-10,10]$。$x_1$ 方差很大但两类相同，$x_2$ 方差很小却完全分开两类。主成分分析会优先保留 $x_1$，可能丢掉 $x_2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.8" type="概念" difficulty={1}>
+对 $C=\operatorname{diag}(9,1)$，只保留第一主成分。点 $(3,2)$ 的 $T^2$ 和 SPE 各是多少？
+
+<Fragment slot="answer">
+$t_1=3$，$T^2=9/9=1$。残差为 $(0,2)$，SPE $=4$。该点在第一方向正常，在第二方向偏离较大。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.9" type="概念" difficulty={1}>
+为什么对量纲不同的特征做 主成分分析前通常要标准化？标准化后协方差矩阵的对角元是什么？
+
+<Fragment slot="answer">
+不标准化时，数值大、方差大的特征会主导主方向，主成分可能只反映单位选择。标准化后每个特征方差为 $1$，协方差矩阵对角元全为 $1$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.10" type="建模" difficulty={2}>
+一组中心化读数的协方差是 $\operatorname{diag}(9,0)$。新点 $(0,2)$ 在保留的主方向上得分为零。若把零特征值对应的方向丢掉，这个点的伪逆距离和 SPE 分别是多少？定报警规则时为什么要同时保留这两个数？
+
+<Fragment slot="answer">
+伪逆为 $\operatorname{diag}(1/9,0)$，按它计算的距离为零。投影到横轴后的重构是 $(0,0)$，残差 $(0,2)$，SPE 为 4。历史读数在竖直方向从未变化，单看伪逆距离会漏掉这个偏离。先用独立正常记录校准两个阈值，再按两项的联合规则检查误报。
+</Fragment>
+</Exercise>
+
+<Exercise number="A4.11" type="建模" difficulty={2}>
+某设备昨天的正常读数是 $(1,2),(2,1),(4,5),(5,4)$。今天的四条读数分别在昨天的基础上增加了 $(3,3)$。程序每天都减去**当天**的均值，再用昨天的第一主轴算得分。只看这两天的得分和残差，能察觉变化吗？如果目标是监测相对昨天的整体漂移，应该怎样处理今天的读数？
+
+<Fragment slot="hint">
+昨天第一条相对昨天均值的位移是多少？今天第一条和今天的均值都平移了同一段，先比较这两份位移，再决定有没有必要算主轴。
+</Fragment>
+
+<Fragment slot="answer">
+昨天的均值是 $(3,3)$，今天是 $(6,6)$。若各自减去当天均值，四个偏差逐一相同，得分和残差也完全相同。可以用昨天的均值和主轴作为固定参照。此时今天每条记录在第一主轴上的得分都比昨天多 $(3+3)/\sqrt2=3\sqrt2$，沿第二主轴的得分不变，重构残差也不变。观察整批第一主成分得分的平移就能看见变化。也可以单独监测每天均值的变化，同时用各自中心化的数据比较两天波动的形状。
+</Fragment>
+</Exercise>

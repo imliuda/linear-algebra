@@ -1,0 +1,197 @@
+import { useState } from 'react';
+
+function fmt(x: number, digits = 2) {
+  const v = Math.abs(x) < 1e-9 ? 0 : x;
+  return Number(v.toFixed(digits)).toString().replace('-', '−');
+}
+
+const W = 420;
+const H = 360;
+
+export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
+  const [c1, setC1] = useState(initialC1);
+  const [c2, setC2] = useState(initialC2);
+  const vertices: Array<[number, number]> = [[0, 0], [4, 0], [4, 2], [2, 4], [0, 4]];
+  const values = vertices.map(([x, y]) => c1 * x + c2 * y);
+  const best = Math.max(...values);
+  const winners = vertices.filter((_, i) => Math.abs(values[i] - best) < 1e-9);
+
+  const length = Math.hypot(c1, c2);
+  const nx = length ? c1 / length : 0;
+  const ny = length ? c2 / length : 0;
+  const [vx, vy] = winners[0];
+  const scale = 52;
+  const ox = 60;
+  const oy = H - 50;
+  const sx = (x: number) => ox + x * scale;
+  const sy = (y: number) => oy - y * scale;
+  const pts = vertices.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ');
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="simplex-lab-title">
+      <div className="svd-lab-head">
+        <h3 id="simplex-lab-title">等收益线最后贴在哪里？</h3>
+        <p>蓝箭头指向收益增加的方向，虚线标出最大收益。改变系数，看它们分别怎样转动。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="线性规划可行域与等收益线">
+            <g className="v-grid">
+              {[1, 2, 3, 4].map((v) => (
+                <g key={v}>
+                  <line x1={sx(v)} y1={sy(0)} x2={sx(v)} y2={sy(4.6)} />
+                  <line x1={sx(0)} y1={sy(v)} x2={sx(4.6)} y2={sy(v)} />
+                </g>
+              ))}
+              <line className="v-axis" x1={sx(0)} y1={sy(0)} x2={sx(4.8)} y2={sy(0)} />
+              <line className="v-axis" x1={sx(0)} y1={sy(0)} x2={sx(0)} y2={sy(4.8)} />
+            </g>
+            <defs>
+              <clipPath id="lp-window"><rect x={sx(-0.45)} y={sy(5)} width={5.45*scale} height={5.45*scale}/></clipPath>
+              <marker id="lp-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--blue)"/></marker>
+            </defs>
+            <polygon points={pts} fill={length ? 'var(--green)' : 'var(--orange)'} fillOpacity={length ? 0.12 : 0.32} stroke="var(--green)" strokeWidth={2.2} />
+            {length > 0 && <g>
+              <line x1={sx(vx-10*ny)} y1={sy(vy+10*nx)} x2={sx(vx+10*ny)} y2={sy(vy-10*nx)} clipPath="url(#lp-window)" stroke="var(--orange)" strokeWidth="2" strokeDasharray="6 4" />
+              <line x1={sx(1.5)} y1={sy(1.5)} x2={sx(1.5+nx)} y2={sy(1.5+ny)} markerEnd="url(#lp-normal)" stroke="var(--blue)" strokeWidth="2.5"/>
+            </g>}
+            {winners.length === 2 && <line x1={sx(vx)} y1={sy(vy)} x2={sx(winners[1][0])} y2={sy(winners[1][1])} stroke="var(--orange)" strokeWidth="5" />}
+            {vertices.map(([x, y], i) => (
+              <g key={i}>
+                <circle cx={sx(x)} cy={sy(y)} r={5} fill={winners.some(([wx, wy]) => wx === x && wy === y) ? 'var(--orange)' : 'var(--green)'} />
+                <text x={sx(x) + 6} y={sy(y) - 6} fontSize={10} fill="var(--muted)">({x},{y})</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>c₁ <b>{fmt(c1, 1)}</b>
+              <input type="range" min="-5" max="5" step="0.1" value={c1} onChange={(e) => setC1(Number(e.target.value))} />
+            </label>
+            <label>c₂ <b>{fmt(c2, 1)}</b>
+              <input type="range" min="-5" max="5" step="0.1" value={c2} onChange={(e) => setC2(Number(e.target.value))} />
+            </label>
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>最优值</dt><dd>{fmt(best)}</dd></div>
+            <div><dt>全部最优方案</dt><dd>{!length ? '整个五边形' : (winners.length === 2 ? '线段 ' : '顶点 ') + winners.map(([x, y]) => `(${x},${y})`).join(' — ')}</dd></div>
+            <div><dt>目标方向</dt><dd>({fmt(c1, 1)}, {fmt(c2, 1)})</dd></div>
+          </dl>
+          <p className="svd-note">{!length ? '任一可行点的收益都为零。' : winners.length === 2 ? '沿橙色边移动时，位移与蓝箭头垂直，收益保持最大值。' : '最大收益的等值线只接触一个顶点。'}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const residual = (x: number) => x * x - 4;
+
+export function TrialStepLab({ damping = false }) {
+  const [x, setX] = useState(damping ? 0.5 : 3);
+  const [mu, setMu] = useState(0);
+  const r = residual(x);
+  const slope = 2 * x;
+  const denominator = slope * slope + mu;
+  // When the linearized residual is constant, choose the shortest minimizer.
+  const h = denominator === 0 ? 0 : -slope * r / denominator;
+  const trial = x + h;
+  const linear = (t: number) => r + slope * (t - x);
+  const predicted = linear(trial);
+  const actual = residual(trial);
+  const modelDrop = (r * r - predicted * predicted) / 2;
+  const realDrop = (r * r - actual * actual) / 2;
+  const ratio = modelDrop > 0 ? realDrop / modelDrop : null;
+  const title = damping ? 'damped-trial-title' : 'gn-lab-title';
+
+  const left = Math.min(-2.5, x - 0.3, trial - 0.3);
+  const right = Math.max(2.5, x + 0.3, trial + 0.3);
+  const bottom = Math.min(-4, linear(left), linear(right)) - 0.5;
+  const top = Math.max(residual(left), residual(right), linear(left), linear(right)) + 0.5;
+  const sx = (v: number) => 42 + 350 * (v - left) / (right - left);
+  const sy = (v: number) => 215 - 175 * (v - bottom) / (top - bottom);
+  const curve = Array.from({ length: 121 }, (_, i) => {
+    const t = left + (right - left) * i / 120;
+    return sx(t) + ',' + sy(residual(t));
+  }).join(' ');
+
+  return <section className="svd-lab vector-lab" aria-labelledby={title}>
+    <h3 id={title}>{damping ? '同一个起点，加阻尼后值得走吗？' : '切线落在零，曲线落在哪里？'}</h3>
+    <p>横轴是参数，纵轴是残差。实线是实际残差，虚线是当前点处的切线。候选点的空心圆是预测，实心圆是实测。</p>
+    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 420 260" role="img" aria-label={'从 '+fmt(x)+' 到 '+fmt(trial,4)+'，预测残差 '+fmt(predicted,4)+'，实际残差 '+fmt(actual,4)}>
+        <g stroke="var(--line)"><line x1="42" x2="392" y1={sy(0)} y2={sy(0)}/>
+          <line x1={sx(0)} x2={sx(0)} y1="38" y2="216"/></g>
+        <text x="12" y="23" fill="var(--ink)" fontSize="13">残差</text>
+        <text x="374" y="250" fill="var(--ink)" fontSize="13">参数</text>
+        {[left,0,right].map(t => <text key={t} x={sx(t)} y="233" fontSize="12" fill="var(--ink)" textAnchor="middle">{fmt(t)}</text>)}
+        <text x="34" y={sy(0)+4} fontSize="12" textAnchor="end" fill="var(--ink)">0</text>
+        <polyline points={curve} fill="none" stroke="var(--green)" strokeWidth="2.5"/>
+        <line x1="42" x2="392" y1={sy(linear(left))} y2={sy(linear(right))} stroke="var(--blue)" strokeDasharray="6 4" strokeWidth="2"/>
+        <rect x={sx(x)-4} y={sy(r)-4} width="8" height="8" fill="var(--ink)"/>
+        <line x1={sx(trial)} x2={sx(trial)} y1={sy(predicted)} y2={sy(actual)} stroke="var(--orange)" strokeWidth="2"/>
+        <circle cx={sx(trial)} cy={sy(predicted)} r="6" fill="none" stroke="var(--blue)" strokeWidth="2"/>
+        <circle cx={sx(trial)} cy={sy(actual)} r="3.8" fill="var(--orange)"/>
+      </svg>
+    </div><div className="svd-panel">
+      <div className="vector-controls">
+        <label>起点 x = {fmt(x)}<input type="range" min="-3" max="3" step="0.05" value={x} onChange={e => setX(Number(e.target.value))}/></label>
+        {damping && <label>阻尼 μ = {fmt(mu)}<input type="range" min="0" max="12" step="0.25" value={mu} onChange={e => setMu(Number(e.target.value))}/></label>}
+      </div>
+      <dl className="svd-readout" aria-live="polite">
+        <div><dt>候选步 h</dt><dd>{fmt(h,4)}</dd></div>
+        <div><dt>新点 x+h</dt><dd>{fmt(trial,4)}</dd></div>
+        <div><dt>预测残差 / 实际残差</dt><dd>{fmt(predicted,4)} / {fmt(actual,4)}</dd></div>
+        {damping && <>
+          <div><dt>预测下降 / 实际下降</dt><dd>{fmt(modelDrop,5)} / {fmt(realDrop,5)}</dd></div>
+          <div><dt>增益比 ρ</dt><dd>{ratio === null ? '无预测下降' : fmt(ratio,4)}</dd></div>
+        </>}
+      </dl>
+      <p className="svd-note">{x === 0 ? '切线水平，任何步长都给出相同的线性预测。取最短步 0，实际残差仍为 −4。' :
+        r === 0 ? '当前读数已达到目标，步长和残差都为零。' :
+        damping ? (ratio !== null && ratio > 0.1 ? '按本节阈值接受。下次从新点重新计算斜率。' : '按本节阈值拒绝。保留当前点，加大阻尼后重算。') :
+        '两枚圆点的纵向差恰好等于 h²。试试把起点移到 0.1，再移到 0。'}</p>
+    </div></div>
+  </section>;
+}
+
+const readings = [2, 3.2, 5.1, 7.9];
+
+export function GrowthReadingsLab() {
+  const [factor, setFactor] = useState(1.6);
+  const [fitStart, setFitStart] = useState(false);
+  const model = readings.map((_, t) => factor ** t);
+  const start = fitStart
+    ? model.reduce((sum, u, t) => sum + u * readings[t], 0) / model.reduce((sum, u) => sum + u * u, 0)
+    : 2;
+  const predict = (t: number) => start * factor ** t;
+  const errors = readings.map((y,t) => predict(t) - y);
+  const sx = (t: number) => 48 + 105 * t;
+  const sy = (y: number) => 196 - 17 * y;
+  const curve = Array.from({ length: 61 }, (_,i) => sx(i/20) + ',' + sy(predict(i/20))).join(' ');
+  return <section className="svd-lab vector-lab" aria-labelledby="growth-fit-title">
+    <h3 id="growth-fit-title">最后一次更准，要付出多少代价？</h3>
+    <p>每分钟乘同一个数。圆点是原始记录，曲线从所选的起始值出发。竖线越长，这一行的误差越大。</p>
+    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 420 240" role="img" aria-label={'每分钟乘 '+fmt(factor)+'，第三分钟预测 '+fmt(predict(3),4)}>
+        {[0,2,4,6,8,10].map(y => <g key={y}><line x1="48" x2="364" y1={sy(y)} y2={sy(y)} stroke="var(--line)"/>
+          <text x="40" y={sy(y)+4} textAnchor="end" fontSize="12" fill="var(--ink)">{y}</text></g>)}
+        <text x="14" y="17" fontSize="13" fill="var(--ink)">读数</text>
+        <text x="372" y="222" fontSize="13" fill="var(--ink)">分钟</text>
+        <polyline points={curve} fill="none" stroke="var(--green)" strokeWidth="2.5"/>
+        {readings.map((y,t) => <g key={t}><line x1={sx(t)} x2={sx(t)} y1={sy(y)} y2={sy(predict(t))} stroke="var(--orange)" strokeWidth="3"/>
+          <circle cx={sx(t)} cy={sy(y)} r="4" fill="var(--ink)"/>
+          <text x={sx(t)} y="221" textAnchor="middle" fontSize="12" fill="var(--ink)">{t}</text></g>)}
+      </svg></div><div className="svd-panel">
+      <label>每分钟的倍数 {fmt(factor)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
+      <label>起始值的依据<select value={fitStart ? 'fit' : 'known'} onChange={e => setFitStart(e.target.value === 'fit')}>
+        <option value="known">独立校准，固定为 2</option>
+        <option value="fit">四条读数等权，共同估计</option>
+      </select></label>
+      <table><thead><tr><th>分钟</th><th>实测</th><th>预测</th><th>预测减实测</th></tr></thead>
+        <tbody>{readings.map((y,t) => <tr key={t}><th>{t}</th><td>{y}</td><td>{fmt(predict(t),5)}</td><td>{fmt(errors[t],5)}</td></tr>)}</tbody>
+      </table>
+      <dl className="svd-readout" aria-live="polite"><div><dt>四项误差平方和的一半</dt><dd>{fmt(errors.reduce((sum,e) => sum + e*e,0)/2,6)}</dd></div></dl>
+    </div></div>
+  </section>;
+}

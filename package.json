@@ -1,0 +1,50 @@
+{
+  "name": "textbook",
+  "version": "1.0.0",
+  "description": "线性代数：从计算到结构——Astro 静态教材站点",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run build && npm run check:links && npm run check:content",
+    "dev": "astro dev",
+    "build": "astro build && node scripts/render-raw-math.mjs && node scripts/inject-formula-text.mjs && node scripts/build-question-bank.mjs && pagefind --site dist --force-language zh --exclude-selectors \".katex,.katex-display\"",
+    "preview": "astro preview",
+    "check:links": "node scripts/check-links.mjs",
+    "clean": "node -e \"const fs=require(\\\"fs\\\"); for (const p of [\\\".astro\\\",\\\"node_modules/.astro\\\"]) fs.rmSync(p,{recursive:true,force:true})\"",
+    "prebuild": "npm run clean",
+    "check:content": "node scripts/check-content.mjs",
+    "check:a11y": "node scripts/check-browser.mjs",
+    "build:pdf": "node scripts/build-pdf.mjs",
+    "build:epub": "node scripts/build-epub.mjs",
+    "build:bank": "node scripts/build-question-bank.mjs",
+    "check:interactions": "node scripts/check-interactions.mjs",
+    "check:visual": "node scripts/check-visual.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^5.18.2",
+    "cheerio": "^1.2.0",
+    "katex": "^0.16.47",
+    "pagefind": "^1.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "private": "true",
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "pdf-lib": "^1.17.1",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.65.2",
+    "pngjs": "^7.0.0"
+  }
+}

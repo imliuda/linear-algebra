@@ -1,0 +1,87 @@
+---
+import '@/styles/global.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>搜索 · 线性代数：从计算到结构</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <main class="search-page">
+      <p><a href="/">← 返回首页</a></p>
+      <h1>搜索全书</h1>
+      <form class="search-box" id="search-form" role="search">
+        <input id="q" name="q" type="search" placeholder="输入章节、概念或公式，例如：奇异值分解、主成分分析、最小二乘" aria-label="搜索关键词" autofocus />
+        <button type="submit">搜索</button>
+      </form>
+      <p class="search-hint" id="search-hint">
+        搜索索引在构建后生成；支持公式片段，例如 <code>kappa</code>、<code>A^T</code>。开发模式下请先运行 <code>npm run build && npm run preview</code>。
+      </p>
+      <div class="search-results" id="results" aria-live="polite"></div>
+    </main>
+
+    <script is:inline>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const input = document.getElementById('q');
+        const results = document.getElementById('results');
+        const hint = document.getElementById('search-hint');
+        let pagefind = null;
+
+        const load = async () => {
+          try {
+            pagefind = await import('/pagefind/pagefind.js');
+            await pagefind.init();
+            hint.textContent = '输入关键词后回车。支持章节、概念和公式片段，结果直接定位到小节。';
+          } catch (e) {
+            hint.textContent = '搜索索引尚未生成。请先运行 npm run build，再用 npm run preview 打开。';
+          }
+        };
+
+        const render = async (q) => {
+          if (!q) return;
+          if (!pagefind) {
+            hint.textContent = '搜索索引尚未加载。请先构建站点。';
+            return;
+          }
+          const search = await pagefind.search(q);
+          const items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+          results.replaceChildren();
+          if (!items.length) {
+            results.innerHTML = '<p class="search-hint">没有匹配结果。试试章节号或更短的关键词。</p>';
+            return;
+          }
+          for (const item of items) {
+            const a = document.createElement('a');
+            a.className = 'search-result';
+            a.href = item.url;
+            const h = document.createElement('h2');
+            const title = item.meta?.title || item.url;
+            const chapter = item.meta?.chapter || '';
+            h.textContent = chapter && chapter !== title ? `${chapter} · ${title}` : title;
+            const p = document.createElement('p');
+            p.innerHTML = item.excerpt || '';
+            a.append(h, p);
+            results.append(a);
+          }
+        };
+
+        input.value = params.get('q') || '';
+        load().then(() => render(input.value));
+        document.getElementById('search-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = input.value.trim();
+          if (q) {
+            history.replaceState(null, '', '/search/?q=' + encodeURIComponent(q));
+            render(q);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

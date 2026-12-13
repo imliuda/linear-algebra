@@ -1,0 +1,154 @@
+---
+title: "习题与答案"
+chapter: 2
+chapterLabel: "02"
+chapterTitle: "线性方程组与高斯消元"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用消元、判解、多组右端检查本章"]
+prerequisites: ["core-02-06"]
+keywords: ["方程组习题", "高斯消元", "简化行阶梯形"]
+difficulty: "core"
+estimatedMinutes: 45
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="2.1" type="计算" difficulty={1}>
+不必先求 $x$。把哪两个式子相加或相减，可以一步求出 $y$？求出两个未知量，再代回原式。
+
+$$
+3x+2y=8,
+\qquad
+3x-y=5.
+$$
+
+<Fragment slot="answer">
+两式的 $x$ 系数相同，第一式减第二式得到 $3y=3$。于是 $y=1$，第二式给出 $3x=6$，解为 $(2,1)$。代回两式，左边分别得到 $6+2=8$ 和 $6-1=5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.2" type="计算" difficulty={1}>
+把方程组
+
+$$
+x+2y=4,
+\qquad
+3x-y=1
+$$
+
+写成增广矩阵，并用行变换求解。
+
+<Fragment slot="answer">
+增广矩阵：
+
+$$
+\left[\begin{array}{cc|c}1&2&4\\3&-1&1\end{array}\right].
+$$
+
+$R_2\leftarrow R_2-3R_1$：
+
+$$
+\left[\begin{array}{cc|c}1&2&4\\0&-7&-11\end{array}\right],
+$$
+
+所以 $y=11/7$，$x=4-2y=6/7$。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.3" type="计算" difficulty={1}>
+方程按 $y+z=6$、$x+y=3$、$2x+y+z=10$ 的次序给出。怎样选第一行便于消去 $x$？解出三个未知量，再用原来排在最前的一式核对。
+
+<Fragment slot="answer">
+把第二式换到首行。第三式减去两倍新首行，得到 $-y+z=4$。与保留下来的 $y+z=6$ 相加得 $2z=10$，所以 $z=5$、$y=1$、$x=2$。回到原第一式，$1+5=6$。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.4" type="计算" difficulty={1}>
+一个方程组有 4 个未知量、3 个方程，消元后系数部分有 3 个主元。能断定它有多少解吗？若只把题设中的方程个数改成 4，仍有 3 个系数主元，这次还缺什么信息？
+
+<Fragment slot="hint">
+把三个主元分别放进三行。要出现一行“左边全零，右边非零”，还需要什么位置？
+</Fragment>
+
+<Fragment slot="answer">
+只有三行时，每行都已有一个系数主元，不会有矛盾行。四个未知量中有一个可自由取值，所以有无穷多解。若有四行，消元后还有一行系数全零。看它的右端，若为零，仍有一个自由变量和无穷多解；若非零，就出现矛盾，整个方程组无解。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.5" type="概念" difficulty={1}>
+为什么不能把某一行乘 0 当作初等行变换？
+
+<Fragment slot="answer">
+乘 0 会把原来的约束永久抹掉，而且无法通过反向操作恢复。初等行变换必须可逆，所以只能乘非零数。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.6" type="计算" difficulty={1}>
+两组方程的左边都是 $x+2y$、$3x+4y$。右端分别为 $(5,11)$ 和 $(4,10)$。并排消元，求两组解。
+
+<Fragment slot="answer">
+第二行减去第一行的三倍，得到 $-2y=-4$ 和 $-2y=-2$。回到第一行，两组解分别为 $(1,2)$ 和 $(2,1)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.7" type="应用" difficulty={2}>
+电路方程 $G\mathbf v=\mathbf i$，其中
+
+$$
+G=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\,\mathrm{mS}.
+$$
+
+记录的注入电流为 $\mathbf i=(2,-1)$ 毫安。负号表示电流从第二个节点流出。两份电压读数分别是 $(1,0)$ 伏和 $(0,1)$ 伏。有人把两条节点方程相加，只核对了 $v_1+v_2=1$，认为两份都可能正确。你怎样用原始记录找出正确的一份？
+
+<Fragment slot="answer">
+第一条节点方程要求 $2v_1-v_2=2$。两份读数代入，分别得到 $2$ 和 $-1$，所以只有 $(1,0)$ 通过这一关。再代入第二条，$-v_1+2v_2=-1$ 也成立。交换两个节点会把两处的电流对调，总电流却相同，因此只查总量发现不了这次错误。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.8" type="概念" difficulty={2}>
+前两条记录是 $x+y=4$ 和 $2x+2y=8$。你负责写第三条。请分别给出一种写法，让三条记录合在一起时有唯一解、无穷多解、无解。三次的方程数和未知量数完全相同，什么决定了结果？
+
+<Fragment slot="answer">
+前两条共同留下一条直线。补 $x-y=0$，两条不同方向的直线相交，只留下 $(2,2)$。补 $3x+3y=12$，原直线上的点全部保留。补 $x+y=5$，线上每个点都被排除。判断时看第三条给原有的解增加了什么约束。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.9" type="应用" difficulty={2}>
+有两条线索 $x+y=4$、$2x+2y=8$。只改第二条里的一个数，使答案从一整条直线变成空集。再从原题出发，也只改一个数，使答案变成唯一的点。先画图预测，再用同一个行变换验证。
+
+<Fragment slot="answer">
+把 $8$ 改成 $9$，两条直线平行。第二式减去第一式的两倍，留下 $0=1$。若改的是第二式中 $x$ 的系数，把 $2$ 改成 $3$，同一减法留下 $x=0$，唯一的公共点是 $(0,4)$。第一次只移动直线，第二次改变了直线方向。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.10" type="应用" difficulty={2}>
+三条记录给出 $z=2$、$y+z=5$、$2y+3z=b$。什么样的 $b$ 能让它们同时成立？在这种情况下，若只能补测一项，你选 $2y$ 还是 $x-z$ 才能确定 $(x,y,z)$？说明另一种测量为什么没有帮助。
+
+<Fragment slot="hint">
+从第一条记录开始读。能确定的数都填上后，试着写出两组仍然无法区分的解。哪项测量会让这两组解给出不同读数？
+</Fragment>
+
+<Fragment slot="answer">
+前两条已确定 $z=2$、$y=3$，所以第三条须读作 $b=12$。此时全部解为 $(s,3,2)$；任何其他 $b$ 都造成矛盾。补测 $x-z=c$ 就有 $x=c+2$，三个数全部确定。原来每个解都给出 $2y=6$，再测它无法区分不同的 $x$。
+</Fragment>
+</Exercise>
+
+<Exercise number="2.11" type="证明" difficulty={2}>
+解 $x+y+z=4$、$x-y+z=0$ 时，甲写出 $(2-t,2,t)$，乙写出 $(2-t^2,2,t^2)$。两人都让 $t$ 取遍实数，也都说自己的式子代回去总成立。哪份写出了全部解？给出一个能让两人分出对错的检验。
+
+<Fragment slot="hint">
+先把两式相减，看看哪个未知量已被确定。剩下两个量中，能不能让 $z$ 取负值？
+</Fragment>
+
+<Fragment slot="answer">
+两式相减得 $2y=4$，于是 $y=2$、$x+z=2$。给定任意一个解，都能取 $t=z$ 把它写成甲的形式。反过来，甲写出的每一组数也都满足两式，因此甲写全了。
+
+乙的式子确实总能通过代回检验，但它只能给出 $z\geq0$ 的解。例如 $(3,2,-1)$ 满足两条原式，乙却取不到它。代回检查的是“列出来的都对”，要声称写全，还要解释“每个解都能列出来”。
+</Fragment>
+</Exercise>

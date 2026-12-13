@@ -1,0 +1,141 @@
+---
+title: "习题与答案"
+chapter: 7
+chapterLabel: "07"
+chapterTitle: "行列式"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用面积、性质、展开、消元与可逆性检查本章"]
+prerequisites: ["core-07-06"]
+keywords: ["行列式习题", "余子式", "克莱姆法则", "分块三角矩阵"]
+difficulty: "core"
+estimatedMinutes: 45
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="7.1" type="计算" difficulty={1}>
+求 $\det\begin{pmatrix}3&1\\2&4\end{pmatrix}$，并说明它对应的面积倍率和定向。
+
+<Fragment slot="answer">
+$\det=3\cdot4-1\cdot2=10$。面积扩大 $10$ 倍，符号为正，定向不变。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.2" type="计算" difficulty={1}>
+设 $A$ 是 $3$ 阶方阵，$\det A=5$。求 $\det(2A)$、$\det A^T$、$\det(A^{-1})$。
+
+<Fragment slot="answer">
+$\det(2A)=2^3\det A=8\cdot5=40$；$\det A^T=5$；$\det(A^{-1})=1/5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.3" type="计算" difficulty={1}>
+用余子式展开求
+
+$$
+\det\begin{pmatrix}
+1&2&3\\
+0&4&5\\
+1&0&6
+\end{pmatrix}.
+$$
+
+<Fragment slot="answer">
+沿第一行展开：
+
+$$
+1(4\cdot6-5\cdot0)-2(0\cdot6-5\cdot1)+3(0\cdot0-4\cdot1)
+=24+10-12=22.
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="7.4" type="计算" difficulty={1}>
+用消元求
+
+$$
+\det\begin{pmatrix}
+2&1&3\\
+4&3&8\\
+6&5&9
+\end{pmatrix}.
+$$
+
+<Fragment slot="answer">
+$R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$；$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$；再 $R_3\leftarrow R_3-2R_2$ 得 $(0,0,-4)$。上三角对角线为 $2,1,-4$，所以 $\det=2\cdot1\cdot(-4)=-8$。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.5" type="辨析" difficulty={2}>
+求 $A=\begin{pmatrix}1&3\\2&5\end{pmatrix}$ 的逆时，一位同学写下 $B=\begin{pmatrix}-5&2\\3&-1\end{pmatrix}$。不用把整个乘积算完，找一项检验这份答案，再指出应当怎样改正。
+
+<Fragment slot="answer">
+若 $AB=I$，左上角应为 $1$，实际是 $-5+9=4$。$\det A=-1$，对方在除以行列式前漏了转置代数余子式矩阵。改正得到 $A^{-1}=\begin{pmatrix}-5&3\\2&-1\end{pmatrix}$。其两列分别被 $A$ 送到 $(1,0)$ 和 $(0,1)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.6" type="应用" difficulty={2}>
+一台绘图仪沿 $u=(1,2)$ 和 $v=(2,1)$ 两个方向走步，允许后退。要到 $(0,3)$，横向总位移须为零。先据此判断两个步数的符号有何关系，再用有向面积求步数。
+
+<Fragment slot="answer">
+两种正步都向右，目标又不在原点，步数必定一正一负。记目标为 $b$。$D(u,v)=1-4=-3$，$D(b,v)=-6$，$D(u,b)=3$。保持两列原来的顺序，两个步数分别为 $(-6)/(-3)=2$ 和 $3/(-3)=-1$。验算 $2u-v=(2,4)-(2,1)=(0,3)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.7" type="计算" difficulty={1}>
+设 $M=\begin{pmatrix}1&2&4\\3&1&5\\0&0&2\end{pmatrix}$。把最后一行和最后一列单独分块。若把右上角的 $4,5$ 换成别的数，行列式会改变吗？
+
+<Fragment slot="answer">
+两个对角块的行列式为 $1-6=-5$ 和 $2$，所以 $\det M=-10$。右上块可以任意改变，左下块仍为零，乘积不变。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.8" type="计算" difficulty={1}>
+设 $A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。求 $A(3)$ 的行列式与逆矩阵，并解释 $t=2$ 时为什么不可逆。
+
+<Fragment slot="answer">
+$\det A(3)=4-9=-5$。伴随矩阵为 $\begin{pmatrix}2&-3\\-3&2\end{pmatrix}$，所以
+
+$$
+A(3)^{-1}=-\frac15\begin{pmatrix}2&-3\\-3&2\end{pmatrix}
+=\begin{pmatrix}-\frac25&\frac35\\\frac35&-\frac25\end{pmatrix}.
+$$
+
+$t=2$ 时 $A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$，两列相同，行列式为 $0$。核空间含 $(1,-1)$，不同输入会得到同一输出，所以不可逆。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.9" type="辨析" difficulty={2}>
+设 $A=\operatorname{diag}(1,0,0)$。对两份右端 $b=(1,0,0)^T$ 和 $b=(0,1,0)^T$，原行列式与克莱姆法则的三个分子都等于零。一位同学据此判断两个系统都有无穷多解。你同意吗？选一个能分辨两份右端的方法，给出依据。
+
+<Fragment slot="answer">
+$A(x,y,z)^T=(x,0,0)^T$。第一份右端在列空间里，全部解为 $(1,s,t)^T$。第二份右端的第二项等于 $1$，而第二行的输出恒为零，于是出现 $0=1$，无解。
+
+原矩阵秩为 $1$，换进一列后秩最多为 $2$，所以这两个例子中所有三阶行列式确实都等于零。分母为零时，回到第六章检查 $b$ 是否属于列空间，或者比较 $A$ 与 $[A\mid b]$ 的秩，就能区分无解和无穷多解。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.10" type="辨析" difficulty={2}>
+两张表的系数矩阵分别是 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 和 $\begin{pmatrix}1&50\\0.02&1\end{pmatrix}$。有人看主对角线判断第一张表丢了信息，第二张表可以倒推。用行变换检查这两句话，再分别找出能恢复或不能恢复输入的理由。
+
+<Fragment slot="answer">
+第一张表交换两行便成单位矩阵，输出只是把输入的两个数对调，当然能恢复。第二张表用第二行减去第一行的 $0.02$ 倍，得到零行。输入 $(-50,1)$ 和 $(0,0)$ 都产生零输出。两张表的行列式分别为 $-1$ 和 $0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.11" type="应用" difficulty={2}>
+一张地图经过同一个线性变换和平移，三个路标从 $P=(2,1),Q=(5,2),R=(3,3)$ 分别移到 $P'=(10,6),Q'=(11,9),R'=(13,5)$。两张图使用相同的长度单位。没有给变换矩阵，怎样判断一块原来面积为 $12$ 的地在新图上的面积，以及按原顶点顺序绕行是否会翻向？
+
+<Fragment slot="hint">
+在每张图上都从第一个路标出发，读出到另外两个路标的位移。平移对这两支箭头有什么影响？
+</Fragment>
+<Fragment slot="answer">
+原图上的两支箭头是 $(3,1),(1,2)$，有向面积为 $5$。新图上是 $(1,3),(3,-1)$，有向面积为 $-10$。相减已经消掉平移。两个平行四边形的有向面积之比是 $-10/5=-2$，因此新图上的地面积为 $24$，绕行翻向。即使直接量路标三角形，两边各除以二，倍率也相同。
+</Fragment>
+</Exercise>

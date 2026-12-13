@@ -1,0 +1,349 @@
+{
+  "title": "线性代数：从计算到结构",
+  "packaging": "1 本核心册 + 3 个专题册；实体书可合为上中下册",
+  "volumes": [
+    {
+      "id": "core",
+      "label": "核心册",
+      "title": "线性代数：从计算到结构",
+      "subtitle": "一学期核心 · 48–64 学时",
+      "hours": "48–64 学时",
+      "description": "从方格纸上的位移和两条直线的交点起步。学会表示线性映射后，再研究哪些信息能恢复、怎样从有误差的观测中估计未知量。",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "向量、线性组合与空间直觉",
+          "summary": "在方格纸上从 O 画到 P，用水平步和斜步拼出同一支箭头，再看哪些方向能走遍平面。",
+          "status": "available",
+          "route": "/book/core/01/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 2,
+          "title": "线性方程组与高斯消元",
+          "summary": "用两条线索找一个点。把两条直线上的公共点变成方程组的解，再用消元判断它有一个、没有，还是有无穷多个。",
+          "status": "available",
+          "route": "/book/core/02/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 3,
+          "title": "矩阵与线性映射",
+          "summary": "一台绘图仪只试画两步，什么条件能保证预测其余所有走法？从这里引出线性、矩阵的列和两台机器的复合。",
+          "status": "available",
+          "route": "/book/core/03/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 4,
+          "title": "向量空间与子空间",
+          "summary": "把一条二次曲线拆成三项。只留下经过原点的曲线后，哪些运算还能做？由此引出子空间、基与维数。",
+          "status": "available",
+          "route": "/book/core/04/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 5,
+          "title": "坐标、换基与相似",
+          "summary": "两格像素反复混合，平均值保持不动，亮暗差每轮减半。从这份更好算的记录出发，学习怎样换基、何时值得换基。",
+          "status": "available",
+          "route": "/book/core/05/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 6,
+          "title": "秩与四个基本子空间",
+          "summary": "一台装置有三块表，其中一块永远显示另一块的两倍。哪些输入能从读数还原，哪些改动三块表都看不见？",
+          "status": "available",
+          "route": "/book/core/06/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 7,
+          "title": "行列式",
+          "summary": "推斜方格，压平，再翻面。用一个数记录面积倍率和定向，再用它判断哪些变换可以倒过来。",
+          "status": "available",
+          "route": "/book/core/07/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 8,
+          "title": "内积、范数与正交",
+          "summary": "用内积读出沿一个方向的分量，再把位移拆成沿槽能补上的部分与垂直于槽的部分。",
+          "status": "available",
+          "route": "/book/core/08/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 9,
+          "title": "投影、QR 与最小二乘",
+          "summary": "两只速度表分别报出 60 和 64，怎样估计同一辆车的速度？从最近点走到投影、QR 与最小二乘，再检验读数有偏差时估计会变多少。",
+          "status": "available",
+          "route": "/book/core/09/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 10,
+          "title": "特征值与特征向量",
+          "summary": "寻找不变方向，用足够多的特征向量对角化，解释反复作用的结果。若尔当结构与最小多项式供二读。",
+          "status": "available",
+          "route": "/book/core/10/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 11,
+          "title": "对称矩阵、二次型与正定",
+          "summary": "等长的两段位移，代价为什么能相差三倍？先用正交特征方向改写评分，再用配方、主子式与分解检查每个方向。复数部分可选读。",
+          "status": "available",
+          "route": "/book/core/11/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 12,
+          "title": "奇异值、伪逆与低秩近似",
+          "summary": "转动单位输入，找出画出椭圆长短轴的两支箭头。沿短轴倒推会放大多少误差？只保留长轴，又会丢掉哪项读数？",
+          "status": "available",
+          "route": "/book/core/12/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 13,
+          "title": "矩阵范数、条件数与数值计算",
+          "summary": "同一个答案代回读数分毫不差，为什么仍可能偏了一倍？分别估计算法和仪器的误差，再决定要算多准。",
+          "status": "available",
+          "route": "/book/core/13/",
+          "quality": "rewritten"
+        },
+        {
+          "number": 14,
+          "title": "综合案例：从测量到决策",
+          "summary": "分拣台明天只能留下两只探头。用三份读数估计位移，比较拆掉一只后还能核对什么，以及靠近边界时是否需要复测。",
+          "status": "available",
+          "route": "/book/core/14/",
+          "quality": "rewritten"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "label": "专题 A",
+      "title": "矩阵分解、数据与数值",
+      "subtitle": "数据科学、机器学习、计算数学方向 · 32–48 学时",
+      "hours": "32–48 学时",
+      "description": "把核心册中的分解、范数和 奇异值分解继续推进到数据与大规模计算，重点是“什么时候用哪种分解”。",
+      "chapters": [
+        {
+          "number": "A1",
+          "title": "矩阵分解的统一视角",
+          "summary": "试验台每天换一组读数，哪些消元步骤可以留给明天？从复用三角因子出发，按矩阵结构、任务和误差要求选择分解。",
+          "status": "available",
+          "route": "/book/topics/a/01/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "A2",
+          "title": "结构化矩阵与大规模计算",
+          "summary": "点选金属板上的一个格点，写出一行平衡方程。再把板扩大到百万个未知量，比较稀疏存储、隐式乘法和迭代求解的成本。",
+          "status": "available",
+          "route": "/book/topics/a/02/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "A3",
+          "title": "低秩、压缩与推荐",
+          "summary": "一张照片只传五十项，能省多少字节、丢掉多少细节？把低秩方法用到缺失评分和模型微调时，再分别检验预测误差与任务表现。",
+          "status": "available",
+          "route": "/book/topics/a/03/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "A4",
+          "title": "统计几何与 主成分分析",
+          "summary": "从协方差找出数据变化最大的方向，再用白化和马氏距离判断异常，检查被降维舍去的方向是否藏着分类线索。",
+          "status": "available",
+          "route": "/book/topics/a/04/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "A5",
+          "title": "数值稳定性与误差分析",
+          "summary": "浮点、后向误差、条件数、正则化与病态问题。",
+          "status": "available",
+          "route": "/book/topics/a/05/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "A6",
+          "title": "数据案例",
+          "summary": "用按小时记录的单车租借数据练习预处理、降维与预测，按时间划分数据，检查误差并写出可复现的报告。",
+          "status": "available",
+          "route": "/book/topics/a/06/",
+          "quality": "rewritten"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "label": "专题 B",
+      "title": "凸性、优化与动态系统",
+      "subtitle": "优化、控制、运筹、信号方向 · 32–48 学时",
+      "hours": "32–48 学时",
+      "description": "从线性不等式和凸集出发，进入线性规划、对偶、动态系统与 傅里叶视角。",
+      "chapters": [
+        {
+          "number": "B1",
+          "title": "仿射空间与凸几何",
+          "summary": "地图换原点，约好的地点还在吗？从权重走到凸包，再用一把转动的尺判断客户要的配方能否调出。",
+          "status": "available",
+          "route": "/book/topics/b/01/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "B2",
+          "title": "线性规划与对偶",
+          "summary": "怎样排班才能达到最高利润？从可行顶点出发，用换基找方案，用资源价格证明上界，再判断多开一小时值多少钱。",
+          "status": "available",
+          "route": "/book/topics/b/02/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "B3",
+          "title": "线性动态系统",
+          "summary": "从每秒翻转的误差到网页间流动的概率，学习怎样根据一步更新预测长期行为，并检验预测是否依赖起点。",
+          "status": "available",
+          "route": "/book/topics/b/03/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "B4",
+          "title": "复数空间、傅里叶与信号",
+          "summary": "从麦克风的一串读数出发，用旋转和投影分开频率，比较同一组采样点允许哪些原声解释。",
+          "status": "available",
+          "route": "/book/topics/b/04/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "B5",
+          "title": "应用：网络流、投入产出、排期、控制",
+          "summary": "原订单五箱，能否再接一箱？从仓间运单到小车归位，逐项核对产量、工时、箱位和交货收益。",
+          "status": "available",
+          "route": "/book/topics/b/05/",
+          "quality": "rewritten"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "label": "专题 C",
+      "title": "矩阵微积分、AI 与机器人",
+      "subtitle": "机器学习、机器人、自动驾驶方向 · 32–48 学时",
+      "hours": "32–48 学时",
+      "description": "从矩阵微分和自动微分走到非线性优化、三维旋转、SE(3) 与机器人运动学。",
+      "chapters": [
+        {
+          "number": "C1",
+          "title": "矩阵微分与迹技巧",
+          "summary": "几个权重一起改，损失怎样变？从一阶近似与梯度出发，用迹求矩阵导数，再用实际改动检查预测。",
+          "status": "available",
+          "route": "/book/topics/c/01/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "C2",
+          "title": "自动微分与反向传播",
+          "summary": "一处尺寸改动牵动几行用料。先预测各行的变化，再从总价反查各个尺寸的影响，最后把同一算法用到网络训练。",
+          "status": "available",
+          "route": "/book/topics/c/02/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "C3",
+          "title": "非线性最小二乘与优化",
+          "summary": "用四次读数拟合增长曲线，比较模型预测与实际下降，判断何时接受一步、何时重算，以及边界怎样影响拟合。",
+          "status": "available",
+          "route": "/book/topics/c/03/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "C4",
+          "title": "三维旋转与 SO(3)",
+          "summary": "把同一本书绕两根轴各转一次，用箭头检验次序、坐标系与两帧之间的朝向。",
+          "status": "available",
+          "route": "/book/topics/c/04/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "C5",
+          "title": "SE(3)、李群与李代数",
+          "summary": "用检测台的两份孔位记录连接位置与位移，再把同一次相机修正分别写在机体系和基座系。",
+          "status": "available",
+          "route": "/book/topics/c/05/",
+          "quality": "rewritten"
+        },
+        {
+          "number": "C6",
+          "title": "机器人运动学、视觉与综合项目",
+          "summary": "从两连杆的摆法与速度出发，用逆运动学、视觉伺服和手眼标定完成桌面定位与抓取验证。",
+          "status": "available",
+          "route": "/book/topics/c/06/",
+          "quality": "rewritten"
+        }
+      ]
+    },
+    {
+      "id": "appendix",
+      "label": "附录",
+      "title": "附录：符号、术语与资源",
+      "subtitle": "查阅材料与阅读路线",
+      "chapters": [
+        {
+          "number": "附",
+          "title": "附录：符号、术语与资源",
+          "summary": "符号、术语、习题导出与阅读路线。",
+          "status": "available",
+          "route": "/book/appendix/",
+          "quality": "rewritten"
+        }
+      ],
+      "description": "符号表、术语表、习题导出与课程阅读路线。"
+    }
+  ],
+  "tracks": [
+    {
+      "name": "线性代数 A（核心）",
+      "hours": "48",
+      "content": "核心 1–9 → 10.1–10.3 → 11.1、11.3 → 11.4 的半正定判定与瑞利商 → 12.1–12.4。",
+      "id": "core"
+    },
+    {
+      "name": "线性代数 B（完整）",
+      "hours": "64",
+      "content": "核心 1–14 顺读。10.4 先读到能解释特征方向不足，进阶证明可以二读。第 14 章用一份测量报告串起建模、求解与验证。",
+      "id": "full"
+    },
+    {
+      "name": "数据科学方向",
+      "hours": "48",
+      "content": "沿核心 A 路线读完 12.4，接着读 12.5–12.6 和第 13 章。按问题选专题：分解选 A1，稀疏计算选 A2，压缩选 A3，数据降维选 A4。",
+      "id": "data"
+    },
+    {
+      "name": "优化/控制方向",
+      "hours": "48",
+      "content": "学过换基、内积与投影，可读 B1–B2 的约束与优化。学过 10.3–10.5，可读 B3 的动态系统。有正交基与对角化基础，可从 B4 学信号分析。B2 和 B3 在 B5 的工程案例会合。",
+      "id": "control"
+    },
+    {
+      "name": "AI/机器人方向",
+      "hours": "48",
+      "content": "沿核心 A 路线读完 12.4，再读 12.5 和 13.1–13.4。C1–C3 建立导数和拟合，C4–C5 建立姿态和坐标变换，两条线在 C6 的定位项目会合。",
+      "id": "robot"
+    },
+    {
+      "name": "数学专业",
+      "hours": "96",
+      "content": "核心 1–14，二读 10.4 的进阶证明。可选 A1、A5 研究分解与稳定性，或沿 B1、B2 学习凸几何与对偶。对李群有兴趣可沿 C1、C2、C4 进入 C5。",
+      "id": "math"
+    }
+  ]
+}

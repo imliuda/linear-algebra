@@ -1,0 +1,228 @@
+---
+title: "习题与答案"
+chapter: 6
+chapterLabel: "06"
+chapterTitle: "秩与四个基本子空间"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用秩、零空间、四个基本子空间与秩分解检查本章"]
+prerequisites: ["core-06-06"]
+keywords: ["秩习题", "零空间", "通解", "四个基本子空间", "秩分解"]
+difficulty: "core"
+estimatedMinutes: 50
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="6.1" type="计算" difficulty={1}>
+求
+
+$$
+A=\begin{pmatrix}
+1&2&3&4\\
+2&4&6&8\\
+0&1&1&0
+\end{pmatrix}
+$$
+
+的秩，并指出哪几列构成列空间的一组基。
+
+<Fragment slot="answer">
+第二行是第一行的两倍，第一行与第三行不成比例，所以秩为 2。第 1、2 列 $(1,2,0)^T$ 与 $(2,4,1)^T$ 独立，可以作为列空间的一组基。第 3 列等于前两列之和，第 4 列等于第一列的 4 倍。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.2" type="概念" difficulty={1}>
+一个 $5\times 7$ 矩阵的秩为 3。它的零空间维数是多少？它能把 $\mathbb R^7$ 满射到 $\mathbb R^5$ 吗？映射是单射吗？
+
+<Fragment slot="answer">
+零空间维数为 $7-3=4$。像只有 3 维，而输出空间是 5 维，所以不满射。零空间非零，所以也不单射。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.3" type="计算" difficulty={1}>
+解方程组
+
+$$
+\begin{cases}
+x+2y+z=3,\\
+2x+4y+2z=6.
+\end{cases}
+$$
+
+并写出通解的向量形式。
+
+<Fragment slot="answer">
+第二行是第一行的两倍，消元后只剩 $x+2y+z=3$。令 $y=s$，$z=t$，则 $x=3-2s-t$，所以
+
+$$
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=
+\begin{pmatrix}3\\0\\0\end{pmatrix}
++s\begin{pmatrix}-2\\1\\0\end{pmatrix}
++t\begin{pmatrix}-1\\0\\1\end{pmatrix}.
+$$
+
+解集是一个二维仿射平面。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.4" type="计算" difficulty={1}>
+写出
+
+$$
+A=\begin{pmatrix}
+1&2&3\\
+2&4&6
+\end{pmatrix}
+$$
+
+的四个基本子空间，给出每个空间的一组基和维数。
+
+<Fragment slot="hint">
+先写两行空格，输入端留三个位置，输出端留两个。旋钮能怎样动而读数不变？两项输出必须遵守什么关系？各回答一次，再写基。
+</Fragment>
+
+<Fragment slot="answer">
+秩为 1。列空间在 $\mathbb R^2$ 中，基为 $(1,2)^T$，维数 1。行空间在 $\mathbb R^3$ 中，基为 $(1,2,3)^T$，维数 1。零空间解 $x+2y+3z=0$，基为 $(-2,1,0)^T,(-3,0,1)^T$，维数 2。左零空间解 $A^Ty=0$，即 $y_1+2y_2=0$，基为 $(-2,1)^T$，维数 1。输入端 $1+2=3$，输出端 $1+1=2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.5" type="计算" difficulty={1}>
+对
+
+$$
+A=\begin{pmatrix}
+1&2&5\\
+2&4&10
+\end{pmatrix}
+$$
+
+做秩分解 $A=CR$，并说明两个因子的尺寸。
+
+<Fragment slot="answer">
+三列都是 $(1,2)^T$ 的倍数，秩为 1。取
+
+$$
+C=\begin{pmatrix}1\\2\end{pmatrix},
+\qquad
+R=\begin{pmatrix}1&2&5\end{pmatrix},
+$$
+
+则 $A=CR$。$C$ 是 $2\times 1$，$R$ 是 $1\times 3$。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.6" type="概念" difficulty={1}>
+一个 $4\times 6$ 矩阵的秩为 3。它的秩标准形是什么？为什么所有秩为 3 的 $4\times 6$ 矩阵都等价于同一个标准形？
+
+<Fragment slot="answer">
+秩标准形是
+
+$$
+\begin{pmatrix}
+I_3&0\\
+0&0
+\end{pmatrix},
+$$
+
+左上角是 $3\times 3$ 单位矩阵，其余为零。先找核的一组基并将它扩充成输入空间的基。排列时，把补进来的三个向量放在最前，把三个核向量放在最后。输出基则依次取前三个输入向量的像，最后补一个方向。在这两组基下，映射只保留前三个坐标，于是得到上述标准形。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.7" type="计算" difficulty={2}>
+设
+
+$$
+A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}.
+$$
+
+写出它的列空间、零空间，并分别判断 $A(2)x=(4,4)^T$ 与 $A(2)x=(3,5)^T$ 是否有解；有解时写出通解。
+
+<Fragment slot="answer">
+列空间由 $(1,1)^T$ 张成，零空间由 $(1,-1)^T$ 张成。$(4,4)$ 的两个分量相等，相容，通解为
+
+$$
+\begin{pmatrix}2\\0\end{pmatrix}
++s\begin{pmatrix}1\\-1\end{pmatrix}.
+$$
+
+$(3,5)$ 的两个分量不相等，不在列空间里，无解。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.8" type="计算" difficulty={2}>
+举一个例子，说明 $\operatorname{rank}(AB)$ 可以严格小于 $\min(\operatorname{rank}A,\operatorname{rank}B)$。再解释为什么它不可能大于这个最小值。
+
+<Fragment slot="answer">
+取
+
+$$
+A=\begin{pmatrix}1&0\\0&0\end{pmatrix},
+\qquad
+B=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+$$
+
+两者秩都是 1，但 $AB=0$，秩为 0。乘积不会更大，因为 $\operatorname{Col}(AB)\subseteq\operatorname{Col}(A)$，且 $\operatorname{rank}(AB)\le\operatorname{rank}B$：复合映射先把输入送进 $B$ 的像，再经过 $A$，每一步都不能增加维数。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.9" type="建模" difficulty={3}>
+换一台四个旋钮、三块表的装置，测量矩阵为
+
+$$
+A=\begin{pmatrix}1&2&0&1\\2&4&1&1\\1&2&-1&2\end{pmatrix}.
+$$
+
+同事挑了原矩阵的前两列作基，准备用它们生成所有读数。先检查这一步，再选出列空间的一组基。现有两份记录 $(2,3,3)^T$ 和 $(2,3,4)^T$。你能写出一条适用于每份记录的核对关系，排除不可能的那份，并给出另一份的**全部**输入吗？
+
+<Fragment slot="hint">
+单独拨动第二个旋钮，它在三块表上的作用能否用第一个旋钮代替？从选出的两列写出一份一般记录，再从三个分量中消去这两个系数。
+</Fragment>
+
+<Fragment slot="answer">
+第二列等于第一列的两倍。第一列 $c_1=(1,2,1)^T$ 和第三列 $c_3=(0,1,-1)^T$ 独立，第四列为 $c_1-c_3$，因此可取 $c_1,c_3$ 作基。若读数写成 $p c_1+q c_3=(p,2p+q,p-q)^T$，后两项之和必为第一项的三倍。反过来，一旦 $b_2+b_3=3b_1$，选 $p=b_1,q=b_2-2b_1$ 就能生成它。因此可以直接用一行权重核对每份记录：
+$$
+\begin{pmatrix}-3&1&1\end{pmatrix}b=0 .
+$$
+
+第二份记录的后两项之和为 $7$，而 $3b_1=6$，无解。第一份满足条件，对应 $p=2,q=-1$。原矩阵按列相加给出 $p=x_1+2x_2+x_4,\ q=x_3-x_4$。取 $x_2=s,x_4=t$，所有输入为 $(2-2s-t,s,-1+t,t)^T$。两项自由选择与 $4-\operatorname{rank}A=2$ 一致。输出端却只有一条独立关系，因为 $3-\operatorname{rank}A=1$。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.10" type="建模" difficulty={2}>
+三个箱子的质量 $x,y,z$ 都为正，总质量是 $9$ 千克。三种可选读数是前两箱的合重 $x+y$、第三箱的质量 $z$ 和前两箱的质量差 $x-y$。为了在每次称重时都能确定三个质量，至少还须选几种读数？有人选了前两种，实际读到 $7$ 和 $2$。给出两套符合记录的质量，再设计一个有用的选择。若读到的质量差是 $1$，算出三箱各多重。
+
+<Fragment slot="answer">
+称总重只给出一条独立条件，三个未知量还剩两个自由度。每加一个线性读数最多增加一个主元，所以要对所有正质量都能还原，至少要再选两种。正质量的限制不会替代一个缺少的主元：在一组全为正的解附近，沿任一盲区方向走足够小的一步，各分量仍为正。
+
+前两种读数加起来就是总质量。$(4,3,2)$ 与 $(5,2,2)$ 都符合记录，沿 $(1,-1,0)$ 搬动质量也看不出。选 $z$ 与 $x-y$ 就够了：若 $z=2$，总质量给出 $x+y=7$；再与 $x-y=1$ 相加、相减，得到 $x=4,\ y=3$。用合重与质量差也可以，此时由总质量减合重求出第三箱的质量。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.11" type="应用" difficulty={2}>
+两台秤只报告 $u=x+2y$ 和 $v=y+z$，读到 $u=7,v=4$。有人要 $x+3y+z$，有人要 $x+y+z$。不求某一组特解，先判断哪一个请求能靠现有数据回答。对答不了的那一个，给出两组符合记录的正质量作为证据；若再测 $y$，能否解决它？
+
+<Fragment slot="answer">
+第一项是 $u+v=11$，无需知道三个质量。第二项为 $u+v-2y=11-2y$，还依赖 $y$。例如 $(5,1,3)$ 和 $(3,2,2)$ 的读数都是 $(7,4)$，总质量却分别为 9 和 7。两组输入之差 $(-2,1,-1)$ 在两台秤的核里。新秤若读出 $y$，便可直接用 $11-2y$ 给出总质量。要从旧记录推知一个量，所有符合旧记录的输入都必须对这个量给出同一答案。
+</Fragment>
+</Exercise>
+
+<Exercise number="6.12" type="建模" difficulty={3}>
+四只周转箱分两排摆放，上排为 $a,b$，下排为 $c,d$。原单只记两排的件数，各为 7 和 9。有人补记了两列的件数，左列 $a+c=6$，右列 $b+d=10$，说“现在四个数就能确定四只箱子”。请找两种装箱方案检验他的判断。如果保留两排和左列的记录，只准把“右列件数”这一项换掉，你会改记哪项？给出从新记录恢复四箱件数的办法。
+
+<Fragment slot="hint">
+从一份可行的装法开始，左上角加 1。要保住上排的总数，右上角要怎样调？再保住两列的总数，看看下排怎样动。
+</Fragment>
+
+<Fragment slot="answer">
+按 $(a,b,c,d)$ 排列，$(2,5,4,5)$ 和 $(3,4,3,6)$ 都符合。所有行列合计遇到改动 $(1,-1,-1,1)$ 都不变。从记录一侧检查也一样，右列等于两排合计减左列，即 $7+9-6=10$，补上的第二项重复了已有信息。
+
+例如改记左上角的件数。若它为 $a=k$，则 $b=7-k$、$c=6-k$、$d=9-c=3+k$。这些数由记录逐个确定。件数还须为非负整数，因此这里 $k$ 可取 $0$ 至 $6$ 的整数；若新单写 $k=8$，应报告记录矛盾。对其他相容的行列总数，同样可按“上排减左上、左列减左上、下排减左下”恢复其余三箱。
+</Fragment>
+</Exercise>

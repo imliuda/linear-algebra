@@ -1,0 +1,338 @@
+import { useState } from 'react';
+
+type V = [number, number];
+const W = 500;
+const H = 380;
+const XMIN = -1;
+const XMAX = 9;
+const YMIN = -1;
+const YMAX = 7;
+const sx = (W - 50) / (XMAX - XMIN);
+const sy = (H - 50) / (YMAX - YMIN);
+const px = (x: number) => 25 + (x - XMIN) * sx;
+const py = (y: number) => H - 25 - (y - YMIN) * sy;
+
+function fmt(x: number) {
+  const v = Math.abs(x) < 1e-9 ? 0 : x;
+  return Number(v.toFixed(2)).toString().replace('-', '−');
+}
+
+function Grid() {
+  const lines = [];
+  for (let x = 0; x <= 9; x += 1) lines.push(<line key={`x${x}`} x1={px(x)} y1={py(YMIN)} x2={px(x)} y2={py(YMAX)} />);
+  for (let y = 0; y <= 7; y += 1) lines.push(<line key={`y${y}`} x1={px(XMIN)} y1={py(y)} x2={px(XMAX)} y2={py(y)} />);
+  return (
+    <g className="v-grid">
+      {lines}
+      <line className="v-axis" x1={px(XMIN)} y1={py(0)} x2={px(XMAX)} y2={py(0)} />
+      <line className="v-axis" x1={px(0)} y1={py(YMIN)} x2={px(0)} y2={py(YMAX)} />
+    </g>
+  );
+}
+
+function Arrow({ from, to, color, marker }: { from: V; to: V; color: string; marker: string }) {
+  return <line x1={px(from[0])} y1={py(from[1])} x2={px(to[0])} y2={py(to[1])} stroke={color} strokeWidth={2.6} markerEnd={`url(#${marker})`} />;
+}
+
+const BASES = [
+  { label: '斜基', b1: [1, 1] as V, b2: [1, 0] as V, coords: [3, 5] as V },
+  { label: '标准基', b1: [1, 0] as V, b2: [0, 1] as V, coords: [8, 3] as V },
+  { label: '交换斜基顺序', b1: [1, 0] as V, b2: [1, 1] as V, coords: [5, 3] as V },
+];
+
+export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
+  const [left, setLeft] = useState(unequal ? 10 : 8);
+  const [right, setRight] = useState(4);
+  const [round, setRound] = useState(1);
+  const [rightWeight, setRightWeight] = useState(1);
+  const mean = (left + right) / 2;
+  const initialSum = left + rightWeight * right;
+  const reference = unequal ? initialSum / (1 + rightWeight) : mean;
+  const readings: V[] = [[left, right]];
+  for (let i = 1; i <= round; i += 1) {
+    const [a, b] = readings[i - 1];
+    readings.push([unequal ? (a + b) / 2 : (3 * a + b) / 4, (a + 3 * b) / 4]);
+  }
+  const current = readings[round];
+  const x = (step: number) => 42 + 49 * step;
+  const y = (level: number) => 204 - 14 * level;
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby={unequal ? 'pixel-weight-title' : 'pixel-mix-title'}>
+      <div className="svd-lab-head">
+        {unequal ? <>
+          <h3 id="pixel-weight-title">左格算一份，右格算几份？</h3>
+          <p>左格取两格的平均，右格仍只取左格的四分之一、保留自己的四分之三。调节右格的份数，让混合前后的合计相等。再换一对初值检验。</p>
+        </> : <>
+          <h3 id="pixel-mix-title">把混合多做几轮</h3>
+          <p>先保留两格的初值，只调轮数。再把右格调得比左格亮，预测平均值和半差各会怎样。</p>
+        </>}
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 370 246" role="img" aria-label={`横轴为混合轮数，纵轴为亮度。蓝色实点为左格，橙色空圈为右格。虚线为${unequal ? '按所选份数计算的初始平均值' : '初始平均值'}。`}>
+            {[0, 3, 6, 9, 12].map(level => <g key={level}>
+              <line className="v-grid" x1={x(0)} x2={x(6)} y1={y(level)} y2={y(level)} stroke="var(--line)" />
+              <text x={x(0) - 8} y={y(level) + 4} textAnchor="end" fontSize={12} fill="currentColor">{level}</text>
+            </g>)}
+            <text x={x(0)} y={20} fontSize={13} fill="currentColor">亮度</text>
+            <text x={x(6)} y={240} textAnchor="end" fontSize={13} fill="currentColor">轮数</text>
+            {[0,1,2,3,4,5,6].map(i => <text key={i} x={x(i)} y={222} textAnchor="middle" fontSize={12} fill="currentColor">{i}</text>)}
+            <line x1={x(0)} x2={x(6)} y1={y(reference)} y2={y(reference)} stroke="var(--muted)" strokeDasharray="5 3" />
+            {(['var(--blue)', 'var(--orange)'] as const).map((color, j) => (
+              <g key={color} stroke={color} fill="none">
+                <polyline points={readings.map((pair, i) => [x(i),y(pair[j])].join(',')).join(' ')} strokeWidth={2} />
+                {readings.map((pair, i) => <circle key={i} cx={x(i)} cy={y(pair[j])}
+                  r={j === 0 ? 3 : 5} fill={j === 0 ? color : 'none'} strokeWidth={2} />)}
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>左格初值 <b>{left}</b><input type="range" min="0" max="12" step="1" value={left} onChange={e => setLeft(Number(e.target.value))} /></label>
+            <label>右格初值 <b>{right}</b><input type="range" min="0" max="12" step="1" value={right} onChange={e => setRight(Number(e.target.value))} /></label>
+            <label>混合轮数 <b>{round}</b><input type="range" min="0" max="6" step="1" value={round} onChange={e => setRound(Number(e.target.value))} /></label>
+            {unequal && <label>合计时右格算几份 <b>{rightWeight}</b><input type="range" min="0" max="3" step="1" value={rightWeight} onChange={e => setRightWeight(Number(e.target.value))} /></label>}
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>左格（实点）、右格（空圈）</dt><dd>({current.join(', ')})</dd></div>
+            {unequal ? <>
+              <div><dt>初始合计</dt><dd>{initialSum}</dd></div>
+              <div><dt>第 {round} 轮合计</dt><dd>{current[0] + rightWeight * current[1]}</dd></div>
+            </> : <>
+              <div><dt>平均（虚线）</dt><dd>{mean}</dd></div>
+              <div><dt>半差（左减右后除以二）</dt><dd>{(current[0] - current[1]) / 2}</dd></div>
+            </>}
+          </dl>
+          {unequal && <p className="svd-note">虚线把初始合计除以总份数。改变份数只会移动这条参考线，两格仍按原规则更新。</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CoordinateBasisLab() {
+  const [i, setI] = useState(0);
+  const base = BASES[i];
+  const v: V = [8, 3];
+  const corner: V = [base.coords[0] * base.b1[0], base.coords[0] * base.b1[1]];
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="coord-title">
+      <div className="svd-lab-head">
+        <h3 id="coord-title">同一段位移，三组有序基下的坐标</h3>
+        <p>蓝色箭头的终点固定在 (8,3)。先走绿色的一段，再接上橙色的一段，看看交换两支基向量后，哪一步变了。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="同一向量在三组有序基下的坐标">
+            <defs>
+              <marker id="coord-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" /></marker>
+              <marker id="coord-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)" /></marker>
+              <marker id="coord-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)" /></marker>
+            </defs>
+            <Grid />
+            <Arrow from={[0, 0]} to={v} color="var(--blue)" marker="coord-v" />
+            <Arrow from={[0, 0]} to={corner} color="var(--green)" marker="coord-a" />
+            <Arrow from={corner} to={v} color="var(--orange)" marker="coord-b" />
+            <text x={px(corner[0] / 2) + 4} y={py(corner[1] / 2) - 10} fill="var(--green)" fontSize={13}>{base.coords[0]}b₁</text>
+            <text x={px((corner[0] + v[0]) / 2) + 6} y={py((corner[1] + v[1]) / 2) - 9} fill="var(--orange)" fontSize={13}>{base.coords[1]}b₂</text>
+            <text x={px(8) + 7} y={py(3) - 7} fill="var(--blue)" fontSize={12} fontWeight={600}>(8,3)</text>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-presets">
+            {BASES.map((b, j) => (
+              <button key={b.label} type="button" className={i === j ? 'active' : ''} aria-pressed={i === j} onClick={() => setI(j)}>{b.label}</button>
+            ))}
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>b₁</dt><dd>({fmt(base.b1[0])}, {fmt(base.b1[1])})</dd></div>
+            <div><dt>b₂</dt><dd>({fmt(base.b2[0])}, {fmt(base.b2[1])})</dd></div>
+            <div><dt>坐标</dt><dd>({fmt(base.coords[0])}, {fmt(base.coords[1])})</dd></div>
+          </dl>
+          <p className="svd-note">{base.coords[0]} × ({base.b1.join(', ')}) + {base.coords[1]} × ({base.b2.join(', ')}) = (8, 3)</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function InvertibilityLab() {
+  const [k, setK] = useState(1);
+  const [y, setY] = useState(2);
+  const output: V = [4, k * y];
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="inv-title">
+      <div className="svd-lab-head">
+        <h3 id="inv-title">纵向信息还能恢复吗？</h3>
+        <p>矩阵 A=diag(1,k) 把纵向分量乘 k。把 k 拉到 0，不同的 y 会给出同一个输出。</p>
+      </div>
+      <div className="calc-grid">
+        <div className="vector-controls">
+          <label>纵向倍率 k <b>{fmt(k)}</b>
+            <input type="range" min="0" max="1.5" step="0.05" value={k} onChange={(e) => setK(Number(e.target.value))} />
+          </label>
+          <label>输入 y <b>{fmt(y)}</b>
+            <input type="range" min="-3" max="3" step="0.5" value={y} onChange={(e) => setY(Number(e.target.value))} />
+          </label>
+          <button type="button" className="lab-reset" onClick={() => { setK(1); setY(2); }}>恢复初值</button>
+        </div>
+        <div>
+          <table className="calc-table">
+            <tbody>
+              <tr><td>输入</td><td>(4, {fmt(y)})</td></tr>
+              <tr><td>输出</td><td>(4, {fmt(output[1])})</td></tr>
+              <tr><td>从输出恢复高度</td><td>{k === 0 ? "无法恢复" : "纵坐标除以 k"}</td></tr>
+              <tr className={k < 1e-9 ? 'bad' : 'ok'}><td>可逆？</td><td>{k < 1e-9 ? '否，信息丢失' : '是'}</td></tr>
+            </tbody>
+          </table>
+          <p className="svd-note">{k < 1e-9 ? 'k=0 时，所有 y 都被送到 0；只凭输出无法恢复原来的 y。' : 'k>0 时，除以 k 就能恢复 y；但 k 很小时，误差会被放大。'}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const A = [[1, 2], [3, 4]];
+const basisOptions = [
+  { label: '标准基', matrix: [[1, 0], [0, 1]] },
+  { label: '交换两轴', matrix: [[0, 1], [1, 0]] },
+  { label: '斜基', matrix: [[1, 1], [0, 1]] },
+];
+
+function applyMatrix(m: number[][], x: V): V {
+  return [m[0][0] * x[0] + m[0][1] * x[1], m[1][0] * x[0] + m[1][1] * x[1]];
+}
+
+function mul(m: number[][], n: number[][]) {
+  return m.map((row, i) => n[0].map((_, j) => row[0] * n[0][j] + row[1] * n[1][j]));
+}
+function inv2(m: number[][]) {
+  const d = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+  return [[m[1][1] / d, -m[0][1] / d], [-m[1][0] / d, m[0][0] / d]];
+}
+
+export function ChangeBasisLab() {
+  const [inputIndex, setInputIndex] = useState(0);
+  const [outputIndex, setOutputIndex] = useState(0);
+  const P = basisOptions[inputIndex].matrix;
+  const Q = basisOptions[outputIndex].matrix;
+  const Ap = mul(mul(inv2(Q), A), P);
+  const x: V = [2, 1];
+  const xp = applyMatrix(inv2(P), x);
+  const yp = applyMatrix(Ap, xp);
+  const y = applyMatrix(Q, yp);
+
+  const table = (m: number[][], label: string) => (
+    <div className="mini-matrix">
+      <b>{label}</b>
+      <table className="cell-table"><tbody>{m.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{fmt(v)}</td>)}</tr>)}</tbody></table>
+    </div>
+  );
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="change-title">
+      <div className="svd-lab-head">
+        <h3 id="change-title">输入、输出分别换基，矩阵会怎么变？</h3>
+        <p>机器收到的实际输入固定为标准坐标 (2,1)。分别换输入基和输出基，观察记录单上的数，再把输出还原。</p>
+      </div>
+      <div className="calc-grid">
+        <div>
+          <div className="cell-matrices">
+            {table(A, 'A')}
+            {table(P, 'P（输入）')}
+            {table(Q, 'Q（输出）')}
+            {table(Ap, 'A′=Q⁻¹AP')}
+          </div>
+          <div className="vector-controls">
+            <label htmlFor="change-input-basis">输入基</label>
+            <select id="change-input-basis" value={inputIndex} onChange={(event) => setInputIndex(Number(event.target.value))}>
+              {basisOptions.map((option, index) => <option key={option.label} value={index}>{option.label}</option>)}
+            </select>
+            <label htmlFor="change-output-basis">输出基</label>
+            <select id="change-output-basis" value={outputIndex} onChange={(event) => setOutputIndex(Number(event.target.value))}>
+              {basisOptions.map((option, index) => <option key={option.label} value={index}>{option.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="svd-panel">
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>输入的新坐标 x′</dt><dd>({fmt(xp[0])}, {fmt(xp[1])})</dd></div>
+            <div><dt>输出的新坐标 y′ = A′x′</dt><dd>({fmt(yp[0])}, {fmt(yp[1])})</dd></div>
+            <div><dt>还原到标准坐标 Qy′</dt><dd>({fmt(y[0])}, {fmt(y[1])})</dd></div>
+          </dl>
+          <p className="svd-note">斜基的两步分别为 (1,0) 和 (1,1)。用输出单上的两个数当步数走一遍，终点应与标准坐标下的 A(2,1) 重合。</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function OneSidedInverseLab() {
+  const [u, setU] = useState(3);
+  const [v, setV] = useState(8);
+  const [rule, setRule] = useState('first');
+  const c = rule === 'first' ? u : v / 2;
+  const consistent = v === 2 * u;
+  const pair = (x: number, y: number) => '(' + fmt(x) + ', ' + fmt(y) + ')';
+  const xPixel = (x: number) => 78 + 30 * x;
+  const yPixel = (y: number) => 225 - 12.5 * y;
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="inverse-record-title">
+      <div className="svd-lab-head">
+        <h3 id="inverse-record-title">两种还原规则何时给出同一个数？</h3>
+        <p>橙圈是收到的记录，绿点是用选定规则恢复输入后再测一次的结果。先保留第一项，把第二项调到 6，再切换规则。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg role="img" aria-label={'收到 ' + pair(u,v) + '，复测 ' + pair(c,2*c)} viewBox="0 0 360 293">
+            <g className="v-grid">
+              {Array.from({length: 11}, (_, i) => i-2).map(t => <g key={t}>
+                <line x1={xPixel(t)} x2={xPixel(t)} y1={yPixel(-4)} y2={yPixel(16)} />
+                <line x1={xPixel(-2)} x2={xPixel(8)} y1={yPixel(2*t)} y2={yPixel(2*t)} />
+              </g>)}
+              <line className="v-axis" x1={xPixel(-2)} x2={xPixel(8)} y1={yPixel(0)} y2={yPixel(0)} />
+              <line className="v-axis" x1={xPixel(0)} x2={xPixel(0)} y1={yPixel(-4)} y2={yPixel(16)} />
+            </g>
+            <line x1={xPixel(-2)} y1={yPixel(-4)} x2={xPixel(8)} y2={yPixel(16)} stroke="var(--green)" strokeWidth="2" />
+            <text x={xPixel(8)-2} y={yPixel(16)-6} textAnchor="end" fill="var(--green)">v = 2u</text>
+            <text x={xPixel(8)} y={yPixel(0)+16} textAnchor="end" fill="var(--ink)">u</text>
+            <text x={xPixel(0)-7} y={yPixel(16)} textAnchor="end" fill="var(--ink)">v</text>
+            <text x={xPixel(4)} y={yPixel(0)+15} textAnchor="middle" fill="var(--muted)">4</text>
+            <text x={xPixel(0)-5} y={yPixel(8)+4} textAnchor="end" fill="var(--muted)">8</text>
+            <text x={xPixel(0)-5} y={yPixel(0)+15} textAnchor="end" fill="var(--muted)">0</text>
+            <line x1={xPixel(u)} y1={yPixel(v)} x2={xPixel(c)} y2={yPixel(2*c)}
+              stroke="var(--orange)" strokeDasharray="4 3" />
+            <circle cx={xPixel(c)} cy={yPixel(2*c)} r="4.5" fill="var(--green)" />
+            <circle cx={xPixel(u)} cy={yPixel(v)} r="7" fill="none" stroke="var(--orange)" strokeWidth="2" />
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>收到的第一项 u <b>{fmt(u)}</b>
+              <input type="range" min="-2" max="8" step="0.5" value={u} onChange={e=>setU(Number(e.target.value))} />
+            </label>
+            <label>收到的第二项 v <b>{fmt(v)}</b>
+              <input type="range" min="-4" max="16" step="0.5" value={v} onChange={e=>setV(Number(e.target.value))} />
+            </label>
+            <label>还原规则
+              <select value={rule} onChange={e=>setRule(e.target.value)}>
+                <option value="first">取第一项</option><option value="second">取第二项的一半</option>
+              </select>
+            </label>
+          </div>
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>收到的记录</dt><dd>{pair(u,v)}</dd></div>
+            <div><dt>按规则还原的 c</dt><dd>{fmt(c)}</dd></div>
+            <div><dt>复测 D(c)</dt><dd>{pair(c,2*c)}</dd></div>
+            <div><dt>两项能否同时复现</dt><dd>{consistent ? '可以' : '不能'}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}

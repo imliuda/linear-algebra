@@ -1,0 +1,228 @@
+---
+title: "综合案例：从损失函数到梯度"
+chapter: 26
+section: 6
+chapterLabel: "C1"
+chapterTitle: "矩阵微分与迹技巧"
+part: "专题 C"
+volume: "专题 C"
+kind: "section"
+objectives: ["能对两层线性网络做矩阵微分", "能推导两个权重矩阵的梯度", "能检查梯度形状与数值", "能说明布局约定在代码中的影响"]
+prerequisites: ["topics/c/01/05"]
+keywords: ["两层网络", "反向传播", "矩阵梯度", "链式法则", "数值检查"]
+difficulty: "advanced"
+estimatedMinutes: 45
+legacyIds: ["l45-s10", "intuition-gradient"]
+order: 6
+---
+
+import { DirectionCheckLab } from '../../../../../components/labs/GradientCheckLabs';
+
+## C1.6.1 一个两层线性网络
+
+设输入 $x\in\mathbb R^n$，第一层权重 $W_1\in\mathbb R^{h\times n}$，第二层 $W_2\in\mathbb R^{m\times h}$，目标 $y\in\mathbb R^m$。网络输出
+
+$$
+\hat y=W_2W_1x.
+$$
+
+损失
+
+$$
+L(W_1,W_2)=\frac12\|W_2W_1x-y\|_2^2.
+$$
+
+记
+
+$$
+z=W_1x,
+\qquad
+r=W_2z-y.
+$$
+
+则 $L=\frac12\|r\|^2$。
+
+## C1.6.2 对 $W_2$ 求梯度
+
+给 $W_2$ 加扰动 $dW_2$，$W_1$ 不变：
+
+$$
+dr=dW_2\,z,
+$$
+
+$$
+dL=r^Tdr=r^TdW_2\,z.
+$$
+
+写成迹：
+
+$$
+dL=\operatorname{tr}(z\,r^T\,dW_2).
+$$
+
+所以
+
+$$
+G_2=rz^T=r(W_1x)^T.
+$$
+
+形状：$r$ 是 $m\times1$，$z^T$ 是 $1\times h$，$G_2$ 是 $m\times h$，与 $W_2$ 一致。
+
+## C1.6.3 对 $W_1$ 求梯度
+
+给 $W_1$ 加扰动 $dW_1$：
+
+$$
+dz=dW_1\,x,
+\qquad
+dr=W_2\,dz=W_2\,dW_1\,x.
+$$
+
+$$
+dL=r^Tdr=r^TW_2\,dW_1\,x.
+$$
+
+写成迹：
+
+$$
+dL=\operatorname{tr}(x\,r^TW_2\,dW_1).
+$$
+
+所以
+
+$$
+G_1=W_2^Trx^T.
+$$
+
+形状：$W_2^T$ 是 $h\times m$，$r$ 是 $m\times1$，$x^T$ 是 $1\times n$，$G_1$ 是 $h\times n$，与 $W_1$ 一致。
+
+## C1.6.4 数值例子
+
+取
+
+$$
+x=\begin{pmatrix}1\\2\end{pmatrix},
+\qquad
+W_1=I_2,
+\qquad
+W_2=\begin{pmatrix}1&0.5\\0&1\end{pmatrix},
+\qquad
+y=\begin{pmatrix}1\\0\end{pmatrix}.
+$$
+
+前向：
+
+$$
+z=W_1x=\begin{pmatrix}1\\2\end{pmatrix},
+$$
+
+$$
+\hat y=W_2z=\begin{pmatrix}1+1\\2\end{pmatrix}
+=\begin{pmatrix}2\\2\end{pmatrix}.
+$$
+
+残差
+
+$$
+r=\hat y-y=\begin{pmatrix}1\\2\end{pmatrix}.
+$$
+
+梯度：
+
+$$
+G_2=rz^T=
+\begin{pmatrix}1\\2\end{pmatrix}\begin{pmatrix}1&2\end{pmatrix}
+=
+\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+$$
+
+$$
+G_1=W_2^Trx^T
+=
+\begin{pmatrix}1&0\\0.5&1\end{pmatrix}
+\begin{pmatrix}1\\2\end{pmatrix}
+\begin{pmatrix}1&2\end{pmatrix}
+=
+\begin{pmatrix}1\\2.5\end{pmatrix}
+\begin{pmatrix}1&2\end{pmatrix}
+=
+\begin{pmatrix}1&2\\2.5&5\end{pmatrix}.
+$$
+
+## C1.6.5 用方向导数检查
+
+取扰动 $dW_2=\epsilon E_{11}$，即只改 $W_2$ 的第一个元素。
+
+解析预测：
+
+$$
+dL=\operatorname{tr}(G_2^TdW_2)=\epsilon (G_2)_{11}=\epsilon.
+$$
+
+实际：$W_2$ 的 $(1,1)$ 增加 $\epsilon$，输出第一分量增加 $\epsilon z_1=\epsilon$，残差第一分量增加 $\epsilon$，损失增加
+
+$$
+\frac12[(1+\epsilon)^2+4]-\frac12[1+4]
+=\epsilon+\frac{\epsilon^2}{2}.
+$$
+
+一阶项是 $\epsilon$，与解析一致；二阶余项 $\epsilon^2/2$ 正是微分忽略的部分。
+
+这次检查即使通过，也没有检验第一层的非对角项。有人交来两张第一层的候选表：A 是上面算出的 $G_1$，B 是 $G_1^T$。两者形状相同，对角项也相同。在下表先试“只改左上角”，再选“交叉改两项”，看缩小步长后前向、中心差分分别靠近哪张表的读数。
+
+<DirectionCheckLab client:visible />
+
+第二种方向为 $D=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$。把 $W_1$ 改为 $W_1+tD$，隐藏输出变化为 $t(2,-1)^T$，最终预测变化为 $t(1.5,-1)^T$。所以
+
+$$
+\Delta L=t\,(1,2)\begin{pmatrix}1.5\\-1\end{pmatrix}
++\tfrac12t^2(1.5^2+1)=-\tfrac12t+\tfrac{13}{8}t^2.
+$$
+
+A 给出斜率 $2-2.5=-0.5$，B 给出 $+0.5$，连损失升降的方向都相反。这里固定第二层，损失关于 $t$ 恰为二次式，所以中心差分在精确算术下直接给出正确斜率。第三种方向满足 $Dx=0$，权重虽动，整次预测都保持原样。
+
+## C1.6.6 反向传播就是链式法则
+
+把上面的推导按计算图写：
+
+1. 前向：$z=W_1x$，$\hat y=W_2z$，$r=\hat y-y$，$L=\frac12\|r\|^2$；
+2. 反向：$\partial L/\partial r=r$；
+3. 传过 $W_2$：$\partial L/\partial W_2=rz^T$，$\partial L/\partial z=W_2^Tr$；
+4. 传过 $W_1$：$\partial L/\partial W_1=(W_2^Tr)x^T$。
+
+为什么把影响往回算时要用 $W_2^T$？试着只给第二个隐藏量加 $h$。由 $W_2$ 的第二列，两项预测分别会多出 $0.5h$ 和 $h$。此时残差为 $(1,2)^T$，损失的一阶变化就是 $1(0.5h)+2(h)=2.5h$。所以传回隐藏层的第二个斜率必须是 $2.5$。对任意隐藏层改动 $\delta z$，同一笔变化可以在两层分别记作
+
+$$
+r^T(W_2\,\delta z)=(W_2^Tr)^T\delta z.
+$$
+
+左边先算改动会传到哪些输出，右边先算每个隐藏量的改动值多少。转置来自这两个内积相等；即使隐藏量与输出的个数不同，这个等式也成立。
+
+专题 C2 会把这条链推广到任意计算图，并解释前向模式与反向模式的区别。
+
+## C1.6.7 代码中的布局
+
+下面的浮点算例可与上面的两张手算表逐格对照：
+
+~~~python
+import torch
+
+x = torch.tensor([1., 2.], dtype=torch.float64)
+y = torch.tensor([1., 0.], dtype=torch.float64)
+W1 = torch.eye(2, dtype=torch.float64, requires_grad=True)
+W2 = torch.tensor([[1., 0.5], [0., 1.]], dtype=torch.float64, requires_grad=True)
+z = W1 @ x
+residual = W2 @ z - y
+loss = 0.5 * residual.square().sum()
+loss.backward()
+print(W1.grad, W2.grad)
+~~~
+
+数组中的 $x$ 是长度为 2 的一维张量；表达式 `W1 @ x` 对它做矩阵乘向量。若把多个样本堆成列，求和损失会把各列对梯度的贡献相加；若损失按样本数取平均，还要除以样本数。这一倍数会改变梯度的数值大小。
+
+<details data-pagefind-ignore>
+<summary>检查：若损失改成 $\|r\|^2$（不乘 $1/2$），两个梯度怎样变？</summary>
+<p>都乘 $2$：$G_2=2rz^T$，$G_1=2W_2^Trx^T$。</p>
+</details>
+
+> 下一章把链式法则推广到任意计算图，进入自动微分与反向传播。

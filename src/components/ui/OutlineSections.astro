@@ -1,0 +1,60 @@
+---
+import outline from '@/data/outline.json';
+---
+
+<div id="outline">
+  <section class="outline-section">
+    <h2>课程路线</h2>
+    <p class="outline-note">第一次学可以从核心路线开始。点击路线名称查看章节入口和自测，学时供排课参考。</p>
+    <div class="track-grid">
+      {outline.tracks.map((t) => (
+        <div class="track-card">
+          <div class="track-head"><b><a href={`/book/appendix/04/#route-${t.id}`}>{t.name}</a></b><span>{t.hours} 学时</span></div>
+          <p>{t.content}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="outline-section">
+    <h2>模块与章</h2>
+    <div class="volume-list">
+      {outline.volumes.map((v) => (
+        <article class="volume-card" id={`volume-${v.id}`}>
+          <div class="volume-head">
+            <div>
+              <div class="volume-label">{v.label}</div>
+              <h3>{v.title}</h3>
+              <p class="volume-sub">{v.subtitle}</p>
+            </div>
+            <div class="volume-count">{v.chapters.length} 章</div>
+          </div>
+          <p class="volume-desc">{v.description}</p>
+          <ol class="outline-chapters">
+            {v.chapters.map((c) => (
+              <li class={`outline-chapter ${c.status}`}>
+                <span class="outline-num">{c.number}</span>
+                <div class="outline-copy">
+                  <div class="outline-title">
+                    {c.status === 'available' ? <a href={c.route}>{c.title}</a> : c.title}
+                    {c.status === 'available' ? <span class={`status ${c.quality === 'rewritten' ? 'rewritten' : c.quality === 'polished' ? 'rewritten' : 'migrated'}`}>{c.quality === 'rewritten' ? '已精修' : c.quality === 'polished' ? '已精修' : '待完善'}</span> : <span class="status planned">待迁移</span>}
+                  </div>
+                  <p>{c.summary}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="outline-section">
+    <h2>怎么用这份目录</h2>
+    <ul class="outline-use">
+      <li>第一次打开书，可从<a href="/book/core/01/">方格纸上的点和箭头</a>开始。先猜移动终点会怎样改变箭头，再操作章首页的图。</li>
+      <li>如果已经学过部分内容，先做<a href="/book/appendix/04/#self-check">选读前的自测</a>。核对答案时可以直接回到卡住的那一节。</li>
+      <li>做完一章，可在<a href="/book/appendix/03/">习题导出</a>里找一道换了条件的题，把答案代回原问题检查。</li>
+    </ul>
+  </section>
+</div>

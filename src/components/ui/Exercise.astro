@@ -1,0 +1,24 @@
+---
+const { number = '', type = '概念', difficulty = 1, id = '' } = Astro.props;
+const labels = ['', '基础', '综合', '挑战'];
+---
+<section class="exercise" id={id || (number ? `exercise-${number}` : undefined)}>
+  <div class="exercise-head">
+    <b>{number ? `练习 ${number}` : '练习'}</b>
+    <span class="pill">{type}</span>
+    <span class="pill">{labels[difficulty] || '基础'}</span>
+  </div>
+  <div class="exercise-body">
+    <slot />
+  </div>
+  {Astro.slots.has('hint') && (
+    <details class="exercise-hint" data-pagefind-ignore>
+      <summary>看一点提示</summary>
+      <slot name="hint" />
+    </details>
+  )}
+  <details class="answer" data-pagefind-ignore>
+    <summary>查看答案</summary>
+    <slot name="answer" />
+  </details>
+</section>

@@ -1,0 +1,124 @@
+---
+title: "习题与答案"
+chapter: 22
+chapterLabel: "B2"
+chapterTitle: "线性规划与对偶"
+part: "专题 B"
+volume: "专题 B"
+kind: "exercises"
+objectives: ["练习单纯形、对偶、互补松弛与影子价格"]
+prerequisites: ["topics/b/02/01", "topics/b/02/06"]
+keywords: ["线性规划", "单纯形", "对偶", "互补松弛", "影子价格"]
+difficulty: "advanced"
+estimatedMinutes: 65
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="B2.1" type="计算" difficulty={1}>
+最大化 $z=x+2y$，约束 $x+y\le4$，$x\le3$，$x,y\ge0$。求最优解与最优值。
+
+<Fragment slot="answer">
+顶点 $(0,0),(3,0),(3,1),(0,4)$。目标值 $0,3,5,8$。最优 $(0,4)$，$z=8$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.2" type="概念" difficulty={1}>
+把第 1 题写成等式标准形，指出松弛变量。
+
+<Fragment slot="answer">
+$x+y+s_1=4$，$x+s_2=3$，$x,y,s_1,s_2\ge0$。$s_1,s_2$ 是松弛变量。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.3" type="计算" difficulty={1}>
+两种货物各赚 3 元和 2 元，工时要求为 $2u+v\le8,\ u+2v\le7$。从原点先增加 $u$，哪条线先满？到达新顶点后，多做一份 $v$ 要少做多少 $u$？求最优利润。
+
+<Fragment slot="answer">
+第一步 $u$ 的两个上限为 4 和 7，第一条线先满，得到 $(4,0)$。沿第一条线多做一份 $v$，要少做半份 $u$，收益净增 $2-3/2=1/2$ 元。此时第二条线还有 3 小时，每增加一份 $v$，第二条线的用量净增 $2-1/2=3/2$ 小时，所以最多增加两份 $v$，到 $(3,2)$，利润 13。将两条约束分别乘 $4/3$ 和 $1/3$ 再相加，得 $3u+2v\le13$，验证最优。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.4" type="计算" difficulty={1}>
+设 $x,y\ge0$。写出 $\max 2x+3y$，$x\le4,y\le4,x+y\le6$ 的对偶问题。
+
+<Fragment slot="answer">
+$\min 4p+4q+6r$，约束 $p+r\ge2$，$q+r\ge3$，$p,q,r\ge0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.5" type="计算" difficulty={1}>
+只把包装限额从 6 减到 4。此时全做乙，乙的限额恰好用完。有人建议花半元买一份额外的乙限额，说“一定能多赚一元”。你会买吗？
+
+<Fragment slot="answer">
+不买。每份产品最多赚 3 元，包装最多过 4 份，任何新方案仍至多赚 12 元。原方案已经赚到 12 元。原先包装限额为 6 时的价格无法直接用来决定这笔交易；此处 $(0,0,3)$ 是一组最优价格，乙的限额用完但可按零定价。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.6" type="概念" difficulty={1}>
+在一对原、对偶最优解中，若某原约束有 $2$ 单位松弛，对应的对偶变量应是多少？为什么？
+
+<Fragment slot="answer">
+应为 $0$。互补松弛要求 $y_i(b_i-a_i^Tx)=0$；括号内不为零，只能 $y_i=0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.7" type="概念" difficulty={1}>
+为什么引入 $\ge$ 约束后，$x=0$ 可能不是可行起点？第一阶段的目标是什么？
+
+<Fragment slot="answer">
+$\ge$ 约束减去剩余变量后，$x=0$ 可能导致剩余变量为负，不满足非负性。第一阶段最小化人工变量之和，若最优值为 $0$，说明找到了原问题的基本可行解。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.8" type="概念" difficulty={1}>
+LP 最优为 $20$，整数最优为 $18$。整数间隙是多少？LP 最优对整数问题有什么用途？
+
+<Fragment slot="answer">
+间隙为 $2$。LP 最优是整数问题的上界（最大化问题），可用于分支定界和评估启发式解的质量。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.9" type="计算" difficulty={1}>
+一个班次有 8 小时，每件产品 A 需 2 小时、利润 3；B 需 1 小时、利润 2。写出 LP 并求最优。
+
+<Fragment slot="answer">
+$\max 3x+2y$，$2x+y\le8$，$x,y\ge0$。单位小时利润 A 为 $1.5$，B 为 $2$，所以全做 B：$y=8$，利润 $16$。将工时约束乘 2，得到 $3x+2y\le4x+2y\le16$，该排班达到上界。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.10" type="应用" difficulty={3}>
+回到两条产线各有 8 和 6 小时的车间，零件可以分批生产。新产品 C 各占两条线一小时。每份 C 赚 3 元，原排班还能保证最优吗？若 C 改赚 3.5 元，找一份更好的排班，并证明最高利润。
+
+<Fragment slot="answer">
+原价格 $(1,2)$ 给每份 C 的工时定价 3 元，恰好盖住利润。原上界 20 元仍成立，原排班仍达到它。从原排班中各少做 $1/3$ 份 A 和 B，正好腾出两条线各一小时，少赚 3 元；加入一份 C，利润持平。
+
+若 C 赚 3.5 元，每次替换就多赚 0.5 元。换四次后 B 恰好减到零，得到 $(A,B,C)=(2,0,4)$，利润 22 元。给两条线分别定价 0.5 和 3，三种产品的资源定价是 4、6.5、3.5，全部盖住利润，总价 $8(0.5)+6(3)=22$ 元。新排班达到该上界。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.11" type="应用" difficulty={2}>
+车间仍满足 $2u+v\le8,\ u+2v\le7,\ u,v\ge0$，货物可分批。客户要六份货，现在只肯延长第一条产线。至少要增加多少小时？给出证明，并解释为什么“原来只差一份，现在多买一个小时就够”可能报错价。
+
+<Fragment slot="answer">
+设第一条产线增加 $h$ 小时。两条约束相加得 $3(u+v)\le15+h$，要交六份就必须 $h\ge3$。取 $h=3$，解 $2u+v=11$、$u+2v=7$ 得 $(u,v)=(5,1)$，确实能交六份。少交的量以份计，可买的资源以小时计，必须把它们放进同一批约束重新核算。
+</Fragment>
+</Exercise>
+
+<Exercise number="B2.12" type="应用" difficulty={2}>
+另一个车间有两台机器，各能用 5 小时。每份甲在两台上分别用 2、1 小时，每份乙分别用 1、2 小时，每份都赚 1 元。班长安排甲两份、乙一份。有人给两台机器的时间都报每小时 $1/3$ 元。若允许分批生产，这份报价能证明班长已经最优吗？若只接整份订单，能否用同一报价证明最优，而不逐个试排？
+
+<Fragment slot="hint">
+先核对两种产品各自的工时总价，再分别写出班长的利润和全班资源的总价。两者之间还有哪些金额，是整份订单有可能赚到的？
+</Fragment>
+<Fragment slot="answer">
+班长的排班 $(2,1)$ 用时分别为 $5,4$ 小时，利润是 3 元。按给定价格，两种产品各自的工时总价恰好都是 1 元，因此全班总价 $5/3+5/3=10/3$ 元是有效上界。
+
+可分批时，取 $x=y=5/3$，两台机器都用满，利润恰好是 $10/3$，班长的排班还可改进。只做整份时，利润 $x+y$ 一定是整数。它已经达到 3，又至多为 $10/3<4$，所以 3 就是整数最优值。这里可以向下取整的是利润上界，因为所有允许的利润都为整数。把连续最优产量各自向下取整只得到 $(1,1)$，反而比班长少赚 1 元。
+</Fragment>
+</Exercise>

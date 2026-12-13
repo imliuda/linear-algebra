@@ -1,0 +1,254 @@
+---
+title: "多输入多输出：雅可比矩阵"
+chapter: 27
+section: 1
+chapterLabel: "C2"
+chapterTitle: "自动微分与反向传播"
+part: "专题 C"
+volume: "专题 C"
+kind: "section"
+objectives: ["能把多输入多输出函数的一阶响应排成雅可比矩阵", "能按行、列和尺寸读懂雅可比矩阵", "能用局部线性化做一阶预测", "能用秩与核解释一阶信息丢失"]
+prerequisites: ["topics/c/01"]
+keywords: ["雅可比矩阵", "局部线性化", "方向导数", "秩", "局部可逆"]
+difficulty: "advanced"
+estimatedMinutes: 40
+legacyIds: ["l46", "l46-s1", "concept-059", "concept-059-def", "concept-059-properties", "concept-059-reason", "l46-s2", "l46-s3", "l46-s4", "ext-jacobian", "ex-jacobian-0-v", "ex-jacobian-0", "ex-jacobian-1-v", "ex-jacobian-1", "la-note-29-4"]
+order: 1
+---
+
+import { AutodiffLab } from '../../../../../components/labs/AutodiffLab';
+
+## C2.1.1 一个旋钮，可能同时带动两个输出
+
+章首页把方板、长板的面积各放在一行。现在把两行换成仪表的读数，仍有两个可调输入，读数公式变为
+
+$$
+f(x,y)=\begin{pmatrix}x^2+y\\ xy\end{pmatrix}.
+$$
+
+当前输入是 $(x,y)=(2,3)$，输出是
+
+$$
+f(2,3)=\begin{pmatrix}7\\6\end{pmatrix}.
+$$
+
+现在只让 $x$ 增加一点点 $h$，$y$ 不动。两个输出分别变成
+
+$$
+(2+h)^2+3=7+4h+h^2,
+$$
+
+$$
+(2+h)\cdot 3=6+3h.
+$$
+
+忽略 $h^2$，$x$ 的一阶影响方向是 $(4,3)$。
+
+再只让 $y$ 增加 $k$，$x$ 不动。两个输出分别变成
+
+$$
+2^2+(3+k)=7+k,
+$$
+
+$$
+2(3+k)=6+2k.
+$$
+
+$y$ 的一阶影响方向是 $(1,2)$。
+
+如果两个旋钮同时转，完整变化是
+
+$$
+\begin{pmatrix}4h+k+h^2\\ 3h+2k+hk\end{pmatrix}.
+$$
+
+一阶部分恰好是
+
+$$
+h\begin{pmatrix}4\\3\end{pmatrix}
++k\begin{pmatrix}1\\2\end{pmatrix}
+=
+\begin{pmatrix}4&1\\3&2\end{pmatrix}
+\begin{pmatrix}h\\k\end{pmatrix}.
+$$
+
+两个输入方向像矩阵的两列一样组合起来。
+
+## C2.1.2 怎样把“各自的影响”装进一个对象
+
+我们已经知道“只动 $x$”和“只动 $y$”各自会把输出推向哪个方向，但还缺少一个统一对象，能直接回答：
+
+> 给一个小位移 $h=(h_1,h_2)$，输出的一阶变化是多少？
+
+把偏导数逐条列出来还不够。必须约定：
+
+- 哪个输入对应哪一列；
+- 哪个输出对应哪一行；
+- 矩阵的尺寸是“输出个数乘输入个数”；
+- 这个矩阵只在当前点附近有效，换一个点就要重算。
+
+这就是雅可比矩阵要解决的问题。
+
+## C2.1.3 雅可比矩阵是局部线性化的矩阵
+
+设 $f:\mathbb R^n\to\mathbb R^m$ 在 $x$ 附近可微。它的 **雅可比矩阵** 定义为 $m\times n$ 矩阵
+
+$$
+J_f(x)=
+\begin{pmatrix}
+\dfrac{\partial f_1}{\partial x_1}&\cdots&\dfrac{\partial f_1}{\partial x_n}\\
+\vdots&\ddots&\vdots\\
+\dfrac{\partial f_m}{\partial x_1}&\cdots&\dfrac{\partial f_m}{\partial x_n}
+\end{pmatrix}.
+$$
+
+第 $i$ 行是第 $i$ 个输出的梯度转置，第 $j$ 列是“只动第 $j$ 个输入”时所有输出的一阶响应。
+
+它的核心作用是局部线性化：
+
+$$
+f(x+h)=f(x)+J_f(x)h+o(\|h\|).
+$$
+
+也就是说，输入的小扰动 $h$ 先被 $J_f(x)$ 线性地送到输出侧。这里的 $J_f(x)$ 随位置变化，不是整个非线性函数的固定矩阵。
+
+### 列、行、尺寸
+
+- **列**：固定一个输入，看所有输出怎样动；
+- **行**：固定一个输出，看它对所有输入有多敏感；
+- **尺寸**：$m$ 行、$n$ 列。输入是 $n$ 维，输出是 $m$ 维。
+
+如果 $h$ 是一个方向向量，$J_f(x)h$ 就是沿 $h$ 的**方向导数**。它回答“沿这个方向走，输出的一阶速度是多少”。
+
+### 秩与核重新出现
+
+雅可比矩阵是一个线性映射。它的列空间是一阶可达的输出变化方向，它的核是“一阶看不见的输入方向”：
+
+$$
+h\in\ker J_f(x)
+\quad\Longleftrightarrow\quad
+J_f(x)h=0.
+$$
+
+如果 $J_f(x)$ 的秩下降，说明某些输入方向在当前点被一阶压扁了。注意：这只说明一阶变化为零，不保证有限位移一定没有变化；更高阶项仍可能起作用。
+
+对连续可微的方阵映射，如果 $J_f(x)$ 可逆，逆函数定理保证在 $x$ 附近存在局部逆。它只保证“附近”和“局部”，不保证全局可逆。
+
+## C2.1.4 算一个 $2\times2$ 的雅可比矩阵
+
+回到
+
+$$
+f(x,y)=\begin{pmatrix}x^2+y\\ xy\end{pmatrix}.
+$$
+
+先算偏导：
+
+$$
+J_f(x,y)=
+\begin{pmatrix}
+2x&1\\
+y&x
+\end{pmatrix}.
+$$
+
+在 $(2,3)$：
+
+$$
+J_f(2,3)=
+\begin{pmatrix}
+4&1\\
+3&2
+\end{pmatrix},
+\qquad
+\det J_f(2,3)=8-3=5\neq0.
+$$
+
+取小扰动 $(h,k)=(0.1,0.2)$，一阶预测是
+
+$$
+J_f(2,3)\begin{pmatrix}0.1\\0.2\end{pmatrix}
+=
+\begin{pmatrix}0.6\\0.7\end{pmatrix}.
+$$
+
+真实变化是
+
+$$
+\begin{pmatrix}0.61\\0.72\end{pmatrix},
+$$
+
+误差 $(0.01,0.02)$ 正好来自二阶项 $h^2$ 与 $hk$。把扰动缩小 $10$ 倍，二阶项会缩小 $100$ 倍，相对误差也随之变小。
+
+### 换一个点，秩可能下降
+
+在 $(1,2)$：
+
+$$
+J_f(1,2)=
+\begin{pmatrix}
+2&1\\
+2&1
+\end{pmatrix}.
+$$
+
+两行相同，秩只有 $1$。两个输出在当前点的一阶变化完全一样，只有一个独立方向。核由
+
+$$
+2h_1+h_2=0
+$$
+
+决定，可以取 $h=(1,-2)$。沿这个方向轻轻移动，两个输出的一阶变化都为零。
+
+<AutodiffLab client:visible />
+
+先用默认设置核对刚算出的 $(0.61,0.72)$。再换到 $(1,2)$，选 $v=(1,-2)$。一阶预测的两个分量都停在零，实际增量却是 $(t^2,-2t^2)$。把 $t$ 从 $0.1$ 减到 $0.05$，看两只表的实际增量各剩几分之几。这里用绝对误差衡量预测更合适，因为一阶项本身就是零。
+
+### 极坐标：在原点丢失角度
+
+再看极坐标到直角坐标的映射
+
+$$
+f(r,\theta)=
+\begin{pmatrix}
+r\cos\theta\\
+r\sin\theta
+\end{pmatrix}.
+$$
+
+它的雅可比矩阵是
+
+$$
+J_f(r,\theta)=
+\begin{pmatrix}
+\cos\theta&-r\sin\theta\\
+\sin\theta&r\cos\theta
+\end{pmatrix},
+\qquad
+\det J_f=r.
+$$
+
+当 $r\neq0$ 时，行列式非零，局部可以反解出 $(r,\theta)$。当 $r=0$ 时，矩阵变成
+
+$$
+\begin{pmatrix}
+\cos\theta&0\\
+\sin\theta&0
+\end{pmatrix},
+$$
+
+秩降为 $1$。原点处所有角度都映射到同一个点，角度方向的一阶变化被压扁了。这不是“公式坏了”，而是坐标本身在原点退化了。
+
+## C2.1.5 三个读法
+
+<details data-pagefind-ignore>
+<summary>检查：为什么 $J_f$ 的第 $j$ 列是“只动第 $j$ 个输入”，而不是“第 $j$ 个输出”？</summary>
+<p>因为第 $j$ 列等于 $J_f e_j$，其中 $e_j$ 是输入空间的标准基向量。它表示只让第 $j$ 个输入增加一个单位时，所有输出的一阶变化。第 $i$ 行才对应第 $i$ 个输出。</p>
+</details>
+
+<details data-pagefind-ignore>
+<summary>检查：$J_f(x)h=0$ 是否说明沿 $h$ 走完全不会改变输出？</summary>
+<p>不能。它只说明一阶变化为零。有限位移还可能通过二阶及更高阶项改变输出。例如 $f(t)=t^2$ 在 $t=0$ 处 $J=0$，但离开原点后函数值会变大。</p>
+</details>
+
+> 一阶模型只知道“当前往哪边斜”，不知道“斜度自己怎样变”。下一节用海森矩阵描述曲率，并解释为什么梯度下降的步长会被高曲率方向限制。

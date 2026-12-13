@@ -1,0 +1,124 @@
+---
+title: "习题与答案"
+chapter: 16
+chapterLabel: "A2"
+chapterTitle: "结构化矩阵与大规模计算"
+part: "专题 A"
+volume: "专题 A"
+kind: "exercises"
+objectives: ["练习稀疏存储、SpMV、迭代与隐式矩阵的估算"]
+prerequisites: ["topics/a/02/01", "topics/a/02/06"]
+keywords: ["CSR", "SpMV", "共轭梯度", "预条件", "克罗内克"]
+difficulty: "advanced"
+estimatedMinutes: 60
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="A2.1" type="概念" difficulty={1}>
+一个 $10^5\times10^5$ 的矩阵，每行平均 5 个非零元。非零元总数是多少？若用稠密双精度存储需要多少字节？若 CSR 的数值用 8 字节，列号与行指针用 4 字节，稠密存储约为 CSR 的多少倍？
+
+<Fragment slot="answer">
+非零元约 $5\times10^5$。稠密需要 $10^{10}$ 个元素，约 $8\times10^{10}$ 字节（80 GB）。CSR 用 $12\times500{,}000+4\times100{,}001=6{,}400{,}004$ 字节。稠密矩阵的存储量约为它的 $12{,}500$ 倍。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.2" type="计算" difficulty={2}>
+对
+$$
+A=\begin{pmatrix}1&0&2\\0&3&0\\4&0&5\end{pmatrix},
+$$
+写出 COO 的三元组，以及 CSR 的 `values`、`col_idx`、`row_ptr`。
+
+<Fragment slot="answer">
+COO：$(0,0,1),(0,2,2),(1,1,3),(2,0,4),(2,2,5)$。CSR：`values=[1,2,3,4,5]`，`col_idx=[0,2,1,0,2]`，`row_ptr=[0,2,3,5]`。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.3" type="计算" difficulty={1}>
+对第 2 题的 CSR，计算 $A x$ 需要多少次乘法和加法？分别按“行和初值为零，逐项累加”和“用首项初始化”计数。若有大量空行，逐行生成完整输出还要计入什么成本？
+
+<Fragment slot="answer">
+两种算法都是 5 次乘法。从零累加是 5 次加法，用每行首项初始化只需 2 次加法。逐行输出还要访问全部 $n$ 行，因此一般是 $O(n+\mathrm{nnz})$。各行均非空时可简写为 $O(\mathrm{nnz})$。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.4" type="概念" difficulty={1}>
+对二维五点格式的 $1000\times1000$ 网格，矩阵规模 $n=10^6$，每行最多 5 个非零元。为什么稀疏乔莱斯基可能产生填充？普通共轭梯度与使用不完全分解的共轭梯度各需考虑哪些存储？
+
+<Fragment slot="answer">
+消去一个点会在它原先的邻居之间建立新的耦合；填充量取决于消元顺序。普通共轭梯度存储矩阵的作用规则和少数工作向量。若用不完全分解加速，还需为预条件因子及其保留的填充分配空间。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.5" type="概念" difficulty={1}>
+若 $A=\operatorname{diag}(1,10,100)$，条件数是多少？雅可比预条件后 $M^{-1}A$ 是什么？条件数变成多少？
+
+<Fragment slot="answer">
+$\kappa(A)=100/1=100$。$M=\operatorname{diag}(1,10,100)$，$M^{-1}A=I$，条件数为 1。对角矩阵被 雅可比预条件一步变成单位矩阵。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.6" type="概念" difficulty={1}>
+对 $A=\begin{pmatrix}2&0\\0&8\end{pmatrix}$，$b=(2,8)^T$，从 $x_0=0$ 出发。最速下降方向是什么？一步后残差是多少？
+
+<Fragment slot="answer">
+$r_0=b$，最速下降方向 $p_0=r_0$。步长 $\alpha=r_0^Tr_0/(p_0^TAp_0)=(4+64)/(8+512)=68/520\approx0.1308$。$x_1=\alpha(2,8)^T\approx(0.262,1.046)^T$，残差 $b-Ax_1\approx(1.477, -0.369)^T$，还不为零。共轭梯度在 2 步内（精确算术下）收敛。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.7" type="概念" difficulty={2}>
+设 $A$ 为 $2\times3$，$B$ 为 $4\times5$，$X$ 为 $3\times4$。$AXB$ 的尺寸是多少？$(B^T\otimes A)\operatorname{vec}(X)$ 中矩阵的尺寸是多少？两个结果的长度是否一致？
+
+<Fragment slot="answer">
+$AXB$ 是 $2\times5$，共 10 个元素。$B^T$ 是 $5\times4$，$A$ 是 $2\times3$，$B^T\otimes A$ 是 $10\times12$；$\operatorname{vec}(X)$ 长度 $12$，乘积长度 $10$，一致。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.8" type="概念" difficulty={2}>
+低秩矩阵 $UV^T$，$U\in\mathbb R^{m\times r}$，$V\in\mathbb R^{n\times r}$。存储它需要多少个数？乘一次向量需要多少次运算？与显式存储 $m\times n$ 相比何时更省？
+
+<Fragment slot="answer">
+存储 $r(m+n)$ 个数。乘向量先算 $V^Tx$（$nr$ 次乘加），再算 $U(V^Tx)$（$mr$ 次），共 $r(m+n)$ 次。只要 $r(m+n)\ll mn$，即 $r\ll mn/(m+n)$，低秩表示就更省。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.9" type="应用" difficulty={2}>
+沿用章末的百万点板。程序有 $100$ MB 可用，每 MB 按一百万字节计算。方案甲存 CSR 并用普通 CG，方案乙按四邻规则计算并使用一个需 $24$ MB 的对称正定预条件器。两者都要另存五个百万项双精度向量，已计入右端与全部工作向量，忽略其他开销。哪种方案能装下？若内存扩充到 $120$ MB，方案甲每次求解成本为 $600$，方案乙准备成本为 $360$、每次求解成本为 $360$，两者均满足相同的原方程残差要求。只做一次怎么选？换三个右端又怎么选？
+
+<Fragment slot="hint">
+先扣除两种方案都要用的工作向量，再看存矩阵或预条件器还剩多少空间。做三次时，把能复用的准备工作只计一次。
+</Fragment>
+
+<Fragment slot="answer">
+五个向量共需 $5\times8=40$ MB。方案甲约需 $63.95+40=103.95$ MB，超过初始预算。方案乙约需 $24+40=64$ MB，装得下。内存扩充后，两者都可用。只算一次，甲花 $600$，乙花 $720$；算三个右端，甲花 $1800$，乙花 $360+3\times360=1440$。这里假定矩阵及预条件器可以复用，并且题给单次成本适用于这三个右端。
+</Fragment>
+</Exercise>
+
+<Exercise number="A2.10" type="建模" difficulty={2}>
+把金属板改成两行四列内点。左边界为 80 度，其余边界为零，板内无热源。按列从上到下编号。写出左上角的方程，数出整张矩阵的非零元。若左右边界对调，能否复用预条件器？若改为四边绝热呢？
+
+<Fragment slot="answer">
+左上角是 1 号，内点邻居为 2、3 号，因此 $4u_1-u_2-u_3=80$。横向有 $2\times3=6$ 对内点邻居，纵向有 $4$ 对，总计 $8+2(6+4)=28$ 个非零元。调换两边的已知温度只改右端，同一个预条件器仍可用。四边绝热会改变边缘方程；任意常数温度都产生零热流，原来的正定性依据失效，需要另行固定温度基准。若另有热源，还要检查总输入热功率是否为零，否则绝热板没有稳态解。
+</Fragment>
+</Exercise>
+
+
+<Exercise number="A2.11" type="应用" difficulty={2}>
+三内点金属条仍用主对角为 $2$、两侧为 $-1$ 的矩阵 $T$，两端温度准确。两份近似解代回各自的原方程后，残差分别为 $r_a=0.06(1,1,1)^T$ 和 $r_b=0.06(1,-1,1)^T$。检查人员只抄下“最大绝对残差都是 $0.06$”。若要求每个点都准到 $0.10$ 度，这条记录够吗？取回残差的符号以后，分别判断两份解。
+
+<Fragment slot="hint">
+先解 $Th=(1,1,1)^T$。两端的误差为零，三个内点的误差具有左右对称性，可以写成 $(a,b,a)$。换成第二份残差时，只改中间那一行的右端。
+</Fragment>
+
+<Fragment slot="answer">
+$Th=(1,1,1)^T$ 给出 $2a-b=1,\ 2b-2a=1$，故 $h=(1.5,2,1.5)^T$。只凭残差绝对值上限，比较原理给出的最大温度误差界是 $0.06\times2=0.12$ 度，无法保证通过。
+
+第一份的实际误差为 $0.06h=(0.09,0.12,0.09)^T$，中心超出容差。第二份解 $T(a,b,a)^T=(1,-1,1)^T$，中间式改为 $2b-2a=-1$，得 $(a,b,a)=(0.5,0,0.5)$。实际误差为 $(0.03,0,0.03)^T$，三点都通过。残差的最大值一样，符号分布不同，要求解的误差方程就有不同的右端。
+</Fragment>
+</Exercise>

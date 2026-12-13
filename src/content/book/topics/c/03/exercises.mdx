@@ -1,0 +1,137 @@
+---
+title: "习题与答案"
+chapter: 28
+chapterLabel: "C3"
+chapterTitle: "非线性最小二乘与优化"
+part: "专题 C"
+volume: "专题 C"
+kind: "exercises"
+objectives: ["练习高斯–牛顿、LM、线搜索与 KKT"]
+prerequisites: ["topics/c/03/01", "topics/c/03/06"]
+keywords: ["高斯–牛顿", "LM", "阿米霍", "KKT", "拟合"]
+difficulty: "advanced"
+estimatedMinutes: 65
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="C3.1" type="计算" difficulty={1}>
+$r(x)=x^2-4$，在 $x=3$ 处求 $r$、$J$、$J^TJ$、$J^Tr$。
+
+<Fragment slot="answer">
+$r=5$，$J=6$，$J^TJ=36$，$J^Tr=30$。高斯–牛顿步 $h=-30/36=-5/6$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.2" type="概念" difficulty={1}>
+第 1 题从 $x=3$ 走一步后到哪？残差变成多少？
+
+<Fragment slot="answer">
+$x=3-5/6=13/6\approx2.167$，$r=(13/6)^2-4\approx0.694$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.3" type="计算" difficulty={1}>
+第 1 题取 $\mu=12$，求 LM 步。
+
+<Fragment slot="answer">
+$h=-30/(36+12)=-30/48=-0.625$，$x=2.375$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.4" type="概念" difficulty={1}>
+$\mu\to0$ 和 $\mu\to\infty$ 时，LM 步分别趋向什么？
+
+<Fragment slot="answer">
+$\mu\to0$ 趋向高斯–牛顿步；$\mu\to\infty$ 趋向 $0$，方向接近负梯度。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.5" type="概念" difficulty={1}>
+$F(x)=\frac12x^2$，$x=1$，$p=-1$，$c=0.1$。$\alpha=2$ 满足阿米霍吗？
+
+<Fragment slot="answer">
+$x^+=-1$，$F=0.5$；门槛 $0.5+0.1(2)(-1)=0.3$。$0.5>0.3$，不满足。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.6" type="概念" difficulty={1}>
+若 $\rho=0.9$，应怎样调 $\mu$ 或 $\delta$？若 $\rho=-0.2$ 呢？
+
+<Fragment slot="answer">
+$\rho=0.9$ 说明模型可靠，减小 $\mu$ 或扩大 $\delta$；$\rho=-0.2$ 说明真实函数上升，拒绝这一步，增大 $\mu$ 或缩小 $\delta$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.7" type="计算" difficulty={1}>
+$\min x^2+y^2$ s.t. $x+2y=3$，求最优解。
+
+<Fragment slot="answer">
+拉格朗日 $2x+\lambda=0$，$2y+2\lambda=0$，得 $x=-λ/2$，$y=-λ$。代入 $x+2y=3$：$-λ/2-2λ=3$，$-5λ/2=3$，$λ=-6/5$。$x=3/5$，$y=6/5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.8" type="计算" difficulty={1}>
+$\min x^2+y^2$ s.t. $x+y\ge1$，最优解和乘子是多少？若约束改为 $x+y\ge-1$ 呢？
+
+<Fragment slot="answer">
+前者 $(1/2,1/2)$，$\mu=1$，约束紧；后者 $(0,0)$，$\mu=0$，约束不紧。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.9" type="概念" difficulty={1}>
+四个观测点的残差呈 U 形。有人建议立刻多加一个参数。还可以做什么检查？
+
+<Fragment slot="answer">
+先回查单位和原始记录，在相同时间点重复测量。若多批数据都出现同样弯曲，再比较其他模型，并用未参与拟合的时刻评价预测。四个点的形状不足以确定缺了哪一项。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.10" type="应用" difficulty={2}>
+某次拟合的当前损失为 $10$。从同一个起点试两步。甲步的模型损失为 $2$，实际损失为 $11$。乙步的模型损失为 $6$，实际损失为 $9.2$。本次约定 $\rho>0.1$ 才接受，$\rho<0.25$ 则增大下一轮阻尼。分别决定是否写回参数、下一轮从哪里出发。第三步若模型损失仍为 $10$，如何处理？
+
+<Fragment slot="answer">
+甲步预测下降 $8$、实际下降 $-1$，$\rho=-1/8$。拒绝，保留原参数，加大阻尼重算。乙步预测下降 $4$、实际下降 $0.8$，$\rho=0.2$。接受并写回乙步的新参数，同时加大下一轮阻尼。接受一步和下一轮更谨慎可以同时发生。第三步预测下降为零，比值无定义，先核对梯度和雅可比。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.11" type="推导" difficulty={2}>
+一只仪表给出残差 $x^2-1$，另一只给出残差 $x-1$。从 $x=0$ 出发，先只用第一只表，再用两只表一起拟合。两次分别得到什么最小范数步？要让一阶模型看见方向，加大阻尼和增加观测哪个有用？
+
+<Fragment slot="answer">
+只读第一只表时 $r=-1,J=0$，局部模型是常数，最短步为零，加正阻尼后仍为零。用两只表时，$r=(-1,-1)^T,J=(0,1)^T$。正规方程给出 $h=1$。模型预测新残差 $(-1,0)^T$，实际新残差却是 $(0,0)^T$。新增测量给出了原来没有的一阶信息，预测下降 $0.5$，实际下降 $1$，故 $\rho=2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.12" type="应用" difficulty={2}>
+两组拟合结果的末行误差分别是 $+0.024$ 和 $+0.241$。前者使用四个时刻的数据，后者拟合时遮住了末行。同学据此宣布第一组的预测能力好十倍。你会怎样改写结论？若只能再测一次，要检验向后一分钟的预测，何时测、何时确定参数？
+
+<Fragment slot="answer">
+可以说第一组对参与拟合的末行更贴近，第二组提供了一次对未用时刻的预测误差。两者的评估条件不同。用已有数据先固定参数、记下第 $4$ 分钟预测，再取得该分钟的独立实测，对照并如实报告误差。一次检验能评价这一次预测，仍不足以给出长期精度。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.13" type="应用" difficulty={2}>
+模型是 $a q^t$，倍数 $q=1.5$ 已独立校准。第 0、1 分钟各测得一次读数 2 和 4，两次误差同等计分。有人用第一行定 $a=2$，有人说应让两行共同估计。分别算出两种预测，再判断缺少哪条实验记录会使你无法选择做法。若再得知第二次测量的标准差是第一次的两倍，用各自标准差把残差换成同一尺度后，估计会向哪边移动？
+
+<Fragment slot="answer">
+固定 $a=2$ 预言 $(2,3)$。两行共同估计时，把 $(2,4)$ 投影到 $(1,1.5)$ 张成的直线上，$a=(2+1.5\times4)/(1+1.5^2)=32/13$，预言 $(32/13,48/13)$。要查清 2 是独立给定的初值，还是仪器的一次普通读数；按题中仅有的两次等权测量，应共同估计。若仍共同估计，但第二次标准差加倍，第二个残差除以 2 后再平方，其权重变为 $1/4$。此时 $a=(2+1.5\times4/4)/(1+1.5^2/4)=2.24$，向第一行靠近。
+</Fragment>
+</Exercise>
+
+<Exercise number="C3.14" type="应用" difficulty={2}>
+同一批增长读数要交给两位同学拟合。甲用分钟写 $ae^{bt}$，乙用秒写 $ae^{cs}$，其中 $s=60t$。两人从同一条物理曲线出发，读数单位和误差尺度都一样。乙看到自己关于增长率的雅可比列比甲大，便断定数据对增长率更精确了。请用一对等效的参数改动核对。若甲的阻尼按 $(\Delta a)^2+(\Delta b)^2$ 罚步长，在乙的坐标中应写成什么？
+
+<Fragment slot="hint">
+取同一次实测，例如第 2 分钟，在两张表里分别写出指数。两人须给出同一个预测，由此先确定两种增长率的换算关系。
+</Fragment>
+
+<Fragment slot="answer">
+同一条曲线有 $c=b/60$。乙关于 $c$ 的斜率是 $as e^{cs}=60at e^{bt}$，数值确实是甲对应列的 60 倍。但同一物理改动满足 $\Delta c=\Delta b/60$，斜率乘改动以后，预测的读数变化完全相同。两人用的是同一批数据。沿用甲对步长的衡量，在乙处应罚 $(\Delta a)^2+(60\Delta c)^2$。若直接照抄两项系数都为 1 的惩罚，会让增长率的同一物理改动付出更小的代价。
+</Fragment>
+</Exercise>

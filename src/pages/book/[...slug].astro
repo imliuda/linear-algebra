@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import book from '@/data/book.json';
+import BookLayout from '@/layouts/BookLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('book', ({ data }) => !data.draft);
+  const published = new Set(entries.map(entry => '/book/' + entry.id.replace(/\/index$/, '') + '/'));
+  const ordered = book.chapters.flatMap(chapter => [
+    { ...chapter, number: chapter.volume === '核心册' ? '第 ' + chapter.number + ' 章' : chapter.label },
+    ...chapter.sections,
+    { id: '', route: chapter.route + 'exercises/', title: '习题与答案', number: chapter.label },
+    { id: '', route: chapter.route + 'summary/', title: '小结与自测', number: chapter.label },
+  ]).filter(item => published.has(item.route));
+  const pages = new Map<string, number>();
+  ordered.forEach((item, index) => {
+    pages.set(item.route.slice('/book/'.length, -1), index);
+    if (item.id) pages.set(item.id, index);
+  });
+  function linkAt(index: number) {
+    const item = ordered[index];
+    return item && { route: item.route, title: item.title, number: item.number };
+  }
+  return entries.map(entry => {
+    const slug = entry.id.replace(/\/index$/, '');
+    const current = pages.get(slug);
+    if (current === undefined) throw new Error('目录缺少页面 ' + slug);
+    const prerequisites = entry.data.prerequisites.map(id => {
+      const target = pages.get(id);
+      if (target === undefined) throw new Error(slug + ' 的先修内容不存在：' + id);
+      if (target >= current) throw new Error(slug + ' 的先修内容应排在本页之前：' + id);
+      return linkAt(target);
+    });
+    return { params: { slug }, props: { entry, prerequisites, prev: current === 0 ? { route: '/preface/', title: '前言 · 线性代数研究什么？' } : linkAt(current - 1), next: linkAt(current + 1) } };
+  });
+}
+
+const { entry, prerequisites, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<BookLayout entry={entry} headings={headings} prerequisites={prerequisites} prev={prev} next={next}>
+  <Content />
+</BookLayout>

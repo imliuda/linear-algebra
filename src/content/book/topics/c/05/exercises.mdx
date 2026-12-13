@@ -1,0 +1,137 @@
+---
+title: "习题与答案"
+chapter: 30
+chapterLabel: "C5"
+chapterTitle: "SE(3)、李群与李代数"
+part: "专题 C"
+volume: "专题 C"
+kind: "exercises"
+objectives: ["练习齐次变换、SE(3)、指数映射与伴随"]
+prerequisites: ["topics/c/05/01", "topics/c/05/06"]
+keywords: ["SE(3)", "李代数", "指数映射", "伴随", "位姿误差"]
+difficulty: "advanced"
+estimatedMinutes: 65
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="C5.1" type="计算" difficulty={1}>
+$R=I$，$t=(1,2,3)^T$，点 $p=(4,5,6)^T$。求 $Tp$。
+
+<Fragment slot="answer">
+$Tp=p+t=(5,7,9)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.2" type="计算" difficulty={1}>
+$T_1=(R_z(90^\circ),(1,0,0))$，$T_2=(I,(0,1,0))$。求 $T_1T_2$ 的平移。
+
+<Fragment slot="answer">
+$t=R_1t_2+t_1=R_z(90^\circ)(0,1,0)+(1,0,0)=(-1,0,0)+(1,0,0)=(0,0,0)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.3" type="计算" difficulty={1}>
+$T=(R_z(90^\circ),(1,0,0))$。求 $T^{-1}$ 的旋转和平移。
+
+<Fragment slot="answer">
+$R^{-1}=R_z(-90^\circ)$，$t^{-1}=-R^Tt=-R_z(-90^\circ)(1,0,0)=-(0,-1,0)=(0,1,0)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.4" type="概念" difficulty={1}>
+$\mathfrak{se}(3)$ 的维数是多少，基有多少个元素？分别对应什么？
+
+<Fragment slot="answer">
+6 维：3 个旋转生成元、3 个平移生成元。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.5" type="概念" difficulty={1}>
+$\omega=(0,0,\pi/2)$，$v=0$。$\exp(\xi^\wedge)$ 的旋转部分是什么？
+
+<Fragment slot="answer">
+绕 $z$ 转 $90^\circ$：$R=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.6" type="概念" difficulty={1}>
+$\omega=0$，$v=(1,2,3)$。$\exp(\xi^\wedge)$ 是什么？
+
+<Fragment slot="answer">
+$\begin{pmatrix}I&v\\0&1\end{pmatrix}$，即平移 $(1,2,3)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.7" type="计算" difficulty={1}>
+$T=(I,t)$，$\xi=(\omega,v)$。求 $\operatorname{Ad}_T\xi$。
+
+<Fragment slot="answer">
+$(\omega,\ t\times\omega+v)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.8" type="概念" difficulty={1}>
+$T'=\exp(\xi_L^\wedge)T=T\exp(\xi_R^\wedge)$。$\xi_L$ 与 $\xi_R$ 的关系是什么？
+
+<Fragment slot="answer">
+$\xi_L=\operatorname{Ad}_T\xi_R$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.9" type="概念" difficulty={1}>
+$T_1=(I,(0,0,0))$，$T_2=(R_z(10^\circ),(0,0,0))$。右误差 twist 的旋转部分是什么？
+
+<Fragment slot="answer">
+$\omega_R=(0,0,10^\circ)$，即 $(0,0,\pi/18)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.10" type="应用" difficulty={2}>
+相机绕基座 $z$ 轴正转九十度，光心在基座 $(4,1,0)$ cm。相机读到两个点 $(2,1,0)$ 与 $(3,3,0)$。求两个点及从第一点到第二点的位移在基座中的坐标。若有人给这个位移也加了光心位置，怎样只用两点间的距离发现错误？
+
+<Fragment slot="answer">
+两点在基座中分别是 $(3,3,0)$ 与 $(1,4,0)$，相减得 $(-2,1,0)$，长 $\sqrt5$ cm。直接旋转相机中的差 $(1,2,0)$ 得到同一结果。若再加光心位置，会得 $(2,2,0)$，长 $\sqrt8$ cm，与相机中测得的距离矛盾。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.11" type="推导" difficulty={2}>
+机体与世界轴平行，原点位于世界 $(3,0,0)$ cm。希望机体绕自己的 $z$ 轴正转半圈，光心固定。若把指令写成世界系左乘，有限变换的平移列是多少？若改报六个指数坐标，取正向半圈，后三项是多少？将标记的机体坐标 $(1,0,0)$ 作为独立检验。
+
+<Fragment slot="answer">
+纯转会把旧光心送到 $(-3,0,0)$，左增量的平移列要补 $(6,0,0)$。右增量的 $\omega=(0,0,\pi)$、$v_R=0$，伴随换到左侧给出 $v_L=(3,0,0)\times(0,0,\pi)=(0,-3\pi,0)$。积分这项线分量得平移列 $(6,0,0)$。标记原在世界 $(4,0,0)$，施加半圈再加补偿得 $(2,0,0)$，也就是固定光心左侧一厘米。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.12" type="应用" difficulty={2}>
+某记录只保存终点 $R=R_z(90^\circ)$、$t=(1,1,0)$ m。指令必须在单位时段内以常量 twist 执行。按最短转角求 $v$，再求半程时原点已走到哪里。同学认为半程就是两点的中点 $(0.5,0.5,0)$，怎样判断？
+
+<Fragment slot="answer">
+角分量取 $(0,0,\pi/2)$。用本章的 $V$ 解得 $v=(\pi/2,0,0)$。把转动进度记作 $s$，原点在 xy 平面的速度是 $(\pi/2)(\cos(\pi s/2),\sin(\pi s/2))$。积到 $s=1/2$，位置为 $(\sqrt2/2,1-\sqrt2/2,0)$。积到 $1$ 才到 $(1,1,0)$。两个端点的算术平均对应直线路径，和这次边转边走的圆弧轨迹不同。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.13" type="迁移" difficulty={2}>
+固定孔的基座坐标是 $(90,60)$ mm。相机在水平面内移动后，报告它的局部坐标为 $(20,20)$ mm。若朝向仍为 $90^\circ$，新光心在哪里？若朝向记录丢失，另一个人声称新朝向为零，能构造同样符合记录的光心吗？再选台面上 $(90,80)$ mm 的第二个孔，预报两种解释各会读到什么。
+
+<Fragment slot="answer">
+由 $t=p_b-Rp_c$，第一种解释给出 $(90,60)-(-20,20)=(110,40)$，第二种给出 $(90,60)-(20,20)=(70,40)$。一次点读数不足以区分朝向和平移。对第二个孔，第一种解释先减光心得 $(-20,40)$，再反转九十度得到 $(40,20)$；第二种直接得到 $(20,40)$。也可以把两孔相减，让未知光心先抵消，再比较两个方向。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.14" type="应用" difficulty={2}>
+一扇检修门绕竖直铰链正转半圈。房间坐标中的变换记录为 $R=\operatorname{diag}(-1,-1,1)$、$t=(6,-4,0)^T$ 厘米。请找出铰链的位置，用门上原在 $(5,-2,1)$ 的标记检查答案。若记录只有最后一个分量改成 $t_z=1$，这次还能解释成绕固定铰链开门吗？怎样用铰链上的一个标记区分两份记录？
+
+<Fragment slot="hint">
+先别求对数。铰链上的点在转动前后位置相同，把它暂记为 $(u,v,w)$，代进 $Rp+t=p$ 看哪一行能确定高度。
+</Fragment>
+
+<Fragment slot="answer">
+固定点须满足 $(I-R)q=t$，所以 $2q_x=6,\ 2q_y=-4$，高度任意。铰链是经过 $(3,-2,0)$ 的竖线。门上标记在轴右边 2 厘米，半圈后应在轴左边 2 厘米，即 $(1,-2,1)$，和 $Rp+t$ 一致。若 $t_z=1$，所有点都升高 1 厘米，固定点方程第三行成为 $0=1$。把标记贴在 $(3,-2,0)$ 处，第一份记录预言它原地不动，第二份预言它移到 $(3,-2,1)$；后者描述同一轴线上的转动加轴向移动。
+</Fragment>
+</Exercise>

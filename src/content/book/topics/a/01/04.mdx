@@ -1,0 +1,311 @@
+---
+title: "QR 分解：正交化与稳定消元（豪斯霍尔德/吉文斯）"
+chapter: 15
+section: 4
+chapterLabel: "A1"
+chapterTitle: "矩阵分解的统一视角"
+part: "专题 A"
+volume: "专题 A"
+kind: "section"
+objectives:
+  - 能写出 QR 分解并解释正交因子的作用
+  - 能构造 豪斯霍尔德反射把向量送到坐标轴
+  - 能用 吉文斯旋转消去一个指定分量
+  - 能说明 QR 为什么比正规方程更稳定
+prerequisites: ["core-08", "core-09"]
+keywords: ["QR 分解", "豪斯霍尔德", "吉文斯", "正交变换", "最小二乘", "数值稳定性"]
+difficulty: "advanced"
+estimatedMinutes: 45
+legacyIds: ["l43-supp2", "l43-supp2-heading", "plus-givens"]
+order: 4
+---
+
+import { QRLab } from '../../../../../components/labs/FactorizationLabs';
+
+## A1.4.1 经典 格拉姆–施密特 在近相关列上会失稳
+
+取两列
+
+$$
+\mathbf a_1=\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+\mathbf a_2=\begin{pmatrix}1\\1+\varepsilon\end{pmatrix},
+$$
+
+其中 $\varepsilon$ 很小。它们几乎平行。
+
+经典 格拉姆–施密特 先令
+
+$$
+\mathbf q_1=\frac{\mathbf a_1}{\|\mathbf a_1\|}
+=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+r_{12}=\mathbf q_1^T\mathbf a_2=\frac{2+\varepsilon}{\sqrt2}.
+$$
+
+再算
+
+$$
+\mathbf p=\mathbf a_2-r_{12}\mathbf q_1
+=\frac{\varepsilon}{2}\begin{pmatrix}-1\\1\end{pmatrix}.
+$$
+
+在精确算术中，$\mathbf p$ 仍然与 $\mathbf q_1$ 正交。但在浮点计算中，$\mathbf a_2-r_{12}\mathbf q_1$ 是两个几乎相等的向量相减，有效数字会大量抵消。当 $\varepsilon$ 小到接近机器精度时，算出的 $\mathbf p$ 可能方向错误，甚至变成零向量。
+
+在图里，把第一列固定在横轴上，先把第二列转到横轴下方，再让它与第一列重合。注意剩余向量的长度与归一化后的方向各怎样变化。图展示的是几何关系；舍入的影响可从上面两个近似向量相减的算式看出。
+
+<QRLab client:visible />
+
+## A1.4.2 怎样消去一个分量，同时保住残差的长度？
+
+格拉姆–施密特 的问题不在于正交化思想，而在于它显式地做“减去投影”。如果改用保持长度的变换，误差不会被变换本身放大。
+
+正交矩阵 $Q$ 满足
+
+$$
+Q^TQ=I,
+$$
+
+因此
+
+$$
+\|Q\mathbf x\|_2^2=\mathbf x^TQ^TQ\mathbf x=\|\mathbf x\|_2^2.
+$$
+
+用正交矩阵做消元，长度不变，条件数不变。这就是 QR 分解的出发点。
+
+## A1.4.3 豪斯霍尔德反射与 吉文斯旋转
+
+### QR 分解
+
+先看最小二乘中常见的 $m\ge n$。对 $m\times n$ 实矩阵，薄 QR 分解写成
+
+$$
+A=QR,
+$$
+
+其中 $Q$ 是 $m\times n$，其列正交归一（$Q^TQ=I_n$），$R$ 是 $n\times n$ 上三角矩阵。若 $A$ 列满秩且要求 $R$ 的对角元为正，则分解唯一。
+
+### 豪斯霍尔德反射
+
+给定非零向量 $\mathbf v$，定义
+
+$$
+H=I-\frac{2\mathbf v\mathbf v^T}{\mathbf v^T\mathbf v}.
+$$
+
+它把 $\mathbf v$ 方向反转，把与 $\mathbf v$ 垂直的方向保持不变。并且
+
+$$
+H^T=H,
+\qquad
+H^TH=H^2=I.
+$$
+
+所以 $H$ 既对称又正交，是一个反射。
+
+要把向量 $\mathbf x$ 送到第一个坐标轴，取
+
+$$
+\alpha=-\operatorname{sign}(x_1)\|\mathbf x\|_2,
+\qquad
+\mathbf v=\mathbf x-\alpha\mathbf e_1.
+$$
+
+这里约定 $\operatorname{sign}(0)=1$。如此选择，首分量 $v_1=x_1-\alpha$ 的绝对值是 $|x_1|+\|\mathbf x\|_2$，计算它时两个接近的数不会相消。其余分量照抄原向量。可以用 $\mathbf x=(0,2)^T$ 检查零首项：$\alpha=-2$，$\mathbf v=(2,2)^T$，反射把它所作用的 $\mathbf x$ 送到 $(-2,0)^T$。若整列都是零，直接取 $H=I$。
+
+因为
+
+$$
+\mathbf v^T\mathbf v=2\mathbf v^T\mathbf x,
+$$
+
+所以
+
+$$
+H\mathbf x
+=\mathbf x-\frac{2\mathbf v\mathbf v^T\mathbf x}{\mathbf v^T\mathbf v}
+=\mathbf x-\mathbf v
+=\alpha\mathbf e_1.
+$$
+
+于是一整列只剩第一个分量。处理下一列时，只反射它从第二行往下的尾段，第一行保持原样。以后每一步都保留已完成的行，得到
+
+$$
+H_k\cdots H_2H_1A=R,
+\qquad
+A=QR,
+$$
+
+这里写的是完整 QR：$Q=H_1H_2\cdots H_k$ 是方阵，每个反射都等于自己的逆。高矩阵的 $R$ 下方还有 $m-n$ 行零；删去这些行，同时只取 $Q$ 的前 $n$ 列，就回到薄 QR。
+
+### 吉文斯旋转
+
+吉文斯旋转只动两个坐标。两个分量都为零时直接用单位矩阵。其余情形令
+
+$$
+\rho=\sqrt{a^2+b^2},
+\qquad
+c=\frac a\rho,
+\qquad
+s=\frac b\rho,
+$$
+
+则
+
+$$
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},
+\qquad
+G\begin{pmatrix}a\\b\end{pmatrix}
+=\begin{pmatrix}\rho\\0\end{pmatrix}.
+$$
+
+把 $G$ 嵌入更大的单位矩阵，只替换第 $i,j$ 行和列，就能一次消去一个指定元素。它适合稀疏矩阵、并行计算，或者只需要局部消元的场景。
+
+### 用 QR 解最小二乘
+
+设 $A$ 有 $m$ 行、$n$ 个独立列，$m\ge n$。用刚才的反射同时处理系数和观测，记完整的正交矩阵为 $Q$：
+
+$$
+Q^TA=\begin{pmatrix}R_1\\0\end{pmatrix},\qquad
+Q^T\mathbf b=\begin{pmatrix}c\\d\end{pmatrix}.
+$$
+
+上面 $n$ 行能回代；下面的 $m-n$ 行，任何参数都只会预测零。正交变换保持长度，因此
+
+$$
+\|A\mathbf x-\mathbf b\|_2^2
+=\|R_1\mathbf x-c\|_2^2+\|d\|_2^2.
+$$
+
+解 $R_1\mathbf x=c$，第一项降到零，第二项就是无法再减小的残差平方。只用第九章的薄 $Q_1$ 时，$Q_1^T\mathbf b$ 给出上半段 $c$；剩余误差仍可由 $\mathbf b-A\mathbf x$ 读回。
+
+拿只测一个参数的装置检验。两次测量都预测 $x$，实际报 $3$ 和 $5$。用正交坐标 $(u,v)=((b_1+b_2)/\sqrt2,(b_2-b_1)/\sqrt2)$ 读数，预测成为 $(\sqrt2 x,0)$，观测成为 $(4\sqrt2,\sqrt2)$。第一行给 $x=4$，第二行留下残差长度 $\sqrt2$。回到原读数，两个偏差是 $-1,1$，平方和同样是 $2$。
+
+## A1.4.4 把一个向量送到坐标轴
+
+取 $\mathbf x=(3,4)^T$。则 $\|\mathbf x\|=5$，$x_1=3\gt0$，所以
+
+$$
+\alpha=-5,
+\qquad
+\mathbf v=\mathbf x-\alpha\mathbf e_1
+=\begin{pmatrix}3\\4\end{pmatrix}
+-\begin{pmatrix}-5\\0\end{pmatrix}
+=\begin{pmatrix}8\\4\end{pmatrix}.
+$$
+
+计算
+
+$$
+H=I-\frac{2}{80}\begin{pmatrix}64&32\\32&16\end{pmatrix}
+=
+\begin{pmatrix}
+-\frac35&-\frac45\\[2pt]
+-\frac45&\frac35
+\end{pmatrix}.
+$$
+
+验证：
+
+$$
+H\begin{pmatrix}3\\4\end{pmatrix}
+=
+\begin{pmatrix}
+-\frac95-\frac{16}{5}\\[2pt]
+-\frac{12}{5}+\frac{12}{5}
+\end{pmatrix}
+=
+\begin{pmatrix}-5\\0\end{pmatrix}.
+$$
+
+把它作用到
+
+$$
+A=\begin{pmatrix}3&4\\4&3\end{pmatrix}
+$$
+
+上：
+
+$$
+HA=
+\begin{pmatrix}
+-5&-\frac{24}{5}\\[2pt]
+0&-\frac75
+\end{pmatrix}
+=R.
+$$
+
+于是
+
+$$
+A=QR,
+\qquad
+Q=H,
+\qquad
+R=\begin{pmatrix}
+-5&-\frac{24}{5}\\[2pt]
+0&-\frac75
+\end{pmatrix}.
+$$
+
+$R$ 的对角元为负。若希望对角元为正，可把 $Q$ 的两列和 $R$ 的两行同时变号，分解仍然成立。
+
+同一组 $(3,4)$ 也可以用 吉文斯旋转处理：
+
+$$
+c=\frac35,
+\qquad
+s=\frac45,
+\qquad
+G=\begin{pmatrix}
+\frac35&\frac45\\[2pt]
+-\frac45&\frac35
+\end{pmatrix},
+$$
+
+$$
+G\begin{pmatrix}3\\4\end{pmatrix}
+=
+\begin{pmatrix}5\\0\end{pmatrix}.
+$$
+
+豪斯霍尔德用一次反射消掉整列，吉文斯用一次旋转只消一个元素。前者适合稠密矩阵，后者适合稀疏或局部更新。
+
+
+
+### 第三份测量晚到，还能用刚才的 QR 吗？
+
+刚才两块表报 $3,5$，都在测同一个 $x$。变换后只用解 $\sqrt2\,x=4\sqrt2$，另外有一项始终无法消掉的残差平方 $2$。现在第三块同精度的表报 $1$。原来那两条方程都还在，只多出一条 $x\approx1$。把还能影响答案的两行放在一起，左列是系数，右列是读数：
+
+$$
+\left[\begin{array}{c|c}\sqrt2&4\sqrt2\\1&1\end{array}\right].
+$$
+
+用一次吉文斯旋转消去左下角的 $1$。取 $c=\sqrt2/\sqrt3,\ s=1/\sqrt3$，系数和读数一起旋转，得到
+
+$$
+\left[\begin{array}{c|c}\sqrt3&3\sqrt3\\0&-\sqrt6\end{array}\right].
+$$
+
+第一行给出新的估计 $x=3$。第二行新留下残差平方 $6$，加上前两块表原已留下的 $2$，总残差平方为 $8$。代回三份原记录，$0^2+2^2+(-2)^2=8$。这说明为什么保存三角因子、变换后的右端和旧残差平方，就有机会在加测一行时局部更新。只留下旧答案 $4$，会丢失支撑它的测量次数和拟合误差。
+
+## A1.4.5 正交变换为什么不放大误差
+
+<details data-pagefind-ignore>
+<summary>检查：豪斯霍尔德矩阵 $H=I-2\mathbf v\mathbf v^T/(\mathbf v^T\mathbf v)$ 为什么满足 $H^2=I$？</summary>
+令 $P=\mathbf v\mathbf v^T/(\mathbf v^T\mathbf v)$。则 $P^T=P$，且 $P^2=P$。于是
+
+$$
+H^2=(I-2P)^2=I-4P+4P^2=I.
+$$
+
+所以 $H$ 的逆就是它自己，作用两次回到原向量。
+</details>
+
+<details data-pagefind-ignore>
+<summary>检查：为什么最小二乘不先解正规方程 $A^TA\mathbf x=A^T\mathbf b$？</summary>
+<p>因为 $\kappa_2(A^TA)=\kappa_2(A)^2$。当 $A$ 的列接近相关时，$A^TA$ 的条件数会被平方，误差被放大得更厉害。QR 直接在 $A$ 上做正交变换，不平方条件数，因此更稳定。</p>
+</details>
+
+> QR 用正交变换把矩阵变成上三角。如果允许两套不同的正交基，就能把矩阵变成对角形——这正是 奇异值分解；如果只允许同一套酉基，则得到 舒尔形。下一节把这几种“最简形”放在一起比较。

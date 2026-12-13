@@ -1,0 +1,37 @@
+---
+import '@/styles/global.css';
+import SvdLab from '@/components/labs/SvdLab';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>实验：单位圆的像 · 奇异值与奇异值分解</title>
+    <meta name="description" content="改变 2×2 矩阵，观察单位圆如何变成椭圆，以及奇异值如何对应椭圆的长短半轴。" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">线性代数：从计算到结构</a>
+      <span class="crumb">核心册 / 第 12 章 / 实验</span>
+      <span class="spacer"></span>
+      <a class="icon-btn" href="/book/core/12/02/" title="回到 12.2">←</a>
+    </header>
+    <main class="main">
+      <article class="article">
+        <header class="article-header">
+          <div class="article-kicker">互动实验 · 第 12 章</div>
+          <h1 class="article-title">单位圆的像</h1>
+          <p class="article-lead">
+            奇异值不是一组抽象的数：它们是矩阵把单位圆拉成椭圆后，两条半轴的长度。
+            先比较“竖直翻转”和“秩 1”，再回到 12.2 用 AᵀA 求出两端的方向。
+          </p>
+        </header>
+        <SvdLab client:visible />
+        <p class="report"><a href="/book/core/12/02/">回到 12.2 的手算例题</a>　·　<a href="/book/core/12/04/">12.4 的秩与条件数</a>　·　<a href="/book/core/12/">本章首页</a></p>
+      </article>
+    </main>
+  </body>
+</html>

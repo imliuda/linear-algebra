@@ -1,0 +1,196 @@
+---
+title: "习题与答案"
+chapter: 12
+chapterTitle: "奇异值、伪逆与低秩近似"
+part: "核心册"
+kind: "exercises"
+objectives:
+  - 用概念判断、计算、证明和建模四类题检查 奇异值分解、伪逆与 主成分分析的掌握程度
+prerequisites: ["core-12-06"]
+keywords: ["奇异值分解习题", "伪逆", "主成分分析"]
+difficulty: "core"
+estimatedMinutes: 45
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+先自己做，再展开答案。答案里标出了常见错误，建议对照检查。
+
+<Exercise number="12.1" type="概念" difficulty={1}>
+设 $A$ 是 $3\times2$ 矩阵，$\operatorname{rank}A=2$。它的标准奇异值列表有几项？零空间维数是多少？
+
+<Fragment slot="answer">
+标准奇异值列表有 $\min(3,2)=2$ 项，且都为正。零空间维数是 $2-2=0$。
+
+常见错误：把 $A^TA$ 的 2 个特征值也算成“3 个奇异值”，或者把行数 3 当成列表长度。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.2" type="计算" difficulty={1}>
+对
+$$
+A=\begin{pmatrix}2&2\\1&-1\end{pmatrix}
+$$
+求 $A^TA$、两个奇异值，以及 $A$ 的秩。
+
+<Fragment slot="answer">
+$$
+A^TA=\begin{pmatrix}5&3\\3&5\end{pmatrix}
+$$
+特征值为 $8,2$，所以
+$$
+\sigma_1=2\sqrt2,\qquad \sigma_2=\sqrt2.
+$$
+两个奇异值都非零，故 $\operatorname{rank}A=2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.3" type="计算" difficulty={1}>
+沿用 12.2 的矩阵，写出保留最大奇异值后的秩 1 近似 $A_1$，并求 $\|A-A_1\|_F$。
+
+<Fragment slot="answer">
+$$
+A_1=\sigma_1u_1v_1^T=\begin{pmatrix}2&2\\0&0\end{pmatrix},
+\qquad
+A-A_1=\begin{pmatrix}0&0\\1&-1\end{pmatrix}.
+$$
+因此
+$$
+\|A-A_1\|_F=\sqrt{1^2+(-1)^2}=\sqrt2.
+$$
+这也等于被舍弃的奇异值 $\sigma_2=\sqrt2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.4" type="证明" difficulty={3}>
+设 $A=U\Sigma V^T$ 是实矩阵的 奇异值分解。证明
+$$
+A^TA=V\Sigma^T\Sigma V^T,
+$$
+并说明 $V$ 的列为什么是 $A^TA$ 的正交归一特征向量。
+
+<Fragment slot="answer">
+由 $A=U\Sigma V^T$，得
+$$
+A^TA=(U\Sigma V^T)^T(U\Sigma V^T)=V\Sigma^TU^TU\Sigma V^T.
+$$
+因为 $U$ 是正交矩阵，$U^TU=I$，所以
+$$
+A^TA=V(\Sigma^T\Sigma)V^T.
+$$
+$\Sigma^T\Sigma$ 是对角矩阵，前 $\min(m,n)$ 个对角元为 $\sigma_i^2$，若 $n>m$ 则其余对角元为零；因此 $V$ 的列是 $A^TA$ 的单位正交特征向量，对应特征值 $\sigma_i^2$。反过来，正奇异值就是这些特征值的平方根。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.5" type="概念" difficulty={1}>
+两台仪器分别按 $A=\operatorname{diag}(1,0.01)$ 和 $B=10A$ 记录同一输入 $(1,0)$。两台的第二个读数都多报了 $0.01$。分别算出倒推的输入。有人说“两台条件数相同，所以这次输入误差也必须一样大”，你会用哪个数解释两份结果的差别？
+
+<Fragment slot="hint">
+先写出两台仪器各自的理想读数。两份误差的绝对大小相同，它们分别占原读数长度的多少？
+</Fragment>
+
+<Fragment slot="answer">
+收到的读数分别为 $(1,0.01)$ 与 $(10,0.01)$。第二个分量分别要除以 $0.01$ 和 $0.1$，故倒推的输入为 $(1,1)$ 与 $(1,0.1)$。两台条件数都是 $100$。以各自的理想读数长度为基准，这次相对读数误差分别为 $1\%$ 和 $0.1\%$，放大 $100$ 倍后正好对应 $100\%$ 和 $10\%$ 的相对输入误差。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.6" type="计算" difficulty={1}>
+用 NumPy 对 12.2 的矩阵做 奇异值分解，验证重构误差，并打印两个奇异值。
+
+<Fragment slot="answer">
+```python
+import numpy as np
+
+A = np.array([[2.0, 2.0], [1.0, -1.0]])
+U, s, Vt = np.linalg.svd(A, full_matrices=False)
+print(s)                 # [2.82842712 1.41421356]
+print(np.allclose(U @ np.diag(s) @ Vt, A))
+```
+`np.linalg.svd` 返回的 `s` 已经按从大到小排列；`Vt` 的每一行是右奇异向量的转置。若要验证 $A^TA$ 的特征值，可再算 `np.linalg.eigvalsh(A.T @ A)`，应得到 `[2., 8.]`（顺序可能不同）。
+</Fragment>
+</Exercise>
+
+
+<Exercise number="12.7" type="计算" difficulty={2}>
+设
+$$
+A=\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad b=\begin{pmatrix}2\\2\end{pmatrix}.
+$$
+求 $A$ 的伪逆 $A^+$，以及 $Ax=b$ 的最小范数解。
+
+<Fragment slot="answer">
+$A$ 的秩为 1，非零奇异值是 $2$，左右奇异向量都可以取
+$$
+u_1=v_1=\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
+$$
+因此
+$$
+A^+=\frac{1}{2}v_1u_1^T
+=\frac14\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+$$
+于是
+$$
+x^+=A^+b=\frac14\begin{pmatrix}1&1\\1&1\end{pmatrix}\begin{pmatrix}2\\2\end{pmatrix}
+=\begin{pmatrix}1\\1\end{pmatrix}.
+$$
+所有解形如 $(1,1)+t(1,-1)$，其中 $t=0$ 时长度最小。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.8" type="计算" difficulty={1}>
+三个中心化后的二维样本为 $(-2,-1)$、$(0,0)$、$(2,1)$。求样本协方差矩阵、第一主成分方向和第一主成分方差。
+
+<Fragment slot="answer">
+样本协方差矩阵为
+$$
+C=\frac{1}{3-1}\begin{pmatrix}-2&0&2\\-1&0&1\end{pmatrix}
+\begin{pmatrix}-2&-1\\0&0\\2&1\end{pmatrix}
+=\begin{pmatrix}4&2\\2&1\end{pmatrix}.
+$$
+特征值为 $5$ 和 $0$。第一主成分方向是对应 $5$ 的单位特征向量
+$$
+w_1=\frac{1}{\sqrt5}\begin{pmatrix}2\\1\end{pmatrix},
+$$
+第一主成分方差为 $5$。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.9" type="概念" difficulty={1}>
+四件零件的中心化读数依次为 $(-10,-1),(10,-1),(-10,1),(10,1)$。前两件合格，后两件不合格。每件只能存横、纵坐标中的一个，接收端把另一项填成它的均值零。哪种选择让四件的重构平方误差之和最小？若首要任务改为区分这四件的合格状态，你会怎样选？算出第一次选择保留的方差比例，再用一对零件检验它能否判别合格状态。
+
+<Fragment slot="hint">
+两列读数的内积是多少？把第一件和第三件只按横坐标登记，它们会留下怎样的记录？
+</Fragment>
+
+<Fragment slot="answer">
+两列内积为零，平方和分别为 $400$ 和 $4$。协方差矩阵为 $\operatorname{diag}(400,4)/3$，所以按重构误差应保留横坐标。它保留的方差占 $400/404=100/101$，约为 $99.01\%$。第一件和第三件却都登记为 $-10$，合格状态相反。若任务是区分这四件，存纵坐标就够：$-1$ 对应合格，$1$ 对应不合格。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.10" type="应用" difficulty={2}>
+装置 $N$ 把 $(x,y)$ 变为 $(3y,0)$。一位同学说：“它的两个特征值都是零，所以它连一步也放大不了信号。”请分别回答：哪支单位输入使一步输出最长？同一输入连续经过装置两次，最多能留下多长的输出？
+
+<Fragment slot="answer">
+单位输入满足 $x^2+y^2=1$，输出长度为 $3|y|$，在 $(0,\pm1)$ 处达到 $3$。$N^TN=\operatorname{diag}(0,9)$，所以最大的奇异值是 $3$。第一次输出已落在横轴上，下一次必被送到零，故 $N^2=0$。若 $Nv=\lambda v$ 且 $v\ne0$，则 $0=N^2v=\lambda^2v$，只能有 $\lambda=0$。一步的增益与反复作用的结果回答了不同的问题。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.11" type="应用" difficulty={2}>
+一个仪表只报告两项：$a+c$ 与 $b$。工程师算出两个奇异值都是正数，便断定能够从任何读数唯一恢复三个输入。用读数 $(6,4)$ 检查他的结论。若仪表软件报告的是最小范数解，它会显示哪三个数？
+
+<Fragment slot="answer">
+仪表矩阵的两行是 $(1,0,1)$、$(0,1,0)$，互相垂直，长度为 $\sqrt2,1$；这正是它的两个奇异值。任意读数确实都能得到，但 $(6,4)$ 对应整条直线 $(3+t,4,3-t)$。沿 $(1,0,-1)$ 的变化在读数里完全消失。输入长度平方为 $34+2t^2$，最短输入是 $(3,4,3)$。两行独立保证每种读数都有来源；三列只有秩 2，则每种读数都有一维的选解余地。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.12" type="建模" difficulty={2}>
+两台仪器分别输出 $A(x,y)=(x+y,2y)$ 和 $B(x,y)=(x-y,2y)$。水平、竖直两个单位输入在两台仪器上的输出长度都相同。有人据此猜测，每个方向上的增益都一样。选第三个单位输入检验这句话。若仪器只记录输出长度，你能用这三次读数找出 $A^TA$ 的全部元素吗？
+
+<Fragment slot="answer">
+取 $v=(1,1)/\sqrt2$。两台仪器的输出分别为 $(\sqrt2,\sqrt2)$ 和 $(0,\sqrt2)$，长度分别是 $2$ 和 $\sqrt2$。设 $G=A^TA$。水平和竖直输入的输出长度平方给出 $g_{11}=1$、$g_{22}=5$。第三次给出 $4=v^TGv=(1+2g_{12}+5)/2$，故 $g_{12}=g_{21}=1$。在第二台上同样计算得到非对角元 $-1$。两条轴各自伸多长只决定对角元，斜向试验才显出两个分量一起输入的效果。
+</Fragment>
+</Exercise>

@@ -1,0 +1,155 @@
+---
+title: "习题与答案"
+chapter: 14
+chapterLabel: "14"
+chapterTitle: "综合案例：从测量到决策"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用本章案例练习建模、求解、验证与决策"]
+prerequisites: ["core/14/01", "core/14/06"]
+keywords: ["最小二乘", "伪逆", "条件数", "正则化", "稳健性"]
+difficulty: "core"
+estimatedMinutes: 60
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="14.1" type="计算" difficulty={1}>
+三只探头的方向分别是 $(1,0)$、$(\cos60^\circ,\sin60^\circ)$、$(0,1)$。写出测量矩阵 $A$，并说明它是超定、恰定还是欠定。
+
+<Fragment slot="answer">
+$$
+A=\begin{pmatrix}1&0\\ \frac12&\frac{\sqrt3}{2}\\0&1\end{pmatrix}.
+$$
+三行两列，$3>2$，是超定系统。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.2" type="计算" difficulty={1}>
+对第 1 题的 $A$，写出 $A^TA$ 和正规方程的一般形式。
+
+<Fragment slot="answer">
+$$
+A^TA=\begin{pmatrix}1+\frac14&\frac{\sqrt3}{4}\\ \frac{\sqrt3}{4}&\frac34+1\end{pmatrix}
+\approx\begin{pmatrix}1.25&0.433\\0.433&1.75\end{pmatrix}.
+$$
+正规方程为 $A^TAu=A^Ty$。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.3" type="计算" difficulty={1}>
+取第 1 题的 $A$，读数 $y=(4,3.5,2)^T$。求 $\hat u$。
+
+<Fragment slot="answer">
+$A^Ty=(4+1.75,\ \frac{7\sqrt3}{4}+2)^T\approx(5.75,5.031)^T$。解
+$$
+\begin{pmatrix}1.25&0.433\\0.433&1.75\end{pmatrix}u=\begin{pmatrix}5.75\\5.031\end{pmatrix}
+$$
+得
+$$
+\hat u=\begin{pmatrix}\frac{35}{8}-\frac{\sqrt3}{4}\\[2pt]\frac54+\frac{3\sqrt3}{8}\end{pmatrix}
+\approx\begin{pmatrix}3.942\\1.900\end{pmatrix}.
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="14.4" type="计算" difficulty={1}>
+用第 3 题的结果计算残差 $r=y-A\hat u$，并验证 $A^Tr=0$。
+
+<Fragment slot="answer">
+$A\hat u\approx(3.942,\ 3.616,\ 1.900)^T$。残差约
+$$
+r\approx(0.058,-0.116,0.100)^T,
+\qquad
+\|r\|\approx0.164.
+$$
+计算 $A^Tr$ 的两项在舍入误差内为 $0$，说明残差与列空间正交。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.5" type="概念" difficulty={1}>
+第 1 题的 $A$ 的条件数约为多少？与本章 $45^\circ$ 的例子相比，哪个更稳？
+
+<Fragment slot="answer">
+$A^TA$ 的特征值正好是 $2$ 和 $1$，奇异值是 $\sqrt2$ 和 $1$，所以
+$$
+\kappa_2(A)=\sqrt2\approx1.414.
+$$
+两种安装角给出相同的全局相对误差上界。可以不解二次方程就看出原因：水平和竖直两路对 $A^TA$ 的贡献合起来为 $I$；斜探头单位方向为 $a$，它再加上一项 $aa^T$。沿 $a$ 的特征值由 $1$ 升到 $2$，垂直于 $a$ 的特征值仍是 $1$。转动斜探头会转动精度改善的方向。若只考核水平分量，还得比较该分量的误差。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.6" type="概念" difficulty={1}>
+若 $A^TA$ 的最大、最小特征值分别为 $1$ 和 $10^{-4}$，取 $\lambda=0.01$。求 $A^TA+\lambda I$ 的两个极端特征值。与原来的正规方程相比，系数矩阵的二范数条件数下降多少倍？
+
+<Fragment slot="answer">
+两个极端特征值都增加 $0.01$，变为 $1.01$ 和 $0.0101$。条件数由 $1/0.0001=10000$ 降至 $1.01/0.0101=100$，下降 $100$ 倍。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.7" type="概念" difficulty={1}>
+本章 $45^\circ$ 装置中，标准件停在 $(4,2)$ mm。保持前两只探头读数不变，把第三只从 $2.1$ 改为 $12.1$ mm。普通最小二乘和绝对值损失各给出什么估计？能据此判定哪只探头故障吗？
+
+<Fragment slot="answer">
+普通最小二乘的变化量是 $10(-1/4,3/4)^T$，新估计为 $(1.5,9.5)^T$ mm。14.5 的绝对值损失在 $r_1=r_3=0$ 时最小，估计为 $(4.1,12.1)^T$ mm。后者保留了出错的读数。我们知道故障编号，是因为在标准件上亲手改了第三路；现场单次测量只能检出三路之间的不一致。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.8" type="计算" difficulty={1}>
+估计 $\hat u_x=4.95$，标准差 $0.1$ mm，分箱边界在 $5$。按照“距边界不超过 $2\sigma$ 就复测”的规则，应该直接分箱还是复测？
+
+<Fragment slot="answer">
+距离边界 $0.05$ mm，小于 $2\sigma=0.2$ mm，应复测或转人工复核。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.9" type="建模" difficulty={3}>
+标定记录只写着：“标准件向右移 $5$ mm，斜探头显示 $3.2$ mm。”试说明为什么这张单无法分清安装方向与零点偏差。接班人又做了三次已知位移：向左 $5$ mm 读到 $-2.8$ mm，向上 $5$ mm 读到 $4.2$ mm，向下 $5$ mm 读到 $-3.8$ mm。假设只有恒定零点偏差，读数保留的精度足以作以下计算。请用这四份记录估算零点和单位方向，再为位移 $(4,2)$ mm 的标准件预测一份**表上实际会显示的读数**。
+
+<Fragment slot="hint">
+设显示值为 $a_xu_x+a_yu_y+c$。比较向右与向左的两次读数，哪一项翻了符号，哪一项保留？
+</Fragment>
+
+<Fragment slot="answer">
+第一张单只给出 $5a_x+c=3.2$，即使限定 $(a_x,a_y)$ 是单位向量，也不能唯一分开 $a_x$ 和 $c$。向右和向左的读数取平均，得 $c=0.2$ mm；两者之差除以 $10$ mm，得 $a_x=0.6$。上下两次同样给出 $c=0.2$ mm、$a_y=0.8$。两次零点估计相合，且 $0.6^2+0.8^2=1$，满足单位方向的要求。新的标准件投影应为 $0.6\cdot4+0.8\cdot2=4.0$ mm，加上零点偏差，预计显示 $4.2$ mm。这份预测可以交给接班人独立核对。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.10" type="建模" difficulty={3}>
+完成 14.6 的交接报告。读数为 $(5.00,7.00/\sqrt2,2.20)^T$ mm。算出残差、估计位移和距分箱边界的距离，再判断是否复测。如果只能保留水平和竖直探头，重做一次判断。
+
+<Fragment slot="answer">
+用三只探头核对得到 $d=(5.00-7.00+2.20)/2=0.10$ mm，所以 $r=dn=(0.05,-0.10/\sqrt2,0.05)^T$ mm。减去残差，第一、三路给出 $\hat u=(4.95,2.15)^T$ mm。离右边界只有 $0.05$ mm，小于 $2s_x\approx0.173$ mm，应复测。残差长度只有一个读数标准差，分箱仍缺乏足够的余量。
+
+去掉斜探头后直接得到 $(5.00,2.20)^T$ mm，水平估计恰在边界上，也应复测。这次两条方程恰好解出两个未知量，残差恒为零，已经没有第三路可以独立核对。
+</Fragment>
+</Exercise>
+
+<Exercise number="14.11" type="建模" difficulty={2}>
+把工位的两份规格分开看。规格甲说三只探头的误差独立、零均值，标准差都是 $0.1$ mm。规格乙只保证每只探头的绝对误差至多 $0.1$ mm，误差符号可任意组合。比较三只全用和只用水平、竖直：哪种配置的水平估计标准差较小？按规格乙，哪种的最坏水平误差界较小？两次测量分别采用这两种配置，各自的报告只给出水平估计 $5.12$ mm。单看各自的报告，哪一份能按规格乙保证对应零件在右箱？
+
+<Fragment slot="answer">
+规格甲下，三只全用的水平标准差约 $0.087$ mm，只用水平、竖直为 $0.1$ mm。规格乙下，三只全用的水平误差是 $3e_1/4+e_2/(2\sqrt2)-e_3/4$，取 $e_1=e_2=0.1$、$e_3=-0.1$ 即可达到最坏绝对值 $0.1(1+1/(2\sqrt2))\approx0.1354$ mm。只用水平、竖直时，水平误差最多 $0.1$ mm。后者给出的真实位置下界是 $5.02$ mm，可保证在右箱；前者的下界约 $4.985$ mm，单凭误差界不能排除中箱。标准差衡量重复测量的波动，上下限规格则要容许所有允许的误差同时朝最坏方向取值。
+</Fragment>
+</Exercise>
+
+
+<Exercise number="14.12" type="应用" difficulty={3}>
+换一批零件，规格只保证三路各自的绝对误差至多 $0.1$ mm，安装方向准确。读数为 $y_1=5.06,\ y_2=7.36/\sqrt2,\ y_3=2.10$，单位都是 mm。主管只问真实水平位移是否达到右箱的 $5$ mm 边界。先只看水平读数，再把另两条带也加进来。能作出同样的保证吗？请给出允许的水平位移范围，并举一个同时符合三路读数的位置。
+
+<Fragment slot="hint">
+斜向读数限制的是 $(u_x+u_y)/\sqrt2$。先算 $u_x+u_y$ 最少是多少，再减去竖直位移允许的最大值，就得到对 $u_x$ 的另一条下界。
+</Fragment>
+
+<Fragment slot="answer">
+只用水平探头可得 $u_x\in[4.96,5.16]$，区间跨过边界。加入竖直探头，$u_y\in[2.00,2.20]$；斜路给出 $u_x+u_y\in[7.36-0.1\sqrt2,7.36+0.1\sqrt2]$。后二者允许的水平范围为 $[7.36-0.1\sqrt2-2.20,\ 7.36+0.1\sqrt2-2.00]$。再与水平探头的区间取交，得到 $[5.16-0.1\sqrt2,5.16]$ mm。下界约为 $5.019$ mm，可以保证达到右箱边界。
+
+例如 $(5.10,2.12)$ 给出水平、竖直偏差的绝对值 $0.04,0.02$ mm，斜路的偏差绝对值为 $0.14/\sqrt2\approx0.099$ mm。三项均在上限内。这里的保证来自原始三路读数与逐路误差界，没有用到标准差。
+</Fragment>
+</Exercise>

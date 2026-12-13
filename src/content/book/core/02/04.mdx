@@ -1,0 +1,137 @@
+---
+title: "解的结构：无解、唯一解与无穷多解"
+chapter: 2
+section: 4
+chapterLabel: "02"
+chapterTitle: "线性方程组与高斯消元"
+part: "核心册"
+volume: "核心册"
+kind: "section"
+objectives: ["能用简化行阶梯形判断无解、唯一解和无穷多解", "能写出带自由变量的通解", "能区分齐次与非齐次方程组"]
+prerequisites: ["core-02-03"]
+keywords: ["相容", "自由变量", "通解", "齐次方程组"]
+difficulty: "core"
+estimatedMinutes: 30
+legacyIds: ["l07-s5", "l07-s10"]
+order: 4
+---
+
+import { SystemIntersectionLab } from '../../../../components/labs/SystemLabs.tsx';
+
+## 2.4.1 三种结局
+
+对方程组 $A\mathbf x=\mathbf b$，消元后只有三种结局：
+
+1. 出现 $[0\ \cdots\ 0\mid c]$，$c\neq0$：**无解**；
+2. 每一个未知量所在的系数列都是主元列，且没有矛盾行：**唯一解**；
+3. 有自由变量，且没有矛盾行：**无穷多解**。
+
+方程个数本身不是关键。三个方程可能只给出两个独立条件，两个方程也可能给出两个独立条件。
+
+## 2.4.2 方程多，不一定信息多
+
+看两条记录：
+
+$$
+x+y=5,
+\qquad
+2x+2y=10.
+$$
+
+第二条只是第一条的两倍，提供的信息完全相同。消元会把第二行变成零行：
+
+$$
+[0\ 0\mid 0].
+$$
+
+零行可以删掉，解集不变。
+
+如果把第二条右端改成 11：
+
+$$
+x+y=5,
+\qquad
+2x+2y=11,
+$$
+
+消元后得到
+
+$$
+[0\ 0\mid 1],
+$$
+
+也就是 $0=1$，无解。
+
+**同一次消元，右端差一个数，结论完全不同。** 看到系数行变成零，还要看右端。
+
+现在允许第二条条件写成 $2x+ky=b$，第一条仍为 $x+y=5$。不论 $k,b$ 取什么值，第二行减去两倍第一行，都会留下 $(k-2)y=b-10$。先在纸上找出三种结局各需要什么，再用图中的两个滑块验证。特别试试 $k=0$：第二条线变成竖线，它仍可能与第一条线有唯一交点。
+
+<SystemIntersectionLab client:visible />
+
+## 2.4.3 自由变量与通解
+
+考虑
+
+$$
+x+y+z=6,
+\qquad
+y+z=4.
+$$
+
+写成增广矩阵并消元：
+
+$$
+\left[\begin{array}{ccc|c}
+1&1&1&6\\
+0&1&1&4
+\end{array}\right]
+\longrightarrow
+\left[\begin{array}{ccc|c}
+1&0&0&2\\
+0&1&1&4
+\end{array}\right].
+$$
+
+主元在第一、二列，第三列没有主元，所以 $z$ 是自由变量。令 $z=t$，则
+
+$$
+y=4-t,
+\qquad
+x=2.
+$$
+
+通解是
+
+$$
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=
+\begin{pmatrix}2\\4\\0\end{pmatrix}
++
+t\begin{pmatrix}0\\-1\\1\end{pmatrix},
+\qquad t\in\mathbb R.
+$$
+
+几何上，从 $(2,4,0)$ 沿 $(0,-1,1)$ 移动任意倍，$y+z$ 始终是 $4$。这些点满足原方程；反过来，任一解只要读出它的 $z$，就能在这张参数表中找到，因此没有漏解。
+
+## 2.4.4 齐次与非齐次
+
+- 若 $\mathbf b=0$，称**齐次**方程组；它一定有零解。
+- 若 $\mathbf b\neq0$，称**非齐次**方程组；它可能无解。
+
+非齐次方程组有解时，通解可以写成
+
+$$
+\mathbf x=\mathbf x_p+\mathbf x_h,
+$$
+
+其中 $\mathbf x_p$ 是一个特解，$\mathbf x_h$ 是对应齐次方程组的解。
+
+这是可以双向验证的。若 $A\mathbf x_p=\mathbf b$、$A\mathbf x_h=0$，则 $A(\mathbf x_p+\mathbf x_h)=\mathbf b$。若 $\mathbf x$ 是任意另一解，两式相减就有 $A(\mathbf x-\mathbf x_p)=0$。第六章将系统研究所有满足 $A\mathbf h=0$ 的变化方向。
+
+<details data-pagefind-ignore>
+<summary>检查：一个方程组有 4 个未知量、系数部分有 3 个主元，可能有唯一解吗？</summary>
+<p>不可能。4 列里只有 3 个主元，至少有 1 个自由变量；如果相容，就有无穷多解。</p>
+</details>
+
+下一节把两组右端并排写在同一张表里，看看哪些消元步骤只做一次就够了。
+

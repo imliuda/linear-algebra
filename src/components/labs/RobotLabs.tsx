@@ -1,0 +1,205 @@
+import { useState } from 'react';
+
+function fmt(x: number) {
+  const v = Math.abs(x) < 1e-9 ? 0 : x;
+  return Number(v.toFixed(2)).toString().replace('-', '−');
+}
+
+const formatXY = (x: number,y: number) => '(' + [x,y].map(v => String(Number(v.toFixed(5))).replace('-', '−')).join(', ') + ')';
+
+const W = 440;
+const H = 360;
+
+export function ArmLab({ differential = false }) {
+  const [joint, setJoint] = useState(1);
+  const [q1Deg, setQ1] = useState(0);
+  const [q2Deg, setQ2] = useState(90);
+
+  const q1 = (q1Deg * Math.PI) / 180;
+  const q2 = (q2Deg * Math.PI) / 180;
+  const l1 = 1;
+  const l2 = 1;
+
+  const ex = l1 * Math.cos(q1);
+  const ey = l1 * Math.sin(q1);
+  const px = ex + l2 * Math.cos(q1 + q2);
+  const py = ey + l2 * Math.sin(q1 + q2);
+
+  const scale = 73;
+  const cx = W / 2;
+  const cy = H / 2;
+  const sx = (x: number) => cx + x * scale;
+  const sy = (y: number) => cy - y * scale;
+
+  const J = [
+    [-l1 * Math.sin(q1) - l2 * Math.sin(q1 + q2), -l2 * Math.sin(q1 + q2)],
+    [l1 * Math.cos(q1) + l2 * Math.cos(q1 + q2), l2 * Math.cos(q1 + q2)],
+  ];
+  const det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
+
+  const col = [J[0][joint], J[1][joint]];
+  const h = 0.1;
+  const shoulder = joint===0 ? q1+h : q1;
+  const dx = Math.cos(shoulder)+Math.cos(q1+q2+h)-px;
+  const dy = Math.sin(shoulder)+Math.sin(q1+q2+h)-py;
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="arm-lab-title">
+      <div className="svd-lab-head">
+        <h3 id="arm-lab-title">{differential ? '只动一个关节，指尖沿哪条切线走？' : '两根纸条能用几种摆法碰到圆点？'}</h3>
+        <p>{differential ? '蓝线从指尖出发，表示所选雅可比列的方向，长度按四分之一绘制。表中比较转动 0.1 弧度的预测与实际位移。' : '第一根纸条接在原点，第二根接在肘部，两根长度都是 1。虚圈是留在纸上的目标，实心圆是指尖。'}</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="平面两连杆机械臂">
+            <g className="v-grid">
+              {[-2, -1, 1, 2].map((v) => (
+                <g key={v}>
+                  <line x1={sx(v)} y1={sy(-2.2)} x2={sx(v)} y2={sy(2.2)} />
+                  <line x1={sx(-2)} y1={sy(v)} x2={sx(2)} y2={sy(v)} />
+                </g>
+              ))}
+              <line className="v-axis" x1={sx(-2)} y1={sy(0)} x2={sx(2)} y2={sy(0)} />
+              <line className="v-axis" x1={sx(0)} y1={sy(-2.2)} x2={sx(0)} y2={sy(2.2)} />
+            </g>
+            <line x1={sx(0)} y1={sy(0)} x2={sx(ex)} y2={sy(ey)} stroke="var(--green)" strokeWidth={7} strokeLinecap="round" />
+            <line x1={sx(ex)} y1={sy(ey)} x2={sx(px)} y2={sy(py)} stroke="var(--orange)" strokeWidth={7} strokeLinecap="round" />
+            {differential && <line x1={sx(px)} y1={sy(py)} x2={sx(px+col[0]/4)} y2={sy(py+col[1]/4)} stroke="var(--blue)" strokeWidth="3"/>}
+            <circle cx={sx(0)} cy={sy(0)} r={6} fill="var(--ink)" />
+            <circle cx={sx(ex)} cy={sy(ey)} r={5} fill="var(--orange)" />
+            <circle cx={sx(px)} cy={sy(py)} r={6} fill="var(--green)" />
+            <circle cx={sx(1)} cy={sy(1)} r={9} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />
+            <text x={sx(1) + 10} y={sy(1) - 10} fontSize={11} fill="var(--muted)">目标 (1,1)</text>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>关节 1 <b>{q1Deg}°</b>
+              <input type="range" min="-180" max="180" step="1" value={q1Deg} onChange={(e) => setQ1(Number(e.target.value))} />
+            </label>
+            <label>关节 2 <b>{q2Deg}°</b>
+              <input type="range" min="-180" max="180" step="1" value={q2Deg} onChange={(e) => setQ2(Number(e.target.value))} />
+            </label>
+            <div className="vector-buttons">
+              <button type="button" onClick={() => { setQ1(0); setQ2(90); }}>肘下</button>
+              <button type="button" onClick={() => { setQ1(90); setQ2(-90); }}>肘上</button>
+              <button type="button" onClick={() => { setQ1(0); setQ2(0); }}>伸直</button>
+            </div>
+          </div>
+          {differential && <label>单独转动的关节<select value={joint} onChange={e=>setJoint(Number(e.target.value))}>
+            <option value="0">肩关节</option><option value="1">肘关节</option></select></label>}
+          <dl className="svd-readout" aria-live="polite">
+            <div><dt>末端</dt><dd>({fmt(px)}, {fmt(py)})</dd></div>
+            <div><dt>肘部</dt><dd>({fmt(ex)}, {fmt(ey)})</dd></div>
+            {differential && <>
+              <div><dt>det J</dt><dd>{fmt(det)}</dd></div>
+              <div><dt>所选列</dt><dd>({fmt(col[0])}, {fmt(col[1])})</dd></div>
+              <div><dt>预测位移</dt><dd>{formatXY(h*col[0],h*col[1])}</dd></div>
+              <div><dt>实际位移</dt><dd>{formatXY(dx,dy)}</dd></div>
+            </>}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function PixelReachLab() {
+  const [u,setU] = useState(240);
+  const [v,setV] = useState(260);
+  const [sign,setSign] = useState(1);
+  // The camera in the acquisition pose faces the table. Z/f = 1 mm per pixel.
+  const x = 80+(u-320);
+  const y = 120-(v-240);
+  const radius = Math.hypot(x,y);
+  const reachable = radius <= 200;
+  const origin = radius === 0;
+  const elbowAngle = sign*Math.acos(Math.min(1,(radius*radius-20000)/20000));
+  const shoulder = Math.atan2(y,x)-Math.atan2(Math.sin(elbowAngle),1+Math.cos(elbowAngle));
+  const q1 = shoulder*180/Math.PI;
+  const q2 = elbowAngle*180/Math.PI;
+  // Wrap before checking the physical shoulder stops.
+  const shoulderDegrees = ((q1+540)%360)-180;
+  const inLimits = reachable && !origin && shoulderDegrees >= -100-1e-9 && shoulderDegrees <= 120+1e-9 && Math.abs(q2)<=150+1e-9;
+  const ex = 100*Math.cos(shoulder), ey = 100*Math.sin(shoulder);
+  const fx = ex+100*Math.cos(shoulder+elbowAngle), fy=ey+100*Math.sin(shoulder+elbowAngle);
+  const sx=(z:number)=>188+0.68*z, sy=(z:number)=>164-0.68*z;
+  const status = !reachable ? '超出工作空间' : origin ? '完全折叠，超过肘限位' : inLimits ? '此解满足角度限位' : '此解超过角度限位';
+  return <section className="svd-lab vector-lab" aria-labelledby="pixel-reach-title">
+    <h3 id="pixel-reach-title">换一个像素，这一组关节角还可用吗？</h3>
+    <p>固定拍照时的相机，改变方块中心的像素。下图是基座俯视图，长度单位为毫米。外圈是两杆伸直能到达的边界，小圈是换算出的目标。</p>
+    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 385 325" role="img" aria-label={'桌面目标 '+formatXY(x,y)+'，'+status}>
+        <circle cx={sx(0)} cy={sy(0)} r="136" fill="none" stroke="var(--line)"/>
+        <line x1="25" x2="360" y1={sy(0)} y2={sy(0)} stroke="var(--line)"/><line x1={sx(0)} x2={sx(0)} y1="15" y2="308" stroke="var(--line)"/>
+        <text x="364" y={sy(0)+5} fill="var(--ink)" fontSize="13">x</text><text x={sx(0)+6} y="15" fill="var(--ink)" fontSize="13">y</text>
+        {reachable && !origin && <g fill="none" stroke={inLimits?'var(--green)':'var(--muted)'} strokeWidth="4" strokeDasharray={inLimits?undefined:'6 4'}>
+          <polyline points={[[0,0],[ex,ey],[fx,fy]].map(([cx,cy])=>sx(cx)+','+sy(cy)).join(' ')}/></g>}
+        <circle cx={sx(x)} cy={sy(y)} r="6" fill="none" stroke="var(--orange)" strokeWidth="2"/>
+      </svg></div><div className="svd-panel"><div className="vector-controls">
+        <label>像素横坐标 u = {u}<input type="range" min="190" max="470" step="5" value={u} onChange={e=>setU(Number(e.target.value))}/></label>
+        <label>像素纵坐标 v = {v}<input type="range" min="160" max="380" step="5" value={v} onChange={e=>setV(Number(e.target.value))}/></label>
+        <label>逆解分支<select value={sign} onChange={e=>setSign(Number(e.target.value))}><option value="1">肘角取正</option><option value="-1">肘角取负</option></select></label>
+      </div><dl className="svd-readout" aria-live="polite">
+        <div><dt>桌面目标 (mm)</dt><dd>{formatXY(x,y)}</dd></div><div><dt>肩角、肘角</dt><dd>{!reachable?'无几何解':origin?'肩角任意，肘角 ±180°':fmt(shoulderDegrees)+'°, '+fmt(q2)+'°'}</dd></div>
+        <div><dt>正算回代 (mm)</dt><dd>{reachable && !origin ? formatXY(fx,fy) : origin ? '(0, 0)' : '无候选解'}</dd></div>
+        <div><dt>限位检查</dt><dd>{status}</dd></div></dl></div></div>
+  </section>;
+}
+
+function pathPose(progress: number, straight: boolean) {
+  // Equal 100 mm links, using the continuous positive-elbow branch.
+  const desiredX = 100 * (1 - progress);
+  const elbow = straight
+    ? Math.acos((desiredX * desiredX - 10000) / 20000)
+    : Math.PI / 2 + progress * Math.PI / 6;
+  const shoulder = straight
+    ? Math.atan2(100, desiredX) - elbow / 2
+    : progress * Math.PI / 6;
+  const jointX = 100 * Math.cos(shoulder);
+  const jointY = 100 * Math.sin(shoulder);
+  return {
+    shoulder, elbow, jointX, jointY,
+    x: jointX + 100 * Math.cos(shoulder + elbow),
+    y: jointY + 100 * Math.sin(shoulder + elbow),
+  };
+}
+
+export function ArmPathLab() {
+  const [straight, setStraight] = useState(false);
+  const [percent, setPercent] = useState(50);
+  const pose = pathPose(percent / 100, straight);
+  const sx = (x: number) => 40 + 2 * x;
+  const sy = (y: number) => 268 - 2 * y;
+  const trace = Array.from({length: 61}, (_, i) => {
+    const {x, y} = pathPose(i / 60, straight);
+    return sx(x) + ',' + sy(y);
+  }).join(' ');
+  const inside = pose.y >= 95 - 1e-9 && pose.y <= 105 + 1e-9;
+  return <section className="svd-lab vector-lab" aria-labelledby="arm-path-title">
+    <h3 id="arm-path-title">同一起点和终点，指尖走哪条路？</h3>
+    <p>图中浅色带要求指尖全程保持在 y = 95 至 105 毫米之间。虚线是所选指令的整条指尖轨迹。</p>
+    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 300 292" role="img" aria-label={'指尖坐标 '+ formatXY(pose.x,pose.y) +' 毫米，当前'+ (inside ? '在带内' : '越界')}>
+        <rect x="20" y={sy(105)} width="260" height="20" fill="var(--green-soft)" stroke="var(--green)" />
+        <polyline points={trace} fill="none" stroke="var(--blue)" strokeDasharray="4 3" strokeWidth="2" />
+        <polyline points={[[0,0],[pose.jointX,pose.jointY],[pose.x,pose.y]].map(([x,y])=>sx(x)+','+sy(y)).join(' ')}
+          fill="none" stroke="var(--ink)" strokeWidth="3" />
+        <circle cx={sx(pose.x)} cy={sy(pose.y)} r="5" fill={inside ? 'var(--green)' : 'var(--red)'} />
+        <text x={sx(0)} y={sy(100)+28} textAnchor="middle" fill="var(--ink)" fontSize="12">终点</text>
+        <text x={sx(100)} y={sy(100)+28} textAnchor="middle" fill="var(--ink)" fontSize="12">起点</text>
+      </svg>
+    </div><div className="svd-panel">
+      <div className="vector-presets" role="group" aria-label="运动方式">
+        <button type="button" aria-pressed={!straight} className={!straight ? 'active' : ''} onClick={()=>setStraight(false)}>两个关节各自匀速</button>
+        <button type="button" aria-pressed={straight} className={straight ? 'active' : ''} onClick={()=>setStraight(true)}>指尖沿直线匀速</button>
+      </div>
+      <label>行程进度 {percent}%<input type="range" min="0" max="100" value={percent}
+        onChange={event=>setPercent(Number(event.target.value))} /></label>
+      <dl className="svd-readout" aria-live="polite">
+        <div><dt>肩角、肘角</dt><dd>{fmt(pose.shoulder*180/Math.PI)}°，{fmt(pose.elbow*180/Math.PI)}°</dd></div>
+        <div><dt>指尖坐标（毫米）</dt><dd>{formatXY(pose.x,pose.y)}</dd></div>
+        <div><dt>此刻的位置</dt><dd>{inside ? '带内' : '越界'}</dd></div>
+      </dl>
+    </div></div>
+  </section>;
+}

@@ -1,0 +1,154 @@
+---
+title: "习题与答案"
+chapter: 5
+chapterLabel: "05"
+chapterTitle: "坐标、换基与相似"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用坐标、逆矩阵、换基与相似检查本章"]
+prerequisites: ["core-05-06"]
+keywords: ["换基习题", "逆矩阵", "相似"]
+difficulty: "core"
+estimatedMinutes: 45
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="5.1" type="计算" difficulty={1}>
+第一张单按“左格、右格”填写 $(3,7)$。第二张单按“平均、左格高出平均的量”填写。第二张应写什么？若有人把第二栏填成正数，怎样用两格的明暗次序立刻发现？
+
+<Fragment slot="answer">
+平均为 5，左格比平均低 2，所以应填 $(5,-2)$。验算 $5(1,1)-2(1,-1)=(3,7)$。若第二栏是正数，还原后左格会比右格亮，与原单相反。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.2" type="概念" difficulty={1}>
+把箭头逆时针转 $90^\circ$，和把坐标轴逆时针转 $90^\circ$，$(1,0)$ 的坐标分别怎样变？
+
+<Fragment slot="answer">
+主动转箭头：$(1,0)\mapsto(0,1)$。被动转坐标轴：箭头不动，但新坐标是 $(0,-1)$。两者符号相反。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.3" type="计算" difficulty={1}>
+求
+
+$$
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix}
+$$
+
+的逆矩阵。再用并排消元核对。
+
+<Fragment slot="answer">
+$ad-bc=1\cdot4-2\cdot3=-2$，所以
+
+$$
+A^{-1}=-\frac12\begin{pmatrix}4&-2\\-3&1\end{pmatrix}
+=\begin{pmatrix}-2&1\\\frac32&-\frac12\end{pmatrix}.
+$$
+在 $[A\mid I]$ 上先做 $R_2\leftarrow R_2-3R_1$，再把第二行除以 $-2$，最后做 $R_1\leftarrow R_1-2R_2$。左边成为 $I$，右边恰好是上述矩阵。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.4" type="概念" difficulty={1}>
+为什么投影 $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ 不可逆？
+
+<Fragment slot="answer">
+它把 $(x,y)$ 送到 $(x,0)$，只要 $x$ 相同，改变 $y$ 仍给出同一输出；核含 $(0,1)$，信息丢失。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.5" type="计算" difficulty={2}>
+$\mathcal B=((1,1),(1,0))$，$\mathcal C=((1,0),(1,2))$。这次收到的是 $\mathcal C$ 记录单 $(2,-1)$。小李直接用 5.4 的 $P_{\mathcal C\leftarrow\mathcal B}$ 左乘这张单。先按步子画出实际终点，再求 $\mathcal B$ 记录单。小李的做法该怎样改？
+
+<Fragment slot="answer">
+实际终点为 $2(1,0)-(1,2)=(1,-2)$。在 $\mathcal B$ 下，斜步的系数必须是 $-2$，还要补 $3$ 步水平步，所以记录为 $(-2,3)$。小李手上的表接收 $\mathcal B$ 坐标，此题输入来自 $\mathcal C$。可解 $P_{\mathcal C\leftarrow\mathcal B}z=(2,-1)^T$，或乘它的逆。验算 $-2(1,1)+3(1,0)=(1,-2)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.6" type="概念" difficulty={1}>
+分拣台直接接收相机的原读数，按旧表 $A$ 输出以“东、北”记录的一段位移。现在只更换显示屏，要求按“北、西”显示。计算一次 $A$ 后还需翻译哪一端？若旧输出是 $(3,-2)$，新屏上该显示什么？
+
+<Fragment slot="answer">
+输入照旧，只需改写输出。向东 3、向北 $-2$，换成“北、西”就是 $(-2,-3)$。若 $Q$ 的列是用旧坐标书写的新显示轴，则先算 $Ax$、再乘 $Q^{-1}$，整张新表为 $Q^{-1}A$。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.7" type="应用" difficulty={2}>
+换一条折痕。这次折痕沿 $u=(1,2)$，过原点的垂线沿 $v=(2,-1)$。先在方格纸上描出它们。用哪两支箭头作基，能直接写出沿折痕翻折的规则？利用这条规则，找到 $(4,3)$ 的印迹，再给出一种在原方格纸上核对的方法。
+
+<Fragment slot="hint">
+先算沿 $u$ 走两步，再沿 $v$ 走一步会落到哪里。对折时，这三步各会怎样变？
+</Fragment>
+
+<Fragment slot="answer">
+按 $(u,v)$ 记录，翻折保留第一栏，第二栏变号。因为 $2u+v=(4,3)$，印迹为 $2u-v=(0,5)$。在原纸上标出两点，它们的中点是 $(2,4)=2u$，恰好在折痕上。从中点沿 $v$ 走一步和退一步，分别到达这两个点，确实对称。换了折痕，旧题里直接交换水平、竖直读数的算法就不能照搬了。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.8" type="计算" difficulty={1}>
+$A(1)=\begin{pmatrix}2&1\\1&2\end{pmatrix}$。求 $A(1)^{-1}$，并验证 $A(1)(3,1)=(7,5)$ 时能反推回 $(3,1)$。
+
+<Fragment slot="answer">
+二阶公式的分母为 $2\cdot2-1\cdot1=3$，
+
+$$
+A(1)^{-1}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+$$
+
+$$
+\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\begin{pmatrix}7\\5\end{pmatrix}
+=\begin{pmatrix}3\\1\end{pmatrix}.
+$$
+</Fragment>
+</Exercise>
+
+<Exercise number="5.9" type="建模" difficulty={3}>
+这次机器接收一条直线的表达式 $p(t)=a+bt$，输出 $T(p)(t)=p(2t)$。原来的两栏按基 $(1,t)$ 填写，现在输入和输出都改按 $(1,t-1)$ 填写。两位同学分别给出新矩阵
+$$
+M=\begin{pmatrix}1&1\\0&2\end{pmatrix},\qquad
+N=\begin{pmatrix}1&-1\\0&2\end{pmatrix}.
+$$
+只送入常数 $1$，两张表都通过检验。你会送入哪个多项式来分辨它们？用你选定的表处理新坐标 $(-1,3)$，将输出还原成多项式，再代入定义验算。
+
+<Fragment slot="answer">
+送入第二支基向量 $t-1$，定义给出 $2t-1=1+2(t-1)$，新坐标为 $(1,2)$。所以第二列必须是 $(1,2)^T$，选 $M$。第一列也可由 $T(1)=1$ 确认。两支基向量都已核对，这就确定了整张表。
+
+新输入为 $-1+3(t-1)=3t-4$。乘 $M$ 得 $(2,6)^T$，写回多项式是 $2+6(t-1)=6t-4$。直接在原式中把 $t$ 换成 $2t$，也得 $6t-4$。只测试常数时，两个候选矩阵第一列相同，无法发现第二列的符号错误。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.10" type="应用" difficulty={2}>
+一台装置把输入 $(x,y)$ 记成 $(x,y,x+y)$。接收端提议用 $L(u,v,w)=(u,w-u)$ 来还原输入。用任意输入验证它是哪一侧的逆。若收到 $(2,5,8)$，它会还原成什么？另找一种在所有真实可达记录上都正确、但对这份记录给出不同答案的线性规则。
+
+<Fragment slot="answer">
+记装置为 $D$。代入得 $LD(x,y)=(x,x+y-x)=(x,y)$，所以 $L$ 是左逆。对收到的记录，$L$ 给出 $(2,6)$，复测得 $(2,6,8)$。另一条左逆 $L'(u,v,w)=(u,v)$ 给出 $(2,5)$，复测得 $(2,5,7)$。两种复测都与原单有一项不同；三项本应满足 $w=u+v$。仅凭这份单无法决定哪一项可信。由于存在无法复现的三元组，$D$ 在整个输出空间上没有右逆。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.11" type="应用" difficulty={2}>
+两台探头同时记录两个位置的温度变化 $x,y$。旧表逐项记录，新表只写“共同变化的量”与“左侧比平均多出的量”，按基 $((1,1),(1,-1))$ 填写。现在有三份任务：把原读数 $(4,10)$ 原样交给接收旧表的同事；只报告左右相差多少；只收到共同变化量 7，恢复两处各自的变化。哪些任务用旧表就方便？新表的哪一栏有用？哪份任务还需要补测？说明你的选择。
+
+<Fragment slot="answer">
+第一份直接交付 $(4,10)$ 即可。第二份若要左减右，旧表直接相减得 $-6$；若手上已是新表 $(7,-3)$，则读第二栏再乘 2。若只问相差的大小，取绝对值得 6。第三份缺半差，任何 $(7+d,7-d)$ 都给出共同变化量 7。可以补测半差或任一侧的变化，再恢复另一侧。
+</Fragment>
+</Exercise>
+
+<Exercise number="5.12" type="应用" difficulty={3}>
+一台机器把一次及以下多项式 $p(t)$ 变成 $T(p)(t)=p(2t-3)$。你要用它反复处理同一条直线。常数 $1$ 送进去会原样出来。请自己找另一支基函数，让它送进去恰好加倍。按这组基处理 $p(t)=3+2t$，求运行两次后的结果。怎样绕开换基计算，独立验算一次？
+
+<Fragment slot="hint">
+先试 $t$，它的输出比 $2t$ 少了 3。把起点移到 $c$，试 $q(t)=t-c$。要让 $q(2t-3)=2q(t)$ 对每个 $t$ 成立，两边的常数项该怎样相等？
+</Fragment>
+
+<Fragment slot="answer">
+对 $q(t)=t-c$，等式要求 $2t-3-c=2t-2c$，解得 $c=3$。因此可以用 $(1,t-3)$。检查两支基函数：$T(1)=1$，$T(t-3)=2t-6=2(t-3)$。任意直线都可以把斜率记在第二栏，把 $t=3$ 处的高度记在第一栏。这一点的高度每轮都保留，因为 $2\cdot3-3=3$。
+
+原直线为 $9+2(t-3)$。两轮后得到 $9+8(t-3)=8t-15$。直接把替换做两次，$2(2t-3)-3=4t-9$，所以 $p(4t-9)=8t-15$，与新基的答案一致。
+</Fragment>
+</Exercise>

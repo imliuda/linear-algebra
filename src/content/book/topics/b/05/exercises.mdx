@@ -1,0 +1,132 @@
+---
+title: "习题与答案"
+chapter: 25
+chapterLabel: "B5"
+chapterTitle: "应用：网络流、投入产出、排期、控制"
+part: "专题 B"
+volume: "专题 B"
+kind: "exercises"
+objectives: ["练习网络流、列昂惕夫、排期、控制与对偶"]
+prerequisites: ["topics/b/05/01", "topics/b/05/06"]
+keywords: ["网络流", "列昂惕夫", "排期", "控制", "对偶"]
+difficulty: "advanced"
+estimatedMinutes: 70
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../../components/ui/Exercise.astro';
+
+
+## 习题
+
+<Exercise number="B5.1" type="计算" difficulty={1}>
+三节点网络，边为 $1\to2$、$2\to3$、$1\to3$。写出关联矩阵（流出为正）。
+
+<Fragment slot="answer">
+$$
+B=\begin{pmatrix}1&0&1\\-1&1&0\\0&-1&-1\end{pmatrix}.
+$$
+每列一个 $+1$、一个 $-1$，列和为 $0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.2" type="概念" difficulty={1}>
+第 1 题中，若 $f_{12}=3$，$f_{23}=2$，$f_{13}=4$，各节点净流出是多少？
+
+<Fragment slot="answer">
+节点 1：$3+4=7$；节点 2：$-3+2=-1$；节点 3：$-2-4=-6$。总和为 $0$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.3" type="计算" difficulty={1}>
+$A=\begin{pmatrix}0.1&0.2\\0.3&0.1\end{pmatrix}$，$d=(10,20)^T$，两个部门依次为农业、工业。求总产出 $x$。
+
+<Fragment slot="answer">
+$I-A=\begin{pmatrix}0.9&-0.2\\-0.3&0.9\end{pmatrix}$，行列式 $0.81-0.06=0.75$。逆为 $\frac{1}{0.75}\begin{pmatrix}0.9&0.2\\0.3&0.9\end{pmatrix}$。$x=(1/0.75)(9+4,\ 3+18)=(52/3,28)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.4" type="计算" difficulty={1}>
+第 3 题中，工业最终需求增加 1 单位，农业总产出增加多少？
+
+<Fragment slot="answer">
+看 $(I-A)^{-1}$ 的第 1 行第 2 列：$0.2/0.75\approx0.267$。农业总产出增加约 $0.267$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.5" type="计算" difficulty={1}>
+$\max 3x+2y$，$x+y\le4$，$2x+y\le6$，$x,y\ge0$。求最优解和影子价格。
+
+<Fragment slot="answer">
+最优 $(2,2)$，利润 $10$。两种产量均为正，互补松弛给出 $p+2q=3$，$p+q=2$，得 $p=q=1$。两条资源各多一单位，在本例中利润恰增 $1$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.6" type="计算" difficulty={1}>
+$\max 3x+2y$，$2x+y\le5$，$x+2y\le5$，$x,y\in\mathbb Z_{\ge0}$。求整数最优，并与 LP 最优比较。
+
+<Fragment slot="answer">
+LP 最优 $(5/3,5/3)$，值 $25/3\approx8.33$。整数最优 $(2,1)$，值 $8$。整数间隙约 $0.33$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.7" type="概念" difficulty={1}>
+$A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$，$B=\begin{pmatrix}0\\1\end{pmatrix}$。能控性矩阵是什么？系统能控吗？
+
+<Fragment slot="answer">
+$\mathcal C=(B,AB)=\begin{pmatrix}0&1\\1&1\end{pmatrix}$，行列式 $-1\ne0$，能控。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.8" type="建模" difficulty={3}>
+对第 7 题，设计 $K=(k_1,k_2)$ 使闭环特征值都为 $0.5$。
+
+<Fragment slot="answer">
+$A-BK=\begin{pmatrix}1&1\\-k_1&1-k_2\end{pmatrix}$，特征多项式 $\lambda^2-(2-k_2)\lambda+(1-k_2+k_1)$。对比 $(\lambda-0.5)^2$ 得 $k_2=1$，$k_1=0.25$。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.9" type="概念" difficulty={1}>
+源点 $s$ 经 $a,b$ 到汇点 $t$。四条边 $s\to a,a\to t,s\to b,b\to t$ 的容量依次是 $4,3,4,5$，另有 $a\to b$ 容量 1。若关闭跨接边，两条路径共能送多少？重新开放能否多送？给出运单和上界。
+
+<Fragment slot="answer">
+关闭时，两条路径分别最多送 3 和 4，总计 7。开放后让源点分别送 4 给 $a,b$，从 $a$ 直送 3 箱，另 1 箱经 $b$ 改道；$b$ 合计送 5 箱到终点。送达 8 已达源点两条出边容量之和，因此最优。只知道原两条路径的瓶颈是 3 和 4，无法判断新边是否有用，还要知道剩余容量位于新边的哪一侧。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.10" type="建模" difficulty={2}>
+工厂记录的技术系数与 B5.2 相同。工业最终需求增加 9 单位，新增成本 $c=(3,9)^T$ 元。用部门总产出变化和最终产品完全成本两种算法核对追加费用。工业产品的单位完全成本会改变吗？
+
+<Fragment slot="answer">
+增加量为列昂惕夫逆第二列乘 9，即 $(6,16)^T$，费用 $3(6)+9(16)=162$ 元。完全成本由 $p=A^Tp+c$ 给出 $(6,18)^T$，按最终订单计算也是 $9(18)=162$ 元。固定技术系数和单位新增费用时，需求量影响总费用，工业的单位完全成本仍为 18 元。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.11" type="应用" difficulty={3}>
+沿用章末的六箱订单，跨接边仍可花 2 元从 1 箱扩到 2 箱。若每趟小车往返另需 1 拍装卸，运行窗口可加购整拍，每拍 0.5 元。尚未扩容时，原有 24 拍下能交几箱？从这份真实基线出发，为交 6 箱一共要多付多少，净增收益多少？
+
+<Fragment slot="answer">
+按新装卸条件，每趟 5 拍，原窗口最多做 $\lfloor24/5\rfloor=4$ 趟，旧网络的 5 箱运力够用。交 6 箱要 30 拍，多买 6 拍花 3 元，还要扩边花 2 元。新增两箱的日常净贡献共 12 元，因此相对原基线净增 $12-3-2=7$ 元。若问的是在已经扩边之后还需付多少，则只剩 3 元的小车费用。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.12" type="应用" difficulty={2}>
+小车的两拍位置表记录为 $0$ 和 $0.51$ 格，前一拍的速度增量是 $-0.5$ 格/拍。每次位置测量误差至多 $0.02$ 格，输入准确，仍按 B5.4 的顺序更新。只凭这些记录，能否签字确认当前速度的绝对值不超过 $0.03$ 格/拍？若速度表另报当前速度为 $0.01$ 格/拍，误差至多 $0.01$ 格/拍，又该怎样判定？
+
+<Fragment slot="answer">
+用位置差和已执行的输入，当前速度估计为 $0.51-0-0.5=0.01$ 格/拍。位置误差之差在 $[-0.04,0.04]$ 之间，因此真实速度可在 $[-0.03,0.05]$ 之间。真实两次位置若为 $-0.02,0.53$，就得到 $0.05$，各读数仍符合误差限，不能签字。速度表把真实速度限制在 $[0,0.02]$，与前一区间相交后仍是 $[0,0.02]$，这才足以核实给定的速度要求。位置是否已到站还要另外核对。
+</Fragment>
+</Exercise>
+
+<Exercise number="B5.13" type="建模" difficulty={2}>
+小车仍须每趟运一箱，四拍往返，时刻 24 前（含 24）回仓。六箱中的两箱在时刻 0 已就绪，另四箱在时刻 11 同时到仓。生产和通道都够用。有人建议只核对最后一箱是否在时刻 20 前到仓。照此做会报出几箱？用实际发车时刻查出能履约的箱数。若能把晚到的四箱中恰好一箱提前到时刻 8，又能否交齐？
+
+<Fragment slot="hint">
+在时刻 0 到 24 的横轴上先画头两趟。小车回来时，第三箱已经在仓里了吗？
+</Fragment>
+
+<Fragment slot="answer">
+只看最后一箱会误报六箱。按最早可行时刻发车，依次是 $0,4,11,15,19,23$。第五趟在时刻 23 回仓，第六趟要到 27，故只能承诺五箱。上界也能直接看出：从时刻 11 到 24 只剩 13 拍，至多容得下三趟完整往返，晚到的四箱中至少一箱赶不上。若一箱提前到时刻 8，便可按 $0,4,8,12,16,20$ 发车，最后恰在 24 回仓。这里修正的是中途缺货造成的等待，总箱数和每趟用时都没有变。
+</Fragment>
+</Exercise>

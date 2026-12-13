@@ -1,0 +1,108 @@
+---
+import '@/styles/global.css';
+import book from '@/data/book.json';
+import { HarvestPlanesLab } from '@/components/labs/HarvestPlanesLab';
+import { FlagOrderLab } from '@/components/labs/FlagOrderLab';
+import { CoordinateBasisLab } from '@/components/labs/CoordinateLabs';
+import { NearestPointLab } from '@/components/labs/NearestPointLab';
+import { DetLab } from '@/components/labs/GeometryLabs';
+import { UnitCircleImageLab } from '@/components/labs/UnitCircleImageLab';
+import { PumpReadingLab } from '@/components/labs/PumpReadingLab';
+import { BikeWeekLab } from '@/components/labs/BikeWeekLab';
+import { ToneProbeLab } from '@/components/labs/ToneProbeLab';
+import { RotationOrderLab } from '@/components/labs/RotationLabs';
+const groups = [
+  {id:'harvest', label:'从记录反求未知量', first:1, last:3},
+  {id:'basis', label:'为同一对象另选坐标', first:4, last:6},
+  {id:'distance', label:'量面积，也量误差', first:7, last:9},
+  {id:'direction', label:'寻找特殊方向', first:10, last:12},
+  {id:'decision', label:'估计能精确到哪里', first:13, last:14},
+];
+const questions = [
+  '怎样把几份贡献合在一起？', '有几条独立线索？', '接连做两步怎样记录？',
+  '哪些方向能由手里的几步拼出？', '同一支箭头还有哪些写法？', '哪些差别会在测量中消失？',
+  '一个小方格的面积怎样变？', '怎样用长度和夹角比较偏差？', '读数有矛盾时怎样求最近的解？',
+  '哪些方向在变换后仍落在原直线上？', '怎样沿互相垂直的轴读出平方和的大小？', '哪些输入被拉长最多？',
+  '读数差一点，答案会差多少？', '现有精度够不够作决定？',
+];
+const core = book.chapters.filter(c=>c.volume==='核心册');
+---
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>前言 · 线性代数研究什么？ · {book.title}</title>
+  <meta name="description" content="从《九章算术》的三份收成记录出发，通过空间中的交面、平面变换和测量实验认识线性代数。"/>
+  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/><link rel="icon" href="/favicon.svg"/>
+  <script is:inline>try { if(localStorage.getItem('la-theme')==='dark') document.documentElement.dataset.theme='dark'; } catch {}</script>
+</head><body>
+  <main class="preface"><a href="/">← 全书首页</a>
+  <article class="prose" data-pagefind-body>
+    <header class="article-header"><div class="article-kicker">前言</div><h1 class="article-title">线性代数研究什么？</h1></header>
+    <section id="harvest">
+      <h2>三份收成记录</h2>
+      <p>《九章算术》卷八〈方程〉开篇有一道禾的问题。上禾、中禾、下禾各取若干捆，合起来打得的粮食以斗计。三次所取的捆数不同，每次只记了总收成。假定同一种禾每捆出粮相同，能求出三种禾每捆各出多少吗？</p>
+      <table><caption>按原题整理的收成记录</caption><thead><tr>{['记录','上禾（捆）','中禾（捆）','下禾（捆）','收成（斗）'].map(s=><th scope="col">{s}</th>)}</tr></thead>
+      <tbody>{[['一',3,2,1,39],['二',2,3,1,34],['三',1,2,3,26]].map(([r,...v])=><tr><th scope="row">{r}</th>{v.map(n=><td>{n}</td>)}</tr>)}</tbody></table>
+      <p>比较前两份。下禾一样多，第一份比第二份多一捆上禾、少一捆中禾，收成多五斗。这就知道一捆上禾比一捆中禾多出五斗。两份记录相减，三种未知量少了一种。原书用算筹排列各项数目，逐步消去未知量。<a href="https://ctext.org/nine-chapters/fang-cheng/zhs">《九章算术》〈方程〉原文</a></p>
+      <p>今天还可以从空间中看这道题。把上、中、下禾每捆的产量分别放在三条坐标轴上，空间中一个点就是一份猜测。先只看第一张记录，试着找两份不同的猜测，让它们都给出三十九斗。</p>
+      <HarvestPlanesLab client:visible/>
+      <p>一张记录留下一个平面，两张留下交线，第三张在这条线上确定一个点。这里的关键是每捆的贡献可以逐项相加，捆数加倍，它的贡献也加倍。这种<strong>线性</strong>关系既允许我们合并记录预测总量，也允许我们倒过来求出各项贡献。</p>
+      <h2>从求解方程到研究变换</h2>
+      <p>天文观测给求解方程带来了另一种困难。根据多次观测推算天体的轨道时，各次读数有误差，算得再仔细也未必能使它们全部吻合。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，用各项偏差的平方和比较候选结果。上一图的“复核记录”是为说明这一困难增设的例子。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德原著</a></p>
+      <p>另一条线索藏在禾的数表里。给定三种禾的产量，用同一张表就能把它们变成三次收成。表中的数规定了一种从输入到输出的变换。1858 年，凯莱从线性方程的简记法出发，系统讨论了矩阵怎样运算。两张矩阵相乘可以表示两个变换接连作用。要看清“接连”二字的分量，可以在平面上做一次实验。<a href="https://www.jstor.org/stable/108649">凯莱《矩阵理论论文》</a></p>
+      <FlagOrderLab client:visible/>
+      <p>横向拉宽时，原先在右边一格的点会到右边两格。若先把它转到上方，它的横坐标已是零，横向拉宽就不起作用。无论按哪一种次序，组成一个图形的每支箭头都遵守同一条规则：把两支箭头的像相加，就得到它们的和的像；把箭头加倍，像也加倍。线性代数研究这些可以相加和缩放的对象，研究保留这种组合关系的变换，也研究从输出中能恢复哪些输入。</p>
+    </section>
+    <section id="basis"><h2>位置相同，坐标为什么会变？</h2>
+      <p>旗子实验里，旗杆底端真的移动了。现在把蓝色箭头钉在纸上，只改变用来记步的两个方向。先点“标准基”，看它沿横、竖两方向各走多少，再切换到“斜基”。预测哪一个数要改，然后核对图上的折线能否接回同一个终点。</p>
+      <CoordinateBasisLab client:visible/>
+      <p>能拼出整个平面，又能唯一记下每段位移的两个方向，构成平面的一组<strong>基</strong>。换一组基，描述同一位移的两个数便会改变。若把两个方向都选成水平，无论怎样组合都够不到纸面上方，这就失去了一个独立方向。第 4–6 章由此分别研究可达的空间、坐标的转换，以及一个变换留下多少独立方向。</p>
+    </section>
+    <section id="distance"><h2>两只表的读数互有出入，怎样估计真值？</h2>
+      <p>设两只表测同一个量，理想时第二只读数总是第一只的两倍。所有理想读数便落在同一条直线上。这次两只表分别报 3 和 4。若猜真值是 2，两只表的预测是 2 和 4，第二只恰好对上了。让候选点沿线挪一点，同时比较两只表的偏差，总的偏差还能小一些吗？</p>
+      <NearestPointLab client:visible/>
+      <p>把滑块移到 2.2，候选读数为 (2.2, 4.4)，两项偏差的平方和为 0.8，小于刚才的 1。此时虚线与可行直线垂直。这把一个计算问题变成了找垂足的几何问题，也说明第九章的最小二乘为什么要用第八章的内积和正交。</p>
+      <details><summary>再看另一种几何量：推移平行四边形的对边，面积怎样变？</summary>
+        <p>沿底边方向推移对边。第二支箭头的横坐标可以由正变负，图形的高会改变吗？比较推移前后的面积读数。第七章的行列式记录一块单位方格经变换后的有向面积。</p><DetLab slideAlongBase client:visible/>
+      </details>
+    </section>
+    <section id="direction"><h2>一圈等长的箭头，经过同一台装置后有多长？</h2>
+      <p>先取水平和竖直两支单位箭头，比较它们的输出长度。仅看这两次，装置似乎在各个方向上都放大了相同的倍数。把输入转到 45°，再转到 −45°，这个猜想还能成立吗？</p>
+      <UnitCircleImageLab client:visible/>
+      <p>第十章问的是哪些箭头变换后仍落在原来的直线上，这些是<strong>特征方向</strong>。图中最长输出却来自一支斜箭头，输出本身是水平的。要找它，考察的是每个方向上输出长度的平方。第十一章研究这类平方量；第十二章再把输入方向、输出方向和伸缩倍数配成一组。把输出整体转 90°，就能看见其中哪一项随之改变。</p>
+    </section>
+    <section id="decision"><h2>算得出流量，能保证它够用吗？</h2>
+      <p>甲、乙两台泵同时接水一分钟，共接到 10 升。第二次乙泵少开 0.01 分钟，两次读数只差 0.02 升。相除得到乙泵每分钟 2 升。若量杯每次可能偏 0.01 升，这两次接到的水实际上也可能一样多。把第二次的运行时间改为半分钟，再判断乙泵能否保证超过每分钟 1.5 升。</p>
+      <PumpReadingLab client:visible/>
+      <p>两次开泵的方式越接近，越难从读数里分清两台泵。减小测量误差、拉大两次运行时间之差，都能收窄图上的区间。第十三章讨论读数的误差会被放大多少，第十四章把精度要求带回测量现场，决定能否分箱、何时需要复测。</p>
+    </section>
+    <section><h2>从实验进入各章</h2>
+      {groups.map(g=><div class="route-group"><h3><a href={'#'+g.id}>{g.label}</a></h3>
+        <ul>{core.filter(c=>c.number>=g.first && c.number<=g.last).map(c=><li><a href={c.route}>第 {c.number} 章　{c.title}</a><span>{questions[c.number-1]}</span></li>)}</ul></div>)}
+    </section>
+    <section><h2>三个专题册</h2>
+      <p>同一套方法还可以用来描述一天的车流、分辨一段声音、确定刚体的姿态。任选一项，先观察其中一个可以改变的量。</p>
+      <details><summary>专题 A · 用少量曲线重建一周的租车记录</summary>
+        <p>把核对时刻放在早上八点，逐项增加保留的成分。整条曲线已经相近时，早高峰的读数还可能相差多少？</p><BikeWeekLab client:visible/><a href="/book/topics/a/06/">读专题 A 的数据案例</a></details>
+      <details><summary>专题 B · 从一条麦克风记录中分出两个音</summary>
+        <p>分别只开低音、只开高音，再让两者同时发声。每个时刻的读数怎样合成？切换测量刻度，观察能否单独读到低音的成分。</p><ToneProbeLab client:visible/><a href="/book/topics/b/04/">读专题 B 的傅里叶与信号</a></details>
+      <details><summary>专题 C · 一本书在空间里连转两次</summary>
+        <p>固定空间中的两根转轴，依次转过直角，留意书上箭头的朝向。交换先后次序再做一次。平面小旗里遇到的次序问题，在三维姿态中同样重要。</p><RotationOrderLab client:visible/><a href="/book/topics/c/04/">读专题 C 的三维旋转</a></details>
+    </section>
+    <footer><p>回到第一章，把一支箭头画在方格纸上。从怎样记下它的位置开始，上面这些问题便有了共同的语言。</p><nav aria-label="继续阅读"><a href={core[0].route}>进入第一章 · 向量、线性组合与空间直觉 →</a><a href="/#outline">全书目录</a></nav></footer>
+  </article></main>
+</body></html>
+<style>
+.preface { max-width: 930px; margin: auto; padding: clamp(1rem,4vw,3rem); background: var(--paper); }
+.preface > a, summary, footer nav, .route-group { font-family: var(--font-ui); }
+.article-header { margin-top: 2rem; }
+section + section, footer { margin-top: 3rem; }
+caption { text-align: left; font-size: .9rem; color: var(--muted); }
+summary { cursor: pointer; color: var(--green); font-weight: 600; padding: .55rem 0; }
+details, .route-group { border-top: 1px solid var(--line); padding: .5rem 0; }
+.route-group h3 { margin: .6rem 0; }
+.route-group ul { list-style: none; padding: 0; margin: .4rem 0; }
+.route-group li { display: flex; align-items: baseline; gap: 0 1rem; flex-wrap: wrap; }
+.route-group span { color: var(--muted); font-size: .9rem; }
+footer nav { display: flex; gap: 1rem 2rem; flex-wrap: wrap; }
+</style>

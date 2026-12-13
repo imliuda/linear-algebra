@@ -1,0 +1,140 @@
+---
+title: "习题与答案"
+chapter: 4
+chapterLabel: "04"
+chapterTitle: "向量空间与子空间"
+part: "核心册"
+volume: "核心册"
+kind: "exercises"
+objectives: ["用公理、子空间判定、基与维数检查本章"]
+prerequisites: ["core-04-06"]
+keywords: ["向量空间习题", "子空间", "基", "直和"]
+difficulty: "core"
+estimatedMinutes: 40
+legacyIds: []
+order: 90
+---
+
+import Exercise from '../../../../components/ui/Exercise.astro';
+
+## 习题
+
+<Exercise number="4.1" type="计算" difficulty={1}>
+$f(t)=1+2t-t^2$，$g(t)=3-t+t^2$。求 $f+g$ 和 $2f-g$ 在基 $1,t,t^2$ 下的坐标。
+
+<Fragment slot="answer">
+$f$ 的坐标是 $(1,2,-1)$，$g$ 是 $(3,-1,1)$。
+
+$f+g$ 坐标 $(4,1,0)$；$2f-g$ 坐标 $(-1,5,-3)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.2" type="概念" difficulty={1}>
+所有满足 $f(0)=0$ 的次数不超过 2 的多项式构成子空间吗？维数是多少？
+
+<Fragment slot="answer">
+构成。形如 $bt+ct^2$，对线性组合封闭；基是 $t,t^2$，维数 2。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.3" type="概念" difficulty={1}>
+有人从 $P_2$ 中选出在整条实轴上都非负的函数。他说“零函数在里面，两条入选函数相加也一定入选，所以这是子空间”。他的两项检查都对。你能找出遗漏的一步，并用一条具体的函数检验吗？
+
+<Fragment slot="answer">
+要允许任意实数作数乘。常数函数 $f(t)=1$ 处处非负，但 $(-1)f$ 处处为负，不在集合中。这一个反例就排除了子空间。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.4" type="概念" difficulty={1}>
+取 $f(t)=t^2$。甲研究平面中曲线上的点 $G=\{(t,t^2):t\in\mathbb R\}$。乙研究 $P_2$ 中所有函数 $H=\{c f:c\in\mathbb R\}$。两人都说“我的集合包含零”。哪一个集合还是子空间？说明你在两边分别对什么对象做数乘。
+
+<Fragment slot="hint">
+试着把甲的点 $(1,1)$ 乘以 2。再把乙的整条函数 $f$ 乘以 2。写出两次操作各得到了什么。
+</Fragment>
+
+<Fragment slot="answer">
+甲得到点 $(2,2)$，可曲线在横坐标 2 处的高度是 4，所以 $G$ 对数乘不封闭。乙得到函数 $2f$，它仍在 $H$ 中。一般地，$\alpha(cf)+\beta(df)=(\alpha c+\beta d)f$ 总在 $H$ 中，且取 $c=0$ 就得到零函数。因此 $H$ 是函数空间里的一维子空间。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.5" type="证明" difficulty={2}>
+设 $B=(b_1,\ldots,b_n)$ 是 $V$ 的一组有序基。为什么 $V$ 中每个向量都有一份坐标，而且只有一份？分别指出两步用到了基的哪一条性质。
+
+<Fragment slot="answer">
+张成性保证每个 $v$ 至少有一份表示。若 $v=\sum c_i b_i=\sum d_i b_i$，相减得 $\sum(c_i-d_i)b_i=0$。线性无关性迫使每个 $c_i-d_i=0$，所以两份坐标逐项相同。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.6" type="计算" difficulty={1}>
+$U=\{(x,y,0)\}$，$W=\{(x,0,z)\}$。求 $\dim U$、$\dim W$、$\dim(U\cap W)$、$\dim(U+W)$。
+
+<Fragment slot="answer">
+$\dim U=2$，$\dim W=2$。$U\cap W=\{(x,0,0)\}$，维数 1。由公式 $\dim(U+W)=2+2-1=3$，且 $U+W=\mathbb R^3$。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.7" type="概念" difficulty={1}>
+$U$ 是平面中的 $x$ 轴，$W$ 是直线 $y=x$。要把位移 $(1,3)$ 分成来自两者的各一步，分别怎么走？把目标换成任意 $(x,y)$，还能唯一确定这两步吗？
+
+<Fragment slot="answer">
+高度只能由斜步提供，所以从 $W$ 取 $(3,3)$，再从 $U$ 取 $(-2,0)$。一般地，斜步必须是 $(y,y)$，横步随之确定为 $(x-y,0)$。每个目标都能拆开，且两步都是被目标唯一确定的，故 $\mathbb R^2=U\oplus W$。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.8" type="证明" difficulty={1}>
+为什么“零向量唯一”的证明对箭头、多项式、矩阵都成立？
+
+<Fragment slot="answer">
+假定 $e,z$ 都是加法的零向量。用 $z$ 的性质得 $e+z=e$，用 $e$ 的性质与加法交换律又得 $e+z=z$，所以 $e=z$。每个等号的理由都来自共同的加法规则，三个空间均可照用。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.9" type="应用" difficulty={2}>
+一台仪器先后测得 $p(-1)=p(1)=3$，已知 $p$ 的次数至多为二。能断定它是常数函数吗？写出所有符合记录的曲线。若只能追加一次测量，在 $0$ 处和在 $1$ 处重测，你选哪里？说明理由。
+
+<Fragment slot="hint">
+常数函数 3 已经是一份答案。试着给它加上一项，在 $-1$ 和 $1$ 两处都不改动高度。
+</Fragment>
+
+<Fragment slot="answer">
+例如 $3$ 和 $2+t^2$ 都符合。设 $p(t)=a+bt+ct^2$，两式相减给 $2b=0$，再代回得 $a=3-c$。因此所有解是 $p(t)=3+c(t^2-1)$，每个实数 $c$ 都可以。若在 $0$ 处读到 $h$，就有 $3-c=h$，所以 $c=3-h$。若在 $1$ 处重测，所有候选都给出 3，无法区分。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.10" type="建模" difficulty={3}>
+把“读数”从曲线换成矩阵。仪器对 $2\times2$ 实矩阵只记录一个数 $a+d$，即它的迹。设 $K$ 是所有读数为零的矩阵。请给 $K$ 找一组基，写出读数为 $4$ 的全部矩阵。若希望把任意矩阵唯一拆成“零读数的部分”和“由读数决定的部分”，后者可以选取单位矩阵 $I$ 的倍数吗？能改取 $E_{12}$ 的倍数吗？
+
+这里 $a,d$ 是主对角线的两项，$E_{ij}$ 仅在第 $i$ 行、第 $j$ 列为 1，其余格为零。
+
+<Fragment slot="hint">
+先把条件 $a+d=0$ 写进矩阵，只给剩下可以独立填写的格子起名字。再问一倍 $I$ 和一倍 $E_{12}$ 各能改变多少读数。
+</Fragment>
+
+<Fragment slot="answer">
+$K$ 的成员形如 $\begin{pmatrix}a&b\\c&-a\end{pmatrix}$，所以 $E_{11}-E_{22},E_{12},E_{21}$ 张成它。观察左上、右上、左下三格，能唯一读回三个系数，所以这组向量独立。$2I$ 的迹为 $4$，加上任意 $H\in K$ 不改读数；反过来从任一符合记录的矩阵减去 $2I$，差必在 $K$。全部答案为 $2I+K$。
+
+对任意 $A$，令 $\lambda=\operatorname{tr}(A)/2$，就有 $A=(A-\lambda I)+\lambda I$。若 $\lambda I\in K$，则 $2\lambda=0$，所以交只有零矩阵，分解唯一。改用 $E_{12}$ 则失败：它自身就在 $K$ 中，两部分相加的迹恒为零，连 $I$ 都无法表示。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.11" type="应用" difficulty={2}>
+令 $W$ 是所有满足 $p(1)=0$ 的二次及以下多项式。分别把 $W$ 中的每个函数加上 $t-1$、加上 $t$。这两次操作各会得到什么集合？对两个答案都要说明：你写出的集合里有没有成员其实得不到？
+
+<Fragment slot="answer">
+加 $t-1$ 后集合仍是 $W$，因为 $(t-1)$ 在 1 处为零。任取 $q\in W$，由 $q-(t-1)\in W$ 可知它确实能得到。加 $t$ 后得到所有满足 $q(1)=1$ 的二次及以下多项式。每个这样的 $q$ 都可由 $q-t\in W$ 得到。第二个集合不含零多项式，因而不是子空间；它里面任意两个函数的差仍在 $W$。
+</Fragment>
+</Exercise>
+
+<Exercise number="4.12" type="证明" difficulty={3}>
+函数 $f$ 的定义域和值域都取 $\mathbb R$。只知道图像 $G=\{(x,f(x)):x\in\mathbb R\}$ 经过原点时，直线和抛物线都有可能。现在知道 $G$ 是平面的子空间。只用图上横坐标为 1 的那一个点，能推出整张图像是什么形状吗？反过来验证你的结论。
+
+<Fragment slot="hint">
+$(1,f(1))$ 在图上。若 $G$ 对任意实数倍封闭，乘以 $s$ 以后会落到哪里？函数在横坐标 $s$ 处可以有几个高度？
+</Fragment>
+
+<Fragment slot="answer">
+任取实数 $s$，数乘封闭给出 $(s,sf(1))\in G$。同一横坐标对应唯一的函数值，所以 $f(s)=sf(1)$。令 $k=f(1)$，图像便是直线 $y=kx$，也包括 $k=0$ 时的横轴。
+
+反过来，对任意这样的直线，每个点都形如 $s(1,k)$。它由一支向量张成，自然是子空间。这与第三章相呼应：从一个实数到一个实数的线性规则，一旦知道 1 被送到哪里，就知道所有输入的去向。
+</Fragment>
+</Exercise>
