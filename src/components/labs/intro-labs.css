@@ -1,0 +1,52 @@
+/* Chapter one. Keep the picture and the controls close on narrow pages. */
+.intro-lab {
+  font: .94rem/1.65 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.intro-lab .svd-lab-head h3 { margin: 0 0 .35rem; padding: 0; border: 0; font-size: 1.15rem; }
+.intro-lab .svd-lab-head p { margin: 0 0 .9rem; font-size: .92rem; }
+.intro-lab .svd-panel, .intro-lab .svd-lab-grid > * { min-width: 0; }
+.intro-lab .svd-plot-wrap { align-self: start; background: var(--paper); }
+.intro-lab .vector-controls label { display: block; color: var(--ink); font-size: .9rem; }
+.intro-lab input[type="range"] { display: block; height: 1.65rem; margin: .15rem 0 0; max-width: 100%; }
+.intro-lab .vector-controls select { min-height: 2.1rem; margin-left: .65rem; color: var(--ink); border: 1px solid var(--line-strong); border-radius: .45rem; background: var(--paper); }
+.intro-lab .vector-presets { gap: .42rem; margin: 0 0 .85rem; }
+.intro-lab .vector-presets button {
+  background: var(--paper); color: var(--ink); font-size: .84rem;
+  padding: .42rem .65rem; border-color: var(--line-strong); min-height: 2.35rem;
+}
+.intro-lab .vector-presets button:hover, .intro-lab .vector-presets button[aria-pressed=true] {
+  color: var(--green); border-color: var(--green); background: var(--green-soft);
+}
+.intro-lab .vector-presets button[aria-pressed=true] { font-weight: 700; }
+.intro-lab .svd-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.intro-lab .svd-readout div { padding: .45rem .6rem; }
+.intro-lab .svd-readout dt { font-size: .76rem; }
+.intro-lab .svd-readout dd { font-size: .92rem; overflow-wrap: anywhere; }
+.intro-lab .svd-readout div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.intro-lab .svd-note { margin: .7rem 0 0; font-size: .88rem; color: var(--ink); line-height: 1.7; }
+.intro-lab .feedback { background: var(--green-soft); border-radius: .55rem; padding: .65rem .8rem; }
+.intro-lab svg text { font-family: var(--font-ui); paint-order: stroke; stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; }
+.intro-lab .v-grid .v-axis { stroke: var(--muted); stroke-width: 1; }
+.intro-lab .read-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.intro-lab .read-pair figure { margin: 0; padding: .5rem 0; text-align: center; min-width: 0; border: 1px solid var(--line); border-radius: .6rem; }
+.intro-lab .read-pair :is(figcaption, figure > div) { color: var(--ink); font-size: .9rem; margin: 0; }
+.intro-lab .read-pair svg { display: block; width: 100%; }
+.intro-lab .read-pair strong { display: block; line-height: 1.5; color: var(--green); }
+.intro-lab .shared-knob { max-width: 30rem; margin: .8rem auto; }
+.intro-lab .shared-knob .vector-presets { justify-content: center; margin: 0; }
+.intro-lab .shared-knob label { text-align: center; }
+@media (max-width: 760px) {
+  .intro-lab.svd-lab { padding: .85rem; margin: 1.4rem 0; }
+  .intro-lab .svd-lab-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .intro-lab .svd-lab-grid > * { order: 0; }
+  .intro-lab .svd-plot-wrap { width: 100%; max-width: 26rem; justify-self: center; }
+  .intro-lab .vector-controls { gap: .25rem; }
+  .intro-lab .read-pair { gap: .25rem; }
+  .intro-lab .read-pair :is(figcaption, figure > div) { font-size: .79rem; padding: 0 .16rem; }
+  .intro-lab .vector-presets button { padding: .36rem .52rem; }
+}
+@media print {
+  .intro-lab button, .intro-lab input { display: none; }
+  .intro-lab { break-inside: avoid; }
+}

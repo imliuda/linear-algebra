@@ -1,54 +1,160 @@
 ---
-import '@/styles/global.css';
+import PortalLayout from '@/layouts/PortalLayout.astro';
+import CoverArtwork from '@/components/ui/CoverArtwork.astro';
 import book from '@/data/book.json';
-import OutlineSections from '@/components/ui/OutlineSections.astro';
-const chapter = book.chapters[0];
+import '@/styles/home.css';
+
+const [subject, subtitle] = book.title.split('：');
+const description = '整张照片也可以是空间里的一个点。从方格纸上的箭头到图像、声音和数据，这本线性代数教材带你经历数学概念从问题中诞生的过程。';
 ---
-
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{book.title} · {book.subtitle}</title>
-    <meta name="description" content={`${book.title}，${book.subtitle}。从计算到结构，面向一学期课程的线性代数教材。`} />
-    <meta name="theme-color" content="#176d60" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:title" content={`${book.title} · ${book.subtitle}`} />
-    <meta property="og:description" content={`${book.title}，${book.subtitle}。从计算到结构，面向一学期课程的线性代数教材。`} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
-    <script type="application/ld+json" set:html={JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Book',
-      name: book.title,
-      description: `${book.title}，${book.subtitle}。`,
-      inLanguage: 'zh-CN',
-      numberOfPages: 279,
-      bookEdition: book.edition,
-    })} />
-  </head>
-  <body>
-    <main class="home">
-      <div class="eyebrow">核心册 + 3 专题册 · 完整版</div>
-      <h1>{book.title}</h1>
-      <p class="subtitle">
-        在方格纸上，两种走法为什么能到同一个点？从这张图出发，用方程求走法，用矩阵记录变换，再研究哪些输入能从读数中恢复。
-        初学者可以顺读核心册。已有基础，可以按目录里的阅读路线进入数据分析、优化、信号或机器人专题。
-      </p>
-      <div class="home-actions">
-        <a href="/preface/">读前言 · 线性代数研究什么？</a>
-        <a class="secondary" href={chapter.route}>从第 1 章开始 →</a>
-        <a class="secondary" href="#outline">查看全书目录 ↓</a>
-        <a class="secondary" href="/search/">搜索全书</a>
-        <a class="secondary" href="/legacy.html">旧版链接兼容</a>
+<PortalLayout description={description}>
+  <header class="opening site-width">
+    <div class="title-block">
+      <p class="english-title" lang="en">Linear Algebra</p>
+      <h1 aria-label={book.title}>{subject}<span>{subtitle}</span></h1>
+    </div>
+    <div class="print"><CoverArtwork /></div>
+    <div class="opening-copy">
+      <p>一张照片里有几百万个点。<br />在线性代数里，<strong>整张照片也可以是一个点。</strong></p>
+      <p>从纸上的箭头出发，看看处理图像、分析声音和解方程为什么用得上同一套数学。</p>
+      <div class="opening-links">
+        <a class="read" href="/preface/" aria-label="从前言开始阅读">开始阅读 <span aria-hidden="true">→</span></a>
+        <a class="about" href="#subject">了解这本书 <span aria-hidden="true">↓</span></a>
       </div>
+    </div>
+  </header>
 
-      <h2 class="home-section-title">全书目录</h2>
-      <OutlineSections />
+  <section id="subject" class="subject" aria-labelledby="subject-heading">
+    <div class="site-width panorama">
+      <div class="prose">
+        <h2 id="subject-heading">线性代数究竟研究什么？</h2>
+        <p>在方格纸上，两个数就能标出一个点。一张黑白照片可以有上百万个像素。按顺序记下每个像素的亮度，把这些数当作坐标，就能在一个更大的空间里标出一个点，代表整张照片。</p>
+        <p>两张尺寸相同的照片，就这样变成了两个点。量一量它们之间的距离，就能粗略比较两张照片对应位置的明暗差异。我们熟悉的几何，竟然能用来研究图像。</p>
+        <p class="takeaway">箭头能相加、缩放，照片的亮度数据也能。线性代数关心的是，哪些变化会保留这些组合关系？变化过后，还能找回原来的样子吗？</p>
+      </div>
+      <svg class="photo-space" viewBox="0 0 440 300" fill="none" role="img" aria-label="几何示意图。两幅相似的山水分别对应空间中的两个点，虚线标出它们之间的距离。">
+        <defs>
+          <g id="mini-print">
+            <path d="M0 0h110v76H0Z" fill="#fffdf2" stroke="#20313a"/>
+            <circle cx="65" cy="29" r="15" fill="#de712d"/>
+            <path d="M5 39 22 19 28 26 35 24 56 47 81 30 87 34 105 20V64H5Z" fill="#79ab9b"/>
+            <path d="M5 32 24 42 34 37 57 54 83 39 91 45 105 36V63H5Z" fill="#176d60"/>
+            <path d="M5 42 40 56H68L105 44V58H5Z" fill="#124940"/>
+            <path d="M5 58H105V71H5Z" fill="#c7e0d6"/>
+            <path d="M5 61H38M92 66H67M29 68H50M105 62H81M52 64H61" stroke="#153c35"/>
+          </g>
+        </defs>
+        <g stroke="currentColor" stroke-width="1.1">
+          {Array.from({length: 10}, (_, i) =>
+            <path d={`M${14 + i*22} ${210 + i*9}l198 -81M${14 + i*22} ${210 - i*9}l198 81`} opacity=".23" />)}
+          <path d="M212 210V14m-5 7 5 -7 5 7M212 210l200 82m-9 2 9 -2 -6 -7M212 210 12 292m9 2 -9 -2 6 -7"/>
+          <path d="M124 138V219L212 255 322 210V93" stroke-dasharray="3 4"/>
+          <path d="M124 138 322 93" stroke-dasharray="6 4" stroke="var(--orange)" stroke-width="2"/>
+          <path d="M124 138 94 104M322 93 345 61"/>
+        </g>
+        <use href="#mini-print" transform="translate(30 44) rotate(-8 55 38)"/>
+        <use href="#mini-print" transform="translate(278 6) rotate(6 55 38)"/>
+        <path d="M324 66h18l-4 3h-10ZM332 52v12h-7Z" fill="#124940"/>
+        <g fill="var(--orange)">
+          <circle cx="124" cy="138" r="6.5"/><circle cx="322" cy="93" r="6.5"/>
+        </g>
+        <g fill="currentColor" font-size="17" font-style="italic" font-family="Georgia,serif">
+          <text x="100" y="148">A</text><text x="334" y="106">B</text>
+        </g>
+      </svg>
+    </div>
+  </section>
 
-      <p class="outline-foot"><a href="#outline">↑ 回到全书目录</a></p>
-    </main>
-  </body>
-</html>
+  <section class="purpose site-width" aria-labelledby="purpose-heading">
+    <p class="margin-title">为什么写这本书</p>
+    <div class="prose">
+      <h2 id="purpose-heading">会算了，为什么还觉得没懂？</h2>
+      <p>也许你有过这样的经历。听课时，每一步都跟得上。合上书，却说不清为什么要走这几步。等题目换个问法，连从哪里开始都不知道了。</p>
+      <p>翻开教材，你往往先看到一个精炼的定义。可在这个定义出现之前，人们遇到了什么困难？试过哪些办法？为什么最后留下了这样的说法？</p>
+      <p class="promise">我们想把发现一个概念的过程，也写进教材里。</p>
+    </div>
+  </section>
+
+  <section class="approach site-width" id="approach" aria-labelledby="approach-heading">
+    <h2 id="approach-heading">在这本书里，你会怎样学？</h2>
+    <div class="stories">
+      <div>
+        <svg viewBox="0 0 280 135" fill="none" aria-hidden="true">
+          <g stroke="currentColor">
+            <path d="M51 33 191 12 228 100 88 121Z" fill="var(--green-soft)"/>
+            {Array.from({length: 6}, (_, i) => <path d={`M${51+i*28} ${33-i*4.2}l37 88M${51+i*7.4} ${33+i*17.6}l140 -21`} opacity=".42"/>)}
+            <path d="M58 25H196V113H58Z" fill="var(--paper)" fill-opacity=".52" stroke-dasharray="4 4"/>
+            <path d="M94 90 166 41" stroke-width="3"/>
+            <path d="M150 43 166 41 159 56" stroke-width="3"/>
+          </g>
+          <circle cx="94" cy="90" r="5" fill="var(--orange)"/>
+        </svg>
+        <h3>先遇到困难，再给概念命名</h3>
+        <p>按住画着箭头的透明纸，换掉底下的方格纸。箭头没动，记下的数字却变了。第一章请你自己选几个方向，试着记录所有的箭头。等你弄清怎样选才既够用又不多余，再来读“基”的定义。</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 280 135" fill="none" aria-hidden="true">
+          <path d="M39 114 243 46M93 96 128 21 147 78Z" fill="var(--green-soft)" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M128 21 207 58M128 21 61 107" stroke="currentColor" stroke-dasharray="4 4"/>
+          <path d="M128 21 147 78M138 81l-3 -9 9 -3" stroke="var(--orange)" stroke-width="2.4"/>
+          <circle cx="128" cy="21" r="5" fill="var(--orange)"/>
+          <circle cx="147" cy="78" r="4.3" fill="currentColor"/>
+        </svg>
+        <h3>图上有了猜想，纸上给出证明</h3>
+        <p>从一个点出发，走到一条直线，哪条路最短？在书里的实验中，你可以拖动落脚点，看看距离怎么变。接着，一个熟悉的直角三角形会帮你证明，所有别的走法都更远。</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 280 135" fill="none" aria-hidden="true">
+          {[-17,-6,5,16].map((angle,i) => (
+            <g transform={`rotate(${angle} 140 160)`} stroke="currentColor" stroke-width="1.4">
+              <path d="M107 22H174V107H107Z" fill={i===3?'var(--paper)':'var(--green-soft)'}/>
+              <path d="M117 40H164M117 54H164M117 68H150M117 82H160" opacity=".55"/>
+              {i===3 && <circle cx="157" cy="87" r="10" stroke="var(--orange)" stroke-width="3"/>}
+            </g>
+          ))}
+        </svg>
+        <h3>重读老故事，发现新问题</h3>
+        <p>前言借《九章算术》的三张收成单，讲怎样从总数反推每捆的产量。我们又添了一张单子，偏偏差了半斗。到了第九章，你会发现，处理这半斗误差竟然也用得上刚才那条最短的路。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scope" aria-labelledby="scope-heading">
+    <div class="site-width panorama">
+      <h2 id="scope-heading">从几何直觉<br />到抽象结构，<br />再到现实应用。</h2>
+      <div class="prose">
+        <p>在核心册的开头，你会在方格纸上拼出各种方向，观察一台绘图仪怎样把整张纸拉伸、转动，甚至压成一条线。向量、矩阵、方程组，就是你从不同角度描述这件事时用到的工具。</p>
+        <p>接下来，空间里的“点”也可以是一条曲线、一段声音。距离、角度和投影仍然有用。学到特征值和奇异值分解，你还会看清一个复杂的变化可以拆成哪些简单的动作。</p>
+        <p>三个专题册把这些方法用在数据分析、优化和机器学习等领域。你会看到一张照片怎样压缩，一周的车流里藏着什么规律，一只机械臂又怎样调整关节才能移向目标。</p>
+      </div>
+    </div>
+    <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" fill="none">
+      {Array.from({length: 24}, (_,i)=><path stroke="currentColor" d={`M-5 ${60+i*5}C122 ${-80+i*8} 210 ${260-i*3} 392 ${100+i*4}T620 ${80+i*6}`}/>)}
+    </svg>
+  </section>
+
+  <section class="site-width reflection" aria-labelledby="readers-heading">
+      <h2 id="readers-heading">适合谁读？</h2>
+      <p>会看平面坐标、会解简单的一次方程，就可以从前言读起。向量和矩阵都会从头讲，涉及导数的进阶专题可以留到学过微积分后再读。</p>
+      <p>如果你已经学过一遍，想把零散的公式串起来，不妨带着当年那个没想通的问题回来，看看它在图形里是什么样子。</p>
+  </section>
+  <section class="site-width reflection" aria-labelledby="outcomes-heading">
+      <h2 id="outcomes-heading">读完能带走什么？</h2>
+      <p>再看见一个矩阵，你能想象它怎样改变空间。面对互相矛盾的测量记录，你能选出合适的估计方法，也能解释答案有多可靠。</p>
+      <p>更重要的是，下一次走进一个陌生领域，你有机会认出熟悉的数学。就像从一张差了半斗的收成单里，认出了那条最短的路。</p>
+  </section>
+
+  <section class="journey" aria-labelledby="journey-heading">
+    <div class="site-width">
+      <svg viewBox="0 0 152 60" aria-hidden="true" fill="none">
+        <circle cx="94" cy="21" r="17" fill="var(--orange)"/>
+        <path d="M38 39Q64 45 96 37L89 46H47Z" fill="currentColor"/>
+        <path d="M66 3 44 35H66ZM70 10 84 33H70Z" fill="currentColor"/>
+        <path d="M4 46H148M21 51H57M108 55H76M95 50H132" stroke="currentColor"/>
+      </svg>
+      <h2 id="journey-heading">开始你的线性代数之旅</h2>
+      <p>两张不同的照片，经过同样的处理，会变得一模一样吗？</p>
+      <a class="read" href="/preface/">翻开前言 <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</PortalLayout>

@@ -5,13 +5,14 @@
 当前状态：
 
 - **全书 31 章 + 附录已迁移进站点**；
-- **全部 31 章都已可访问**，每章 6 节 + 习题 + 小结；附录另有 4 节查阅材料；
-- **31 章正文已按统一模板重写**：每章 6 节、8–9 道章节习题、小结与自测；
-- 已组件化 45 个交互实验插槽（核心第 1–13 章、专题 A1–A5、B1–B4、C1–C6），正文中不再有指向旧版的实验说明；
+- **全部 31 章都已可访问**。第一章 7 节，其余各章 6 节，每章配有习题和小结。附录另有 4 节查阅材料。
+- 核心册按五篇问题组织。第一篇从向量进入矩阵与线性映射，再学习方程组。显示章号按书中顺序排列，链接和进度沿用既有路径（第 2 章在 core/03，第 3 章在 core/02）；
+- 交互实验从两张试画单出发，用同一台绘图仪探索可达性、投影、奇异值和误差。方格纸、测量仪、车流三条选读路线收在 `/paths/`。
 - 正文公式统一使用 KaTeX，旧版 MathML/Unicode 公式已清理；
 - 侧边栏支持“只看未学习”：完成章节/小节后可用漏斗按钮过滤，状态保存在本地；
-- 首页包含“1 本核心册 + 3 个专题册”的完整目录（`/#outline`）；
-- 全书目录数据在 `src/data/outline.json`，导航数据在 `src/data/book.json`。
+- 首页静态介绍学科、写作初衷、教材特色、知识范围、适读人群和学习收获。点击“开始阅读”进入前言。章节目录提供“继续阅读”，浏览器本地存储 `la-last-page` 只保留一条阅读位置。
+- `/contents/` 列出篇、章、节、习题与小结，支持按标题和编号筛选。问题选读和课程路线在 `/paths/`。旧书签 `/#outline`、`/#trails` 和 `/#volume-…` 会跳转到对应页面。
+- 篇章、顺读顺序和跨章节选读路线在 `src/data/journey.ts`，章与节的基础数据在 `src/data/book.json`，学时路线在 `src/data/outline.json`。
 
 ## 环境
 
@@ -66,8 +67,11 @@ textbook/
 │  ├─ components/
 │  │  ├─ labs/SvdLab.tsx
 │  │  ├─ labs/VectorLabs.tsx  # 第 1 章的 3 个实验
-│  │  ├─ labs/SystemLabs.tsx  # 第 2 章的 2 个实验
-│  │  ├─ labs/LinearMapLabs.tsx # 第 3 章的 6 个实验
+│  │  ├─ labs/TwoTrials.tsx       # 前言的两次试画
+│  │  ├─ labs/LinearMapLabs.tsx   # 第 2 章的线性映射
+│  │  ├─ labs/SystemLabs.tsx      # 第 3 章的方程组
+│  │  ├─ labs/MapInvestigation.tsx # 跨章绘图仪
+│  │  ├─ labs/FourReadings.tsx    # 四份收成记录
 │  │  ├─ labs/FunctionSpaceLabs.tsx # 第 4 章的多项式实验
 │  │  ├─ labs/CoordinateLabs.tsx  # 第 5 章的 3 个实验
 │  │  ├─ labs/RankLabs.tsx        # 第 6 章的 2 个实验
@@ -75,17 +79,20 @@ textbook/
 │  │  ├─ ui/Exercise.astro
 │  │  └─ ui/OutlineSections.astro
 │  ├─ content/book/
-│  │  ├─ core/01/          # 精修：6 节 + 习题 + 小结
+│  │  ├─ core/01/          # 7 节正文、习题与小结
 │  │  ├─ core/01 ... core/14/
 │  │  └─ topics/a|b|c/01 ...
 │  ├─ content.config.ts
 │  ├─ data/
+│  │  ├─ journey.ts        # 五篇核心课程、专题册与选读路线
 │  │  ├─ book.json         # 31 章 + 附录导航
 │  │  ├─ outline.json      # 1 核心 + 3 专题目录
 │  │  └─ legacy-map.json   # 旧锚点 -> 新路由
 │  ├─ layouts/BookLayout.astro
 │  ├─ pages/
-│  │  ├─ index.astro       # 首页 + 完整目录
+│  │  ├─ index.astro       # 教材静态介绍与阅读入口
+│  │  ├─ contents.astro    # 章节目录
+│  │  ├─ paths.astro       # 按问题、专业和学时选读
 │  │  ├─ search.astro
 │  │  └─ book/[...slug].astro
 │  └─ styles/global.css
@@ -99,19 +106,7 @@ textbook/
 - 专题 B：`/book/topics/b/01/` … `/05/`
 - 专题 C：`/book/topics/c/01/` … `/06/`
 
-全部 31 章与附录现在都是节级页面：
-
-```text
-/book/core/01/          + 01/ … 06/ + exercises/ + summary/
-/book/core/02/          + 01/ … 06/ + exercises/ + summary/
-/book/core/03/          + 01/ … 06/ + exercises/ + summary/
-/book/core/04/          + 01/ … 06/ + exercises/ + summary/
-/book/core/05/          + 01/ … 06/ + exercises/ + summary/
-/book/core/06/ … /11/    + 01/ … 06/ + exercises/ + summary/
-/book/core/12/          + 01/ … 06/ + exercises/ + summary/
-```
-
-每章都有章首页、6 个节页、习题页和小结页；正文与实验已经统一到当前模板。
+31 个教学章节各有章首页、正文、习题和小结。第一章有 7 节，其他教学章节各 6 节。附录有首页及 4 节查阅材料。合计 285 个教材页面，含 191 节。章序由 `journey.ts` 指定，节序以 `book.json` 为准。第一章新增的 1.2 使用 `/book/core/01/scale/`，后续各节保留原有网址。请根据 `route` 找到源文件。
 
 ## 内容维护
 
@@ -125,10 +120,10 @@ npm test
 
 - 章节正文：`src/content/book/core/` 与 `src/content/book/topics/`
 - 交互实验：`src/components/labs/`
-- 导航与目录：`src/data/book.json`、`src/data/outline.json`
+- 导航与目录：`src/data/journey.ts`、`src/data/book.json`、`src/data/outline.json`
 - 旧锚点映射：`src/data/legacy-map.json` 与 `public/legacy.html`
 
-新增章节时保持每章 6 节、练习题和小结的固定结构，并在 `book.json` / `outline.json` 中登记。
+调整顺序时保持既有页面路径与内容 ID 稳定，同步更新 `journey.ts`、`book.json`、`outline.json` 和正文中的显示编号、先修关系与交叉引用。运行 `npm test` 检查节标题、编号、题号和链接。
 
 ## 内容模型
 
@@ -136,8 +131,9 @@ npm test
 
 ```yaml
 ---
-title: "奇异值与奇异向量"
+title: "奇异值分解的定义与存在性"
 chapter: 12
+section: 3
 chapterLabel: "12"
 chapterTitle: "奇异值、伪逆与低秩近似"
 part: "核心册"
@@ -160,11 +156,11 @@ order: 3
 - `exercises`：习题；
 - `summary`：小结。
 
-`chapter` 是 1–31 的全局序号；`chapterLabel` 是显示标签（`01`、`A1`、`B3`、`C6`）。
+`chapter` 是全局序号（教学章节 1–31，附录 32）；`chapterLabel` 是显示标签（`01`、`A1`、`B3`、`C6`）。
 
 ## 搜索与旧链接
 
-- Pagefind 在构建后索引 279 个内容页面；
+- Pagefind 索引前言、章首页、节页和小结，习题通过独立题库查阅；
 - 搜索页：`/search/`；
 - 旧版锚点：
 
@@ -178,29 +174,25 @@ order: 3
 
 ## 写作规范（渐进式）
 
-精修章按下面这条线组织，后续润色建议沿用：
+以初学者能独立解释、预测和检验为目标。
 
-1. 章首页第一屏只放具体现象，不先列后面才定义的术语；
-2. 先给一个能回答的问题，再给 4–6 步路线；
-3. 术语延迟出现，第一次出现先给一句大白话；
-4. 每节按“现象 → 尝试 → 失败 → 概念 → 例题 → 检查”推进；
-5. 每节结尾留钩子，下一节开头接住；
-6. 章末回到开头的现象，形成闭环；
-7. “学完你能”写成可观察动作，不写“掌握”“理解”。
+- 章首提出读者可以动手尝试的问题。例如，两张试画单能否预测第三次试画的结果？
+- 每个新概念先交代它解决了什么困难。允许先画图、比两种想法、构造反例或从简单数据计算，再给出精确定义与适用条件。
+- 推导时标明哪个量已知、哪个量待求，给读者一个能独立核对结果的办法。
+- 章末回到开头的问题，改一项条件，看结论是否仍成立。用留下的疑问连接下章。
 
 ## 阅读与参考
 
 - `/book/appendix/`：符号表、术语表、习题导出与六条阅读路线；
-- 习题 CSV/JSON 导出入口在附录“习题导出”页：266 道题，含题型、难度和答案；
+- 附录“习题导出”页提供 387 道题的 CSV 和 JSON 文件，包含题型、难度、答案和可用的提示。
 - 搜索支持公式片段（构建时把 KaTeX 的 TeX 源文本注入隐藏节点，供 Pagefind 索引）；
 - `npm run build:pdf` 可生成本地 PDF；`npm run build:epub` 可生成 EPUB（需要 pandoc）。
 
 ## 当前限制
 
-1. 核心第 3–5 章已扩写到约 2800 字/节，接近第 8 章；第 11 章仍有更长的推导，可作为后续继续加深的方向。
-2. 旧版实验已全部有对应的站内交互或组件；目前有 45 个交互插槽（覆盖核心第 1–13 章、专题 A1–A5、B1–B4、C1–C6），其中少数章节复用同一组件。
-3. 习题导出是 JSON/CSV，尚未提供按章节/难度筛选的在线界面。
-4. 视觉回归基线在本地生成；不同操作系统字体可能产生差异，CI 只运行构建、内容、交互与 axe 检查。
+1. 目前的自动检查验证内容结构、导航和实验行为。理解效果仍需要初学者试读。
+2. 习题导出是 JSON/CSV，尚未提供按章节/难度筛选的在线界面。
+3. 视觉回归基线在本地生成；不同操作系统字体可能产生差异，CI 只运行构建、内容、交互与 axe 检查。
 
 ## 部署
 

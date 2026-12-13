@@ -6,7 +6,7 @@ chapterTitle: "低秩、压缩与推荐"
 part: "专题 A"
 volume: "专题 A"
 kind: "exercises"
-objectives: ["用截断 奇异值分解、误差、压缩、补全与 LoRA 检查本章"]
+objectives: ["用截断奇异值分解、误差、压缩、补全与 LoRA 检查本章"]
 prerequisites: ["topics/a/03/01"]
 keywords: ["低秩习题", "埃卡特–扬", "矩阵补全", "LoRA"]
 difficulty: "advanced"
@@ -93,7 +93,7 @@ $$
 \|(A-B)x\|_2=\|Ax\|_2\ge\sigma_{k+1}.
 $$
 
-所以任何秩 $k$ 近似的谱范数误差都不小于 $\sigma_{k+1}$；截断 奇异值分解正好达到这个下界。
+所以任何秩 $k$ 近似的谱范数误差都不小于 $\sigma_{k+1}$；截断奇异值分解正好达到这个下界。
 </Fragment>
 </Exercise>
 
@@ -166,7 +166,7 @@ $$
 </Exercise>
 
 <Exercise number="A3.6" type="计算" difficulty={1}>
-推荐系统为什么只对观测到的评分计算损失？如果先把缺失格填成该行均值再对完整矩阵做 奇异值分解，会有什么问题？
+推荐系统为什么只对观测到的评分计算损失？如果先把缺失格填成该行均值再对完整矩阵做奇异值分解，会有什么问题？
 
 <Fragment slot="answer">
 缺失格没有真实评分，把它当成真值会引入虚假信息，并可能把低秩结构拉向人为填充的均值。只对观测集合 $\Omega$ 计算损失，才能保证模型拟合的是实际数据。

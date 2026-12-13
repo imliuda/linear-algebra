@@ -1,0 +1,221 @@
+import { useState } from 'react';
+import { Arrow, Grid, Markers, fmt, makePlot, pair, type V } from './VectorPlane';
+
+const steps: { name: string; tip: V; color: string }[] = [
+  {name:'横步', tip:[1,0], color:'var(--green)'},
+  {name:'反向横步', tip:[-1,0], color:'var(--red)'},
+  {name:'斜步', tip:[1,1], color:'var(--orange)'},
+  {name:'竖步', tip:[0,1], color:'var(--blue)'},
+];
+
+export function BasisLab() {
+  const [chosen, setChosen] = useState([true,false,false,false]);
+  const active = steps.filter((_,i) => chosen[i]);
+  const [right, left, slant, up] = chosen;
+  const directions = Number(right || left) + Number(slant) + Number(up);
+  const spans = directions >= 2;
+  const unique = active.length === directions && directions <= 2;
+  const plot = makePlot(-2.5, 3.5, -1.5, 3);
+  const sentence = !active.length ? '没有按钮。空记录只能表示零位移。'
+    : right && left ? '横步和反向横步各走一份，回到了原点。在已有记录中加上这两份，终点不变。'
+    : directions === 3 ? (right ? '斜步一份，等于横步一份加竖步一份。拿掉其中任意一个试试。'
+                            : '斜步一份加反向横步一份，正好是竖步一份。试着拿掉一个按钮。')
+    : !spans ? '沿这条直线走，没法到达红圈。能到的点各有一份记录。'
+    : slant && up ? '到达红圈，斜步必须走 3 份，竖步要退 1 份。横坐标决定斜步。'
+    : slant ? '到达红圈，斜步只能走 2 份，再补'+(right?' 1 份横步。':' −1 份反向横步。')
+    : '到达红圈，竖步必须走 2 份，'+(right?'横步必须走 3 份。':'反向横步必须取 −3 份。');
+  const range = spans ? '整个平面' : !active.length ? '只有原点' : slant ? '直线 y = x' : up ? '竖直轴' : '水平轴';
+  return <section className="svd-lab vector-lab intro-lab" aria-labelledby="basis-test-title">
+    <div className="svd-lab-head">
+      <h3 id="basis-test-title">哪些按钮值得保留？</h3>
+      <p>点一次装上，再点一次拿掉。浅绿色标出能到的地方，红圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
+    </div>
+    <div className="vector-presets">
+      {steps.map(({name,tip},i) => <button key={name} type="button" aria-pressed={chosen[i]}
+        onClick={() => setChosen(chosen.map((on,j) => i === j ? !on : on))}>
+        {chosen[i] && <span aria-hidden="true">✓ </span>}{name} {pair(tip)}
+      </button>)}
+    </div>
+    <div className="svd-lab-grid">
+      <div className="svd-plot-wrap">
+        <svg viewBox="0 0 520 400" role="img" aria-label={'已选 '+(active.map(s => s.name).join('、') || '零支')+'，能到的范围是'+range}>
+          <Markers colors={Object.fromEntries(steps.map((s,i) => ['basis-step-'+i,s.color]))} />
+          {spans && <rect width="520" height="400" fill="var(--green-soft)" />}
+          <Grid plot={plot} />
+          {!spans && active.length > 0 && <line
+            x1={plot.x(up?0:-5)} y1={plot.y(slant || up?-5:0)}
+            x2={plot.x(up?0:5)} y2={plot.y(slant || up?5:0)}
+            stroke="var(--green)" opacity=".3" strokeWidth="12" />}
+          {steps.map((step,i) => chosen[i] && <Arrow key={i} plot={plot} from={[0,0]} to={step.tip}
+            color={step.color} marker={'basis-step-'+i} />)}
+          <circle cx={plot.x(0)} cy={plot.y(0)} r={active.length ? 4 : 8} fill="var(--green)" />
+          <circle cx={plot.x(3)} cy={plot.y(2)} r="10" stroke="var(--red)" strokeWidth="3" fill="none" />
+          <text x={plot.x(3)} y={plot.y(2)-18} textAnchor="middle" fill="var(--red)" fontSize="18">(3, 2)</text>
+        </svg>
+      </div>
+      <div className="svd-panel">
+        <dl className="svd-readout" aria-live="polite">
+          <div><dt>可达范围</dt><dd>{range}</dd></div>
+          <div><dt>可达点的记录</dt><dd>{unique ? '唯一' : '无穷多份'}</dd></div>
+          <div><dt>验收</dt><dd>{spans && unique ? '两关都通过了' : !spans && !unique ? '两关都没过' : !spans ? (active.length ? '还缺一个方向' : '还缺两个方向') : '步子有冗余'}</dd></div>
+        </dl>
+        <p className="svd-note" role="status">{sentence}</p>
+      </div>
+    </div>
+  </section>;
+}
+
+type Triple = [number,number,number];
+const levels = [-2,-1,0,1,2];
+
+export function FreedomLab() {
+  const [x,setX] = useState(1);
+  const [y,setY] = useState(1);
+  const [height,setHeight] = useState<number | null>(null);
+  const [angle,setAngle] = useState(15);
+  const connected = height === null;
+  const z = height ?? x+y;
+  const radians = angle * Math.PI/180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const tilt = Math.PI/7;
+  // Orthographic projection. The camera can turn without changing the record.
+  function project([a,b,c]: Triple): V {
+    return [235+42*(a*cos-b*sin), 215+42*((a*sin+b*cos)*Math.sin(tilt)-c*Math.cos(tilt))];
+  }
+  const point = (a: number, b: number) => project([a,b,a+b]);
+  const [px,py] = project([x,y,z]);
+  const [qx,qy] = point(x,y);
+  const planes = [point(-2,-2),point(-2,2),point(2,2),point(2,-2)].join(' ');
+  const axes: {end: Triple; label: string}[] = [
+    {end:[3.6,0,0],label:'x'}, {end:[0,3.6,0],label:'y'}, {end:[0,0,5],label:'z'},
+  ];
+  const triple = '('+[x,y,z].map(fmt).join(', ')+')';
+  return <section className="svd-lab vector-lab intro-lab" aria-labelledby="free-record-title">
+    <div className="svd-lab-head">
+      <h3 id="free-record-title">第三栏能单独改变吗？</h3>
+      <p>蓝点是仪器的记录，绿色网格画出了 z = x + y 的一部分。解除接线，单独改动 z，再转动视角。</p>
+    </div>
+    <div className="svd-lab-grid">
+      <div>
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 470 430" role="img" aria-label={'当前记录 '+triple+'，'+(z === x+y ? '在平面上' : '已离开平面')}>
+            {axes.map(({label,end}) => {
+              const [a,b] = project(end);
+              const [c,d] = project([-end[0],-end[1],-end[2]]);
+              return <g key={label}>
+                <line x1={c} y1={d} x2={a} y2={b} stroke="var(--muted)" strokeWidth="1.5" />
+                <text x={a+8} y={b-2} fontSize="20" fill="var(--ink)">{label}</text>
+              </g>;
+            })}
+            <polygon points={planes} fill="var(--green)" fillOpacity=".12" stroke="var(--green)" />
+            {levels.map(i => <g key={i} fill="none" stroke="var(--green)" opacity=".68" strokeWidth="1.6">
+              <polyline points={[point(i,-2),point(i,2)].join(' ')} />
+              <polyline points={[point(-2,i),point(2,i)].join(' ')} />
+            </g>)}
+            <circle cx="235" cy="215" r="4" fill="var(--ink)" />
+            {z !== x+y && <>
+              <line x1={px} y1={py} x2={qx} y2={qy} stroke="var(--red)" strokeDasharray="5 4" strokeWidth="3" />
+              <circle cx={qx} cy={qy} r="7" fill="var(--paper)" stroke="var(--green)" strokeWidth="2"/>
+            </>}
+            <circle cx={px} cy={py} r="8" fill="var(--blue)" stroke="var(--paper)" strokeWidth="2" />
+          </svg>
+        </div>
+        <div className="vector-controls"><label>转动视角 <b>{angle}°</b>
+          <input type="range" min="-180" max="180" step="5" value={angle} onChange={e => setAngle(Number(e.target.value))}/>
+        </label></div>
+      </div>
+      <div className="svd-panel">
+        <div className="vector-controls">
+          <label>第一栏 x = <b>{fmt(x)}</b>
+            <input type="range" min="-2" max="2" step=".5" value={x} onChange={e => setX(Number(e.target.value))}/>
+          </label>
+          <label>第二栏 y = <b>{fmt(y)}</b>
+            <input type="range" min="-2" max="2" step=".5" value={y} onChange={e => setY(Number(e.target.value))}/>
+          </label>
+          <label>第三栏 z = <b>{fmt(z)}</b>{connected && '（跟随前两栏）'}
+            <input type="range" min="-4" max="4" step=".5" disabled={connected} value={z} onChange={e => setHeight(Number(e.target.value))}/>
+          </label>
+        </div>
+        <div className="vector-presets">
+          <button type="button" onClick={() => setHeight(connected ? z : null)}>{connected ? '解除接线' : '接回 z = x + y'}</button>
+          <button type="button" onClick={() => {setX(1); setY(1); setHeight(null); setAngle(15);}}>复原</button>
+        </div>
+        <p role="status" className="svd-note feedback">
+          <b>{triple}</b><br/>{connected ? '只要前两栏固定，第三栏就不能变。'
+            : z === x+y ? '此刻仍在平面上。让 x 和 y 不动，只移动 z。'
+            : '离开了原来的平面。红虚线表示单独改动的高度，改变量为 '+fmt(z-x-y)+'。'}
+        </p>
+      </div>
+    </div>
+  </section>;
+}
+
+const xPos = (x: number) => 46+44*x;
+const yPos = (y: number) => 178-44*y;
+const gridIndices = Array.from({length:17},(_,i) => i-5);
+
+function PaperView({shift, fixed}: {shift:number; fixed:boolean}) {
+  const first = fixed ? 3-2*shift : 3;
+  const end = fixed ? 3 : 3+2*shift;
+  const tilt = fixed ? shift : 0;
+  const name = fixed ? '固定墨点，换格纸' : '固定指令，改机器';
+  const pt = (x:number,y:number) => xPos(x)+','+yPos(y);
+  const label = fixed ? '步数 '+pair([first,2]) : '终点 '+pair([end,2]);
+  const id = fixed ? 'stationary' : 'transformed';
+  return <figure>
+    <figcaption>{name}</figcaption>
+    <svg viewBox="0 0 320 232" role="img" aria-label={name+'，拐点 '+pair([first,0])+'，终点 '+pair([end,2])}>
+      <Markers colors={{[id]:'var(--blue)'}} />
+      {gridIndices.map(i => <g key={i} stroke="var(--line-strong)">
+        <line x1={xPos(i-2*tilt)} y1={yPos(-2)} x2={xPos(i+5*tilt)} y2={yPos(5)} />
+        <line x1="0" y1={yPos(i)} x2="320" y2={yPos(i)} />
+      </g>)}
+      <line x1="0" y1={yPos(0)} x2="320" y2={yPos(0)} stroke="var(--muted)" />
+      <line x1={xPos(-2*tilt)} y1={yPos(-2)} x2={xPos(5*tilt)} y2={yPos(5)} stroke="var(--muted)" />
+      <polyline points={[pt(0,0),pt(first,0)].join(' ')} stroke="var(--green)" strokeWidth="4" />
+      <polyline points={[pt(first,0),pt(end,2)].join(' ')} stroke="var(--orange)" strokeWidth="4" />
+      <circle cx={xPos(first)} cy={yPos(0)} r="4" fill="var(--green)" />
+      <circle cx={xPos(first+shift)} cy={yPos(1)} r="4" fill="var(--orange)" />
+      {!fixed && shift !== 0 && <>
+        <line x1={xPos(3)} y1={yPos(2)} x2={xPos(end)} y2={yPos(2)}
+          stroke="var(--blue)" strokeDasharray="4 4" strokeWidth="2"/>
+        <circle cx={xPos(3)} cy={yPos(2)} r="6" stroke="var(--blue)" fill="var(--paper)" strokeWidth="2"/>
+      </>}
+      <line x1={xPos(0)} y1={yPos(0)} x2={xPos(end)} y2={yPos(2)}
+        stroke="var(--blue)" strokeWidth="3.5" markerEnd={'url(#'+id+')'} />
+      <circle cx={xPos(0)} cy={yPos(0)} r="4" fill="var(--ink)" />
+      <circle cx={xPos(end)} cy={yPos(2)} r="5" fill="var(--blue)" />
+      <text x={xPos(end)} y={yPos(2)-14} fontSize="20" textAnchor="middle" fill="var(--blue)">{fixed ? 'P' : 'Q'}</text>
+    </svg>
+    <strong>{label}</strong>
+    <div>{fixed ? '终点 (3, 2)' : '步数 (3, 2)'}</div>
+  </figure>;
+}
+
+export function CoordinatesLab() {
+  const [k,setK] = useState(0);
+  return <section className="svd-lab vector-lab intro-lab" aria-labelledby="two-papers-title">
+    <div className="svd-lab-head">
+      <h3 id="two-papers-title">留住墨点，还是留住指令？</h3>
+      <p>绿线画横步，橙线画第二种步子。终点都按正方格读数。向右推时，盯住蓝色箭尖。</p>
+    </div>
+    <div className="read-pair">
+      <PaperView fixed shift={k} />
+      <PaperView fixed={false} shift={k} />
+    </div>
+    <div className="shared-knob">
+      <div className="vector-controls">
+        <label>每个竖步的水平偏移 k = <b>{fmt(k)}</b>
+          <input type="range" min="-1" max="1" step=".25" value={k} onChange={e => setK(Number(e.target.value))}/>
+        </label>
+      </div>
+      <div className="vector-presets">
+        {['向左一格','恢复正方格','向右一格'].map((name,i) =>
+          <button key={name} type="button" aria-pressed={k===i-1} onClick={() => setK(i-1)}>{name}</button>)}
+      </div>
+    </div>
+    <p className="svd-note feedback" role="status">{k === 0 ? '两边都是横三步、竖两步。把竖步改成斜步，哪边得先调整横步数？'
+      : '左图要走 '+fmt(3-2*k)+' 份横步才能保住 P。右图照旧走 3 份横步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
+  </section>;
+}

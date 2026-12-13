@@ -9,7 +9,7 @@ kind: "chapter"
 objectives:
   - 能求出向量到直线或子空间的正交投影
   - 能写出投影矩阵并解释它的幂等与对称
-  - 能用 格拉姆–施密特 构造正交基并写出薄 QR
+  - 能用格拉姆–施密特构造正交基并写出薄 QR
   - 能用正规方程和 QR 解最小二乘
   - 能比较加权与正则化的效果，并用读数扰动检查拟合
 prerequisites: ["core-08"]
@@ -20,6 +20,7 @@ legacyIds: ["ch13", "ch14"]
 order: 0
 ---
 
+import { MapInvestigation } from '../../../../components/labs/MapInvestigation';
 import { SpeedReadingsLab } from '../../../../components/labs/SpeedReadingsLab';
 
 ## 两只速度表报出不同的数，该在记录本上填多少？
@@ -33,6 +34,14 @@ import { SpeedReadingsLab } from '../../../../components/labs/SpeedReadingsLab';
 <SpeedReadingsLab client:visible />
 
 第五章按“平均与半差”给两个读数换了一组基。这里也可以把读数的变化拆成两个方向：$(1,1)$ 代表一起增加，$(-1,1)$ 代表一减一增。在这张图里，沿第一种方向移动，车速估计就跟着动；沿第二种方向移动，垂足留在原处，实测与预测的差却会改变。哪怕两只表一起多报了同样的数，它们之间的分歧也不会提醒你。垂足给出的是在当前模型和误差标准下最合适的估计。
+
+## 同一个垂足能对应几套输入？
+
+第六章里，绘图仪的两个按钮都画到 $(2,2)$。现在交给你一张画错的图，终点在 $(3,1)$。先把它修到最近的可达位置，再试“重合”，看看能否确定原来的按法。
+
+<MapInvestigation client:visible start={3} through={3} />
+
+最近的输出只有一个，产生它的输入却有一整条直线。要交给画图的人一个点，要交给操作员的却是一对步数。两张交接单为什么不同？[第十二章会再加一条选择步数的原则](/book/core/12/05/)。
 
 ## 如果要估计两个参数呢？
 

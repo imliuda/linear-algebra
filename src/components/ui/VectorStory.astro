@@ -1,0 +1,80 @@
+---
+const images = [
+  {
+    title: '组合',
+    label: '横向两步、竖直一步，合成指向 (2, 1) 的箭头。',
+    caption: '右走两格，上走一格，就能拼出指向 (2, 1) 的箭头。允许半步和倒着走，再把步数换成任意实数，整张纸上的点就都能到达。',
+  },
+  {
+    title: '变换',
+    label: '竖直一步变成斜向右上一步，网格倾斜，原来的箭头指向 (3, 1)。',
+    caption: '横步不变，竖步改成向右上一格。沿用刚才的步数，终点就到了 (3, 1)。在线性变换中，两支基本箭头的去向决定了整张格纸的变化。',
+  },
+  {
+    title: '反推',
+    label: '把竖直方向压到零，(2, 1) 与 (2, −1) 都落在 (2, 0)。',
+    caption: '把竖直方向压到零，(2, 1) 和 (2, −1) 都落在 (2, 0)。反过来求起点，终点选在横轴上就有无穷多解，选在横轴外就无解。',
+  },
+];
+const ticks = Array.from({length:13}, (_, i) => i-5);
+---
+<div class="principles">
+  {images.map(({title, caption, label}, i) => (
+    <figure>
+      <svg viewBox="0 0 320 166" role="img" aria-label={label}>
+        <defs>
+          <marker id={'arrow-' + i} viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0 0 10 5 0 10 2.6 5Z" fill="var(--cover-action)" />
+          </marker>
+        </defs>
+        <g stroke="var(--cover-line)" stroke-width=".8">
+          {ticks.map(n => <line x1={98 + 44*n + (i === 1 ? 88 : 0)} y1="0" x2={98 + 44*n - (i === 1 ? 88 : 0)} y2="176" />)}
+          {[0,44,88,132].map(y => <line x1="0" x2="320" y1={y} y2={y}/>)}
+        </g>
+        <path d="M0 88h320 M98 0v166" stroke="var(--detail)" opacity=".56" />
+        {i < 2 ? <>
+          <path d={i ? 'M98 88H186L230 44H142Z' : 'M98 88H186V44H98Z'} fill="var(--cover-stroke)" fill-opacity=".11"/>
+          <path d={i ? 'M98 88H186L230 44' : 'M98 88H186V44'} fill="none" stroke="var(--cover-red)" stroke-width="2.6" />
+          {i === 1 && <>
+            <path d="M98 88 186 44H230" stroke="var(--detail)" fill="none" stroke-dasharray="5 4"/>
+            <circle cx="186" cy="44" r="4.5" fill="var(--surface)" stroke="var(--detail)" />
+          </>}
+          <line x1="98" y1="88" x2={i ? 230 : 186} y2="44" marker-end={'url(#arrow-' + i + ')'} stroke="var(--cover-action)" stroke-width="3.5" />
+          <circle cx="186" cy="88" r="4" fill="var(--cover-red)" />
+          <text x={i ? 240 : 196} y="36">{i ? '(3, 1)' : '(2, 1)'}</text>
+        </> : <>
+          <path d="M98 88 186 44V132Z" stroke="var(--detail)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+          <path d="M186 44V132 M181 70l5 6 5-6 M181 106l5-6 5 6" fill="none" stroke="var(--cover-red)" stroke-width="2" />
+          <line x1="98" y1="88" x2="186" y2="88" marker-end={'url(#arrow-' + i + ')'} stroke="var(--cover-action)" stroke-width="3.5"/>
+          {[44,132].map(y => <circle cx="186" cy={y} r="4.5" fill="var(--surface)" stroke="var(--cover-red)" stroke-width="2"/>)}
+          <text x="199" y="48">(2, 1)</text>
+          <text x="199" y="136">(2, −1)</text>
+          <text x="199" y="92" font-weight="bold">(2, 0)</text>
+        </>}
+        <circle cx="98" cy="88" r="4" fill="var(--cover-ink)" />
+        <text x="76" y="109" font-style="italic">O</text>
+      </svg>
+      <figcaption><h3>{title}</h3><p>{caption}</p></figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .principles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,3vw,3rem); }
+  figure { min-width:0; }
+  svg { display:block; width:100%; background:var(--surface); border-block:1px solid var(--cover-line); }
+  text { fill:var(--cover-ink); stroke:var(--surface); stroke-width:5px; paint-order:stroke; stroke-linejoin:round; font-family:Georgia,serif; font-size:15px; }
+  h3 { margin:1rem 0 .45rem; font:700 1.32rem/1.5 var(--song); }
+  p { font: 1rem/1.87 var(--sans); color:var(--cover-text); }
+  @media(max-width:790px) {
+    .principles { grid-template-columns:1fr; gap:1.8rem; }
+    figure { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; gap:1.35rem; }
+    h3 { margin:0 0 .35rem; font-size:1.18rem; }
+    p { font-size:.94rem; }
+  }
+  @media(max-width:570px) {
+    figure { display:block; }
+    h3 { margin-top:.8rem; }
+    svg { max-height:11.5rem; }
+  }
+</style>

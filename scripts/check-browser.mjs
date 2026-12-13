@@ -19,7 +19,7 @@ for (const c of book.chapters) {
   if (c.hasExercises !== false) urls.push(`${c.route}exercises/`);
   if (c.hasSummary !== false) urls.push(`${c.route}summary/`);
 }
-urls.push('/', '/search/', '/book/labs/svd/', '/404.html');
+urls.push('/', '/contents/', '/paths/', '/search/', '/book/labs/svd/', '/404.html');
 
 const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port)], {
   cwd: root, detached: true, stdio: 'ignore',

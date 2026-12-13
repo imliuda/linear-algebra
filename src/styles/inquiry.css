@@ -1,0 +1,38 @@
+.inquiry {
+  margin: 1.6rem 0;
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  font: .96rem/1.7 var(--font-ui);
+}
+.prose .inquiry h3 { margin: 0 0 .6rem; padding: 0; border: 0; font-size: 1.12rem; }
+.prose .inquiry p { margin: .7rem 0; }
+.inquiry .choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .7rem; }
+.inquiry button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  padding: .4rem .75rem;
+}
+.inquiry button:hover, .inquiry button[aria-pressed=true] {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+.inquiry button[aria-pressed=true] { font-weight: 700; }
+.inquiry label { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin: .6rem 0; }
+.inquiry input[type=range] { flex: 1 1 9rem; accent-color: var(--green); min-width: 0; }
+.inquiry .planes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+.inquiry figure { margin: 0; text-align: center; }
+.inquiry svg { display: block; margin: auto; }
+.inquiry figcaption { color: var(--ink); font: inherit; }
+.inquiry .result { border-left: 3px solid var(--green); padding-left: .85rem; }
+.prose .inquiry details { padding: .6rem .85rem; }
+.inquiry summary { cursor: pointer; color: var(--green); }
+@media (max-width: 520px) {
+  .inquiry .planes { gap: 0; font-size: .84rem; }
+  .inquiry button { font-size: .9rem; }
+}

@@ -1,14 +1,10 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { preview } from 'astro';
 import { chromium } from 'playwright-core';
 
 const port = 4401;
-const base = `http://127.0.0.1:${port}`;
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port)], {
-  cwd: process.cwd(), detached: true, stdio: 'ignore',
-});
-const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch {} };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const server = await preview({ server: { host: '127.0.0.1', port } });
+const base = 'http://127.0.0.1:' + server.server.address().port;
 
 async function setRange(locator, value) {
   await locator.evaluate((el, v) => {
@@ -20,25 +16,102 @@ async function setRange(locator, value) {
 }
 
 try {
-  let ready = false;
-  for (let i = 0; i < 80; i += 1) {
-    try { const r = await fetch(base + '/'); if (r.ok) { ready = true; break; } } catch {}
-    await sleep(250);
-  }
-  if (!ready) throw new Error('preview server did not start');
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const chrome = process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome';
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || chrome, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const checks = [];
   const check = (name, ok, detail = '') => { checks.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+  await page.goto(base + '/');
+  check('首页依次介绍学科、写作初衷、特色、范围、读者与收获', await page.locator('main > section').evaluateAll(
+    sections => sections.map(s=>s.getAttribute('aria-labelledby')).join(' ') ===
+      'subject-heading purpose-heading approach-heading scope-heading readers-heading outcomes-heading journey-heading'));
+  check('首页正文静态展示，不含答题、目录或动画', await page.locator(
+    'main .toc-unit, main astro-island, main video, main canvas, main button, main form, main input, #resume').count()===0 &&
+    await page.evaluate(()=>document.getAnimations().length===0));
+  check('结尾的阅读入口指向前言', await page.locator('.journey a').getAttribute('href')==='/preface/');
+  await page.getByRole('link',{name:'章节目录',exact:true}).click();
+  const titles = page.locator('.toc-unit h3 a');
+  const filterTitles = page.locator('#toc-search');
+  check('目录按正式章名和小节编排', new URL(page.url()).pathname==='/contents/' &&
+    await titles.count()===32 && await page.locator('.toc-unit li a').count()===191 &&
+    await page.locator('.study-links a').count()===62 &&
+    (await titles.nth(1).innerText()).includes('矩阵与线性映射'));
+  await page.getByRole('button',{name:'全部展开'}).click();
+  check('展开后可进入全部小节',await page.locator('.toc-unit li a:visible').count()===191);
+  await page.getByRole('button',{name:'全部收起'}).click();
+  await filterTitles.fill('2.1');
+  const exactSection = page.locator('.toc-unit li a:visible');
+  check('2.1 精确命中小节，避开 12.1 和 A2.1',await exactSection.count()===1 &&
+    await exactSection.getAttribute('href')==='/book/core/03/01/');
+  await filterTitles.fill('矩阵与线性映射');
+  check('章名命中后显示全章',await exactSection.count()===6);
+  await filterTitles.fill('');
+  check('取消筛选恢复原有展开状态',await exactSection.count()===0);
+  await filterTitles.fill('1.2');
+  await exactSection.click();
+  await page.getByRole('link',{name:'全书目录',exact:true}).click();
+  check('目录可回到上次打开的小节',await page.locator('#resume').getAttribute('href')==='/book/core/01/scale/');
+  await page.getByRole('link',{name:'数学读本首页'}).click();
+  await page.getByRole('link',{name:'从前言开始阅读'}).click();
+  const openingMenu = page.locator('#side-children-preface');
+  check('前言分四幕展开九个问题', new URL(page.url()).pathname === '/preface/' &&
+    await openingMenu.locator('.side-act').count()===4 && await page.locator('.act-heading').count()===4 &&
+    await openingMenu.locator('a:visible').count()===9 && await page.locator('.exploration .explore-links').count()===9);
+  await page.locator('#photo astro-island:not([ssr])').waitFor({state:'attached'});
+  await page.getByRole('button',{name:'左右互换',exact:true}).click();
+  check('交换亮度后点同步移动',(await page.locator('#photo figcaption').innerText()).includes('(2, 3)'));
+  await openingMenu.getByText('矩阵与变换').click();
+  await page.locator('#grid > summary').click();
+  await page.locator('#grid astro-island:not([ssr]) .cover-grid').waitFor();
+  await page.locator('#grid').getByRole('button', {name:'压成直线'}).click();
+  check('前言选读方格纸', (await page.locator('#grid .cover-grid p').innerText()).includes('同一条直线'));
+  await openingMenu.getByText('消失的差别').click();
+  await page.locator('#loss astro-island:not([ssr])').first().waitFor({state:'attached'});
+  await page.getByRole('button',{name:'各给一半',exact:true}).click();
+  check('照片和坐标同步重合',(await page.locator('#loss figcaption').first().innerText()).includes('两个点重合'));
+  await openingMenu.getByText('重复一百次').click();
+  await page.locator('.repeat-lab').scrollIntoViewIfNeeded();
+  await page.locator('#eigen astro-island:not([ssr]) .repeat-lab').waitFor();
+  await page.getByRole('button',{name:'100 次',exact:true}).click();
+  check('一百次后仍保留精确的差',(await page.locator('.change-bars').innerText()).includes('100 次方'));
+  await openingMenu.getByText('分解与压缩').click();
+  await page.locator('#compression astro-island:not([ssr]) .scene-lab').waitFor();
+  await page.getByRole('button',{name:'12 层',exact:true}).click();
+  const sceneImages = await page.locator('#compression img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{
+    await img.decode();
+    return img.naturalWidth===128;
+  })));
+  check('四幅图都能加载',sceneImages.length===4 && sceneImages.every(Boolean));
+  check('重建图使用所选层数', (await page.locator('#compression img').last().getAttribute('src')).endsWith('/12.png'));
+  await page.getByRole('navigation',{name:'翻页'}).getByRole('link',{name:/下一页/}).click();
+  check('前言翻页进入第一章', new URL(page.url()).pathname==='/book/core/01/');
+  await page.goto(base + '/');
+  await page.evaluate(() => { location.hash = 'volume-structure'; });
+  await page.waitForURL('**/contents/#volume-structure');
+  await page.locator('#volume-structure details[open]').waitFor();
+  check('旧篇章书签引向对应目录', (await page.locator('#volume-structure h3 a').first().getAttribute('href')) === '/book/core/04/');
+  await page.getByRole('link',{name:'选读路线'}).click();
+  check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&
+    await page.locator('.path ol').count() === 3);
 
   await page.goto(base + '/book/core/01/');
   await page.locator('summary').filter({ hasText: /^本章目录$/ }).click();
   const chapterContents = page.getByRole('navigation', { name: '本章目录', exact: true });
   await chapterContents.getByRole('link', { name: '小结与自测' }).click();
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /下一页/ }).click();
-  check('第一章小结顺读到第二章首页', new URL(page.url()).pathname === '/book/core/02/');
+  check('先用试画认识线性映射', new URL(page.url()).pathname === '/book/core/03/');
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /上一页/ }).click();
-  check('从第二章返回刚读完的小结', new URL(page.url()).pathname === '/book/core/01/summary/');
+  check('从试画回到刚读完的小结', new URL(page.url()).pathname === '/book/core/01/summary/');
+
+  for (const [from, to] of [['03/03/', '03/04/'], ['03/summary/', '02/'], ['02/summary/', '04/']]) {
+    await page.goto(base + '/book/core/' + from);
+    const pager = page.getByRole('navigation', { name: '翻页' });
+    await pager.getByRole('link', { name: /下一页/ }).click();
+    check('跨单元顺读 ' + from, new URL(page.url()).pathname === '/book/core/' + to);
+    await pager.getByRole('link', { name: /上一页/ }).click();
+    check('跨单元回读 ' + to, new URL(page.url()).pathname === '/book/core/' + from);
+  }
 
   await page.goto(base + '/book/core/01/exercises/');
   const exercise = page.locator('[id="exercise-1.8"]');
@@ -106,6 +179,74 @@ try {
     await experiment.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({ state: 'attached' });
     return experiment;
   }
+
+  await page.goto(base + '/book/core/12/');
+  await page.getByRole('link', { name: /读前试一题/ }).click();
+  check('奇异值章节提供对应自测', new URL(page.url()).hash === '#check-svd' && await page.locator('#check-svd').count() === 1);
+
+  lab = await openExperiment('/book/core/06/06/', 'machines-title');
+  const screens = page.locator('#two-machines').locator('figure');
+  const beforeMove = await screens.allInnerTexts();
+  await setRange(lab.getByRole('slider').last(), -1);
+  check('沿核移动只改变输入', (await lab.innerText()).includes('(-0.5, 1.5)') &&
+    (await screens.allInnerTexts()).join() === beforeMove.join());
+  await lab.getByRole('button', {name:'目标 (3, 0)'}).click();
+  await setRange(lab.getByRole('slider').first(), 3);
+  check('同核不同像', (await screens.first().innerText()).includes('目标在线外') && (await screens.last().innerText()).includes('刚好命中'));
+
+  lab = await openExperiment('/book/core/09/04/', 'machines-title');
+  check('甲的最短残差', (await screens.first().innerText()).includes('残差 (1, -1)') &&
+    (await screens.first().innerText()).includes('误差平方和 2 · 最小'));
+  await setRange(lab.getByRole('slider').first(), 3);
+  check('乙的最短残差', (await screens.last().innerText()).includes('残差 (0, 1)') &&
+    (await screens.last().innerText()).includes('误差平方和 1 · 最小'));
+
+  lab = await openExperiment('/book/core/12/05/', 'machines-title');
+  const fixed = await screens.last().innerText();
+  await setRange(lab.getByRole('slider'), 0);
+  check('均分时读数不变且输入最短', fixed === await screens.last().innerText() &&
+    (await lab.innerText()).includes('输入长度平方 4.5') && (await lab.innerText()).includes('长度平方最小'));
+
+  lab = await openExperiment('/preface/', 'two-trials');
+  await lab.getByRole('button', { name: '还缺一个条件' }).click();
+  const output = lab.locator('figcaption').last();
+  check('按两列预测', (await output.innerText()).includes('(8, 7)'));
+  await lab.getByRole('button', { name: /高度另加/ }).click();
+  check('非线性项改变第三张试画单', (await output.innerText()).includes('(8, 13)'));
+  await setRange(lab.getByRole('slider').first(), 0);
+  check('只沿轴试画看不出区别', (await output.innerText()).includes('(2, 4)'));
+
+  lab = await openExperiment('/book/core/03/06/', 'investigation-title');
+  await setRange(lab.getByRole('slider'), -2);
+  check('反向共线也会压平', (await lab.innerText()).includes('只记住了差'));
+  lab = await openExperiment('/book/core/06/06/', 'investigation-title');
+  await setRange(lab.getByRole('slider').last(), 1);
+  check('不同的输入给出同一张单', (await lab.innerText()).includes('找到了'));
+  await lab.getByRole('button', { name: '落空' }).click();
+  await lab.getByRole('button', { name: '(3, 1)' }).click();
+  check('不可达目标', (await lab.innerText()).includes('两个读数必相等'));
+  lab = await openExperiment('/book/core/09/', 'investigation-title');
+  await setRange(lab.getByRole('slider'), 2);
+  check('可达直线上的最近点', (await lab.innerText()).includes('平方误差 2。'));
+  lab = await openExperiment('/book/core/12/04/', 'investigation-title');
+  await setRange(lab.getByRole('slider'), 3);
+  check('负特征值对应输出翻向', (await lab.innerText()).includes('第二轴翻向'));
+  await lab.getByRole('button', { name: '误差', exact: true }).click();
+  await lab.getByRole('button', { name: 't = 1.999', exact: true }).click();
+  await lab.getByRole('button', { name: '沿差方向' }).click();
+  check('绝对与相对误差分开计算', (await lab.innerText()).includes('误差为 1。') && (await lab.innerText()).includes('3999'));
+  await lab.getByRole('button', { name: 't = 2', exact: true }).click();
+  check('退化点不除以零', (await lab.innerText()).includes('找不到精确解'));
+
+  lab = await openExperiment('/book/core/05/', 'day-title');
+  await setRange(lab.getByRole('slider').first(), 4);
+  await setRange(lab.getByRole('slider').last(), 4);
+  check('两根轴精确还原四段记录', (await lab.innerText()).includes('四段都对上了'));
+  await lab.getByRole('button', { name: '第三段多一次' }).click();
+  await setRange(lab.getByRole('slider').first(), 4.25);
+  check('改变一格后达到最小平方误差', (await lab.innerText()).includes('0.75。已经最近了'));
+  await page.getByRole('navigation', { name: '按问题选读' }).getByRole('link', { name: /检验拟合/ }).click();
+  check('车流实验定位到投影迁移题', new URL(page.url()).hash === '#exercise-9.13' && await page.locator('[id="exercise-9.13"]').count() === 1);
 
   lab = await openExperiment('/book/core/03/', 'plotter-trial-title');
   for (const [input, left, right] of [
@@ -355,6 +496,15 @@ try {
       await lab.locator('circle[r="6"]').count() === (epsilon === '0' ? 0 : 1));
   }
 
+  lab = await openExperiment('/book/core/01/', 'paper-grid-title');
+  await lab.getByRole('button', {name:'斜格', exact:true}).click();
+  check('换纸保持墨点不动', (await lab.getByRole('status').innerText()).includes('横步取 1 份，斜步取 2 份'));
+  await lab.getByRole('button', {name:'压平'}).click();
+  check('压平后不能到达线外', (await lab.getByRole('status').innerText()).includes('够不到'));
+  await lab.getByRole('button', {name:'把 P 放到横线上'}).click();
+  await setRange(lab.getByRole('slider').last(),2);
+  check('压平后两份记录可到同一点', (await lab.getByRole('status').innerText()).includes('记录二是 (1, 2)'));
+
   lab = await openExperiment('/book/core/01/01/', 'origin-title');
   for (const [button, start, end] of [
     ['', '(2, 1)', '(5, 3)'], ['移动原点', '(1, 2)', '(4, 4)'],
@@ -364,7 +514,25 @@ try {
     check('端点坐标与位移 · ' + start, (await lab.locator('dd').allTextContents()).join('|') === [start, end, '(3, 2)'].join('|'));
   }
 
+  await lab.getByRole('button', {name:'原点放到 P'}).click();
+  check('用箭尾作原点时位置读数与位移相同',
+    (await lab.locator('dd').allTextContents()).join('|') === '(0, 0)|(3, 2)|(3, 2)');
+
+  lab = await openExperiment('/book/core/01/scale/', 'scale-title');
+  await lab.getByRole('button', {name:'(−0.5, −0.5)'}).click();
+  await setRange(lab.getByRole('slider'),-.5);
+  check('负半步命中反向目标', (await lab.getByRole('status').innerText()).includes('碰到了'));
+  await lab.getByRole('button', {name:'(3, 2)'}).click();
+  await setRange(lab.getByRole('slider'),3);
+  check('同一倍数不能分别取 3 和 2', (await lab.locator('dd').allTextContents()).join('|')==='3|3' &&
+    !(await lab.getByRole('status').innerText()).includes('碰到了'));
+
   lab = await openExperiment('/book/core/01/02/', 'va-title');
+  const switchOrder = lab.getByRole('button', {name:'交换先后'});
+  await switchOrder.click();
+  check('交换两段路只移动拐点',
+    (await lab.locator('dd').allTextContents()).join('|') === '(−1, 2)|(2, 1)|(1, 3)');
+  await switchOrder.click();
   for (const [a, b] of [[2,2],[2,-2],[-2,2],[-2,-2],[0,0]]) {
     await setRange(lab.getByRole('slider').nth(0),a);
     await setRange(lab.getByRole('slider').nth(1),b);
@@ -392,6 +560,11 @@ try {
     },[s,t]);
     check('斜步横步首尾相接 · '+[s,t],correct);
   }
+  await lab.getByRole('button', {name:'(2.5, 3)'}).click();
+  await setRange(lab.getByRole('slider').first(),3);
+  await setRange(lab.getByRole('slider').last(),-.5);
+  check('先确定高度，再反向补半步', (await lab.getByRole('status').innerText()).includes('到达！'));
+
   lab = await openExperiment('/book/core/01/04/', 'dep-title');
   for (const [k,y,free,count,s,t] of [
     [0,1,null,'唯一一组','1','1'],[0.95,1,null,'唯一一组','−18','20'],
@@ -413,6 +586,33 @@ try {
     },free);
     check('目标与走法 · '+[k,y,free],fields.join('|')===[count,s,t,count==='无解'?'目标在线外':'(2, '+y+')'].join('|')
       && await lab.getByRole('slider').count()===(free===null?1:2) && correctTurn);
+  }
+
+  lab = await openExperiment('/book/core/01/05/', 'basis-test-title');
+  const basisReport = () => lab.locator('dd').allTextContents().then(values => values.join('|'));
+  const toggle = name => lab.getByRole('button', {name}).click();
+  await toggle(/反向横步/);
+  check('反向步不能新增独立方向', (await basisReport()).startsWith('水平轴|无穷多份'));
+  await toggle(/反向横步/);
+  await toggle(/斜步/);
+  check('补入斜步既够用又没有冗余', (await basisReport()).startsWith('整个平面|唯一'));
+  await toggle(/竖步/);
+  check('加入第三支后仍能张成，但记录重复', (await basisReport()).startsWith('整个平面|无穷多份'));
+
+  lab = await openExperiment('/book/core/01/05/', 'free-record-title');
+  const heightField = lab.getByRole('slider', {name:/第三栏/});
+  check('接线时高度跟随前两栏', await heightField.isDisabled() && (await heightField.inputValue()) === '2');
+  await toggle('解除接线');
+  await setRange(heightField,3);
+  check('第三栏可以独立变化', (await lab.getByRole('status').innerText()).includes('(1, 1, 3)'));
+  await toggle(/接回/);
+  check('恢复约束后重新落回平面', (await lab.getByRole('status').innerText()).includes('(1, 1, 2)'));
+
+  lab = await openExperiment('/book/core/01/06/', 'two-papers-title');
+  for (const [shift, record, output] of [[1,1,5],[0,3,3],[-1,5,1],[.25,2.5,3.5]]) {
+    await setRange(lab.getByRole('slider'), shift);
+    check('固定箭头与固定记录 · '+shift, (await lab.locator('figure strong').allTextContents()).join('|') ===
+      '步数 ('+record+', 2)|终点 ('+output+', 2)');
   }
 
   lab = await openExperiment('/book/topics/a/06/03/', 'bike-week-title');
@@ -1426,13 +1626,38 @@ try {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + '/book/core/12/04/#investigation');
+  const menuBar = page.locator('#menu-toggle');
+  check('窄屏目录保持在整行页眉', await menuBar.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.width === document.documentElement.clientWidth && getComputedStyle(el).position === 'sticky';
+  }));
+  await menuBar.click();
+  check('目录展开后正文暂停交互', await page.locator('#main').evaluate(el => el.inert));
+  await page.keyboard.press('Escape');
+  check('退出目录后恢复原处阅读', await menuBar.evaluate(el => el === document.activeElement && !document.getElementById('main').inert));
   for (const [route,title] of [
+    ['/book/core/01/', 'paper-grid-title'],
+    ['/book/core/01/01/', 'origin-title'],
+    ['/book/core/01/scale/', 'scale-title'],
     ['/book/core/01/02/', 'va-title'],
     ['/book/core/01/03/', 'span-title'],
     ['/book/core/01/04/', 'dep-title'],
+    ['/book/core/01/05/', 'basis-test-title'],
+    ['/book/core/01/05/', 'free-record-title'],
+    ['/book/core/01/06/', 'two-papers-title'],
     ['/book/core/04/', 'poly-title'],
     ['/book/core/04/06/', 'poly-split-title'],
     ['/book/core/05/', 'pixel-mix-title'],
+    ['/book/core/05/', 'day-title'],
+    ['/book/core/06/06/', 'machines-title'],
+    ['/book/core/09/04/', 'machines-title'],
+    ['/book/core/12/05/', 'machines-title'],
+    ['/book/core/03/06/', 'investigation-title'],
+    ['/book/core/06/06/', 'investigation-title'],
+    ['/book/core/09/', 'investigation-title'],
+    ['/book/core/12/04/', 'investigation-title'],
+    ['/book/core/13/', 'investigation-title'],
     ['/book/core/05/03/', 'inverse-record-title'],
     ['/book/core/05/06/', 'pixel-weight-title'],
     ['/book/core/06/', 'hidden-move-title'],
@@ -1483,5 +1708,5 @@ try {
   await browser.close();
   if (failed.length) process.exitCode = 1;
 } finally {
-  stop();
+  await server.stop();
 }

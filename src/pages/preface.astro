@@ -1,6 +1,11 @@
 ---
-import '@/styles/global.css';
-import book from '@/data/book.json';
+import BookLayout from '@/layouts/BookLayout.astro';
+import Question from '@/components/ui/PrefaceQuestion.astro';
+import { acts, preface } from '@/data/preface';
+import { parts } from '@/data/journey';
+import { PhotoPoint, BuildPoint, Records, MergePhotos, RecoverPhoto, NearestPhoto, RepeatedMix, FixedDirections, RebuildScene } from '@/components/labs/PrefaceLabs';
+import { PaperGridLab } from '@/components/labs/PaperGridLab';
+import { SystemIntersectionLab } from '@/components/labs/SystemLabs';
 import { HarvestPlanesLab } from '@/components/labs/HarvestPlanesLab';
 import { FlagOrderLab } from '@/components/labs/FlagOrderLab';
 import { CoordinateBasisLab } from '@/components/labs/CoordinateLabs';
@@ -11,75 +16,184 @@ import { PumpReadingLab } from '@/components/labs/PumpReadingLab';
 import { BikeWeekLab } from '@/components/labs/BikeWeekLab';
 import { ToneProbeLab } from '@/components/labs/ToneProbeLab';
 import { RotationOrderLab } from '@/components/labs/RotationLabs';
-const groups = [
-  {id:'harvest', label:'从记录反求未知量', first:1, last:3},
-  {id:'basis', label:'为同一对象另选坐标', first:4, last:6},
-  {id:'distance', label:'量面积，也量误差', first:7, last:9},
-  {id:'direction', label:'寻找特殊方向', first:10, last:12},
-  {id:'decision', label:'估计能精确到哪里', first:13, last:14},
-];
-const questions = [
-  '怎样把几份贡献合在一起？', '有几条独立线索？', '接连做两步怎样记录？',
-  '哪些方向能由手里的几步拼出？', '同一支箭头还有哪些写法？', '哪些差别会在测量中消失？',
-  '一个小方格的面积怎样变？', '怎样用长度和夹角比较偏差？', '读数有矛盾时怎样求最近的解？',
-  '哪些方向在变换后仍落在原直线上？', '怎样沿互相垂直的轴读出平方和的大小？', '哪些输入被拉长最多？',
-  '读数差一点，答案会差多少？', '现有精度够不够作决定？',
-];
-const core = book.chapters.filter(c=>c.volume==='核心册');
+import { TwoTrials } from '@/components/labs/TwoTrials';
+import { CoverGrid } from '@/components/labs/CoverGrid';
+import { FoldPaper } from '@/components/labs/FoldPaper';
+import '@/styles/inquiry.css';
+import '@/styles/preface.css';
+
+const first = parts[0].units[0];
+const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, chapterLabel: preface.label } };
 ---
-<!doctype html>
-<html lang="zh-CN"><head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>前言 · 线性代数研究什么？ · {book.title}</title>
-  <meta name="description" content="从《九章算术》的三份收成记录出发，通过空间中的交面、平面变换和测量实验认识线性代数。"/>
-  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/><link rel="icon" href="/favicon.svg"/>
-  <script is:inline>try { if(localStorage.getItem('la-theme')==='dark') document.documentElement.dataset.theme='dark'; } catch {}</script>
-</head><body>
-  <main class="preface"><a href="/">← 全书首页</a>
-  <article class="prose" data-pagefind-body>
-    <header class="article-header"><div class="article-kicker">前言</div><h1 class="article-title">线性代数研究什么？</h1></header>
-    <section id="harvest">
-      <h2>三份收成记录</h2>
+<BookLayout entry={entry} prev={{route:'/',title:'全书首页'}} next={{route:first.route, title:'第一章 · '+first.title}}>
+  <div class="preface">
+    <p class="first-question">两张不同的照片，经过同样的处理，会变得一模一样吗？</p>
+    <p class="guide">从一张只有两格的照片开始。每次先猜一猜，再动手试。想知道背后的道理，可以展开选读，或沿着问题下方的链接进入正文。</p>
+    <nav class="act-path" aria-label="前言的四幕" data-pagefind-ignore>
+      {acts.map((act,i)=><a href={'#'+preface.sections.find(t=>t.act===act)!.id}>
+        <span>{act.label}</span>{act.short}
+      </a>)}
+    </nav>
+
+    <Question id="photo">
+      <p>左格有多亮，就往右走几步。右格有多亮，就往上走几步。0 是黑，5 是白。先拖动亮度滑块，再试试直接拖动图上的绿点。</p>
+      <PhotoPoint client:load />
+      <p>纸上的一个点，记下了<strong>整张照片</strong>。两个数从原点指向这个点，也就给出了一支箭头。照片、点和箭头，讲的是同一件事。</p>
+      <details><summary>如果一张照片有一百万个像素呢？</summary>
+        <p>约好从左到右、从上到下的顺序，每个像素记一个数，就得到一百万个坐标。画不出那么多根轴，仍然可以逐格比较两张照片。用同样的想法，还可以把一天中 24 个整点的气温当成一个有 24 个坐标的点。</p>
+        <p>这些有顺序的数可以逐项相加、一起缩放。这样的数列是<strong>向量</strong>的一个例子。</p>
+      </details>
+    </Question>
+
+    <Question id="span">
+      <p>回到开头的 (3, 2)。手里只有两张底图，甲只亮左格，乙只亮右格。每叠一份，就把对应格的亮度加上去。能让蓝点落进红圈吗？</p>
+      <BuildPoint client:visible />
+      <p>甲取三份、乙取两份，正好拼出原图。换成两格都亮的乙，只要改成一份甲、两份乙，同样能拼出它。可要是两张底图都只亮左格，右格就永远是黑的。</p>
+      <p><strong>选择哪些底图，决定了你能拼出什么。</strong>在图上，这件事变成了选几个方向，看看能走到哪里。</p>
+      <details><summary>为什么两支箭头能走遍整个平面？</summary>
+        <p>照片的亮度有范围，纸上的箭头却可以反向，也可以伸缩任意倍。只要两支箭头不平行，就能先沿一支走，再沿另一支走，到达平面上的任意一点。这样先缩放再相加叫作<strong>线性组合</strong>，所有能到达的地方组成它们<strong>张成的空间</strong>。</p>
+      </details>
+    </Question>
+
+    <Question id="coordinates">
+      <p>同一张照片，刚才一会儿记成三份甲、两份乙，一会儿又记成一份甲、两份乙。我们还可以换个办法，记下两格加起来多亮、左格比右格亮多少。</p>
+      <Records client:visible />
+      <p>原来的 (3, 2) 改记成了 (5, 1)。只要知道这两个数各指什么，就能把原图找回来。<strong>换了记法，照片没变。</strong>下一步，我们真的去改变照片。</p>
+      <details><summary>在方格纸上，换一种记法是什么样？</summary>
+        <p>固定墨点，换成斜格。向右上斜走两步，已经顺带向右走了两格，所以横步只需再走一格。</p>
+        <PaperGridLab client:visible />
+        <p>每支箭头都能拼出来，又都只有一种拼法，这样的一组基本步叫作<strong>基</strong>。按约定的顺序记下各步的份数，得到这组基下的<strong>坐标</strong>。</p>
+      </details>
+    </Question>
+
+    <Question id="transform">
+      <p>如果要处理一百万张照片，也得一张张试过去吗？先把两张底图交给一台绘图仪。它把处理结果画在纸上，读数可以超过 5。下面是仅有的两张试画单。</p>
+      <TwoTrials client:visible />
+      <p>把第一支箭头取三份、第二支取两份，拼起来是 (8, 7)。这个预测有个前提。机器必须保证，<strong>先拼再处理，和先处理再照原样拼，结果相同。</strong></p>
+      <p>这就是<strong>线性</strong>的关键。只要机器遵守这个约定，试过两张底图，就能预测用它们拼出的所有照片。</p>
+      <details id="grid"><summary>试一试 · 只移动两支箭头，整张纸会怎样变？</summary>
+        <p>在平面上，任意一支箭头都可以用横步和竖步拼成。记录这两步各自的新去向，只要四个数。把两支输出箭头的坐标各写成一列，并排放好，就得到了描述这次变换的<strong>矩阵</strong>。</p>
+        <CoverGrid client:visible />
+        <p>如果两次都试横步呢？即使知道向右一步和向右两步的结果，仍然不知道向上一步会怎样。选择合适的底图，和机器遵守约定一样重要。</p>
+      </details>
+    </Question>
+
+    <Question id="loss">
+      <p>换一台也遵守这个约定的机器。它让两格同时把自己亮度的一部分送给对方。甲左亮右黑，乙正好相反。慢慢加大交换的比例，同时看照片和图上的两个点。</p>
+      <MergePhotos client:visible />
+      <p>各给一半，两格就都取了平均值。甲和乙都变成 (2, 2)，两个点也重合了。再想想第一幕的那份记录，<strong>总亮度留下了，原来哪边更亮、亮多少却丢了。</strong></p>
+      <p>这下，开头的问题有了答案。接下来，如果只给你处理后的照片，你还有多少把握找回原图？</p>
+      <details><summary>试一试 · 为什么丢掉信息，会把一张纸压成线？</summary>
+        <p>两格一样亮的照片都在同一条斜线上。回到绘图仪，把两张试画单上的两个 1 都调到 2。向右一步和向上一步现在也画到了同一个点 (2, 2)。</p>
+        <FoldPaper client:visible />
+        <p>纸上原本有两个独立方向，压平后只剩下一个。还剩几个独立方向，由<strong>秩</strong>记录。原来不同的点落到了一起，就无法唯一还原，这种变化<strong>不可逆</strong>。</p>
+      </details>
+    </Question>
+
+    <Question id="equations">
+      <p>把原图藏起来。先看第一种情况。机器让左右两格各给对方四分之一，结果是 (3, 1)。调一调原图，或试试下方给出的几张照片。再依次换到后两种情况。</p>
+      <RecoverPhoto client:visible />
+      <p>第一种只有 (4, 0) 合适。第二种，只要两格加起来是 4，都会得到 (2, 2)。第三种，无论怎样调，两格等亮的结果都不可能是 (3, 1)。</p>
+      <p><strong>一个答案、许多答案、没有答案</strong>，都是从结果往回找时会遇到的情形。这就是我们解方程组时在问的事。</p>
+      <details><summary>试一试 · 在纸上怎样看见这三种答案？</summary>
+        <p>换两条线索。两格亮度的和是 5，左格算两遍再加右格是 8。用 x 和 y 分别记左右两格的亮度。每条直线代表满足一条记录的所有数对，两条线的交点就同时满足两条记录。</p>
+        <SystemIntersectionLab client:visible />
+      </details>
+      <details id="map"><summary>把照片换成粮食，为什么还能用同一个办法？</summary>
+        <p>换个场景。把上禾、中禾、下禾看成三种谷物，《九章算术》记录了三次打出的总粮数。把上禾每捆的产量提高一斗，三张单子会怎样变？</p>
+      <div class="analogy">
+        <div><strong>绘图仪</strong><span>向右多走一步</span><span>笔尖位移增加 <b>(2, 1)</b></span></div>
+        <div><strong>收成单</strong><span>上禾每捆多出一斗</span><span>三次收成分别增加 <b>(3, 2, 1)</b> 斗</span></div>
+      </div>
+      <p>这串 (3, 2, 1) 就是收成表里的一支“箭头”。再找出中禾和下禾各自的箭头，按每捆产量把三支箭头放大、相加，就得到了三次总收成。如今给你总收成去求产量，正是在沿着箭头倒着找。</p>
+      </details>
+      <details id="harvest"><summary>选做实验 · 三张收成单能确定产量吗？再添一张却差了半斗呢？</summary>
       <p>《九章算术》卷八〈方程〉开篇有一道禾的问题。上禾、中禾、下禾各取若干捆，合起来打得的粮食以斗计。三次所取的捆数不同，每次只记了总收成。假定同一种禾每捆出粮相同，能求出三种禾每捆各出多少吗？</p>
       <table><caption>按原题整理的收成记录</caption><thead><tr>{['记录','上禾（捆）','中禾（捆）','下禾（捆）','收成（斗）'].map(s=><th scope="col">{s}</th>)}</tr></thead>
       <tbody>{[['一',3,2,1,39],['二',2,3,1,34],['三',1,2,3,26]].map(([r,...v])=><tr><th scope="row">{r}</th>{v.map(n=><td>{n}</td>)}</tr>)}</tbody></table>
       <p>比较前两份。下禾一样多，第一份比第二份多一捆上禾、少一捆中禾，收成多五斗。这就知道一捆上禾比一捆中禾多出五斗。两份记录相减，三种未知量少了一种。原书用算筹排列各项数目，逐步消去未知量。<a href="https://ctext.org/nine-chapters/fang-cheng/zhs">《九章算术》〈方程〉原文</a></p>
       <p>今天还可以从空间中看这道题。把上、中、下禾每捆的产量分别放在三条坐标轴上，空间中一个点就是一份猜测。先只看第一张记录，试着找两份不同的猜测，让它们都给出三十九斗。</p>
       <HarvestPlanesLab client:visible/>
-      <p>一张记录留下一个平面，两张留下交线，第三张在这条线上确定一个点。这里的关键是每捆的贡献可以逐项相加，捆数加倍，它的贡献也加倍。这种<strong>线性</strong>关系既允许我们合并记录预测总量，也允许我们倒过来求出各项贡献。</p>
-      <h2>从求解方程到研究变换</h2>
-      <p>天文观测给求解方程带来了另一种困难。根据多次观测推算天体的轨道时，各次读数有误差，算得再仔细也未必能使它们全部吻合。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，用各项偏差的平方和比较候选结果。上一图的“复核记录”是为说明这一困难增设的例子。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德原著</a></p>
-      <p>另一条线索藏在禾的数表里。给定三种禾的产量，用同一张表就能把它们变成三次收成。表中的数规定了一种从输入到输出的变换。1858 年，凯莱从线性方程的简记法出发，系统讨论了矩阵怎样运算。两张矩阵相乘可以表示两个变换接连作用。要看清“接连”二字的分量，可以在平面上做一次实验。<a href="https://www.jstor.org/stable/108649">凯莱《矩阵理论论文》</a></p>
+      <p>一张记录留下一个平面，两张留下交线，第三张在这条线上确定一个点。这里的关键是每捆的贡献可以逐项相加，捆数加倍，它的贡献也加倍。这里恰好还能倒过来求出各项贡献，因为三份记录排除了所有能让总数保持不变的改动。</p>
+      <p>三种禾每捆分别出 9.25、4.25、2.75 斗。现在添一张单，点“再看复核记录”。三种禾各取一捆，前三张单推算出 16.25 斗，复核却记着 16.75 斗。若四次称量同样可信，这半斗该由谁承担？把你的猜测留到<a href="/book/core/09/04/#harvest-return">第九章</a>再核对。</p>
+      </details>
+    </Question>
+
+    <Question id="nearest">
+      <p>还是最后那个做不出来的目标 (3, 1)。机器只能给出两格等亮的照片。既然做不到一模一样，能不能找一张最像的？这次我们用纸上两点的距离衡量差别。</p>
+      <NearestPhoto client:visible />
+      <p>虚线最短时，绿点停在 (2, 2)，正好是目标向绿线作垂线得到的垂足。<strong>找一张最接近的照片，变成了找一条最短的线段。</strong></p>
+      <details id="distance"><summary>为什么垂足最近？这和测量误差有什么关系？</summary>
+        <p>从垂足沿绿线再走任意一段，就多出一条直角边。新位置到目标的距离成了斜边，由勾股定理可知它一定更长。<a href="/book/core/09/04/#harvest-return">回到第九章，看看四张收成单如何分担那半斗误差。</a></p>
+      <p>天文观测给求解方程带来了另一种困难。根据多次观测推算天体的轨道时，各次读数有误差，算得再仔细也未必能使它们全部吻合。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，用各项偏差的平方和比较候选结果。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德原著</a></p>
+        <p>两只表测同一个量，第二只的读数应当是第一只的两倍，却分别报了 3 和 4。试着沿绿线找出最接近这两次读数的位置。</p>
+        <NearestPointLab client:visible />
+        <p>滑到 2.2，最近点就是 (2.2, 4.4)。这个垂足叫作<strong>正交投影</strong>。两次读数的误差分别平方再相加，恰好等于虚线长度的平方。把这个和降到最小，就是<strong>最小二乘法</strong>。</p>
+      </details>
+    </Question>
+
+    <Question id="eigen">
+      <p>各给一半，一次就把差别抹掉了。如果每次只给四分之一呢？从 (4, 0) 出发，先看前三次，再试试直接跳到第一百次。</p>
+      <RepeatedMix client:visible />
+      <p>盯着左右两格，会觉得两个数都在变。换回第一幕的记法，规律就清楚了。<strong>总亮度始终是 4，左右差每次减半。</strong>要算第一百次，只需把最初的差除以 2 的一百次方。</p>
+      <p>如果各给一半，差会立刻变成零。各给四分之一，即使两格看上去一样亮，差也始终大于零。原来，换一种描述方式，能让一个反复执行的过程变得很简单。</p>
+      <details><summary>试一试 · 亮度的和与差，在图里是哪两个方向？</summary>
+        <p>两格一起变亮，沿着 (1, 1) 走。一格减、另一格加同样多，沿着 (−1, 1) 走。对刚才的混合机器来说，前一个方向长度不变，后一个方向长度减半。</p>
+        <p>再看最初那台绘图仪。它的两张试画单是 (2, 1) 和 (1, 2)。转动蓝点，看看这两个方向在这台机器上各自伸缩了多少。</p>
+        <FixedDirections client:visible />
+        <p>沿 45° 走，箭头变成原来的三倍。沿 135° 走，箭头保持原样。这些经过变换只需用一个倍数描述变化的非零箭头，叫作<strong>特征向量</strong>，那个倍数叫作<strong>特征值</strong>。</p>
+      </details>
+    </Question>
+
+    <Question id="compression">
+      <p>最开始，我们用两张底图拼出一张小照片。现在换成首页山水的灰度小图。如果能挑出一批特别有用的底图，只留几张就能看见山和水吗？试着加回几层，看看船帆何时出现。</p>
+      <RebuildScene client:visible />
+      <p>每加回一层，都在给某些地方加亮，给另一些地方调暗。<strong>先留下贡献较大的部分，往往就能用少得多的数字保留大致轮廓。</strong>剩下的细节值不值得留下，要看你想用这张图做什么。</p>
+      <details><summary>这些底图是怎么选出来的？一层为什么只要 209 个数？</summary>
+        <p>把像素按行列排成一张表，用<strong>奇异值分解</strong>把它拆成一层层简单图案，按奇异值从大到小排列。只取前几层来重建，是一种<strong>低秩近似</strong>。</p>
+        <p>每层用 80 个行系数、128 个列系数和一个整体倍数来描述。三个相应的数相乘，就得到这层在某个位置的贡献。各层的贡献相加才得到图像。这里比较的是数值个数，文件大小还与编码和精度有关。</p>
+      </details>
+    </Question>
+
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">从两格照片到一幅山水</h2>
+      <p>你已经用同一套想法做了五件事。用数字<strong>表示</strong>照片，把底图<strong>组合</strong>起来，观察照片怎样<strong>变换</strong>，从结果<strong>反推</strong>原图，再把复杂图像<strong>分解</strong>成简单的层。</p>
+      <nav class="idea-map" aria-label="按四幕回看实验">
+        {acts.map(act=><div>
+          <h3>{act.title}</h3>
+          <p>{act.recap}</p>
+          {preface.sections.filter(t=>t.act===act).map(t=>
+            <a href={'#'+t.id}><span>{t.number}</span>{t.title}</a>)}
+        </div>)}
+      </nav>
+      <p>把照片换成两段声音、两天的车流记录或两股力，我们依然可以问同样的问题。它们怎样相加、怎样缩放？经过一次变化，这些组合关系还在吗？</p>
+      <p><strong>线性代数研究可以相加和缩放的对象，以及保留这种组合关系的变换。</strong>有了这套语言，我们在一张照片里发现的规律，就有机会用到看起来很不一样的问题上。</p>
+    </section>
+    <aside aria-label="选读实验" data-pagefind-ignore>
+      <details class="more"><summary>还有兴趣？试试旋转、测量和三个专题中的实验</summary>
+    <details><summary>两次变换可以调换次序吗？</summary><section>
+      <p>1858 年，凯莱从线性方程的简记法出发，系统讨论了矩阵怎样运算。两张矩阵相乘可以表示两个变换接连作用。要看清“接连”二字的分量，可以在平面上做一次实验。<a href="https://www.jstor.org/stable/108649">凯莱《矩阵理论论文》</a></p>
       <FlagOrderLab client:visible/>
-      <p>横向拉宽时，原先在右边一格的点会到右边两格。若先把它转到上方，它的横坐标已是零，横向拉宽就不起作用。无论按哪一种次序，组成一个图形的每支箭头都遵守同一条规则：把两支箭头的像相加，就得到它们的和的像；把箭头加倍，像也加倍。线性代数研究这些可以相加和缩放的对象，研究保留这种组合关系的变换，也研究从输出中能恢复哪些输入。</p>
-    </section>
-    <section id="basis"><h2>位置相同，坐标为什么会变？</h2>
-      <p>旗子实验里，旗杆底端真的移动了。现在把蓝色箭头钉在纸上，只改变用来记步的两个方向。先点“标准基”，看它沿横、竖两方向各走多少，再切换到“斜基”。预测哪一个数要改，然后核对图上的折线能否接回同一个终点。</p>
-      <CoordinateBasisLab client:visible/>
-      <p>能拼出整个平面，又能唯一记下每段位移的两个方向，构成平面的一组<strong>基</strong>。换一组基，描述同一位移的两个数便会改变。若把两个方向都选成水平，无论怎样组合都够不到纸面上方，这就失去了一个独立方向。第 4–6 章由此分别研究可达的空间、坐标的转换，以及一个变换留下多少独立方向。</p>
-    </section>
-    <section id="distance"><h2>两只表的读数互有出入，怎样估计真值？</h2>
-      <p>设两只表测同一个量，理想时第二只读数总是第一只的两倍。所有理想读数便落在同一条直线上。这次两只表分别报 3 和 4。若猜真值是 2，两只表的预测是 2 和 4，第二只恰好对上了。让候选点沿线挪一点，同时比较两只表的偏差，总的偏差还能小一些吗？</p>
-      <NearestPointLab client:visible/>
-      <p>把滑块移到 2.2，候选读数为 (2.2, 4.4)，两项偏差的平方和为 0.8，小于刚才的 1。此时虚线与可行直线垂直。这把一个计算问题变成了找垂足的几何问题，也说明第九章的最小二乘为什么要用第八章的内积和正交。</p>
+      <p>横向拉宽时，原先在右边一格的点会到右边两格。若先把它转到上方，它的横坐标已是零，横向拉宽就不起作用。无论按哪一种次序，组成一个图形的每支箭头都遵守同一条规则：把两支箭头的像相加，就得到它们的和的像；把箭头加倍，像也加倍。两步各自都保持线性，交换次序却可能改变结果。</p>
+    </section></details>
       <details><summary>再看另一种几何量：推移平行四边形的对边，面积怎样变？</summary>
         <p>沿底边方向推移对边。第二支箭头的横坐标可以由正变负，图形的高会改变吗？比较推移前后的面积读数。第七章的行列式记录一块单位方格经变换后的有向面积。</p><DetLab slideAlongBase client:visible/>
       </details>
-    </section>
-    <section id="direction"><h2>一圈等长的箭头，经过同一台装置后有多长？</h2>
+    <details id="basis"><summary>位置相同，坐标为什么会变？</summary><section>
+      <p>移动小旗时，旗杆底端跟着移动。现在把蓝色箭头钉在纸上，只改变用来记步的两个方向。先点“标准基”，看它沿横、竖两方向各走多少，再切换到“斜基”。预测哪一个数要改，然后核对图上的折线能否接回同一个终点。</p>
+      <CoordinateBasisLab client:visible/>
+      <p>能拼出整个平面，又能唯一记下每段位移的两个方向，构成平面的一组<strong>基</strong>。换一组基，描述同一位移的两个数便会改变。若把两个方向都选成水平，无论怎样组合都够不到纸面上方，这就失去了一个独立方向。第 4–6 章由此分别研究可达的空间、坐标的转换，以及一个变换留下多少独立方向。</p>
+    </section></details>
+    <details id="direction"><summary>一圈等长的箭头，经过同一台装置后有多长？</summary><section>
       <p>先取水平和竖直两支单位箭头，比较它们的输出长度。仅看这两次，装置似乎在各个方向上都放大了相同的倍数。把输入转到 45°，再转到 −45°，这个猜想还能成立吗？</p>
       <UnitCircleImageLab client:visible/>
       <p>第十章问的是哪些箭头变换后仍落在原来的直线上，这些是<strong>特征方向</strong>。图中最长输出却来自一支斜箭头，输出本身是水平的。要找它，考察的是每个方向上输出长度的平方。第十一章研究这类平方量；第十二章再把输入方向、输出方向和伸缩倍数配成一组。把输出整体转 90°，就能看见其中哪一项随之改变。</p>
-    </section>
-    <section id="decision"><h2>算得出流量，能保证它够用吗？</h2>
+    </section></details>
+    <details id="decision"><summary>算得出流量，能保证它够用吗？</summary><section>
       <p>甲、乙两台泵同时接水一分钟，共接到 10 升。第二次乙泵少开 0.01 分钟，两次读数只差 0.02 升。相除得到乙泵每分钟 2 升。若量杯每次可能偏 0.01 升，这两次接到的水实际上也可能一样多。把第二次的运行时间改为半分钟，再判断乙泵能否保证超过每分钟 1.5 升。</p>
       <PumpReadingLab client:visible/>
-      <p>两次开泵的方式越接近，越难从读数里分清两台泵。减小测量误差、拉大两次运行时间之差，都能收窄图上的区间。第十三章讨论读数的误差会被放大多少，第十四章把精度要求带回测量现场，决定能否分箱、何时需要复测。</p>
-    </section>
-    <section><h2>从实验进入各章</h2>
-      {groups.map(g=><div class="route-group"><h3><a href={'#'+g.id}>{g.label}</a></h3>
-        <ul>{core.filter(c=>c.number>=g.first && c.number<=g.last).map(c=><li><a href={c.route}>第 {c.number} 章　{c.title}</a><span>{questions[c.number-1]}</span></li>)}</ul></div>)}
-    </section>
+      <p>两次开泵的方式越接近，越难从读数里分清两台泵。减小测量误差、拉大两次运行时间之差，都能收窄图上的区间。<a href="/book/core/13/">第十三章</a>讨论读数的误差会被放大多少，<a href="/book/core/14/">第十四章</a>把精度要求带回测量现场，决定能否分箱、何时需要复测。</p>
+    </section></details>
     <section><h2>三个专题册</h2>
       <p>同一套方法还可以用来描述一天的车流、分辨一段声音、确定刚体的姿态。任选一项，先观察其中一个可以改变的量。</p>
       <details><summary>专题 A · 用少量曲线重建一周的租车记录</summary>
@@ -89,20 +203,63 @@ const core = book.chapters.filter(c=>c.volume==='核心册');
       <details><summary>专题 C · 一本书在空间里连转两次</summary>
         <p>固定空间中的两根转轴，依次转过直角，留意书上箭头的朝向。交换先后次序再做一次。平面小旗里遇到的次序问题，在三维姿态中同样重要。</p><RotationOrderLab client:visible/><a href="/book/topics/c/04/">读专题 C 的三维旋转</a></details>
     </section>
-    <footer><p>回到第一章，把一支箭头画在方格纸上。从怎样记下它的位置开始，上面这些问题便有了共同的语言。</p><nav aria-label="继续阅读"><a href={core[0].route}>进入第一章 · 向量、线性组合与空间直觉 →</a><a href="/#outline">全书目录</a></nav></footer>
-  </article></main>
-</body></html>
-<style>
-.preface { max-width: 930px; margin: auto; padding: clamp(1rem,4vw,3rem); background: var(--paper); }
-.preface > a, summary, footer nav, .route-group { font-family: var(--font-ui); }
-.article-header { margin-top: 2rem; }
-section + section, footer { margin-top: 3rem; }
-caption { text-align: left; font-size: .9rem; color: var(--muted); }
-summary { cursor: pointer; color: var(--green); font-weight: 600; padding: .55rem 0; }
-details, .route-group { border-top: 1px solid var(--line); padding: .5rem 0; }
-.route-group h3 { margin: .6rem 0; }
-.route-group ul { list-style: none; padding: 0; margin: .4rem 0; }
-.route-group li { display: flex; align-items: baseline; gap: 0 1rem; flex-wrap: wrap; }
-.route-group span { color: var(--muted); font-size: .9rem; }
-footer nav { display: flex; gap: 1rem 2rem; flex-wrap: wrap; }
-</style>
+      </details>
+    </aside>
+    <p class="to-first">接下来，把照片先放在一边。留下纸上的那个点，从原点向它画一支箭头。抽走底下的方格纸，箭头还在，(3, 2) 这两个数还属于它吗？</p>
+  </div>
+</BookLayout>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#side-children-preface a')];
+  const topics = links.map(link=>document.getElementById(link.hash.slice(1))!);
+  const actLinks = [...document.querySelectorAll<HTMLAnchorElement>('.act-path a')];
+  const starts = actLinks.map(a=>links.findIndex(link=>link.hash===a.hash));
+  let current = -1;
+  let pending = false;
+  function updateTopic() {
+    pending = false;
+    const line = Math.min(innerHeight * .32, 260);
+    let index = 0;
+    for (let i=1; i<topics.length; i++) {
+      if (topics[i].getBoundingClientRect().top > line) break;
+      index = i;
+    }
+    if (index === current) return;
+    if (current >= 0) links[current].removeAttribute('aria-current');
+    current = index;
+    links[index].setAttribute('aria-current', 'location');
+    actLinks.forEach((link,i)=>{
+      if (starts[i] <= index && index < (starts[i+1] ?? links.length)) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    try {
+      localStorage.setItem('la-last-page', JSON.stringify({
+        path: location.pathname + (index ? links[index].hash : ''),
+        title: '前言 · ' + links[index].textContent!.trim(),
+      }));
+    } catch {}
+  }
+  function trackSection() {
+    if (!pending) requestAnimationFrame(updateTopic);
+    pending = true;
+  }
+  function openExperiment() {
+    let target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) {
+      let box: HTMLDetailsElement | null = target;
+      while (box) {
+        box.open = true;
+        box = box.parentElement?.closest('details') ?? null;
+      }
+      target.scrollIntoView({block: 'start',behavior:'instant'});
+    }
+    current = -1;
+    links.forEach(link=>link.removeAttribute('aria-current'));
+    trackSection();
+  }
+  openExperiment();
+  window.addEventListener('pageshow', openExperiment);
+  window.addEventListener('hashchange', openExperiment);
+  window.addEventListener('scroll', trackSection, {passive:true});
+  window.addEventListener('resize', trackSection);
+</script>

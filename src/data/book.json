@@ -9,15 +9,15 @@
       "number": 1,
       "label": "01",
       "volume": "核心册",
-      "title": "向量、线性组合与空间直觉",
-      "intro": "在方格纸上从 O 画到 P，用水平步和斜步拼出同一支箭头，再看哪些方向能走遍平面。",
+      "title": "从一支向量到整个平面",
+      "intro": "把墨点留在原处，换掉底下的方格纸。用几支箭头就能拼出任意位移，又能让每支箭头只有一份记录？",
       "route": "/book/core/01/",
       "sections": [
         {
           "id": "core-01-01",
           "number": "1.1",
           "oldNumber": "1.1-1.5",
-          "title": "从一段位移开始",
+          "title": "拿走方格纸，向量还在吗？",
           "slug": "01",
           "route": "/book/core/01/01/",
           "legacyIds": [
@@ -27,14 +27,25 @@
             "l01-s4",
             "l01-s5"
           ],
-          "estimatedMinutes": 25,
+          "estimatedMinutes": 20,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-01-scale",
+          "number": "1.2",
+          "oldNumber": "1.6-1.9",
+          "title": "一支箭头能走到哪里？",
+          "slug": "scale",
+          "route": "/book/core/01/scale/",
+          "legacyIds": [],
+          "estimatedMinutes": 15,
           "difficulty": "core"
         },
         {
           "id": "core-01-02",
-          "number": "1.2",
+          "number": "1.3",
           "oldNumber": "1.6-1.9",
-          "title": "向量加法与数乘",
+          "title": "再给一支箭头，怎样拼出想要的位移？",
           "slug": "02",
           "route": "/book/core/01/02/",
           "legacyIds": [
@@ -44,14 +55,14 @@
             "l01-s9",
             "concept-001"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 25,
           "difficulty": "core"
         },
         {
           "id": "core-01-03",
-          "number": "1.3",
+          "number": "1.4",
           "oldNumber": "1.10-1.13",
-          "title": "两个按钮能走到哪里？从线性组合到张成",
+          "title": "从一个终点到所有终点",
           "slug": "03",
           "route": "/book/core/01/03/",
           "legacyIds": [
@@ -60,14 +71,14 @@
             "l01-s12",
             "l01-s13"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 25,
           "difficulty": "core"
         },
         {
           "id": "core-01-04",
-          "number": "1.4",
+          "number": "1.5",
           "oldNumber": "1.14-1.15",
-          "title": "同一终点，两种走法：线性相关",
+          "title": "多一支箭头，就多一个方向吗？",
           "slug": "04",
           "route": "/book/core/01/04/",
           "legacyIds": [
@@ -79,9 +90,9 @@
         },
         {
           "id": "core-01-05",
-          "number": "1.5",
+          "number": "1.6",
           "oldNumber": "1.16",
-          "title": "基与维数：最少需要几个方向？",
+          "title": "基与维数，到底需要几个数？",
           "slug": "05",
           "route": "/book/core/01/05/",
           "legacyIds": [
@@ -92,111 +103,12 @@
         },
         {
           "id": "core-01-06",
-          "number": "1.6",
+          "number": "1.7",
           "oldNumber": "综合",
-          "title": "综合案例：同一段位移，两组坐标",
+          "title": "换了坐标，还是移动了箭头？",
           "slug": "06",
           "route": "/book/core/01/06/",
           "legacyIds": [],
-          "estimatedMinutes": 20,
-          "difficulty": "core"
-        }
-      ],
-      "quality": "rewritten"
-    },
-    {
-      "id": "core-02",
-      "number": 2,
-      "label": "02",
-      "volume": "核心册",
-      "title": "线性方程组与高斯消元",
-      "intro": "用两条线索找一个点。把两条直线上的公共点变成方程组的解，再用消元判断它有一个、没有，还是有无穷多个。",
-      "route": "/book/core/02/",
-      "sections": [
-        {
-          "id": "core-02-01",
-          "number": "2.1",
-          "oldNumber": "7.1-7.2",
-          "title": "两个条件能确定一个点吗？",
-          "slug": "01",
-          "route": "/book/core/02/01/",
-          "legacyIds": [
-            "l07-s1",
-            "l07-s2"
-          ],
-          "estimatedMinutes": 25,
-          "difficulty": "core"
-        },
-        {
-          "id": "core-02-02",
-          "number": "2.2",
-          "oldNumber": "7.3-7.6",
-          "title": "增广矩阵与行变换",
-          "slug": "02",
-          "route": "/book/core/02/02/",
-          "legacyIds": [
-            "l07-s3",
-            "l07-s4",
-            "l07-s6"
-          ],
-          "estimatedMinutes": 30,
-          "difficulty": "core"
-        },
-        {
-          "id": "core-02-03",
-          "number": "2.3",
-          "oldNumber": "7.7-7.9",
-          "title": "高斯消元：从阶梯形到简化行阶梯形",
-          "slug": "03",
-          "route": "/book/core/02/03/",
-          "legacyIds": [
-            "l07-s7",
-            "l07-s8",
-            "l07-s9"
-          ],
-          "estimatedMinutes": 35,
-          "difficulty": "core"
-        },
-        {
-          "id": "core-02-04",
-          "number": "2.4",
-          "oldNumber": "7.5,7.10",
-          "title": "解的结构：无解、唯一解与无穷多解",
-          "slug": "04",
-          "route": "/book/core/02/04/",
-          "legacyIds": [
-            "l07-s5",
-            "l07-s10"
-          ],
-          "estimatedMinutes": 30,
-          "difficulty": "core"
-        },
-        {
-          "id": "core-02-05",
-          "number": "2.5",
-          "oldNumber": "7.11-7.14",
-          "title": "同一组系数，多组右端",
-          "slug": "05",
-          "route": "/book/core/02/05/",
-          "legacyIds": [
-            "l07-s11",
-            "l07-s12",
-            "l07-s13",
-            "l07-s14"
-          ],
-          "estimatedMinutes": 30,
-          "difficulty": "core"
-        },
-        {
-          "id": "core-02-06",
-          "number": "2.6",
-          "oldNumber": "综合",
-          "title": "两节点电路：换一个电流，怎样求新的电压？",
-          "slug": "06",
-          "route": "/book/core/02/06/",
-          "legacyIds": [
-            "l07-s2"
-          ],
           "estimatedMinutes": 25,
           "difficulty": "core"
         }
@@ -205,8 +117,8 @@
     },
     {
       "id": "core-03",
-      "number": 3,
-      "label": "03",
+      "number": 2,
+      "label": "02",
       "volume": "核心册",
       "title": "矩阵与线性映射",
       "intro": "一台绘图仪只试画两步，什么条件能保证预测其余所有走法？从这里引出线性、矩阵的列和两台机器的复合。",
@@ -214,7 +126,7 @@
       "sections": [
         {
           "id": "core-03-01",
-          "number": "3.1",
+          "number": "2.1",
           "oldNumber": "4.1-4.4",
           "title": "从函数到线性映射",
           "slug": "01",
@@ -229,7 +141,7 @@
         },
         {
           "id": "core-03-02",
-          "number": "3.2",
+          "number": "2.2",
           "oldNumber": "4.5-4.7",
           "title": "核与像：哪些输入被合并？",
           "slug": "02",
@@ -243,7 +155,7 @@
         },
         {
           "id": "core-03-03",
-          "number": "3.3",
+          "number": "2.3",
           "oldNumber": "5.1-5.4",
           "title": "矩阵的列就是基向量的像",
           "slug": "03",
@@ -259,7 +171,7 @@
         },
         {
           "id": "core-03-04",
-          "number": "3.4",
+          "number": "2.4",
           "oldNumber": "5.5-5.10",
           "title": "矩阵乘法就是复合",
           "slug": "04",
@@ -277,7 +189,7 @@
         },
         {
           "id": "core-03-05",
-          "number": "3.5",
+          "number": "2.5",
           "oldNumber": "5.11-5.23",
           "title": "左乘、右乘、转置与外积",
           "slug": "05",
@@ -297,13 +209,112 @@
         },
         {
           "id": "core-03-06",
-          "number": "3.6",
+          "number": "2.6",
           "oldNumber": "5.24",
-          "title": "综合案例：A(t) 的矩阵及其运算",
+          "title": "转动绘图仪的旋钮，什么时候会把纸压成线？",
           "slug": "06",
           "route": "/book/core/03/06/",
           "legacyIds": [
             "l11-s3"
+          ],
+          "estimatedMinutes": 25,
+          "difficulty": "core"
+        }
+      ],
+      "quality": "rewritten"
+    },
+    {
+      "id": "core-02",
+      "number": 3,
+      "label": "03",
+      "volume": "核心册",
+      "title": "线性方程组与高斯消元",
+      "intro": "用两条线索找一个点。把两条直线上的公共点变成方程组的解，再用消元判断它有一个、没有，还是有无穷多个。",
+      "route": "/book/core/02/",
+      "sections": [
+        {
+          "id": "core-02-01",
+          "number": "3.1",
+          "oldNumber": "7.1-7.2",
+          "title": "两个条件能确定一个点吗？",
+          "slug": "01",
+          "route": "/book/core/02/01/",
+          "legacyIds": [
+            "l07-s1",
+            "l07-s2"
+          ],
+          "estimatedMinutes": 25,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-02-02",
+          "number": "3.2",
+          "oldNumber": "7.3-7.6",
+          "title": "增广矩阵与行变换",
+          "slug": "02",
+          "route": "/book/core/02/02/",
+          "legacyIds": [
+            "l07-s3",
+            "l07-s4",
+            "l07-s6"
+          ],
+          "estimatedMinutes": 30,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-02-03",
+          "number": "3.3",
+          "oldNumber": "7.7-7.9",
+          "title": "高斯消元：从阶梯形到简化行阶梯形",
+          "slug": "03",
+          "route": "/book/core/02/03/",
+          "legacyIds": [
+            "l07-s7",
+            "l07-s8",
+            "l07-s9"
+          ],
+          "estimatedMinutes": 35,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-02-04",
+          "number": "3.4",
+          "oldNumber": "7.5,7.10",
+          "title": "解的结构：无解、唯一解与无穷多解",
+          "slug": "04",
+          "route": "/book/core/02/04/",
+          "legacyIds": [
+            "l07-s5",
+            "l07-s10"
+          ],
+          "estimatedMinutes": 30,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-02-05",
+          "number": "3.5",
+          "oldNumber": "7.11-7.14",
+          "title": "同一组系数，多组右端",
+          "slug": "05",
+          "route": "/book/core/02/05/",
+          "legacyIds": [
+            "l07-s11",
+            "l07-s12",
+            "l07-s13",
+            "l07-s14"
+          ],
+          "estimatedMinutes": 30,
+          "difficulty": "core"
+        },
+        {
+          "id": "core-02-06",
+          "number": "3.6",
+          "oldNumber": "综合",
+          "title": "两节点电路：换一个电流，怎样求新的电压？",
+          "slug": "06",
+          "route": "/book/core/02/06/",
+          "legacyIds": [
+            "l07-s2"
           ],
           "estimatedMinutes": 25,
           "difficulty": "core"
@@ -597,7 +608,7 @@
           "id": "core-06-06",
           "number": "6.6",
           "oldNumber": "",
-          "title": "综合案例：A(t) 丢掉了哪个方向？",
+          "title": "绘图仪丢掉了哪个方向？加哪块表能找回来？",
           "slug": "06",
           "route": "/book/core/06/06/",
           "legacyIds": [
@@ -695,7 +706,7 @@
           "id": "core-07-06",
           "number": "7.6",
           "oldNumber": "",
-          "title": "综合案例：A(t) 的行列式与可逆性",
+          "title": "绘图仪把方格翻了面，还能还原吗？",
           "slug": "06",
           "route": "/book/core/07/06/",
           "legacyIds": [
@@ -1097,7 +1108,7 @@
           "id": "core-10-06",
           "number": "10.6",
           "oldNumber": "",
-          "title": "综合案例：A(t) 的特征值与对角化",
+          "title": "旋钮一直在变，为什么两根特征方向始终够用？",
           "slug": "06",
           "route": "/book/core/10/06/",
           "legacyIds": [
@@ -1187,7 +1198,7 @@
           "id": "core-11-04",
           "number": "11.4",
           "oldNumber": "",
-          "title": "正定判据、惯性定律与 瑞利商",
+          "title": "正定判据、惯性定律与瑞利商",
           "slug": "04",
           "route": "/book/core/11/04/",
           "legacyIds": [
@@ -1220,7 +1231,7 @@
           "id": "core-11-06",
           "number": "11.6",
           "oldNumber": "",
-          "title": "综合案例：A(t) 的二次型与正定矩阵",
+          "title": "绘图仪可逆，能保证每个方向都得正分吗？",
           "slug": "06",
           "route": "/book/core/11/06/",
           "legacyIds": [
@@ -1246,7 +1257,7 @@
           "id": "core-12-01",
           "number": "12.1",
           "oldNumber": "",
-          "title": "为什么需要 奇异值分解",
+          "title": "特征方向不够用时，奇异值分解怎样接手？",
           "slug": "01",
           "route": "/book/core/12/01/",
           "legacyIds": [
@@ -1264,7 +1275,7 @@
           "id": "core-12-02",
           "number": "12.2",
           "oldNumber": "",
-          "title": "从 AᵀA 到 奇异值分解",
+          "title": "从 AᵀA 读出拉伸方向和倍数",
           "slug": "02",
           "route": "/book/core/12/02/",
           "legacyIds": [
@@ -1295,7 +1306,7 @@
           "id": "core-12-04",
           "number": "12.4",
           "oldNumber": "",
-          "title": "秩、条件数与 A(t)",
+          "title": "从秩到条件数：方向消失了，还是读不出来？",
           "slug": "04",
           "route": "/book/core/12/04/",
           "legacyIds": [
@@ -1332,7 +1343,7 @@
           "id": "core-12-06",
           "number": "12.6",
           "oldNumber": "",
-          "title": "低秩近似与 主成分分析",
+          "title": "低秩近似与主成分分析",
           "slug": "06",
           "route": "/book/core/12/06/",
           "legacyIds": [
@@ -1372,7 +1383,7 @@
           "id": "chapter-13-01",
           "number": "13.1",
           "oldNumber": "",
-          "title": "为什么“数学上能恢复”不等于“算得准”",
+          "title": "明明有唯一解，为什么还是算不准？",
           "slug": "01",
           "route": "/book/core/13/01/",
           "legacyIds": [
@@ -1417,7 +1428,7 @@
           "id": "chapter-13-04",
           "number": "13.4",
           "oldNumber": "",
-          "title": "正则化与截断 奇异值分解",
+          "title": "正则化与截断奇异值分解",
           "slug": "04",
           "route": "/book/core/13/04/",
           "legacyIds": [
@@ -1583,7 +1594,7 @@
           "id": "chapter-15-01",
           "number": "A1.1",
           "oldNumber": "",
-          "title": "同一张矩阵，为什么需要不同分解",
+          "title": "同一张矩阵，为什么需要不同分解？",
           "slug": "01",
           "route": "/book/topics/a/01/01/",
           "legacyIds": [
@@ -1641,7 +1652,7 @@
           "id": "chapter-15-05",
           "number": "A1.5",
           "oldNumber": "",
-          "title": "舒尔、极分解与 若尔当/奇异值分解的关系",
+          "title": "舒尔分解与极分解：怎样看清剪切与旋转？",
           "slug": "05",
           "route": "/book/topics/a/01/05/",
           "legacyIds": [
@@ -1681,7 +1692,7 @@
           "id": "chapter-16-01",
           "number": "A2.1",
           "oldNumber": "",
-          "title": "一百万个未知量，真需要存一万亿个数吗",
+          "title": "一百万个未知量，真需要存一万亿个数吗？",
           "slug": "01",
           "route": "/book/topics/a/02/01/",
           "legacyIds": [
@@ -1712,7 +1723,7 @@
           "id": "chapter-16-03",
           "number": "A2.3",
           "oldNumber": "",
-          "title": "迭代法与 克雷洛夫子空间",
+          "title": "迭代法与克雷洛夫子空间",
           "slug": "03",
           "route": "/book/topics/a/02/03/",
           "legacyIds": [
@@ -1871,7 +1882,7 @@
       "number": 18,
       "label": "A4",
       "volume": "专题 A",
-      "title": "统计几何与 主成分分析",
+      "title": "统计几何与主成分分析",
       "intro": "从协方差找出数据变化最大的方向，再用白化和马氏距离判断异常，检查被降维舍去的方向是否藏着分类线索。",
       "route": "/book/topics/a/04/",
       "sections": [
@@ -1923,7 +1934,7 @@
           "id": "chapter-18-04",
           "number": "A4.4",
           "oldNumber": "",
-          "title": "白化与 马氏距离",
+          "title": "白化与马氏距离",
           "slug": "04",
           "route": "/book/topics/a/04/04/",
           "legacyIds": [
@@ -2025,7 +2036,7 @@
           "id": "chapter-19-04",
           "number": "A5.4",
           "oldNumber": "",
-          "title": "病态系统、正则化与截断 奇异值分解",
+          "title": "病态系统、正则化与截断奇异值分解",
           "slug": "04",
           "route": "/book/topics/a/05/04/",
           "legacyIds": [
@@ -2111,7 +2122,7 @@
           "id": "chapter-20-03",
           "number": "A6.3",
           "oldNumber": "",
-          "title": "用 奇异值分解/主成分分析看结构",
+          "title": "用奇异值分解/主成分分析看结构",
           "slug": "03",
           "route": "/book/topics/a/06/03/",
           "legacyIds": [
@@ -2175,7 +2186,7 @@
           "id": "chapter-21-01",
           "number": "B1.1",
           "oldNumber": "",
-          "title": "原点为什么有时候不应该特殊",
+          "title": "搬动地图的原点，哪一项会变？",
           "slug": "01",
           "route": "/book/topics/b/01/01/",
           "legacyIds": [
@@ -2479,7 +2490,7 @@
           "id": "chapter-24-01",
           "number": "B4.1",
           "oldNumber": "",
-          "title": "复数作为二维实数的旋转",
+          "title": "复数乘法怎样让箭头旋转和伸缩？",
           "slug": "01",
           "route": "/book/topics/b/04/01/",
           "legacyIds": [
@@ -3023,7 +3034,7 @@
           "id": "chapter-29-01",
           "number": "C4.1",
           "oldNumber": "",
-          "title": "为什么旋转不能普通相加",
+          "title": "调换两次转动的次序，书还朝向同一边吗？",
           "slug": "01",
           "route": "/book/topics/c/04/01/",
           "legacyIds": [

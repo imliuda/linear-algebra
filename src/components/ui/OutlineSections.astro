@@ -1,60 +1,237 @@
 ---
-import outline from '@/data/outline.json';
+import { parts } from '@/data/journey';
+import { preface as opening } from '@/data/preface';
+
+const units = parts.flatMap(part => part.units);
+const count = units.reduce((sum, chapter) => sum + chapter.sections.length, 0);
+const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(label) + ' 章' : label === '附' ? '附录' : label;
 ---
-
-<div id="outline">
-  <section class="outline-section">
-    <h2>课程路线</h2>
-    <p class="outline-note">第一次学可以从核心路线开始。点击路线名称查看章节入口和自测，学时供排课参考。</p>
-    <div class="track-grid">
-      {outline.tracks.map((t) => (
-        <div class="track-card">
-          <div class="track-head"><b><a href={`/book/appendix/04/#route-${t.id}`}>{t.name}</a></b><span>{t.hours} 学时</span></div>
-          <p>{t.content}</p>
-        </div>
-      ))}
+<div id="outline" class="library site-width">
+  <header class="catalog-head">
+    <div>
+      <h1 class="site-heading">全书目录</h1>
+      <p>核心册与三个专题册共 {units.filter(c => c.volume !== '附录').length} 章，含附录共 {count} 节。</p>
+      <a href="/preface/" id="resume" hidden>继续阅读<span></span> →</a>
     </div>
-  </section>
-
-  <section class="outline-section">
-    <h2>模块与章</h2>
-    <div class="volume-list">
-      {outline.volumes.map((v) => (
-        <article class="volume-card" id={`volume-${v.id}`}>
-          <div class="volume-head">
-            <div>
-              <div class="volume-label">{v.label}</div>
-              <h3>{v.title}</h3>
-              <p class="volume-sub">{v.subtitle}</p>
+    <div id="catalog-tools" hidden>
+      <label class="find-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        <input id="toc-search" type="search" placeholder="筛选章名、节名或编号" aria-label="筛选章名、节名或编号" autocomplete="off" />
+      </label>
+      <button id="toc-expand" type="button" aria-controls="chapters">全部展开</button>
+    </div>
+  </header>
+  <div class="directory">
+    <nav class="parts" aria-label="按篇定位">
+      <a href="#preface-entry">前言</a>
+      {parts.map(part => (
+        <a href={'#volume-' + part.id}>
+          <b>{part.label}</b><span>{part.title}</span>
+        </a>
+      ))}
+    </nav>
+    <div id="chapters">
+      <p id="toc-status" role="status"></p>
+      <a class="preface-entry" id="preface-entry" href={opening.route}><span>{opening.label}</span>{opening.title}</a>
+      {parts.map(part => (
+        <section class="contents-part" id={'volume-' + part.id} aria-labelledby={'label-' + part.id}>
+          <h2 id={'label-' + part.id}><span>{part.label}</span>{part.title}</h2>
+          {part.units.map(unit => (
+            <div id={'chapter-' + unit.id} class="toc-unit" data-label={unit.label}>
+              <h3>
+                <a href={unit.route}>
+                  <span>{chapterLabel(unit.label)}</span>
+                  <strong>{unit.title}</strong>
+                </a>
+              </h3>
+              <details open={unit.label === '01' || unit.label === '附'}>
+                <summary aria-label={'展开或收起' + chapterLabel(unit.label) + '的' + unit.sections.length + '节'}>
+                  {unit.sections.length} 节
+                  <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 6 5 5 5-5"/></svg>
+                </summary>
+                <ol>
+                  {unit.sections.map(section => (
+                    <li data-number={section.number}>
+                      <a href={section.route}><span>{section.number}</span>{section.title}</a>
+                    </li>
+                  ))}
+                </ol>
+                {unit.hasExercises !== false && <div class="study-links">
+                  <a href={unit.route + 'exercises/'}>习题与答案</a>
+                  {unit.hasSummary !== false && <a href={unit.route + 'summary/'}>小结与自测</a>}
+                </div>}
+              </details>
             </div>
-            <div class="volume-count">{v.chapters.length} 章</div>
-          </div>
-          <p class="volume-desc">{v.description}</p>
-          <ol class="outline-chapters">
-            {v.chapters.map((c) => (
-              <li class={`outline-chapter ${c.status}`}>
-                <span class="outline-num">{c.number}</span>
-                <div class="outline-copy">
-                  <div class="outline-title">
-                    {c.status === 'available' ? <a href={c.route}>{c.title}</a> : c.title}
-                    {c.status === 'available' ? <span class={`status ${c.quality === 'rewritten' ? 'rewritten' : c.quality === 'polished' ? 'rewritten' : 'migrated'}`}>{c.quality === 'rewritten' ? '已精修' : c.quality === 'polished' ? '已精修' : '待完善'}</span> : <span class="status planned">待迁移</span>}
-                  </div>
-                  <p>{c.summary}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </article>
+          ))}
+        </section>
       ))}
+      <p class="catalog-foot"><a href="/legacy.html">旧版链接兼容</a></p>
     </div>
-  </section>
-
-  <section class="outline-section">
-    <h2>怎么用这份目录</h2>
-    <ul class="outline-use">
-      <li>第一次打开书，可从<a href="/book/core/01/">方格纸上的点和箭头</a>开始。先猜移动终点会怎样改变箭头，再操作章首页的图。</li>
-      <li>如果已经学过部分内容，先做<a href="/book/appendix/04/#self-check">选读前的自测</a>。核对答案时可以直接回到卡住的那一节。</li>
-      <li>做完一章，可在<a href="/book/appendix/03/">习题导出</a>里找一道换了条件的题，把答案代回原问题检查。</li>
-    </ul>
-  </section>
+  </div>
 </div>
+
+<style>
+  #resume { margin-top: .8rem; display: inline-flex; align-items: baseline; max-width: 100%; font-size: .9rem; color: var(--detail); white-space: nowrap; }
+  #resume span { min-width: 0; max-width: min(24em, 42vw); overflow: hidden; text-overflow: ellipsis; margin: 0 .6rem; padding-left: .6rem; border-left: 1px solid var(--cover-line); color: var(--cover-ink); }
+</style>
+
+<script>
+  const resume = document.querySelector<HTMLAnchorElement>('#resume')!;
+  function readBookmark() {
+    resume.hidden = true;
+    try {
+      const recent = JSON.parse(localStorage.getItem('la-last-page') || 'null');
+      if (!recent || typeof recent.title !== 'string' || typeof recent.path !== 'string' ||
+          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|preface\/(?:#[a-z-]+)?)$/.test(recent.path)) return;
+      resume.href = recent.path;
+      resume.querySelector('span')!.textContent = recent.title;
+      resume.hidden = false;
+    } catch {}
+  }
+  readBookmark();
+  window.addEventListener('pageshow', readBookmark);
+
+  const box = document.getElementById('outline')!;
+  const search = box.querySelector<HTMLInputElement>('#toc-search')!;
+  const toggle = box.querySelector<HTMLButtonElement>('#toc-expand')!;
+  const preface = box.querySelector<HTMLElement>('#preface-entry')!;
+  const status = box.querySelector<HTMLElement>('#toc-status')!;
+  const groups = [...box.querySelectorAll<HTMLElement>('.contents-part')];
+  const chapters = [...box.querySelectorAll<HTMLElement>('.toc-unit')].map(row => ({
+    row,
+    title: row.querySelector('h3')!.textContent!,
+    details: row.querySelector('details')!,
+    sections: [...row.querySelectorAll('li')],
+    links: row.querySelector<HTMLElement>('.study-links'),
+  }));
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+  const allOpen = () => chapters.every(chapter => chapter.details.open);
+  function reflect() {
+    toggle.textContent = allOpen() ? '全部收起' : '全部展开';
+  }
+  toggle.addEventListener('click', () => {
+    const open = !allOpen();
+    chapters.forEach(c => c.details.open = open);
+    reflect();
+  });
+  chapters.forEach(c => c.details.addEventListener('toggle', reflect));
+  let beforeSearch: boolean[] | undefined;
+  function filter() {
+    const query = normalize(search.value);
+    if (query && !beforeSearch) beforeSearch = chapters.map(c => c.details.open);
+    const number = /^(?:第)?([abc]?\d+|附)(?:章|\.([1-9]\d*))?$/.exec(query);
+    const chapterNo = number?.[1].replace(/^0+(?=\d)/, '');
+    let matches = 0;
+    preface.hidden = !!query && !normalize(preface.textContent!).includes(query);
+    chapters.forEach(({row, title, sections, details, links}, i) => {
+      const chapterMatch = !query || (number
+        ? !number[2] && normalize(row.dataset.label!).replace(/^0+/, '') === chapterNo
+        : normalize(title).includes(query));
+      let hits = 0;
+      for (const item of sections) {
+        const match = chapterMatch || (number
+          ? !!number[2] && normalize(item.dataset.number!) === chapterNo + '.' + number[2]
+          : normalize(item.textContent!).includes(query));
+        item.hidden = !match;
+        if (match) hits++;
+      }
+      if (links) links.hidden = !chapterMatch;
+      row.hidden = hits === 0;
+      if (query) details.open = !!hits;
+      else if (beforeSearch) details.open = beforeSearch[i];
+      matches += hits;
+    });
+    groups.forEach(group => group.hidden = !group.querySelector('.toc-unit:not([hidden])'));
+    toggle.hidden = !!query;
+    if (!query) beforeSearch = undefined;
+    status.textContent = !query ? '' : matches ? '匹配到 ' + matches + ' 节' :
+      preface.hidden ? '没有匹配的章节。换一个关键词，或用页眉的全书搜索查找正文。' : '匹配到前言';
+    reflect();
+  }
+  search.addEventListener('input', filter);
+  function clear() {
+    if (search.value) {
+      search.value = '';
+      filter();
+    }
+  }
+  box.querySelector('.parts')!.addEventListener('click', clear);
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !box.contains(target)) return;
+    clear();
+    const details = target.querySelector('details');
+    if (details && target !== box) details.open = true;
+    target.scrollIntoView({ block: 'start' });
+  }
+  box.querySelector<HTMLElement>('#catalog-tools')!.hidden = false;
+  reveal();
+  window.addEventListener('hashchange', reveal);
+</script>
+<style>
+  .library { padding-block: clamp(2rem,4vw,3.5rem); }
+  .catalog-head, #catalog-tools, .find-title, .directory h2, .study-links, .toc-unit summary { display: flex; align-items: center; }
+  .catalog-head { justify-content: space-between; flex-wrap: wrap; gap: 1.1rem; }
+  .catalog-head p, .catalog-foot, #toc-status { font-size: .93rem; color: var(--detail); }
+  .catalog-head p { margin-top: .4rem; }
+  #catalog-tools { gap: .7rem; flex-wrap: wrap; }
+  .find-title, #toc-expand { gap: .6rem; border-radius: .4rem; background: var(--surface); padding-inline: .85rem; height: 2.8rem; border: 1px solid var(--cover-line); font-size: .92rem; }
+  input { border: 0; outline: 0; min-width: 0; width: 14rem; background: transparent; color: inherit; }
+  input::placeholder { color: var(--detail); }
+  .find-title:focus-within { outline: 2px solid var(--cover-action); }
+  #toc-expand:hover, .toc-unit summary:hover { background: var(--soft); }
+  .directory { display: grid; grid-template-columns: minmax(13.5rem,1fr) 3fr; gap: 5%; margin-top: 2.35rem; }
+  .directory :is(section,.toc-unit,.preface-entry) { scroll-margin-top: 1rem; }
+  .parts { display: grid; gap: .12rem; position: sticky; top: 1.35rem; align-self: start; max-height: calc(100svh - 3rem); overflow: auto; }
+  .parts a { display: flex; gap: .82rem; color: var(--detail); padding: .66rem .68rem; font-size: .85rem; line-height: 1.55; }
+  .parts a:hover { background: var(--soft); text-decoration: none; }
+  .parts b { min-width: 3rem; flex: none; color: var(--cover-ink); }
+  .parts :is(a:first-child, a:nth-child(7), a:last-child) { border-top: 1px solid var(--cover-line); }
+  .parts :is(a:first-child, a:last-child) { color: var(--cover-ink); font-weight: 600; }
+  .parts a:first-child { border: none; }
+  .parts :focus-visible { outline-offset: -3px; }
+  .preface-entry, .toc-unit h3 a, .toc-unit li a { display: grid; grid-template-columns: 5.3rem minmax(0,1fr); }
+  .preface-entry { padding: .5rem .72rem 1.1rem; font-size: 1.08rem; font-weight: 600; }
+  .preface-entry span, .directory h2 span { font-size: .9rem; color: var(--accent); letter-spacing: .05em; }
+  .directory h2 { font: 670 1.25rem/1.55 var(--song); background: var(--soft); padding: .7rem; }
+  .directory h2 span { min-width: 5.3rem; font-family: var(--sans); }
+  .contents-part + .contents-part { margin-top: 1.65rem; }
+  .toc-unit { position: relative; border-bottom: 1px solid var(--cover-line); }
+  .toc-unit h3 { font-size: 1.04rem; line-height: 1.65; }
+  .toc-unit h3 a { margin-right: 5.1rem; padding: 1rem .7rem; align-items: baseline; }
+  .toc-unit h3 span { font-size: .9rem; }
+  .toc-unit summary { gap: .55rem; position: absolute; top: .5rem; right: 0; min-height: 2.65rem; padding: 0 .65rem; font-size: .88rem; list-style: none; color: var(--detail); cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--cover-ink); }
+  details[open] summary svg { transform: rotate(180deg); }
+  .toc-unit ol { margin: 0; padding: 0 0 .7rem .7rem; list-style: none; }
+  .toc-unit li a { font-size: .95rem; padding-block: .42rem; color: var(--cover-text); }
+  .toc-unit li a span { padding-left: .15rem; color: var(--detail); font-variant-numeric: tabular-nums; }
+  .study-links { margin-left: 6rem; padding: 0 0 1.1rem; gap: 1.4rem; font-size: .89rem; font-weight: 600; }
+  #toc-status:not(:empty) { margin-bottom: 1rem; }
+  .catalog-foot { margin-top: 2rem; }
+  @media (max-width: 880px) {
+    .directory { display: block; margin-top: 1.4rem; }
+    .parts { display: flex; flex-wrap: wrap; position: static; margin-bottom: 1.3rem; gap: .45rem; }
+    .parts a { background: var(--surface); border-radius: .25rem; padding: .45rem .65rem; border: 0 !important; }
+    .parts b { min-width: auto; }
+    .parts span { display: none; }
+  }
+  @media (max-width: 580px) {
+    #catalog-tools { width: 100%; gap: .42rem; }
+    .find-title { flex: 1; min-width: 0; }
+    input { width: 100%; font-size: 1rem; }
+    #toc-expand { font-size: .8rem; padding-inline: .6rem; }
+    .directory h2, .toc-unit h3 a, .preface-entry { padding-left: .4rem; }
+    .directory h2 { font-size: 1.06rem; }
+    .directory h2 span { min-width: 4.2rem; }
+    .preface-entry, .toc-unit h3 a, .toc-unit li a { grid-template-columns: 4.2rem minmax(0,1fr); font-size: .94rem; }
+    .toc-unit h3 a { margin-right: 3.7rem; padding-right: 0; }
+    .toc-unit summary { padding-inline: .25rem; font-size: .78rem; gap: .25rem; }
+    .toc-unit ol { padding-left: .4rem; }
+    .study-links { margin-left: 4.6rem; }
+    .toc-unit li a { padding-block: .52rem; }
+  }
+</style>

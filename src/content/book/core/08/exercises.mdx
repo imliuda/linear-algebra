@@ -69,7 +69,7 @@ $\|x\|_\infty=\max(2,3,6)=6$。
 </Exercise>
 
 <Exercise number="8.5" type="计算" difficulty={1}>
-对 $a_1=(1,1,0)$，$a_2=(1,0,1)$ 做 格拉姆–施密特，求正交归一基 $q_1,q_2$。
+对 $a_1=(1,1,0)$，$a_2=(1,0,1)$ 做格拉姆–施密特，求正交归一基 $q_1,q_2$。
 
 <Fragment slot="answer">
 $q_1=\dfrac1{\sqrt2}(1,1,0)$。
@@ -156,7 +156,7 @@ $d\cdot a_1=1$，$d\cdot a_2=-1$。它们相加恰好抵消，但单个内积并
 </Exercise>
 
 <Exercise number="8.9" type="计算" difficulty={1}>
-取 $u=(1,2)$，$v=(3,1)$。求 格拉姆矩阵 $G$ 与 $\det G$，并说明它和面积的关系。
+取 $u=(1,2)$，$v=(3,1)$。求格拉姆矩阵 $G$ 与 $\det G$，并说明它和面积的关系。
 
 <Fragment slot="answer">
 $u\cdot u=5$，$u\cdot v=5$，$v\cdot v=10$，所以
@@ -187,5 +187,18 @@ $$
 </Fragment>
 <Fragment slot="answer">
 $a\cdot a=5$。令 $(b-ta)\cdot a=5-5t=0$，得 $t=1$，即走一个 $a$。实际长度是 $\sqrt5$ 毫米，也等于单位箭头 $a/\sqrt5$ 与 $b$ 的内积。余下 $r=(-1,2)$ 与 $a$ 垂直。若再走 $sa$，误差平方为 $\|r-sa\|^2=5+5s^2$，任何非零的 $s$ 都会把它增大。点积、实际走的长度和所走的步数在这里分别为 $5,\sqrt5,1$。
+</Fragment>
+</Exercise>
+
+## 换个条件，再试一次
+
+<Exercise number="8.12" type="构造" difficulty={3}>
+要给两种步数 $(a,b)$ 设计一把尺子。希望 $(1,1)$ 与 $(1,-1)$ 在这把尺子下互相垂直，长度分别为 $2$ 和 $1$。写出任意 $(a,b)$ 的长度平方，并检查它能否由内积给出。
+
+<Fragment slot="hint">
+先把 $(a,b)$ 沿指定的两根轴分解，再用勾股定理。
+</Fragment>
+<Fragment slot="answer">
+两项系数为 $(a+b)/2$、$(a-b)/2$，长度平方为 $(a+b)^2+(a-b)^2/4$。对另一支 $(c,d)$，定义内积为 $(a+b)(c+d)+(a-b)(c-d)/4$。它对称、双线性，且两项平方同时为零只可能有 $a=b=0$。代入指定两支箭头，内积为零，长度恰好是 $2$ 与 $1$。
 </Fragment>
 </Exercise>

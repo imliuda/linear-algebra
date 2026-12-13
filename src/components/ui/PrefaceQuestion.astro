@@ -1,0 +1,18 @@
+---
+import { preface } from '@/data/preface';
+
+interface Props { id: string }
+const topic = preface.sections.find(item => item.id === Astro.props.id);
+if (!topic) throw new Error('未知前言主题 ' + Astro.props.id);
+---
+<section class="exploration" id={topic.id} aria-labelledby={topic.id+'-question'}>
+  {topic.startsAct && <h2 class="act-heading"><span>{topic.act.label}</span>{topic.act.title}</h2>}
+  <h3 id={topic.id+'-question'}><span>{topic.number}</span>{topic.question}</h3>
+  <slot />
+  <nav class="explore-links" aria-label={topic.title+'相关章节'} data-pagefind-ignore>
+    <span>深入阅读</span>
+    {topic.chapters.map(chapter=><a href={chapter.route}>
+      {chapter.volume==='核心册' ? '第 '+Number(chapter.label)+' 章' : chapter.label} · {chapter.title} ↗
+    </a>)}
+  </nav>
+</section>

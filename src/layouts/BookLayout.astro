@@ -2,18 +2,19 @@
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import book from '@/data/book.json';
+import { parts, trails, entryChecks } from '@/data/journey';
+import { preface } from '@/data/preface';
 
 const { entry, headings = [], prerequisites = [], prev, next } = Astro.props;
 const data = entry.data;
-const chapters = book.chapters;
-const chapterGroups: Array<{ label: string; items: typeof chapters }> = [];
-for (const c of chapters) {
-  const label = c.volume ?? '其他';
-  const group = chapterGroups.find((g) => g.label === label);
-  if (group) group.items.push(c);
-  else chapterGroups.push({ label, items: [c] });
-}
-const chapter = chapters.find((c) => c.number === data.chapter);
+const isPreface = data.kind === 'preface';
+const navGroups = [{ id: 'opening', label: '', title: '', units: [preface] }, ...parts];
+const part = parts.find(p => p.units.some(c => c.number === data.chapter));
+const chapter = isPreface ? preface : part!.units.find(c => c.number === data.chapter)!;
+const entryCheck = entryChecks[chapter.label];
+const trail = trails.find(t => t.stops.some(stop => stop.path === Astro.url.pathname));
+const stopIndex = trail?.stops.findIndex(stop => stop.path === Astro.url.pathname) ?? -1;
+const nextStop = trail?.stops[stopIndex + 1];
 const sections = chapter?.sections ?? [];
 const isAppendix = (data.volume ?? data.part) === '附录';
 const hasExercises = chapter?.hasExercises !== false;
@@ -22,8 +23,8 @@ const labelText = String(data.chapterLabel ?? data.chapter);
 const chapterLabel = /^\d+$/.test(labelText) ? String(Number(labelText)) : labelText;
 const isCore = (data.volume ?? data.part) === '核心册';
 const isChapter = data.kind === 'chapter';
-const pageTitle = `${data.title} · ${book.title}`;
-const kicker = isAppendix
+const pageTitle = `${isPreface ? '前言 · ' : ''}${data.title} · ${book.title}`;
+const kicker = isPreface ? preface.label : isAppendix
   ? (isChapter ? '附录' : `附录 · 第 ${data.section} 节`)
   : isChapter
     ? (isCore ? `第 ${chapterLabel} 章` : `${data.volume ?? data.part} · ${chapterLabel}`)
@@ -32,7 +33,7 @@ const kicker = isAppendix
       : data.kind === 'summary'
         ? `第 ${chapterLabel} 章 · 小结`
         : `第 ${chapterLabel} 章 · 第 ${data.section} 节`;
-const reportTitle = encodeURIComponent(`[勘误] ${data.chapter}.${data.section ?? ''} ${data.title}`);
+const reportTitle = encodeURIComponent(`[勘误] ${isPreface ? preface.label : data.chapter + '.' + (data.section ?? '')} ${data.title}`);
 const reportBody = encodeURIComponent(`页面：${Astro.url.pathname}\n\n问题：\n`);
 const reportBase = import.meta.env.PUBLIC_REPORT_URL;
 const reportUrl = reportBase
@@ -62,14 +63,20 @@ const reportUrl = reportBase
   </head>
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
-    <button class="floating-menu" id="menu-toggle" type="button" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <button class="floating-menu" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">
+      <span><i aria-hidden="true">☰</i> 目录</span>
+      <span>{isAppendix ? '附录' : chapterLabel} · {data.title}</span>
+    </button>
     <div class="shell">
 
       <div class="layout">
-        <aside class="sidebar" id="sidebar" tabindex="0" aria-label="全书目录" data-current-chapter={data.chapter} data-pagefind-ignore>
+        <aside class="sidebar" id="sidebar" tabindex="0" aria-label="全书目录" data-current-chapter={chapter.id} data-pagefind-ignore>
           <div class="side-actions" role="group" aria-label="全书工具">
             <a href="/" aria-label="全书首页" title="全书首页">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5 10 4l7 6.5"/><path d="M5 9.5V17h10V9.5"/></svg>
+            </a>
+            <a href="/contents/" aria-label="全书目录" title="全书目录">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.6M3 10h.6M3 15h.6"/></svg>
             </a>
             <button class="side-filter" id="unlearned-toggle" type="button" aria-label="只看未学习" title="只看未学习" aria-pressed="false">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1v-6.5L3 4Z"/></svg>
@@ -83,21 +90,21 @@ const reportUrl = reportBase
             <input id="side-search-input" type="search" placeholder="搜索章节、概念、公式…" aria-label="搜索全书" />
             <a href="/search/">搜索</a>
           </div>
-          {chapterGroups.map((group) => (
+          {navGroups.map((group) => (
             <Fragment>
-              <div class="side-group-label">{group.label}</div>
-              {group.items.map((c) => {
-            const isOpen = c.number === data.chapter;
-            const childId = `side-children-${c.number}`;
+              {group.label && <div class="side-group-label">{group.label} · {group.title}</div>}
+              {group.units.map((c) => {
+            const isOpen = c.id === chapter.id;
+            const childId = 'side-children-' + c.id;
             return (
-              <div class="side-chapter" data-chapter={c.number} data-progress-chapter={c.route.replace('/book/', '').replace(/\/$/, '')}>
+              <div class="side-chapter" data-chapter={c.id} data-progress-chapter={c === preface ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}>
                 <div class="side-chapter-row">
                   <button
                     class="side-toggle"
                     type="button"
                     aria-expanded={isOpen ? 'true' : 'false'}
                     aria-controls={childId}
-                    aria-label={`展开或收起：${c.title}`}
+                    aria-label={`展开或收起 ${c.label} ${c.title}`}
                   >
                     <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
                       <path d="M4 2.5 8 6l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -106,25 +113,28 @@ const reportUrl = reportBase
                   <a
                     class="side-chapter-link"
                     href={c.route}
-                    data-progress-id={c.route.replace('/book/', '').replace(/\/$/, '')}
+                    data-progress-id={c === preface ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}
                     aria-current={Astro.url.pathname === c.route ? 'page' : undefined}
                   >
-                    <span class="num">{c.label ?? String(c.number).padStart(2, '0')}</span>
+                    <span class="num">{c.label}</span>
                     <span>{c.title}</span>
                   </a>
                 </div>
                 <ul class="side-sections" id={childId} hidden={!isOpen}>
                   {c.sections.map((s) => (
                     <li>
+                      {'startsAct' in s && s.startsAct && <span class="side-act">{s.act.label} · {s.act.short}</span>}
                       <a
                         href={s.route}
-                        data-progress-id={s.route.replace('/book/', '').replace(/\/$/, '')}
+                        data-progress-id={c === preface ? undefined : s.route.replace('/book/', '').replace(/\/$/, '')}
                         aria-current={Astro.url.pathname === s.route ? 'page' : undefined}
                       >
                         {s.number} {s.title}
                       </a>
                     </li>
                   ))}
+                  {c.hasExercises !== false && <li><a href={c.route + 'exercises/'} aria-current={Astro.url.pathname === c.route + 'exercises/' ? 'page' : undefined}>习题与答案</a></li>}
+                  {c.hasSummary !== false && <li><a href={c.route + 'summary/'} aria-current={Astro.url.pathname === c.route + 'summary/' ? 'page' : undefined}>小结与自测</a></li>}
                 </ul>
               </div>
             );
@@ -135,31 +145,25 @@ const reportUrl = reportBase
           <p class="side-empty" id="side-empty" hidden>所有章节都已标记完成。</p>
         </aside>
 
-        <main id="main" class="main">
+        <main id="main" class="main" data-bookmark={`${data.kind === 'section' ? chapterLabel + '.' + data.section : chapterLabel} · ${data.title}`}>
           <article class="article prose" data-pagefind-body={data.kind !== 'exercises' ? '' : undefined} data-pagefind-ignore={data.kind === 'exercises' ? '' : undefined}>
             <div hidden data-pagefind-meta="chapter">{chapter.title}</div>
             <div hidden data-pagefind-meta="chapterLabel">{chapterLabel}</div>
             <header class="article-header" data-pagefind-ignore>
-              <div class="article-kicker">{kicker}</div>
+              <div class="article-kicker">
+                {isPreface ? <a href="/contents/#preface-entry">全书目录</a> :
+                  <a href={'/contents/#volume-' + part!.id}>{part!.label} · {part!.title}</a>}　/　{kicker}
+              </div>
               <h1 class="article-title">{data.title}</h1>
-              <div class="article-meta">
-                <span class="pill">{data.part}</span>
+              {!isPreface && <div class="article-meta">
                 <span class={`pill ${data.difficulty}`}>
                   {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
                 </span>
                 <span class="pill">约 {data.estimatedMinutes} 分钟</span>
-                {data.legacyIds?.length > 0 && <span class="pill">旧版锚点已兼容</span>}
-              </div>
-              {data.objectives?.length > 0 && !isChapter && (
-                <div class="objectives">
-                  <strong>{data.kind === 'section' ? '学完本节，你应该能' : isChapter ? '学完本章，你应该能' : '本章目标'}</strong>
-                  <ul>
-                    {data.objectives.map((o) => <li>{o}</li>)}
-                  </ul>
-                </div>
-              )}
+                {isChapter && <a href="/paths/#trails">按问题选读</a>}
+                {isChapter && entryCheck && <a href={'/book/appendix/04/#check-' + entryCheck[0]}>读前试一题 · {entryCheck[1]}</a>}
+              </div>}
             </header>
-
 
             <div class="article-grid">
             {!isChapter && headings.length > 2 && (
@@ -173,8 +177,26 @@ const reportUrl = reportBase
               </details>
             )}
 
+            {(isChapter || data.kind === 'section') && prerequisites.length > 0 && (
+              <details class="page-toc" data-pagefind-ignore>
+                <summary>跳读时，先确认会用哪些知识</summary>
+                <nav aria-label="先修内容">
+                  <ul>{prerequisites.map((item: { route: string; title: string; number: string }) =>
+                    <li><a href={item.route}>{item.number} {item.title}</a></li>
+                  )}</ul>
+                </nav>
+              </details>
+            )}
+
             <div class="article-body">
             <slot />
+
+            {data.objectives?.length > 0 && !isChapter && (
+              <details data-pagefind-ignore>
+                <summary>合上书，检查自己能否做到</summary>
+                <ul>{data.objectives.map((o) => <li>{o}</li>)}</ul>
+              </details>
+            )}
 
             {isChapter && !isAppendix && (
               <details class="page-toc" data-pagefind-ignore>
@@ -190,15 +212,6 @@ const reportUrl = reportBase
               </details>
             )}
 
-            {isChapter && prerequisites.length > 0 && (
-              <nav aria-label="先修内容" data-pagefind-ignore>
-                <p><strong>本章会用到</strong></p>
-                <ul>{prerequisites.map((item: { route: string; title: string; number: string }) =>
-                  <li><a href={item.route}>{item.number} {item.title}</a></li>
-                )}</ul>
-              </nav>
-            )}
-
             {data.kind === 'section' && (
               <div class="progress-box" data-pagefind-ignore>
                 <input type="checkbox" id={`done-${entry.id}`} data-progress-section={entry.id} />
@@ -206,6 +219,15 @@ const reportUrl = reportBase
               </div>
             )}
 
+            {trail && <nav class="trail-step" aria-label="按问题选读" data-pagefind-ignore>
+              {nextStop?.path === '/book/core/12/04/' && <div class="trail-help">先找图上缩得最短的箭头。想解释两根轴为何垂直，可补读<a href="/book/core/11/04/#1145-瑞利商方向上的平均单价">瑞利商</a>和<a href="/book/core/12/01/">最长输出</a>。</div>}
+              {nextStop?.path === '/book/core/09/exercises/' && <div class="trail-help">若要证明已经调到最近，先问剩余误差和两个可调方向是否垂直。需要时回看<a href="/book/core/09/01/">垂直判据</a>。</div>}
+              {nextStop?.path === '/book/topics/c/06/02/' && <div class="trail-help">画一画手臂伸直时指尖的切线。要推公式，可先看<a href="/book/topics/c/02/01/">雅可比的列</a>和<a href="/book/topics/c/06/01/">两根连杆</a>。</div>}
+              <a href="/paths/#trails">{trail.name}</a>
+              <span>{stopIndex + 1} / {trail.stops.length}</span>
+              {nextStop ? <a href={nextStop.href}>沿这条线读下去 · {nextStop.task} →</a> :
+                <a href="/paths/#trails">换一个问题继续探索 →</a>}
+            </nav>}
             <nav class="pager" aria-label="翻页" data-pagefind-ignore>
               {prev ? (
                 <a href={prev.route}>
@@ -246,6 +268,7 @@ const reportUrl = reportBase
         const toast = document.getElementById('legacy-toast');
 
         const setMenu = (open) => {
+          const wasOpen = sidebar.classList.contains('open');
           sidebar.classList.toggle('open', open);
           menu.setAttribute('aria-expanded', String(open));
           const main = document.getElementById('main');
@@ -253,7 +276,10 @@ const reportUrl = reportBase
             if (open && window.matchMedia('(max-width: 920px)').matches) main.setAttribute('inert', '');
             else main.removeAttribute('inert');
           }
+          if (open) sidebar.focus({ preventScroll: true });
+          else if (wasOpen) menu.focus({ preventScroll: true });
         };
+        window.matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
 
         const keepSidebarPosition = () => {
           const current = sidebar.querySelector('[aria-current="page"]');
@@ -272,13 +298,20 @@ const reportUrl = reportBase
         const filterBtn = document.getElementById('unlearned-toggle');
         const sideEmpty = document.getElementById('side-empty');
         const progressKey = 'la-progress-v1';
+        // The contents page offers a way back to the most recent reading position.
+        window.addEventListener('pageshow', () => {
+          try {
+            const title = document.getElementById('main')?.dataset.bookmark;
+            if (title) localStorage.setItem('la-last-page', JSON.stringify({path: location.pathname, title}));
+          } catch {}
+        });
         const readProgress = () => {
           try { return JSON.parse(localStorage.getItem(progressKey) || '{}') || {}; } catch (e) { return {}; }
         };
         const applyUnlearnedFilter = () => {
           const on = filterBtn?.getAttribute('aria-pressed') === 'true';
           let visible = 0;
-          document.querySelectorAll('.side-chapter').forEach((el) => {
+          document.querySelectorAll('.side-chapter[data-progress-chapter]').forEach((el) => {
             const chapterId = el.getAttribute('data-progress-chapter') || '';
             const sections = [...el.querySelectorAll('.side-sections a[data-progress-id]')];
             const p = readProgress();
@@ -330,7 +363,7 @@ const reportUrl = reportBase
 
         const markScrollableFormulas = () => {
           document.querySelectorAll('.katex-display').forEach((el) => {
-            if (el.scrollWidth > el.clientWidth + 1) {
+            if (el.scrollWidth > el.clientWidth) {
               el.setAttribute('tabindex', '0');
               el.setAttribute('role', 'group');
               el.setAttribute('aria-label', '可横向滚动的公式');
@@ -342,6 +375,10 @@ const reportUrl = reportBase
           });
         };
         markScrollableFormulas();
+        document.fonts.ready.then(markScrollableFormulas);
+        document.addEventListener('toggle', (event) => {
+          if (event.target instanceof HTMLDetailsElement && event.target.open) markScrollableFormulas();
+        }, true);
         window.addEventListener('resize', markScrollableFormulas);
 
         const openKey = 'la-side-open-v1';
@@ -361,14 +398,11 @@ const reportUrl = reportBase
           }
         };
         const savedOpenState = readOpenState();
-        const resolvedOpenState = { ...savedOpenState };
         document.querySelectorAll('.side-chapter').forEach((el) => {
           const hasSaved = Object.prototype.hasOwnProperty.call(savedOpenState, el.dataset.chapter);
-          const open = hasSaved ? !!savedOpenState[el.dataset.chapter] : el.dataset.chapter === sidebar.dataset.currentChapter;
-          resolvedOpenState[el.dataset.chapter] = open;
+          const open = el.dataset.chapter === sidebar.dataset.currentChapter || (hasSaved && !!savedOpenState[el.dataset.chapter]);
           setChapterOpen(el, open, false);
         });
-        try { sessionStorage.setItem(openKey, JSON.stringify(resolvedOpenState)); } catch (e) {}
         document.querySelectorAll('.side-toggle').forEach((toggle) => {
           toggle.addEventListener('click', () => {
             const chapterEl = toggle.closest('.side-chapter');
@@ -428,3 +462,23 @@ const reportUrl = reportBase
     </script>
   </body>
 </html>
+
+<style>
+.side-act { display:block; margin:.75rem .45rem .16rem; color:var(--muted); font-size:.73rem; font-weight:600; }
+.trail-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem .8rem;
+  padding: .8rem 1rem;
+  margin-top: 1.5rem;
+  border-left: 3px solid var(--green);
+  background: var(--green-soft);
+  font: .9rem/1.65 var(--font-ui);
+}
+.trail-help { flex-basis: 100%; }
+.trail-help a { margin-inline: .18em; text-decoration: underline; }
+.trail-step span { color: var(--ink); }
+.trail-step > a:last-child { margin-left: auto; }
+@media print { .trail-step { display: none; } }
+</style>

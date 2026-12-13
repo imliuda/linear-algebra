@@ -1,42 +1,4 @@
-/* No external font CDN: the textbook should remain readable offline. */
-:root {
-  --bg: #f3f5f0;
-  --paper: #ffffff;
-  --ink: #20313a;
-  --muted: #5b6c73;
-  --line: #dce3de;
-  --line-strong: #c4d1c9;
-  --green: #176d60;
-  --green-soft: #e4f2ec;
-  --blue: #265cb1;
-  --orange: #b9651e;
-  --red: #b43b46;
-  --code: #f2f5f2;
-  --shadow: 0 8px 30px rgba(22, 51, 42, 0.08);
-  --sidebar: 278px;
-  --content: 820px;
-  --font-body: 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif;
-  --font-ui: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  --bg: #101614;
-  --paper: #18211d;
-  --ink: #e7eee9;
-  --muted: #a8b8b0;
-  --line: #2c3b34;
-  --line-strong: #3c5147;
-  --green: #7fd1bd;
-  --green-soft: #1c322b;
-  --blue: #8fb5f0;
-  --orange: #e0a46f;
-  --red: #ef8c96;
-  --code: #111a16;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-  color-scheme: dark;
-}
+@import './theme.css';
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 24px; overflow-x: hidden; overflow-x: clip; }
@@ -120,7 +82,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 }
 .side-search input { border: 0; background: transparent; outline: 0; width: 100%; color: var(--ink); font-size: 0.88rem; }
 .side-search a { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
-.side-home { display: block; font-weight: 700; color: var(--ink); margin: 0 0 0.8rem; padding: 0.35rem 0.5rem; }
+.side-sections a[aria-current='location'] { color: var(--green); background: var(--green-soft); font-weight: 650; box-shadow: inset 2px 0 var(--green); }
 .side-empty { margin: 0.9rem 0.5rem; color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
 .side-group-label {
   display: block;
@@ -296,14 +258,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .report { margin-top: 1rem; font-family: var(--font-ui); font-size: 0.76rem; color: var(--muted); }
 .footer { max-width: var(--content); margin: 3.5rem auto 0; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--font-ui); font-size: 0.76rem; }
 
-/* ---------- home ---------- */
-.home { max-width: 980px; margin: 0 auto; padding: 3.5rem clamp(1rem, 5vw, 3rem) 5rem; }
-.home .eyebrow { font-family: var(--font-ui); font-size: 0.76rem; letter-spacing: 0.15em; color: var(--green); font-weight: 700; }
-.home h1 { font-family: var(--font-ui); font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.1; letter-spacing: -0.05em; margin: 0.8rem 0 1rem; }
-.home .subtitle { font-size: 1.18rem; color: var(--muted); max-width: 42rem; }
-.home .home-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0 2.5rem; }
-.home .home-actions a { display: inline-block; padding: 0.6rem 1rem; border-radius: 9px; background: var(--green); color: #fff; font-family: var(--font-ui); font-size: 0.9rem; }
-.home .home-actions a.secondary { background: var(--paper); color: var(--green); border: 1px solid var(--line); }
+/* ---------- chapter list ---------- */
 .chapter-list { display: grid; gap: 0.8rem; margin-top: 2rem; }
 .chapter-card { display: grid; grid-template-columns: 3rem 1fr; gap: 0.9rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .chapter-card .num { font-family: var(--font-mono); color: var(--green); font-weight: 700; padding-top: 0.15rem; }
@@ -352,16 +307,23 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
     box-shadow: var(--shadow);
   }
   .sidebar.open { transform: translateX(0); }
+  html:has(.floating-menu) { scroll-padding-top: 64px; }
   .floating-menu {
-    display: grid; place-items: center;
-    position: fixed; top: 0.75rem; left: 0.75rem; z-index: 40;
-    width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--paper); color: var(--ink); font-size: 1.15rem;
-    box-shadow: var(--shadow); cursor: pointer;
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 48px;
+    padding: 0 1rem; border: 0; border-bottom: 1px solid var(--line);
+    background: var(--paper); color: var(--green);
+    font: 600 0.88rem var(--font-ui); text-align: left; cursor: pointer;
   }
-  .floating-menu[aria-expanded='true'] { opacity: 0; pointer-events: none; }
+  .floating-menu span:first-child { flex-shrink: 0; }
+  .floating-menu span:last-child {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    border-left: 1px solid var(--line-strong); padding-left: 0.9rem;
+    color: var(--muted); font-weight: 400;
+  }
+  .floating-menu[aria-expanded='true'] { visibility: hidden; }
   .side-close { display: grid !important; }
-  .main { grid-column: 1; padding-top: 4.4rem; }
+  .main { grid-column: 1; padding-top: 1.5rem; }
   .topbar .crumb { display: none; }
   .pager { flex-direction: column; }
   .pager a { max-width: 100%; }
@@ -505,14 +467,6 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
   .outline-chapter { grid-template-columns: 2.2rem 1fr; }
 }
 
-/* ---------- home volumes ---------- */
-.home-section-title { font-family: var(--font-ui); font-size: 1.2rem; margin: 2rem 0 0.8rem; }
-.home-volumes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; }
-.home-volume { display: block; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); font-family: var(--font-ui); }
-.home-volume:hover { background: var(--green-soft); text-decoration: none; }
-.home-volume-label { display: block; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--green); font-weight: 700; margin-bottom: 0.18rem; }
-.home-volume b { display: block; font-size: 0.92rem; color: var(--ink); line-height: 1.45; }
-.home-volume small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 0.2rem; }
 
 .volume-card, .outline-section { scroll-margin-top: 82px; }
 

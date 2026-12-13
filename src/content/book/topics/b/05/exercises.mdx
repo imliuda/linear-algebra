@@ -82,6 +82,10 @@ $\mathcal C=(B,AB)=\begin{pmatrix}0&1\\1&1\end{pmatrix}$，行列式 $-1\ne0$，
 <Exercise number="B5.8" type="建模" difficulty={3}>
 对第 7 题，设计 $K=(k_1,k_2)$ 使闭环特征值都为 $0.5$。
 
+<Fragment slot="hint">
+从上一题抄下 $A-BK$。先写出目标多项式 $(t-0.5)^2$，再用迹和行列式分别核对一次项与常数项。
+</Fragment>
+
 <Fragment slot="answer">
 $A-BK=\begin{pmatrix}1&1\\-k_1&1-k_2\end{pmatrix}$，特征多项式 $\lambda^2-(2-k_2)\lambda+(1-k_2+k_1)$。对比 $(\lambda-0.5)^2$ 得 $k_2=1$，$k_1=0.25$。
 </Fragment>
@@ -105,6 +109,10 @@ $A-BK=\begin{pmatrix}1&1\\-k_1&1-k_2\end{pmatrix}$，特征多项式 $\lambda^2-
 
 <Exercise number="B5.11" type="应用" difficulty={3}>
 沿用章末的六箱订单，跨接边仍可花 2 元从 1 箱扩到 2 箱。若每趟小车往返另需 1 拍装卸，运行窗口可加购整拍，每拍 0.5 元。尚未扩容时，原有 24 拍下能交几箱？从这份真实基线出发，为交 6 箱一共要多付多少，净增收益多少？
+
+<Fragment slot="hint">
+先把每趟需要的拍数写在时间轴上，数清原窗口能放下几个完整往返。比较收益的起点要用能真正交到客户手里的箱数。
+</Fragment>
 
 <Fragment slot="answer">
 按新装卸条件，每趟 5 拍，原窗口最多做 $\lfloor24/5\rfloor=4$ 趟，旧网络的 5 箱运力够用。交 6 箱要 30 拍，多买 6 拍花 3 元，还要扩边花 2 元。新增两箱的日常净贡献共 12 元，因此相对原基线净增 $12-3-2=7$ 元。若问的是在已经扩边之后还需付多少，则只剩 3 元的小车费用。

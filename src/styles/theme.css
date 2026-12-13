@@ -1,0 +1,39 @@
+/* No external font CDN: the textbook should remain readable offline. */
+:root {
+  --bg: #f3f5f0;
+  --paper: #ffffff;
+  --ink: #20313a;
+  --muted: #5b6c73;
+  --line: #dce3de;
+  --line-strong: #c4d1c9;
+  --green: #176d60;
+  --green-soft: #e4f2ec;
+  --blue: #265cb1;
+  --orange: #b9651e;
+  --red: #b43b46;
+  --code: #f2f5f2;
+  --shadow: 0 8px 30px rgba(22, 51, 42, 0.08);
+  --sidebar: 278px;
+  --content: 820px;
+  --font-body: 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-ui: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #101614;
+  --paper: #18211d;
+  --ink: #e7eee9;
+  --muted: #a8b8b0;
+  --line: #2c3b34;
+  --line-strong: #3c5147;
+  --green: #7fd1bd;
+  --green-soft: #1c322b;
+  --blue: #8fb5f0;
+  --orange: #e0a46f;
+  --red: #ef8c96;
+  --code: #111a16;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}

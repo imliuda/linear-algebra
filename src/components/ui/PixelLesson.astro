@@ -1,0 +1,143 @@
+---
+const width = 32;
+const height = 16;
+// Each entry is a brightness value on a 0–10 scale. The view uses a single ink colour.
+const ridge = [6,5,4,3,4,5,6,7,7,6,5,4,5,6,6,5,4,5,6,7,7,8,8,8,7,6,5,5,4,3,4,5];
+const shore = [7,7,8,8,7,6,6,7,8,8,8,9,9,9,9,10,10,10,10,10,9,9,9,8,8,8,8,7,7,6,6,6];
+
+function brightness(x: number, y: number) {
+  if (y >= 10) {
+    const highlight = Math.abs(x-22 + (y%2)) < (16-y)*.57;
+    if (highlight && y%3 !== 0) return 10;
+    if ((x*3 + y*5)%17 < 4) return 7;
+    if (x < y-8 || x > 37-y/2) return 2;
+    return y%2 ? 5 : 6;
+  }
+  if (y >= shore[x]) return y === shore[x] ? 1 : 2;
+  if (y >= ridge[x]) return 4;
+  if ((x-22)**2 + (y-3.5)**2 <= 7) return 10;
+  return 8;
+}
+const picture = Array.from({length:height},(_,y) => Array.from({length:width},(_,x) => brightness(x,y)));
+const means = picture.map(row => Array.from({length:width/2},(_,i) => (row[i*2] + row[i*2+1])/2));
+const ink = (value:number) => 'rgb(' + [13+23*value,65+17.5*value,65+15*value].join(',') + ')';
+const focus = {x:14,y:5};
+const [left,right] = picture[focus.y].slice(focus.x,focus.x+2);
+const mean = (left+right)/2;
+const difference = (left-right)/2;
+---
+<section aria-labelledby="image-heading" id="sample">
+  <div class="site-width">
+    <div class="lesson-head">
+      <div>
+        <p class="kicker">从图形到数据</p>
+        <h2 class="site-heading" id="image-heading">只留一半的数，山还在吗？</h2>
+      </div>
+      <p>这幅小画有 {width*height} 个格子，每格记一个亮度值。把每行相邻的两格分成一对，只存它们的平均亮度。还原时，把平均值同时填回两格。看看山脊、太阳和水面的倒影，哪里变得最明显？</p>
+    </div>
+    <div class="pictures">
+      {[picture,means].map((matrix,i) => (
+        <figure>
+          <svg viewBox={'0 0 '+width*10+' '+height*10} role="img" aria-label={i===0 ? '由明暗方格组成的山、太阳和湖面，框内的两个亮度分别为 8 和 4' : '每对相邻像素使用同一亮度，山脊和倒影的细节变模糊，框内的两格都变成 6'}>
+            <g shape-rendering="crispEdges">
+              {matrix.map((row,y) => row.map((value,x) =>
+                <rect x={x*10*(i+1)} y={y*10} width={10*(i+1)} height="10" fill={ink(value)} />
+              ))}
+            </g>
+            <rect x={10*focus.x} y={10*focus.y} width="20" height="10" fill="none" stroke="#fff8eb" stroke-width="3.5" />
+            <rect x={10*focus.x} y={10*focus.y} width="20" height="10" fill="none" stroke="#b93612" stroke-width="2" />
+          </svg>
+          <figcaption>
+            <strong>{i===0 ? '原图' : '只保留平均亮度'}</strong>
+            <span>{matrix[0].length} × {height} = {matrix[0].length*height} 个数</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="case-body">
+      <div class="pair" aria-label="原来的亮度 8 和 4，等于两格共同的底色 6、6，加上两个相反的变化 2 和负 2">
+        <div><b>{left}</b><b>{right}</b><span>原来的两格</span></div>
+        <i>=</i>
+        <div><b>{mean}</b><b>{mean}</b><span>相同的底色</span></div>
+        <i>+</i>
+        <div><b>+{difference}</b><b>−{difference}</b><span>明暗的差别</span></div>
+      </div>
+      <div>
+        <h3>盯住红框里的两格</h3>
+        <p>原来的亮度是 {left} 和 {right}。先给两格都铺上 {mean}，再给左边加 {difference}，右边减 {difference}，原图就回来了。两格亮度也可以看成一支向量。我们用“一起变亮”和“一亮一暗”这两个方向把它拼了出来。</p>
+        <p><strong>换个记法，信息一点没丢。</strong>只保留平均值，丢掉第二个方向上的变化，山脊才开始变模糊。</p>
+        <a class="text-link" href="/book/core/05/">到第五章，看换基怎样简化计算 →</a>
+      </div>
+    </div>
+    <div class="try">
+      <p class="kicker">试着判断</p>
+      <h3 id="swap-question">把红框里的 8 和 4 交换位置，只存平均值的那幅画会变吗？</h3>
+      <div class="choices" role="group" aria-labelledby="swap-question" hidden>
+        <button type="button" value="yes" aria-pressed="false">会变</button>
+        <button type="button" value="no" aria-pressed="false">不会变</button>
+      </div>
+      <p role="status" id="swap-feedback"></p>
+      <noscript><p>交换后平均值仍是 6，还原出的两格都是 6。原图变了，只记平均值的图没变。</p></noscript>
+    </div>
+  </div>
+</section>
+
+<script>
+  const choices = document.querySelector<HTMLElement>('#sample .choices')!;
+  const feedback = document.getElementById('swap-feedback')!;
+  const options = choices.querySelectorAll('button');
+  choices.hidden = false;
+  for (const button of options) {
+    button.addEventListener('click', () => {
+      options.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      const response = button.value === 'yes'
+        ? '原图的明暗确实对调了。再算一次平均值，(4 + 8) ÷ 2 仍然等于 6。'
+        : '对。交换之前和之后，平均亮度都是 6，还原出的两格完全一样。';
+      feedback.textContent = response + '只看保留下来的 6，你已经分不清哪边原来更亮。这和把平面压成一条线时丢掉高度，是同一件事。';
+    });
+  }
+</script>
+<style>
+  section { padding-block: clamp(2.5rem, 5vw, 4.75rem); scroll-margin-top: 1rem; }
+  .lesson-head, .case-body, .pictures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.4rem,3.2vw,3rem); align-items:center; }
+  p:not(.kicker) { color:var(--cover-text); line-height:1.95; }
+  .pictures { margin-block:2.1rem 2.8rem; }
+  svg { display:block; width:100%; }
+  figcaption { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.2rem; padding-top:.6rem; }
+  figcaption span { font-size:.85rem; color:var(--detail); font-variant-numeric:tabular-nums; }
+  .pair { display:flex; align-items:flex-start; justify-content:center; gap:clamp(.5rem,1.2vw,1.25rem); text-align:center; --cell:clamp(2.2rem,4.4vw,3.65rem); }
+  .pair div { display:grid; grid-template-columns:repeat(2,var(--cell)); }
+  .pair i, .pair b { font:600 clamp(1rem,1.8vw,1.5rem)/var(--cell) Georgia,serif; background:#97a996; color:#082c27; }
+  .pair i { background:none; color:var(--detail); }
+  .pair div:first-child b:first-child { background:#c5cdB9; }
+  .pair div:first-child b:nth-child(2) { background:#526e62; color:white; }
+  .pair div:last-child b { color:var(--cover-ink); background:var(--soft); }
+  .pair div:last-child b:nth-child(2) { color:var(--accent); }
+  .pair b + b { border-left:1px solid var(--cover-paper); }
+  .pair span { grid-column:1/-1; color:var(--detail); margin-top:.4rem; font-size:clamp(.76rem,1vw,.9rem); }
+  h3 { font:700 clamp(1.2rem,1.8vw,1.45rem)/1.55 var(--song); }
+  .case-body p { margin:.6rem 0 1rem; }
+  .case-body strong { color:var(--cover-ink); }
+  .try { display:grid; grid-template-columns:1fr auto; margin-top:2.6rem; padding:clamp(1.4rem,3vw,2.4rem); background:var(--surface); border-left:3px solid var(--cover-red); gap:0 1.8rem; }
+  .try p { grid-column:1/-1; }
+  .choices { display:flex; gap:.6rem; }
+  button { padding:.42rem 1.1rem; color:var(--cover-ink); background:transparent; border:1px solid var(--cover-action); font-size:.95rem; border-radius:.25rem; min-height:42px; }
+  button[aria-pressed=true] { color:var(--cover-paper); background:var(--cover-action); }
+  button:hover { box-shadow:inset 0 0 0 1px var(--cover-action); }
+  #swap-feedback:not(:empty) { margin-top:1rem; max-width:49em; }
+  @media(max-width:840px) {
+    .lesson-head, .case-body { grid-template-columns:1fr; gap:1.2rem; }
+    .try { grid-template-columns:1fr; }
+    .choices { margin-top:1rem; }
+    .pair { --cell:clamp(2.4rem,9vw,3.8rem); gap:2vw; }
+    p:not(.kicker) { font-size:.96rem; }
+    .pictures { margin-block:1.4rem 2.2rem; gap:1rem; }
+    figcaption { font-size:.94rem; }
+  }
+  @media(max-width:580px) {
+    .pictures { grid-template-columns:1fr; }
+    .pair { --cell:clamp(2rem,10.5vw,3rem); }
+    .pair span { font-size:.73rem; }
+    figcaption span { font-size:.8rem; }
+  }
+</style>

@@ -1,8 +1,10 @@
 import { useState, type PointerEvent } from 'react';
+import './intro-labs.css';
 
 const frames = [
-  { label: '方格', dx: 0, dy: 1 },
+  { label: '正方格', dx: 0, dy: 1 },
   { label: '斜格', dx: 1, dy: 1 },
+  { label: '抽走格纸', dx: 0, dy: 1 },
   { label: '压平', dx: 1, dy: 0 },
 ];
 const gridLines = Array.from({ length: 31 }, (_, i) => i - 15);
@@ -14,7 +16,13 @@ export function PaperGridLab() {
   const [x, setX] = useState(3);
   const [y, setY] = useState(2);
   const { dx, dy } = frames[frameIndex];
-  const first = x - dx * y;
+  const [second, setSecond] = useState(1);
+  const bare = frameIndex === 2;
+  const first = dy ? x - dx*y : x - second;
+  const note = bare ? '箭头和墨点还在。要说清楚走几格，需要约定每一步往哪里走、多长。'
+    : dy ? '横步取 '+first+' 份，'+(dx ? '斜步' : '竖步')+'取 '+y+' 份。'+(first < 0 || y < 0 ? '负数表示反向走。' : '')
+    : y !== 0 ? '两种步子都向右，够不到这个墨点。把竖直位置调到 0，再看看。'
+    : '记录一是 ('+x+', 0)，记录二是 ('+first+', '+second+')。'+(second === 0 ? '两份暂时相同，试着改动第二栏。' : '两栏加起来一样，终点就是同一个 P。');
 
   function placePoint(e: PointerEvent<SVGSVGElement>) {
     const matrix = e.currentTarget.getScreenCTM();
@@ -25,13 +33,13 @@ export function PaperGridLab() {
   }
 
   return (
-    <section className="svd-lab vector-lab" aria-labelledby="paper-grid-title">
+    <section className="svd-lab vector-lab intro-lab" aria-labelledby="paper-grid-title">
       <div className="svd-lab-head">
         <h3 id="paper-grid-title">同一个点，在两张格纸上各走几格？</h3>
-        <p>先切换方格和斜格，看点有没有动。再拖动点 P，或用下方滑块把它挪半格。</p>
+        <p>先只换格纸，观察蓝色箭头。再拖动 P，或在有格纸时用滑块移动它。</p>
       </div>
       <div className="vector-presets">
-        {frames.map((frame, i) => <button key={frame.label} type="button" aria-pressed={frameIndex === i} className={frameIndex === i ? 'active' : ''} onClick={() => setFrameIndex(i)}>{frame.label}</button>)}
+        {frames.map((frame, i) => <button key={frame.label} type="button" aria-pressed={frameIndex === i} onClick={() => { setFrameIndex(i); setSecond(1); }}>{frame.label}</button>)}
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -41,30 +49,36 @@ export function PaperGridLab() {
             <defs>
               <marker id="paper-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--blue)" /></marker>
             </defs>
-            {dy !== 0 && gridLines.map(i => <g key={i} stroke="var(--line)">
+            {!bare && dy !== 0 && gridLines.map(i => <g key={i} stroke="var(--line)">
               <line x1="0" y1={py(i)} x2="420" y2={py(i)} />
               <line x1={px(i - 6*dx)} y1={py(-6)} x2={px(i + 6*dx)} y2={py(6)} />
             </g>)}
-            <line x1="0" y1={py(0)} x2="420" y2={py(0)} stroke="var(--muted)" strokeWidth={dy ? 1 : 3} />
-            {dy !== 0 && <g fill="none" strokeWidth="4">
+            {!bare && <line x1="0" y1={py(0)} x2="420" y2={py(0)} stroke="var(--muted)" strokeWidth={dy ? 1 : 3} />}
+            {!bare && dy !== 0 && <g fill="none" strokeWidth="4">
               <line x1={px(0)} y1={py(0)} x2={px(first)} y2={py(0)} stroke="var(--green)" />
               <line x1={px(first)} y1={py(0)} x2={px(x)} y2={py(y)} stroke="var(--orange)" strokeDasharray="5 3" />
             </g>}
             {(x !== 0 || y !== 0) && <line x1={px(0)} y1={py(0)} x2={px(x)} y2={py(y)} stroke="var(--blue)" strokeWidth="2" markerEnd="url(#paper-tip)" />}
+            {!dy && !y && <g>
+              <path d={'M'+px(0)+' '+(py(0)-9)+'H'+px(first)} stroke="var(--green)" strokeWidth="3" />
+              <path d={'M'+px(first)+' '+(py(0)-9)+'V'+(py(0)-18)+'H'+px(x)} stroke="var(--orange)" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+              <circle cx={px(first)} cy={py(0)-9} r="4" fill="var(--green)" />
+            </g>}
             <circle cx={px(0)} cy={py(0)} r="3" fill="var(--ink)" />
             <circle cx={px(x)} cy={py(y)} r="5" fill="var(--blue)" />
             <g fontSize="14" fill="var(--ink)"><text x={px(0)-14} y={py(0)+17}>O</text><text x={px(x)+8} y={py(y)-8}>P</text></g>
           </svg>
         </div>
         <div className="svd-panel">
-          <div className="vector-controls">
-            <label>P 的水平位置 <b>{x}</b><input type="range" min="-1" max="4" step="0.5" value={x} onChange={e => setX(Number(e.target.value))}/></label>
-            <label>P 的竖直位置 <b>{y}</b><input type="range" min="-1" max="3" step="0.5" value={y} onChange={e => setY(Number(e.target.value))}/></label>
-          </div>
-          <p className="svd-note" role="status">{dy
-            ? `先沿水平方向走 ${first} 格，再沿${dx ? '右上斜线' : '竖直方向'}走 ${y} 格。负数表示反向走。`
-            : y === 0 ? 'P 在线上。两段都沿水平走，只要步数之和相同，就能到达同一点。' : '两段都沿水平走，拼出的箭头落在横线上，够不到 P。'}</p>
+          {!bare && <div className="vector-controls">
+            <label>正方格上 P 的水平位置 <b>{x}</b><input type="range" min="-1" max="4" step="0.5" value={x} onChange={e => setX(Number(e.target.value))}/></label>
+            <label>正方格上 P 的竖直位置 <b>{y}</b><input type="range" min="-1" max="3" step="0.5" value={y} onChange={e => setY(Number(e.target.value))}/></label>
+          </div>}
+          {!dy && <div className="vector-controls">{y === 0
+            ? <label>第二栏的步数 <b>{second}</b><input type="range" min="-1" max="3" step=".5" value={second} onChange={e => setSecond(Number(e.target.value))} /></label>
+            : <div className="vector-presets"><button type="button" onClick={() => setY(0)}>把 P 放到横线上</button></div>}</div>}
           <div className="vector-presets"><button type="button" onClick={() => {setFrameIndex(0); setX(3); setY(2);}}>回到起始图</button></div>
+          <p className="svd-note feedback" role="status">{note}</p>
         </div>
       </div>
     </section>

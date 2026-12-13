@@ -1,0 +1,118 @@
+---
+// An engraved landscape on a 16-unit pixel grid. All paths are fixed at build time.
+let seed = 1789;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+
+function ridge(heights: number[]) {
+  const trace: number[] = [];
+  function subdivide(a: number, b: number, span: number) {
+    if (span <= 2) {
+      trace.push(Math.round(a));
+      return;
+    }
+    const middle = (a + b) / 2 + (random() - .5) * Math.pow(span, .84);
+    subdivide(a, middle, span / 2);
+    subdivide(middle, b, span / 2);
+  }
+  for (let i = 1; i < heights.length; i++) subdivide(heights[i-1], heights[i], 32);
+  return 'M48 336V' + trace.join('h2V') + 'V336Z';
+}
+const ranges = [
+  ridge([163,181,171,197,153,136,166,184,203,217,211,195,166,184,209,190,200]),
+  ridge([198,222,189,162,192,225,212,191,231,250,222,181,145,170,128,155,146]),
+  ridge([233,208,222,231,248,226,244,268,261,265,238,218,233,190,180,202,176]),
+  ridge([240,247,229,206,199,236,248,271,296,315,299,274,265,269,243,229,250]),
+  ridge([222,247,259,273,283,287,302,313,326,330,319,308,298,278,271,251,246]),
+];
+// Each row ends in a different place, with isolated pixels beyond its edge.
+const edge = [19,21,20,23,24,23,21,22,24,26,25,25,23,24,23,21,23,24,22,20,22,20];
+const mask = edge.map((width, row) => {
+  let d = 'M48 ' + (80 + 16 * row) + 'h' + (16 * width) + 'v16H48Z';
+  for (let col = width+1; col < 32; col++) {
+    if (random() > (32-col) / 14) continue;
+    d += 'M' + (48 + col * 16) + ' ' + (80 + row * 16) + 'h16v16h-16Z';
+  }
+  return d;
+}).join('');
+const waves = Array.from({length: 175}, () => {
+  const y = Math.floor(332 + random() * 101);
+  return 'M' + Math.floor(48 + random() * 490) + ' ' + y + 'h' + Math.ceil(random() * (y - 304) * .45);
+}).join('');
+const flecks = Array.from({length: 46}, (_, i) => {
+  const x = 510 + random() * 105;
+  const y = 64 + random() * 339;
+  const size = i % 3 === 0 ? 9 : 4;
+  return {x: Math.round(x / 8)*8, y: Math.round(y / 8)*8, width:size, height:size, opacity:(.25 + random() * .65).toFixed(2)};
+});
+---
+<svg class="landscape" viewBox="0 0 704 512" width="704" height="512" fill="none" role="img" aria-label="一幅青绿色的山水画，右侧渐渐散成像素，远处的坐标轴上标出一个橙色的点。">
+  <defs>
+    <clipPath id="print-edge"><path d={mask}/></clipPath>
+    <pattern id="squares" patternUnits="userSpaceOnUse" width="32" height="32" x="16" y="16">
+      <path d="M0 32V0H32" stroke="currentColor" stroke-width="1.25"/>
+    </pattern>
+    <pattern id="engraving" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(28)">
+      <path d="M1 0V4" stroke="#13554e" stroke-width=".9"/>
+    </pattern>
+    <pattern id="print-dots" patternUnits="userSpaceOnUse" width="3" height="3">
+      <circle cx="1.5" cy="1.5" r=".8" fill="#165d56"/>
+    </pattern>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ccdfd7"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fffefa"/><stop offset="1" stop-color="#86bbae"/>
+    </linearGradient>
+  </defs>
+  <g stroke="currentColor" stroke-width="1" opacity=".55">
+    <path d="M6 432H688M48 480V39M616 471V25M5 80H656M482 480V55" stroke-dasharray="3 6"/>
+    <circle cx="314" cy="252" r="231" stroke-dasharray="2 5"/>
+    <path d="M12 467 679 29M16 150 679 389"/>
+  </g>
+  <path d="M80 48H560V464H80Z" fill="url(#squares)" opacity=".35"/>
+  <g clip-path="url(#print-edge)">
+    <rect x="48" y="80" width="512" height="352" fill="url(#mist)"/>
+    <circle cx="302" cy="162" r="70" fill="#de712d"/>
+    <path d="M48 80H560V432H48Z" fill="url(#print-dots)" opacity=".14"/>
+    <path d="M204 130h174m-52 4h93m-234 32h93m-38 4h50m25 22h94" stroke="#fff9ea" stroke-width="1.5" opacity=".74"/>
+    <path d={ranges[0]} fill="#b2d1c4"/>
+    <path d={ranges[1]} fill="#79ab9b"/>
+    <path d={ranges[1]} fill="url(#print-dots)" opacity=".55"/>
+    <path d={ranges[2]} fill="#428b7c"/>
+    <path d={ranges[2]} fill="url(#engraving)" opacity=".85"/>
+    <path d={ranges[3]} fill="#176d60"/>
+    <path d={ranges[3]} fill="url(#print-dots)"/>
+    <path d={ranges[4]} fill="#124940"/>
+    <path d="M48 328H560V432H48Z" fill="url(#water)"/>
+    <path d={waves} stroke="#115949" stroke-width=".8" opacity=".78"/>
+    <path d="M48 321H201L259 329H48ZM560 308L328 327L560 329Z" fill="#124940"/>
+    <path d="M48 343H174L112 346H48ZM48 356H145L103 359H48ZM560 342H348L560 347ZM560 365H410L560 375Z" fill="#23695e"/>
+    <path d="M48 383Q103 372 146 398T238 419L298 432H48Z" fill="#113732"/>
+    <g fill="#113732">
+      {Array.from({length: 95}, () => {
+        const x = 46 + Math.floor(random() * 140);
+        const y = 390 + Math.round(Math.max(0, (x-95) * .42));
+        const h = (195 - x) * (random() * .34 + .05);
+        return <path transform={`translate(${x} ${y}) scale(${(h/40).toFixed(2)})`} d="M0 -40 5 -20 2 -21 8 -10 4 -11 10 4H-10L-4 -12 -8 -10 -2 -21 -5 -20Z"/>;
+      })}
+      <path d="M244 373Q271 379 296 370L288 379H254Z"/>
+      <path d="M271 334V374M270 334L251 368L270 366Z" fill="#fff9ec" stroke="#153c35" stroke-width="1.4"/>
+      <path d="M274 341L288 366H274Z" fill="#d96324"/>
+      <path d="M252 384H291L262 387ZM263 390H285L270 392Z"/>
+      <path id="bird" d="M152 122q9 -1 14 6 4 -9 16 -11 -10 4 -15 15 -8 -8 -15 -10Z"/>
+      <use href="#bird" transform="translate(66 47) scale(.75)"/>
+      <use href="#bird" transform="translate(49 72) scale(.52)"/>
+    </g>
+  </g>
+  <g fill="var(--green)">{flecks.map(rect => <rect {...rect}/>)}</g>
+  <g stroke="currentColor" stroke-width="1.2">
+    <path d="M34 80H62M48 66V94M34 432H62M48 418V446M602 80H630M616 66V94M602 432H630M616 418V446"/>
+    <path d="M498 201H690M616 375V41M684 196L691 201 684 206M611 47L616 40 621 47"/>
+    <path d="M616 201 439 432M616 201 348 80" stroke-dasharray="4 5"/>
+    <circle cx="616" cy="201" r="24" stroke="var(--orange)"/>
+  </g>
+  <circle cx="616" cy="201" r="11" fill="var(--orange)"/>
+</svg>

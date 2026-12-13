@@ -12,12 +12,33 @@ const exerciseNumbers = new Set();
 for (const c of book.chapters) {
   const dir = path.join(root, 'src/content/book', c.route.replace('/book/', '').replace(/\/$/, ''));
   const find = (base) => ['.md', '.mdx'].map((ext) => path.join(dir, base + ext)).find(fs.existsSync);
+  // URLs are permanent. Numbering follows the contents, including reordered chapters.
+  const prefix = c.label.replace(/^0/, '');
   if (!find('index')) problems.push(`${c.label}: 缺少章首页`);
   for (const s of c.sections) {
     sectionCount += 1;
     const f = find(s.slug);
     if (!f) { problems.push(`${c.label}.${s.slug}: 缺少节文件`); continue; }
     const text = fs.readFileSync(f, 'utf8');
+    if (f.endsWith('.md') && /^import\s.+\sfrom\s|<[A-Z]\w*\b[^>]*\bclient:/m.test(text)) {
+      problems.push(s.route + ': 普通 Markdown 无法加载交互组件，请使用 .mdx');
+    }
+    const front = text.split(/^---\s*$/m)[1] || '';
+    const chapter = front.match(/^chapter:\s*(\d+)/m)?.[1];
+    const section = front.match(/^section:\s*(\d+)/m)?.[1];
+    if (Number(chapter) !== c.number || s.number !== prefix + '.' + section) {
+      problems.push(`${s.route}: 章号或节号与目录 ${s.number} 不符`);
+    }
+    if (!front.includes('title: ' + JSON.stringify(s.title)) ||
+        !front.includes('chapterTitle: ' + JSON.stringify(c.title))) {
+      problems.push(`${s.route}: 章名或节名与目录不符`);
+    }
+    const headings = text.matchAll(/^(?:## |<h2\b[^>]*>)([A-C附]?\d*\.\d+\.\d+)\s/gm);
+    let ordinal = 0;
+    for (const [, heading] of headings) {
+      const expected = s.number + '.' + (++ordinal);
+      if (heading !== expected) problems.push(`${s.route}: 小节 ${heading} 应为 ${expected}`);
+    }
     if (/<math\b/.test(text)) problems.push(`${c.label}.${s.slug}: 仍含 MathML`);
     if (text.includes('/legacy/original.html#')) problems.push(`${c.label}.${s.slug}: 仍含旧版实验链接`);
     if (/^## .*旧版实验/m.test(text)) problems.push(`${c.label}.${s.slug}: 标题仍写“旧版实验”`);
@@ -31,7 +52,15 @@ for (const c of book.chapters) {
     const text = fs.readFileSync(ex, 'utf8');
     const n = (text.match(/<Exercise\s/g) || []).length;
     exerciseCount += n;
+    for (const [, props, body] of text.matchAll(/<Exercise\b([^>]+)>([\s\S]*?)<\/Exercise>/g)) {
+      if (/difficulty=\{3\}/.test(props) && !/<Fragment slot="hint">\s*[^<\s]/.test(body)) {
+        problems.push(c.label + ': 挑战题缺少独立提示 ' + props.match(/number="([^"]+)"/)?.[1]);
+      }
+    }
+    let ordinal = 0;
     for (const [, number] of text.matchAll(/<Exercise\b[^>]*?\bnumber="([^"]+)"/g)) {
+      const expected = prefix + '.' + (++ordinal);
+      if (number !== expected) problems.push(`${c.route}: 题号 ${number} 应为 ${expected}`);
       if (exerciseNumbers.has(number)) problems.push(`${c.label}: 习题号 ${number} 重复`);
       exerciseNumbers.add(number);
     }
@@ -43,6 +72,10 @@ for (const c of book.chapters) {
   else if (sm) {
     const text = fs.readFileSync(sm, 'utf8');
     const n = (text.match(/<details\b/g) || []).length;
+    let ordinal = 0;
+    for (const [, number] of text.matchAll(/^### (\d+)\. /gm)) {
+      if (Number(number) !== ++ordinal) problems.push(`${c.label}: 小结条目 ${number} 应为 ${ordinal}`);
+    }
     if (n < 5) problems.push(`${c.label}: 小结自测只有 ${n} 个`);
   }
 }
@@ -59,7 +92,7 @@ for (const f of allFiles) {
 }
 
 if (book.chapters.length !== 32) problems.push(`章节数不是 32，而是 ${book.chapters.length}`);
-if (sectionCount !== 190) problems.push(`节数不是 190，而是 ${sectionCount}`);
+if (sectionCount !== 191) problems.push(`节数不是 191，而是 ${sectionCount}`);
 
 if (problems.length) {
   console.error(`内容检查失败：${problems.length} 个问题`);

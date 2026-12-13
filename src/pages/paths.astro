@@ -1,0 +1,62 @@
+---
+import PortalLayout from '@/layouts/PortalLayout.astro';
+import { parts, trails } from '@/data/journey';
+import outline from '@/data/outline.json';
+---
+<PortalLayout title="选读路线" description="从一个问题进入《线性代数》，沿着方格纸、测量仪或车流读下去，也可以按专业和学时选择课程。">
+  <article class="site-width paths" id="trails">
+    <h1 class="site-heading">选读路线</h1>
+    <p>想知道同一个问题会在不同章节里怎样出现？选一条线索，按顺序打开下面的几个片段。要按章顺读，请到<a href="/contents/">全书目录</a>。</p>
+    {trails.map(trail => (
+      <section class="path">
+        <div>
+          <h2>{trail.name}</h2>
+          <p>{trail.question}</p>
+        </div>
+        <ol>
+          {trail.stops.map((stop,i) => <li><a href={stop.href}><span>{i+1}</span>{stop.task}</a></li>)}
+        </ol>
+      </section>
+    ))}
+    <section class="course">
+      <h2>带着问题去找一章</h2>
+      {parts.filter(part => part.question).map(part => (
+        <details>
+          <summary>{part.question}</summary>
+          {part.units.map(c => <a href={c.route}>{c.question} <small>{c.label} · {c.title}</small></a>)}
+        </details>
+      ))}
+    </section>
+    <section class="course">
+      <h2>按专业和学时安排阅读</h2>
+      <p>学过一部分内容，可以先做<a href="/book/appendix/04/#self-check">选读自测</a>，再决定从哪里接着读。</p>
+      {outline.tracks.map(track => <div>
+        <h3><a href={'/book/appendix/04/#route-' + track.id}>{track.name} →</a><small>{track.hours} 学时</small></h3>
+        <p>{track.content}</p>
+      </div>)}
+    </section>
+  </article>
+</PortalLayout>
+<style>
+  .paths { max-width: 960px; padding-block: clamp(2rem,4vw,3.5rem); }
+  .paths > p { margin: .8rem 0 2rem; max-width: 42em; }
+  .paths p { color: var(--cover-text); font-size: .96rem; line-height: 1.9; }
+  .paths p a { margin-inline: .2em; text-decoration: underline; text-underline-offset: .18em; }
+  .path { padding: 1.8rem 0; display: grid; grid-template-columns: 1fr 1.8fr; gap: 1rem; border-top: 1px solid var(--cover-line); }
+  h2 { font: 700 1.45rem/1.55 var(--song); margin-bottom: .4rem; }
+  ol { list-style: none; display: grid; gap: .4rem 1rem; grid-template-columns: repeat(2, minmax(0,1fr)); margin: 0; padding: 0; }
+  ol a { display: flex; align-items: baseline; font-size: .96rem; padding-block: .35rem; }
+  li span { color: var(--accent); min-width: 2rem; font-variant-numeric: tabular-nums; }
+  .course { margin-top: 2.5rem; }
+  .course > div, details { border-top: 1px solid var(--cover-line); padding: 1rem 0; }
+  .course > p { margin-bottom: 1rem; }
+  summary { cursor: pointer; }
+  details a { display: block; margin: .8rem 0 .2rem 1.35rem; }
+  small { display: inline-block; margin-left: .5rem; color: var(--detail); font: 400 .9rem/1.7 var(--sans); }
+  h3 { margin-bottom: .3rem; font-size: 1.05rem; }
+  @media(max-width:760px) { .path { grid-template-columns: 1fr; } }
+  @media(max-width:510px) {
+    ol { grid-template-columns: 1fr; gap: .1rem; }
+    details small { display: block; margin-left: 0; }
+  }
+</style>

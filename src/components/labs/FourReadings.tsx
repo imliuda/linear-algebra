@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import '@/styles/inquiry.css';
+
+export function FourReadings() {
+  const [base, setBase] = useState(3);
+  const [swing, setSwing] = useState(1);
+  const [changed, setChanged] = useState(false);
+  const observed = [4, 8, changed ? 5 : 4, 0];
+  const model = [base, base+swing, base, base-swing];
+  const errors = observed.map((n,i) => n-model[i]);
+  const loss = errors.reduce((sum,n) => sum+n*n, 0);
+  const exact = loss === 0;
+  const best = errors[0]+errors[1]+errors[2]+errors[3] === 0 && errors[1] === errors[3];
+
+  return <section className="inquiry" id="four-readings" aria-labelledby="day-title">
+    <h3 id="day-title">用两个数还原四段车流</h3>
+    <p>圆点是四次记录，方块是你的预测。让底数同时抬高四段，再把一部分从第四段挪到第二段，能把四个方块都放进圆圈吗？</p>
+    <div className="choices">
+      <button type="button" aria-pressed={!changed} onClick={() => setChanged(false)}>原来的四段</button>
+      <button type="button" aria-pressed={changed} onClick={() => setChanged(true)}>第三段多一次</button>
+    </div>
+    <svg viewBox="0 0 360 201" width="450" role="img" aria-label={'记录 ' + observed.join('、') + '，预测 ' + model.join('、')}>
+      <line x1="8" x2="352" y1="144" y2="144" stroke="var(--line-strong)" />
+      {model.map((value,i) => {
+        const x = 48 + 88*i;
+        const y = 144 - 12*value;
+        const goal = 144 - 12*observed[i];
+        return <g key={i}>
+          <line x1={x} x2={x} y1={goal} y2={y} stroke="var(--red)" strokeWidth="2" strokeDasharray="3 2"/>
+          <circle cx={x} cy={goal} r="9" fill="none" stroke="var(--blue)" strokeWidth="2"/>
+          <rect x={x-4} y={y-4} width="8" height="8" fill="var(--green)"/>
+          <text x={x} y="194" fontSize="13" textAnchor="middle" fill="var(--ink)">第{i+1}段</text>
+        </g>;
+      })}
+    </svg>
+    <p>记录为 ({observed.join(', ')})，预测为 ({model.join(', ')})。</p>
+    <label>底数 a = {base}<input type="range" min="2" max="6" step=".25" value={base} onChange={e => setBase(Number(e.target.value))}/></label>
+    <label>挪动 b = {swing}<input type="range" min="-4" max="4" step=".25" value={swing} onChange={e => setSwing(Number(e.target.value))}/></label>
+    <p className="result" role="status">平方误差之和为 {loss}。{exact ? '四段都对上了。只改第三段，试试能否再做到。' :
+      best ? '已经最近了。哪怕再抬高一点来照顾第三段，也会让其余三段付出更大的代价。' :
+      changed ? '第一段和第三段总是一起动。能把误差分摊得更好吗？' : '先看第一段。哪个旋钮能改变它？'}</p>
+    <details>
+      <summary>为什么这两根旋钮有时不够用？</summary>
+      <p>两根旋钮只能给出 (a, a+b, a, a−b)。前后两次记录的差是 (0, 0, 1, 0)，沿现有的两种变化永远拼不出它。若把预测当成计数，负数也提示我们要给模型加上现实约束。</p>
+      <p>不能完全对齐时，试试让四项偏差加起来为零，同时让第二段和第四段的偏差相等。两种调整都失去了改进的余地。<a href="/book/core/09/exercises/#exercise-9.13">用投影证明这一次确实最近</a>。</p>
+    </details>
+  </section>;
+}

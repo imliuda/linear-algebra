@@ -5,7 +5,7 @@ chapterTitle: "奇异值、伪逆与低秩近似"
 part: "核心册"
 kind: "exercises"
 objectives:
-  - 用概念判断、计算、证明和建模四类题检查 奇异值分解、伪逆与 主成分分析的掌握程度
+  - 用概念判断、计算、证明和建模四类题检查奇异值分解、伪逆与主成分分析的掌握程度
 prerequisites: ["core-12-06"]
 keywords: ["奇异值分解习题", "伪逆", "主成分分析"]
 difficulty: "core"
@@ -67,11 +67,15 @@ $$
 </Exercise>
 
 <Exercise number="12.4" type="证明" difficulty={3}>
-设 $A=U\Sigma V^T$ 是实矩阵的 奇异值分解。证明
+设 $A=U\Sigma V^T$ 是实矩阵的奇异值分解。证明
 $$
 A^TA=V\Sigma^T\Sigma V^T,
 $$
 并说明 $V$ 的列为什么是 $A^TA$ 的正交归一特征向量。
+
+<Fragment slot="hint">
+先在纸上写出 $(U\Sigma V^T)^T$，再从乘积中间消掉一对矩阵。最后在右边乘 $V$，只读等号两侧第 $j$ 列。
+</Fragment>
 
 <Fragment slot="answer">
 由 $A=U\Sigma V^T$，得
@@ -99,7 +103,7 @@ $\Sigma^T\Sigma$ 是对角矩阵，前 $\min(m,n)$ 个对角元为 $\sigma_i^2$�
 </Exercise>
 
 <Exercise number="12.6" type="计算" difficulty={1}>
-用 NumPy 对 12.2 的矩阵做 奇异值分解，验证重构误差，并打印两个奇异值。
+用 NumPy 对 12.2 的矩阵做奇异值分解，验证重构误差，并打印两个奇异值。
 
 <Fragment slot="answer">
 ```python
@@ -192,5 +196,18 @@ $$
 
 <Fragment slot="answer">
 取 $v=(1,1)/\sqrt2$。两台仪器的输出分别为 $(\sqrt2,\sqrt2)$ 和 $(0,\sqrt2)$，长度分别是 $2$ 和 $\sqrt2$。设 $G=A^TA$。水平和竖直输入的输出长度平方给出 $g_{11}=1$、$g_{22}=5$。第三次给出 $4=v^TGv=(1+2g_{12}+5)/2$，故 $g_{12}=g_{21}=1$。在第二台上同样计算得到非对角元 $-1$。两条轴各自伸多长只决定对角元，斜向试验才显出两个分量一起输入的效果。
+</Fragment>
+</Exercise>
+
+## 换个条件，再试一次
+
+<Exercise number="12.13" type="迁移" difficulty={2}>
+绘图仪只留下和方向。你收到错误的目标 $(3,1)$，规则是 $(x,y)\mapsto(2x+2y,2x+2y)$。分别给画图员和操作员写一张单，前者要最近的终点，后者要达到该终点的最短输入。若把第二个旋钮固定为零呢？
+
+<Fragment slot="hint">
+在输出端投影一次，再在输入端去掉核方向。
+</Fragment>
+<Fragment slot="answer">
+最近点是 $(2,2)$。所有输入满足 $x+y=1$，去掉差方向后得 $(1/2,1/2)$。固定 $y=0$ 后仍可到原来的最近点，但输入变成 $(1,0)$。两张单所优化的距离属于不同空间。
 </Fragment>
 </Exercise>

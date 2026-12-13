@@ -1,17 +1,26 @@
 ---
 import { getCollection, render } from 'astro:content';
-import book from '@/data/book.json';
+import { parts } from '@/data/journey';
 import BookLayout from '@/layouts/BookLayout.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('book', ({ data }) => !data.draft);
   const published = new Set(entries.map(entry => '/book/' + entry.id.replace(/\/index$/, '') + '/'));
-  const ordered = book.chapters.flatMap(chapter => [
-    { ...chapter, number: chapter.volume === '核心册' ? '第 ' + chapter.number + ' 章' : chapter.label },
-    ...chapter.sections,
-    { id: '', route: chapter.route + 'exercises/', title: '习题与答案', number: chapter.label },
-    { id: '', route: chapter.route + 'summary/', title: '小结与自测', number: chapter.label },
-  ]).filter(item => published.has(item.route));
+  const ordered = parts.flatMap(part => part.units.flatMap(chapter => {
+    const intro = { ...chapter, number: chapter.label };
+    const end = [
+      { id: '', route: chapter.route + 'exercises/', title: '习题与答案', number: chapter.label },
+      { id: '', route: chapter.route + 'summary/', title: '小结与自测', number: chapter.label },
+    ];
+    return [
+      intro,
+      ...chapter.sections,
+      ...end,
+    ];
+  })).filter(item => published.has(item.route));
+  if (new Set(ordered.map(item => item.route)).size !== ordered.length) {
+    throw new Error('顺读路线中有重复页面');
+  }
   const pages = new Map<string, number>();
   ordered.forEach((item, index) => {
     pages.set(item.route.slice('/book/'.length, -1), index);
