@@ -6,7 +6,7 @@ chapterTitle: "SE(3)、李群与李代数"
 part: "专题 C"
 volume: "专题 C"
 kind: "exercises"
-objectives: ["练习齐次变换、SE(3)、指数映射与伴随"]
+objectives: ["用原点和独立方向检查位姿换算","由刚体速度和分段路径推导有限运动与退化条件","换算左右增量和权重，判断观测与运动中的自由度"]
 prerequisites: ["topics/c/05/01", "topics/c/05/06"]
 keywords: ["SE(3)", "李代数", "指数映射", "伴随", "位姿误差"]
 difficulty: "advanced"
@@ -18,120 +18,182 @@ order: 90
 import Exercise from '../../../../../components/ui/Exercise.astro';
 
 
-## 习题
+## 在不同坐标系中追踪同一段路
+
+约定 $Z=R_z(90^\circ)$，$T=(R,t)$ 作用在点上时写作 $Tp=Rp+t$。若没有特别说明，坐标均按列向量理解。先在纸上给每段位移标明坐标系，再做乘法。
 
 <Exercise number="C5.1" type="计算" difficulty={1}>
-$R=I$，$t=(1,2,3)^T$，点 $p=(4,5,6)^T$。求 $Tp$。
+$T=(I,(1,2,3)^T)$。分别给 $(4,5,6)^T$ 补上末项 1 和 0，写出两次齐次乘法的结果。两列结果相减意味着什么？
 
 <Fragment slot="answer">
-$Tp=p+t=(5,7,9)$。
+位置的结果为 $(5,7,9,1)^T$，位移的结果为 $(4,5,6,0)^T$。前者减后者得 $(1,2,3,1)^T$，恰好是旧原点在新坐标中的位置，也就是变换的第四列。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.2" type="计算" difficulty={1}>
-$T_1=(R_z(90^\circ),(1,0,0))$，$T_2=(I,(0,1,0))$。求 $T_1T_2$ 的平移。
+<Exercise number="C5.2" type="概念" difficulty={1}>
+将两点的齐次列分别乘 $3/2$ 和 $-1/2$ 再相加，得到的是位置还是位移？若把第二个系数换成 $-3/2$ 呢？说明两种情况下平移列的贡献。
 
 <Fragment slot="answer">
-$t=R_1t_2+t_1=R_z(90^\circ)(0,1,0)+(1,0,0)=(-1,0,0)+(1,0,0)=(0,0,0)$。
+第一次权重和为一，得到一个位置，平移列贡献一次。第二次和为零，得到两点之差的 $3/2$ 倍，平移列的贡献相消。负权重本身不能决定结果是哪一种。
 </Fragment>
 </Exercise>
 
 <Exercise number="C5.3" type="计算" difficulty={1}>
-$T=(R_z(90^\circ),(1,0,0))$。求 $T^{-1}$ 的旋转和平移。
+给定 $T_1=(Z,e_1),\ T_2=(I,e_2)$。按两种次序复合，求各自的旋转块和第四列，并用原点核对。
 
 <Fragment slot="answer">
-$R^{-1}=R_z(-90^\circ)$，$t^{-1}=-R^Tt=-R_z(-90^\circ)(1,0,0)=-(0,-1,0)=(0,1,0)$。
+两者旋转块都是 $Z$。$T_1T_2$ 把原点先送到 $e_2$，再送到 $Ze_2+e_1=0$。$T_2T_1$ 把原点送到 $e_1+e_2$。第四列分别在这两组三维坐标下补 1。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.4" type="概念" difficulty={1}>
-$\mathfrak{se}(3)$ 的维数是多少，基有多少个元素？分别对应什么？
+<Exercise number="C5.4" type="计算" difficulty={1}>
+写出上一题 $T_1$ 的逆。若直接把整个四阶矩阵转置，作用到旧原点的像上，会得到什么？
 
 <Fragment slot="answer">
-6 维：3 个旋转生成元、3 个平移生成元。
+$T_1^{-1}=(Z^T,-Z^Te_1)=(Z^T,e_2)$。原点的像为 $(1,0,0,1)^T$，正确的逆把它送到 $(0,0,0,1)^T$。整个矩阵转置后作用的结果为 $(0,-1,0,2)^T$，连末项都变了。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.5" type="概念" difficulty={1}>
-$\omega=(0,0,\pi/2)$，$v=0$。$\exp(\xi^\wedge)$ 的旋转部分是什么？
+<Exercise number="C5.5" type="应用" difficulty={2}>
+相机相对基座的位姿为 $(Z,(4,1,0)^T)$，单位为厘米。两点在相机中为 $(2,1,0)^T$ 和 $(3,3,0)^T$。先分别换算再相减，随后直接换算位移。给位移也加上光心会出现什么可测量的矛盾？
 
 <Fragment slot="answer">
-绕 $z$ 转 $90^\circ$：$R=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}$。
+两点在基座中为 $(3,3,0)^T$ 与 $(1,4,0)^T$。相减得 $(-2,1,0)^T=Z(1,2,0)^T$，长度 $\sqrt5$ 厘米。误加光心后变成 $(2,2,0)^T$，长度 $\sqrt8$ 厘米。刚体坐标换算不该改变两点距离。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.6" type="概念" difficulty={1}>
-$\omega=0$，$v=(1,2,3)$。$\exp(\xi^\wedge)$ 是什么？
+<Exercise number="C5.6" type="迁移" difficulty={2}>
+固定孔在基座的 $(90,60)$ 毫米处，移动相机后局部读数为 $(20,20)$。若朝向是 $90^\circ$，求光心。若只知道读数，朝向为零也可能吗？另一个孔位于 $(90,80)$，求两种朝向下的预期读数。
 
 <Fragment slot="answer">
-$\begin{pmatrix}I&v\\0&1\end{pmatrix}$，即平移 $(1,2,3)$。
+由 $t=p_b-Rp_c$，两种朝向分别给出 $(110,40)$ 与 $(70,40)$，都能解释第一孔。第二孔相对这两个光心的位移分别为 $(-20,40)$ 与 $(20,40)$，换到各自相机轴后分别读作 $(40,20)$ 与 $(20,40)$。第一孔单独不能区分，第二孔提供了方向信息。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.7" type="计算" difficulty={1}>
-$T=(I,t)$，$\xi=(\omega,v)$。求 $\operatorname{Ad}_T\xi$。
+## 从允许的初速度到有限运动
+
+<Exercise number="C5.7" type="概念" difficulty={1}>
+位姿有四行四列。若从单位位姿起步，哪些导数可以独立指定？请列出六个生成元，并指出为什么速度矩阵的和仍是允许的速度。
 
 <Fragment slot="answer">
-$(\omega,\ t\times\omega+v)$。
+最后一行的导数为零，前三列的上方构成反对称块，由三个角分量决定。第四列上方的三个速度自由。基可取 $(e_i,0)^\wedge$ 与 $(0,e_i)^\wedge$，$i=1,2,3$。两个反对称块之和仍反对称，末行仍为零。每一对分量都可由旋转指数配合直线平移实现起步。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.8" type="概念" difficulty={1}>
-$T'=\exp(\xi_L^\wedge)T=T\exp(\xi_R^\wedge)$。$\xi_L$ 与 $\xi_R$ 的关系是什么？
+<Exercise number="C5.8" type="计算" difficulty={1}>
+从单位元出发。分别求 $\exp((0,v)^\wedge)$ 和 $\exp((\frac{\pi}{2}e_3,0)^\wedge)$，其中 $v=(1,2,3)^T$。哪一个生成矩阵的平方为零？
 
 <Fragment slot="answer">
-$\xi_L=\operatorname{Ad}_T\xi_R$。
+第一项为 $(I,v)$，第二项为 $(Z,0)$。纯平移生成矩阵只有第四列的前三个元素可能非零，平方为零，指数在一次项就终止。转动生成矩阵的平方在水平面上是 $-(\pi/2)^2 I_2$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.9" type="概念" difficulty={1}>
-$T_1=(I,(0,0,0))$，$T_2=(R_z(10^\circ),(0,0,0))$。右误差 twist 的旋转部分是什么？
+<Exercise number="C5.9" type="计算" difficulty={2}>
+一块刚板的瞬时速度场为 $u(x,y,z)=(2-y,x-3,0)^T$。读出角速度和线分量，找出静止点。再算 $(3,3,0)^T$ 处的速度，判断方向是否与圆周相切。
 
 <Fragment slot="answer">
-$\omega_R=(0,0,10^\circ)$，即 $(0,0,\pi/18)$。
+分离常数项得 $v=(2,-3,0)^T$，剩下的 $(-y,x,0)^T=e_3\times p$，故 $\omega=e_3$。静止点是 $(3,2,z)^T$。所给点的速度为 $(-1,0,0)^T$，与从轴线指向它的半径 $(0,1,0)^T$ 垂直。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.10" type="应用" difficulty={2}>
-相机绕基座 $z$ 轴正转九十度，光心在基座 $(4,1,0)$ cm。相机读到两个点 $(2,1,0)$ 与 $(3,3,0)$。求两个点及从第一点到第二点的位移在基座中的坐标。若有人给这个位移也加了光心位置，怎样只用两点间的距离发现错误？
+<Exercise number="C5.10" type="推导" difficulty={2}>
+从单位元出发比较两个小动作，先沿固定 $y$ 走 $h$ 再绕固定 $z$ 正转 $h$ 弧度，以及调换次序。用原点的去向求前者减后者的二阶项，再用李括号验算。
 
 <Fragment slot="answer">
-两点在基座中分别是 $(3,3,0)$ 与 $(1,4,0)$，相减得 $(-2,1,0)$，长 $\sqrt5$ cm。直接旋转相机中的差 $(1,2,0)$ 得到同一结果。若再加光心位置，会得 $(2,2,0)$，长 $\sqrt8$ cm，与相机中测得的距离矛盾。
+两终点之差为 $(-h\sin h,h\cos h-h,0)^T=-h^2e_1+O(h^3)$。先移后转的乘积中转动因子在左，所以取 $[G_3,P_2]=(0,e_3\times e_2)^\wedge=-P_1$，符号与直接计算相同。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.11" type="推导" difficulty={2}>
-机体与世界轴平行，原点位于世界 $(3,0,0)$ cm。希望机体绕自己的 $z$ 轴正转半圈，光心固定。若把指令写成世界系左乘，有限变换的平移列是多少？若改报六个指数坐标，取正向半圈，后三项是多少？将标记的机体坐标 $(1,0,0)$ 作为独立检验。
+<Exercise number="C5.11" type="应用" difficulty={2}>
+机体从单位位姿出发，以恒定机体速度走到 $R=Z,\ t=(1,1,0)^T$ 米，选最小转角。求累计量 $\rho$ 与半程位置。全程若用两秒，机体每秒的线速度是多少？
 
 <Fragment slot="answer">
-纯转会把旧光心送到 $(-3,0,0)$，左增量的平移列要补 $(6,0,0)$。右增量的 $\omega=(0,0,\pi)$、$v_R=0$，伴随换到左侧给出 $v_L=(3,0,0)\times(0,0,\pi)=(0,-3\pi,0)$。积分这项线分量得平移列 $(6,0,0)$。标记原在世界 $(4,0,0)$，施加半圈再加补偿得 $(2,0,0)$，也就是固定光心左侧一厘米。
+水平面上 $V=(2/\pi)\begin{pmatrix}1&-1\\1&1\end{pmatrix}$，解得 $\rho=(\pi/2,0,0)^T$ 米。弧长为 $\pi/2$，半径为一，圆心在 $(0,1,0)^T$。半程转过 $45^\circ$，位置为 $(\sqrt2/2,1-\sqrt2/2,0)^T$，偏离直线中点。两秒走完时 $v=(\pi/4,0,0)^T$ 米每秒。
 </Fragment>
 </Exercise>
 
-<Exercise number="C5.12" type="应用" difficulty={2}>
-某记录只保存终点 $R=R_z(90^\circ)$、$t=(1,1,0)$ m。指令必须在单位时段内以常量 twist 执行。按最短转角求 $v$，再求半程时原点已走到哪里。同学认为半程就是两点的中点 $(0.5,0.5,0)$，怎样判断？
-
-<Fragment slot="answer">
-角分量取 $(0,0,\pi/2)$。用本章的 $V$ 解得 $v=(\pi/2,0,0)$。把转动进度记作 $s$，原点在 xy 平面的速度是 $(\pi/2)(\cos(\pi s/2),\sin(\pi s/2))$。积到 $s=1/2$，位置为 $(\sqrt2/2,1-\sqrt2/2,0)$。积到 $1$ 才到 $(1,1,0)$。两个端点的算术平均对应直线路径，和这次边转边走的圆弧轨迹不同。
-</Fragment>
-</Exercise>
-
-<Exercise number="C5.13" type="迁移" difficulty={2}>
-固定孔的基座坐标是 $(90,60)$ mm。相机在水平面内移动后，报告它的局部坐标为 $(20,20)$ mm。若朝向仍为 $90^\circ$，新光心在哪里？若朝向记录丢失，另一个人声称新朝向为零，能构造同样符合记录的光心吗？再选台面上 $(90,80)$ mm 的第二个孔，预报两种解释各会读到什么。
-
-<Fragment slot="answer">
-由 $t=p_b-Rp_c$，第一种解释给出 $(90,60)-(-20,20)=(110,40)$，第二种给出 $(90,60)-(20,20)=(70,40)$。一次点读数不足以区分朝向和平移。对第二个孔，第一种解释先减光心得 $(-20,40)$，再反转九十度得到 $(40,20)$；第二种直接得到 $(20,40)$。也可以把两孔相减，让未知光心先抵消，再比较两个方向。
-</Fragment>
-</Exercise>
-
-<Exercise number="C5.14" type="应用" difficulty={2}>
-一扇检修门绕竖直铰链正转半圈。房间坐标中的变换记录为 $R=\operatorname{diag}(-1,-1,1)$、$t=(6,-4,0)^T$ 厘米。请找出铰链的位置，用门上原在 $(5,-2,1)$ 的标记检查答案。若记录只有最后一个分量改成 $t_z=1$，这次还能解释成绕固定铰链开门吗？怎样用铰链上的一个标记区分两份记录？
+<Exercise number="C5.12" type="推导" difficulty={3}>
+对 $\phi=\theta e_3$，把水平块 $V_\perp$ 写成“一个缩放乘一次平面旋转”的形式。解释这条结论怎样直接给出圆弧的弦长。再判断转满一圈时哪些累计量仍能从终点读回。
 
 <Fragment slot="hint">
-先别求对数。铰链上的点在转动前后位置相同，把它暂记为 $(u,v,w)$，代进 $Rp+t=p$ 看哪一行能确定高度。
+在 $a=\sin\theta/\theta$ 和 $b=(1-\cos\theta)/\theta$ 中分别展开正弦与余弦的半角公式。
 </Fragment>
 
 <Fragment slot="answer">
-固定点须满足 $(I-R)q=t$，所以 $2q_x=6,\ 2q_y=-4$，高度任意。铰链是经过 $(3,-2,0)$ 的竖线。门上标记在轴右边 2 厘米，半圈后应在轴左边 2 厘米，即 $(1,-2,1)$，和 $Rp+t$ 一致。若 $t_z=1$，所有点都升高 1 厘米，固定点方程第三行成为 $0=1$。把标记贴在 $(3,-2,0)$ 处，第一份记录预言它原地不动，第二份预言它移到 $(3,-2,1)$；后者描述同一轴线上的转动加轴向移动。
+用半角公式提取公因子，$V_\perp=\frac{2\sin(\theta/2)}{\theta}P(\theta/2)$，其中 $P$ 是平面旋转阵。$0\lt\theta\lt2\pi$ 时，水平弧长为 $\|\rho_\perp\|$，半径为 $\|\rho_\perp\|/\theta$，净位移长度就是两倍半径乘半角正弦。指定 $\theta=2\pi$ 后水平块全零，只有沿轴的 $\rho_z=t_z$ 还能确定。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.13" type="应用" difficulty={2}>
+一扇门绕竖直铰链转半圈。记录为 $R=\operatorname{diag}(-1,-1,1)$，$t=(6,-4,0)^T$ 厘米。找出铰链，用起初在 $(5,-2,1)^T$ 的标记核对。若 $t_z$ 改成 1，铰链上原有的标记会怎样走？
+
+<Fragment slot="answer">
+解 $(I-R)q=t$ 得 $q=(3,-2,z)^T$。标记从轴右侧两厘米到左侧两厘米，终点为 $(1,-2,1)^T$。若 $t_z=1$，方程第三行是 $0=1$，没有固定点。原轴线上的点向上走一厘米，整条轴线仍保持不变。
+</Fragment>
+</Exercise>
+
+## 用两套速度坐标检验同一动作
+
+<Exercise number="C5.14" type="计算" difficulty={1}>
+$T=(I,t)$。用分块乘法求 $\operatorname{Ad}_T(\omega,v)$。分别取 $t=0$ 和 $\omega=0$，说明线分量何时不变。
+
+<Fragment slot="answer">
+右上块为 $v-[\omega]_\times t$，所以结果是 $(\omega,v+t\times\omega)$。原点相同或没有角速度时线分量都不变。更一般地，只要 $t\times\omega=0$ 就不变。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.15" type="推导" difficulty={2}>
+机体与世界轴平行，光心在世界 $(3,0,0)^T$ 厘米处。机身绕自己的正 $z$ 轴转半圈，光心不动。若改用世界系左乘，求有限增量的平移列和累计量 $\rho_L$。用机身标记 $e_1$ 验算。
+
+<Fragment slot="answer">
+世界原点处的半圈旋转先把光心送到 $(-3,0,0)^T$，要补 $(6,0,0)^T$。由伴随，$\rho_L=(3,0,0)^T\times(0,0,\pi)^T=(0,-3\pi,0)^T$。半圈的 $V_\perp$ 把它变成水平的 $(6,0)^T$。标记原在 $(4,0,0)^T$，转后加补偿到 $(2,0,0)^T$，与光心左侧一厘米吻合。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.16" type="概念" difficulty={2}>
+从 $I_4$ 到绕 $z$ 转 $10^\circ$ 的纯旋转，写出最短右侧指令。只由 $\exp(\xi_L^\wedge)T=T\exp(\xi_R^\wedge)$ 能否断言任意选取的两个对数都满足 $\xi_L=\operatorname{Ad}_T\xi_R$？
+
+<Fragment slot="answer">
+最短指令为 $((0,0,\pi/18)^T,0)$。不能任意挑选分支。取 $T=I_4$，右侧用 $\pi/18$，左侧用 $\pi/18+2\pi$，两边转轴均为 $e_3$ 且没有平移，终点相同，单位位姿的伴随却是恒等映射。选对应分支，或在单位元附近取唯一的小量对数，才可从终点等式作此推断。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.17" type="应用" difficulty={2}>
+第六节两处标记从相机的 $\pm100e_1$ 改为 $\pm50e_1$ 毫米。仍从 $90^\circ$ 调到 $91^\circ$，光心仍移 $(1,2)^T$ 毫米。预报两段位移。若读数误差大小不变，对角度的判断会受到什么影响？
+
+<Fragment slot="answer">
+正侧位移为 $(1-50\sin1^\circ,2+50(\cos1^\circ-1))^T\approx(0.12738,1.99238)^T$，负侧约 $(1.87262,2.00762)^T$。平均值不变。恢复单位方向时两点之差需除以 $2d$，$d$ 减半，同样的差分误差被放大到原来的两倍，小角度估计更不稳定。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.18" type="推导" difficulty={3}>
+设点的预测为 $y=Rp+t$，残差取 $r=y-y_{\rm obs}$。在右扰动下写出它的雅可比。只观测一个点时，证明雅可比秩为 3，并给出所有一阶不改变观测的六维改动。
+
+<Fragment slot="hint">
+先固定角分量，直接解 $J_R\delta=0$ 中的后三个未知量。
+</Fragment>
+
+<Fragment slot="answer">
+一阶变化为 $R(\delta\phi\times p+\delta\rho)$，所以 $J_R=[-R[p]_\times\ \ R]$。后三列的 $R$ 可逆，行数为三，秩恰为 3。对任意 $\delta\phi$，取 $\delta\rho=p\times\delta\phi$ 就能抵消，且这样的补偿唯一。核有三个自由度，对应绕被观测点的各轴转动。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.19" type="推导" difficulty={3}>
+在同一固定参考位姿下，若 $e_L=Ae_R$，其中 $A=\operatorname{Ad}_T$，求使两套误差代价 $e_L^TW_Le_L$ 和 $e_R^TW_Re_R$ 对任意 $e_R$ 相等的对称权重。若 $W_R=\Sigma_R^{-1}$，验证它与协方差传播一致。
+
+<Fragment slot="hint">
+先把两个二次型都写成 $e_R$ 的函数。注意 $A^{-1}=\operatorname{Ad}_{T^{-1}}$，通常与 $A^T$ 不同。
+</Fragment>
+
+<Fragment slot="answer">
+代入得到 $A^TW_LA=W_R$，所以 $W_L=A^{-T}W_RA^{-1}$。两边对称，二次型相同即矩阵相同。当 $\Sigma_R$ 正定时，$(A\Sigma_R A^T)^{-1}=A^{-T}\Sigma_R^{-1}A^{-1}$，与前式一致。秩亏时不能直接写协方差的普通逆。
+</Fragment>
+</Exercise>
+
+<Exercise number="C5.20" type="迁移" difficulty={2}>
+两根一格长的纸条首尾连接。肩在原点，肘在 $(1,0)$，指尖在 $(2,0)$。先锁住肘，让肩以每秒 1 弧度正转。再回到原位，锁住肩，只让肘同速正转。分别求指尖的瞬时速度。两种速度的任意线性组合能让指尖立刻向左走吗？
+
+<Fragment slot="answer">
+绕肩时半径向量为 $(2,0)$，切向速度是 $(0,2)$ 格每秒。绕肘时半径向量为 $(1,0)$，切向速度是 $(0,1)$。排成两列得 $\begin{pmatrix}0&0\\2&1\end{pmatrix}$，列空间只有竖直方向，给不出非零的水平速度。把肘弯一点，指尖的横坐标确实会缩小，但在伸直处这种变化从二阶开始。
 </Fragment>
 </Exercise>

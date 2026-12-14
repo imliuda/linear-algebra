@@ -39,9 +39,9 @@ export function PanelAreaLab() {
   const linear = 4 * dx + price * (3 * dx + 2 * dy);
 
   return <section className="svd-lab vector-lab" aria-labelledby="panel-area-title">
-    <div className="svd-lab-head"><h3 id="panel-area-title">同一处尺寸改动，哪几块面积会变？</h3>
+    <div className="svd-lab-head"><h3 id="panel-area-title">两块板的新增用料与费用</h3>
       <p>白底轮廓是原板材。沿边增加的长条用绿色表示，两条边都加长时，右下角还会多出一个橙色小方块。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 370 195" role="img" aria-label={`方板增加 ${fmt(square)} 平方米，长板增加 ${fmt(rectangle)} 平方米`}>
         <Panel left={16} width={2} addWidth={dx} addHeight={dx} name="方板" />
         <Panel left={174} width={3} addWidth={dy} addHeight={dx} name="长板" />

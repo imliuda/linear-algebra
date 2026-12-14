@@ -29,11 +29,11 @@ export function ProjectionLab() {
     <section className="svd-lab vector-lab" aria-labelledby="projection-lab-title">
       <div className="svd-lab-head">
         <h3 id="projection-lab-title">减去投影，剩下的是垂直分量</h3>
-        <p>把 b 投影到 a=(3,0)。改变 b 的方向，观察投影长度、内积与残差。残差始终与 a 垂直。</p>
+        <p>固定 a = (3, 0)，转动长为 1.6 的 b。粗线段是沿 a 的投影，虚线是扣除投影后剩下的部分。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="向量在直线上的投影">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`b 的方向角为 ${deg} 度，水平投影为 (${fmt(proj[0])}, 0)，竖直分量为 ${fmt(res[1])}`}>
             <g className="v-grid">
               <line className="v-axis" x1={sx(-1.95)} y1={sy(0)} x2={sx(3.65)} y2={sy(0)} />
               <line className="v-axis" x1={sx(0)} y1={sy(-2.1)} x2={sx(0)} y2={sy(2.1)} />
@@ -53,12 +53,17 @@ export function ProjectionLab() {
               <input type="range" min="-80" max="260" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} />
             </label>
           </div>
+          <div className="vector-presets">
+            {[0, 60, 90, 120, 180].map(v => <button type="button" key={v} aria-pressed={v===deg}
+              className={v===deg ? 'active' : ''} onClick={() => setDeg(v)}>{v}°</button>)}
+          </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>a·b</dt><dd>{fmt(dot)}</dd></div>
+            <div><dt>以 a 为一步的系数</dt><dd>{fmt(k, 3)}</dd></div>
             <div><dt>投影</dt><dd>({fmt(proj[0])}, {fmt(proj[1])})</dd></div>
             <div><dt>残差范数</dt><dd>{fmt(Math.hypot(res[0], res[1]))}</dd></div>
           </dl>
-          <p className="svd-note">投影是 b 在 a 方向上的分量，残差 b−proj 与 a 正交。内积为负时投影落在反方向。</p>
+          <p className="svd-note">{Math.abs(res[1]) < 1e-9 ? '残差为零。两支向量在同一直线上，无法得到第二个基向量。' : Math.abs(dot) < 1e-9 ? '两支向量已经正交。将 b 除以 1.6 就得到第二个单位向量。' : '将投影从 b 中扣掉，剩下竖直分量。归一化后得到 (0, ' + (res[1] > 0 ? '1' : '−1') + ')。'}</p>
         </div>
       </div>
     </section>

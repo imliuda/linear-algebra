@@ -51,9 +51,9 @@ export function RotationOrderLab() {
   const axes: V3[] = [[1.6,0,0],[0,1.6,0],[0,0,1.45]];
   const stages = ['起点','第一步后','第二步后'];
   return <section className="svd-lab vector-lab" aria-labelledby="rotation-lab-title">
-    <h3 id="rotation-lab-title">把书转一步，再转一步</h3>
-    <p>轮廓是书面，绿色箭头画在书上，灰色虚线是房间轴。第一步完成后，蓝色点线标出第二次转动的正轴。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="rotation-lab-title">固定轴与随书转动的轴</h3>
+    <p>轮廓是书面，绿色箭头画在书上，灰色虚线是房间轴。第一步完成后，蓝色点线标出第二次转动的正轴。</p></div>
+    <div className="svd-lab-grid geometry-grid rotation-grid"><div className="svd-plot-wrap">
       <svg viewBox={'0 0 '+W+' '+H} role="img" aria-label={stages[stage]+'，书上箭头的世界坐标 '+arrow.map(fmt).join('，')}>
         <defs><marker id="book-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--green)"/></marker></defs>
         {axes.map((v,i) => { const [x,y]=project(v); return <g key={i}>
@@ -66,8 +66,8 @@ export function RotationOrderLab() {
       </svg>
     </div><div className="svd-panel">
       <div className="vector-controls">
-        <div className="vector-buttons">{(['zx','xz'] as const).map(key=><button type="button" key={key} aria-pressed={order===key} className={order===key?'is-active':''} onClick={()=>setOrder(key)}>{key==='zx'?'先 z 后 x':'先 x 后 z'}</button>)}</div>
-        <div className="vector-buttons">{stages.map((label,i)=><button type="button" key={label} aria-pressed={stage===i} className={stage===i?'is-active':''} onClick={()=>setStage(i)}>{label}</button>)}</div>
+        <div className="vector-presets">{(['zx','xz'] as const).map(key=><button type="button" key={key} aria-pressed={order===key} className={order===key?'active':''} onClick={()=>setOrder(key)}>{key==='zx'?'先 z 后 x':'先 x 后 z'}</button>)}</div>
+        <div className="vector-presets">{stages.map((label,i)=><button type="button" key={label} aria-pressed={stage===i} className={stage===i?'active':''} onClick={()=>setStage(i)}>{label}</button>)}</div>
         <label>第二次转动绕哪一套轴<select value={bodyFrame ? 'book' : 'room'} onChange={e=>setBodyFrame(e.target.value === 'book')}>
           <option value="room">房间固定轴</option><option value="book">转过后的书轴</option>
         </select></label>
@@ -106,9 +106,9 @@ export function RotationArcLab() {
   const path = Array.from({length:65},(_,i)=>tip(sweep*i/64).join(',')).join(' ');
   const tipAtTime = angle === null ? (t===0 || t===1 ? tip(0) : null) : tip(angle);
   return <section className="svd-lab vector-lab" aria-labelledby="rotation-arc-title">
-    <h3 id="rotation-arc-title">终点相同，中间一帧会指向哪里？</h3>
-    <p>俯视绕 z 轴转动的箭头。起点向右，空心圆标终点，虚线画出所选路径，实线箭杆显示当前帧。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="rotation-arc-title">同一终点的不同转动路径</h3>
+    <p>俯视绕 z 轴转动的箭头。起点向右，空心圆标终点，虚线画出所选路径，实线箭杆显示当前帧。</p></div>
+    <div className="svd-lab-grid geometry-grid rotation-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 340 280" role="img" aria-label={angle===null?'对径四元数之间的弧尚未选定':'当前相对起点转过 '+fmt(angle*180/Math.PI)+' 度'}>
         <circle cx="168" cy="140" r="99" fill="none" stroke="var(--line)"/>
         <line x1="48" x2="294" y1="140" y2="140" stroke="var(--line)"/>
@@ -134,11 +134,11 @@ export function RotationArcLab() {
         </div>
         <label>已用时间占比 t = {fmt(t)}<input type="range" min="0" max="1" step="0.05" value={t} onChange={e=>setT(Number(e.target.value))}/></label>
       </div><dl className="svd-readout" aria-live="polite">
-        <div><dt>原始点积</dt><dd>{fmt(w)}</dd></div>
+        <div><dt>原始点积</dt><dd>{String(+w.toFixed(6)).replace('-','−')}</dd></div>
         <div><dt>所选路径的有向总转角</dt><dd>{ambiguous?'弧未确定':fmt(sweep*180/Math.PI)+'°'}</dd></div>
         <div><dt>当前累计转角</dt><dd>{angle===null?'弧未确定':fmt(angle*180/Math.PI)+'°'}</dd></div>
       </dl><p className="svd-note">{ambiguous?'两份记录恰好互为负数，直接套球面插值会除以零。勾选短弧选项，两端一致，最短路径是停在原姿态。':
-        degrees===180?'相对转角正好半圈，两条反向路径同样短。点积为零，终点的符号选定其中一条。':'比较左右两种终点记录。原始点积决定在四元数球面上选取哪一段弧。'}</p>
+        degrees===180?'相对转角正好半圈，两条反向路径同样短。点积为零，终点的符号选定其中一条。':'切换终点的记录符号。保留换号选项时，负点积会触发换号，物理路径不变。'}</p>
     </div></div>
   </section>;
 }

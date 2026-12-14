@@ -1,5 +1,5 @@
 ---
-title: "QR 分解：正交化与稳定消元（豪斯霍尔德/吉文斯）"
+title: "正交消元与 QR 分解的数值实现"
 chapter: 15
 section: 4
 chapterLabel: "A1"
@@ -7,12 +7,8 @@ chapterTitle: "矩阵分解的统一视角"
 part: "专题 A"
 volume: "专题 A"
 kind: "section"
-objectives:
-  - 能写出 QR 分解并解释正交因子的作用
-  - 能构造豪斯霍尔德反射把向量送到坐标轴
-  - 能用吉文斯旋转消去一个指定分量
-  - 能说明 QR 为什么比正规方程更稳定
-prerequisites: ["core-08", "core-09"]
+objectives: ["能用吉文斯旋转更新三角方程和残差","能从垂直平分面构造豪斯霍尔德反射","能从完整 QR 读出薄分解和残差坐标","能区分正交性、舍入损失与原始测量的敏感性"]
+prerequisites: ["topics/a/01/03","core-09"]
 keywords: ["QR 分解", "豪斯霍尔德", "吉文斯", "正交变换", "最小二乘", "数值稳定性"]
 difficulty: "advanced"
 estimatedMinutes: 45
@@ -22,294 +18,138 @@ order: 4
 
 import { QRLab } from '../../../../../components/labs/FactorizationLabs';
 
-## A1.4.1 第二根轴是怎样在舍入中消失的？
+import { ProbeQRLab } from '../../../../../components/labs/ProbeQRLab';
 
-第八章的办法是把第二列沿第一列的部分减掉。要是两列一开始就只差最后一位，我们最想留住的恰好是这次相减之后剩下的一点。先让纸上的计算保留精确值，再想象把中间量提前舍入。
+## A1.4.1 同时变换系数与读数
 
-取两列
+上一节预告了四个新坐标。今天的读数应变成 $(5,1,2,2)^T$。前三项用来回代，最后一项是 $n^Ty'$。现在让我们暂时忘掉正规方程，从四行原始记录直接算到这个结果。
+
+从一个熟悉的动作开始。两份读数都在测同一个数 $x$，分别报 $3$ 和 $5$。把两行相加、相减，和反映共同的水平，差反映分歧。若还想保持原来的残差长度，需要给这两行各乘一个什么因子？
+
+由于 $(a+b)^2+(b-a)^2=2(a^2+b^2)$，应把两行都除以 $\sqrt2$。记
 
 $$
-\mathbf a_1=\begin{pmatrix}1\\1\end{pmatrix},
+G=\frac1{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix},
 \qquad
-\mathbf a_2=\begin{pmatrix}1\\1+\varepsilon\end{pmatrix},
+G\left(\begin{array}{c|c}1&3\\1&5\end{array}\right)
+=\left(\begin{array}{c|c}\sqrt2&4\sqrt2\\0&\sqrt2\end{array}\right).
 $$
 
-其中 $\varepsilon$ 很小。它们几乎平行。
+第一行能由 $x=4$ 精确满足。第二行左边恒为零，右边 $\sqrt2$ 就是不可消掉的残差长度。这正好等于在原问题里算出的 $\sqrt{(-1)^2+1^2}$。
 
-经典格拉姆–施密特先令
+试验台的四行也能两两配对。先对第 $1,2$ 行和第 $3,4$ 行各做一次 $G$。再对变换后的第 $1,3$ 行和第 $2,4$ 行各做一次。先看第一轮后哪两行的系数完全相同，预测它们相减时右边还剩什么，再进入第二轮。
+
+<ProbeQRLab client:visible />
+
+保持第二轮，把法向偏移从 $2$ 改到 $-1$。上面三行连右端都没有变，最末一项却变了符号。回到今天的 $t=2$，完整结果是
 
 $$
-\mathbf q_1=\frac{\mathbf a_1}{\|\mathbf a_1\|}
-=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
+Q^T[\,M\mid y'\,]=
+\left(\begin{array}{ccc|c}
+2&1&1&5\\
+0&2&1&1\\
+0&0&2&2\\
+0&0&0&2
+\end{array}\right).
+$$
+
+前三行左边恰是上一节的 $C^T$。第四行右边那个 $2$，是原来四项残差 $(1,-1,-1,1)$ 在新坐标中仅剩的非零分量。现在终于可以把同一张表交给负责求解和负责核对的两个人。
+
+## A1.4.2 吉文斯旋转与追加观测
+
+刚才的配对让两个相同的系数相减为零。若要消去的那一列是 $(3,4)^T$，还用 $45^\circ$ 就不行了。新第一根轴应沿着 $(3,4)^T$，取单位向量 $(3/5,4/5)^T$。第二根轴取与它垂直的 $(-4/5,3/5)^T$，内积自然为零。
+
+一般地，给定不全为零的 $a,b$，取 $\rho=\sqrt{a^2+b^2}$，$c=a/\rho$，$s=b/\rho$。**吉文斯旋转**使用
+
+$$
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},\qquad
+G\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}\rho\\0\end{pmatrix}.
+$$
+
+若两项全零，可跳过这一步。程序中可用按比例缩放的长度计算避免直接平方造成溢出。将这个二阶变换嵌到第 $i,j$ 个坐标，左乘一次就只需更新两行。选好次序，还能保住先前消出的零。
+
+例如刚才两份读数 $3,5$ 已经求完，现在第三份同精度的读数 $1$ 才送来。旧的零系数行不影响新估计，可以先放在一旁，记住它的残差平方是 $2$。把新数据接到旧三角方程下方。取 $c=\sqrt{2/3},s=1/\sqrt3$，
+
+$$
+\left(\begin{array}{c|c}\sqrt2&4\sqrt2\\1&1\end{array}\right)
+\longrightarrow
+\left(\begin{array}{c|c}\sqrt3&3\sqrt3\\0&-\sqrt6\end{array}\right).
+$$
+
+新的估计为 $3$，新增残差平方 $6$，总计 $8$。代回原记录，$0^2+2^2+(-2)^2=8$。这次只保存旧答案 $4$ 就不够了，还得知道支撑这个答案的系数 $\sqrt2$ 和原先的拟合误差。
+
+## A1.4.3 豪斯霍尔德反射与整列消元
+
+当一列下面有几百个非零数时，逐对旋转要做好多次。换一个几何动作，能不能让整列一次落到坐标轴上？
+
+设正在处理的列段为非零向量 $x$，目标为 $z=\alpha e_1$，其中 $|\alpha|=\|x\|_2$。把等长的 $x,z$ 从原点画出来，连接两个端点。端点的中点在垂直平分面上，原点也在这个面上。沿这个面反射，恰好把 $x$ 送到 $z$。取法向量 $v=x-z\ne0$，从任意向量中减去它在法线上的两倍投影，得到**豪斯霍尔德反射**
+
+$$
+H=I-2\frac{vv^T}{v^Tv}.
+$$
+
+法向投影矩阵 $P=vv^T/(v^Tv)$ 满足 $P^2=P=P^T$，所以 $H^TH=(I-2P)^2=I$。又因 $x,z$ 等长，$v^Tv=2v^Tx$，故 $Hx=x-v=z$。
+
+两个目标 $\pm\|x\|_2e_1$ 都在轴上。计算时选
+
+$$
+\alpha=-\operatorname{sign}(x_1)\|x\|_2,\qquad
+\operatorname{sign}(0)=1.
+$$
+
+如此 $|v_1|=|x_1|+\|x\|_2$，构造法向量时避开了两个接近的数相减。若整段已为零则取恒等变换。
+
+对 $(3,4)^T$，这次选 $z=(-5,0)^T$，$v=(8,4)^T$。把另一个待处理的列也写进来，
+
+$$
+H=\frac15\begin{pmatrix}-3&-4\\-4&3\end{pmatrix},\qquad
+H\begin{pmatrix}3&4\\4&3\end{pmatrix}
+=\begin{pmatrix}-5&-24/5\\0&-7/5\end{pmatrix}.
+$$
+
+所求消元已经完成。若要求正对角，把右边两行变号，恢复原矩阵时也把对应的两根基向量变号。吉文斯旋转适合处理局部出现的非零项，豪斯霍尔德反射常用于成片的稠密数据。实际操作只需存下 $v$ 和比例系数，每次计算 $Hw=w-2v(v^Tw)/(v^Tv)$，无需存整张反射矩阵。
+
+## A1.4.4 完整 QR 与薄 QR
+
+对 $m\times n$ 实矩阵 $M$，先设 $m\ge n$ 且列满秩。第一步把第一列送到第一根坐标轴。第二步只对第二列从第 $2$ 行起的部分做反射，第一列在这里已经全为零，怎样转都不会破坏它。逐步缩短活动的列段，便得到
+
+$$
+Q^TM=\begin{pmatrix}R\\0\end{pmatrix},
 \qquad
-r_{12}=\mathbf q_1^T\mathbf a_2=\frac{2+\varepsilon}{\sqrt2}.
+Q^Ty=\begin{pmatrix}c\\d\end{pmatrix}.
 $$
 
-再算
+若依次施加 $H_1,\ldots,H_k$，则 $Q^T=H_k\cdots H_1$，$Q=H_1\cdots H_k$。若改用旋转，取逆时还要将每个旋转转置。两种做法都给出正交方阵 $Q$。把它按列分成 $Q=[Q_1\ Q_2]$，前 $n$ 列给出薄分解 $M=Q_1R$，其余列构成 $\ker M^T$ 的标准正交基。
+
+由于完整变换保持长度，对每个 $x$ 都有
 
 $$
-\mathbf p=\mathbf a_2-r_{12}\mathbf q_1
-=\frac{\varepsilon}{2}\begin{pmatrix}-1\\1\end{pmatrix}.
+\|y-Mx\|_2^2=\|c-Rx\|_2^2+\|d\|_2^2.
 $$
 
-在精确算术中，$\mathbf p$ 仍然与 $\mathbf q_1$ 正交。但在浮点计算中，$\mathbf a_2-r_{12}\mathbf q_1$ 是两个几乎相等的向量相减，有效数字会大量抵消。当 $\varepsilon$ 小到接近机器精度时，算出的 $\mathbf p$ 可能方向错误，甚至变成零向量。
+所以 $R\hat x=c$，原始残差为 $Q_2d$。单看薄分解，$c=Q_1^Ty$ 足够求解。若还要查出各路偏差，可用原记录计算 $y-M\hat x$，或保留把 $d$ 送回原坐标的变换。若只需残差长度，记 $\|d\|_2$ 就够了。
 
-在图里，把第一列固定在横轴上，先把第二列转到横轴下方，再让它与第一列重合。注意剩余向量的长度与归一化后的方向各怎样变化。图展示的是几何关系；舍入的影响可从上面两个近似向量相减的算式看出。
+第九章的正对角约定使满列秩时的薄分解唯一，补出的 $Q_2$ 仍可在正交补内换基。对秩亏矩阵，正交消元本身仍能做，$R$ 却不能直接唯一回代。可以用带列置换的 QR 帮助识别独立列，若要区分弱方向或求最小范数解，还可用奇异值分解。行数少于列数时，完整正交消元得到上梯形矩阵，需要另行处理自由度。
+
+## A1.4.5 正交性、舍入与原问题的敏感性
+
+还有一个问题。既然第九章已经会逐列减投影，为什么费力构造这些反射和旋转？
+
+在图里，把第二列的方向从 $1^\circ$ 调到 $0^\circ$，再调到 $-1^\circ$。比较剩余长度 $R_{22}$ 和第二根单位轴 $q_2$。很短的剩余分量一旦归一化，它的方向就要独自承担一整根单位轴。
 
 <QRLab client:visible />
 
-## A1.4.2 让整张纸一起动，能否把第一列摆正？
-
-把第一列和待拟合的目标同时画在透明胶片上。转动或翻转胶片，原来的最近点仍然最近。若能把第一列摆到水平轴上，它下面的分量就都变成零，距离却没有变。现在要把这个几何动作变成可重复的计算。
-
-格拉姆–施密特的问题不在于正交化思想，而在于它显式地做“减去投影”。如果改用保持长度的变换，误差不会被变换本身放大。
-
-正交矩阵 $Q$ 满足
+把第一根轴转到斜向，取 $a_1=(1,1)^T$，$a_2=(1,1+\varepsilon)^T$。在精确算术中，减去投影后有
 
 $$
-Q^TQ=I,
+a_2-\frac{a_1^Ta_2}{a_1^Ta_1}a_1
+=\frac{\varepsilon}{2}(-1,1)^T.
 $$
 
-因此
+若 $\varepsilon=0.001$，将投影的两个分量 $1.0005$ 提前舍入到小数点后三位并都向上取到 $1.001$，剩下的就变成 $(-0.001,0)^T$。把它单位化，和第一列已不垂直。这里特意选了粗略的舍入规则，让方向错误可以手算出来。
 
-$$
-\|Q\mathbf x\|_2^2=\mathbf x^TQ^TQ\mathbf x=\|\mathbf x\|_2^2.
-$$
+经典格拉姆–施密特在多列接近相关时容易丢失正交性。改进的格拉姆–施密特逐次更新剩余向量，再正交化也能减轻影响。豪斯霍尔德和吉文斯方法从一连串正交变换构造基，通常能更好地保持正交性。它们仍有舍入误差。严格的好处是，每一步精确的正交变换都保持已经存在的误差向量的长度，且无需形成条件数平方的 $M^TM$。
 
-用正交矩阵做消元，长度不变，条件数不变。这就是 QR 分解的出发点。
+最后的三角求解仍要面对 $R$。由 $M^TM=R^TR$，$R$ 与 $M$ 的奇异值完全相同。一个原本很弱的方向不会因正交消元而变强。到了 A1.6，我们会在这两列上直接算出其代价。
 
-## A1.4.3 豪斯霍尔德反射与吉文斯旋转
-
-### QR 分解
-
-先看最小二乘中常见的 $m\ge n$。对 $m\times n$ 实矩阵，薄 QR 分解写成
-
-$$
-A=QR,
-$$
-
-其中 $Q$ 是 $m\times n$，其列正交归一（$Q^TQ=I_n$），$R$ 是 $n\times n$ 上三角矩阵。若 $A$ 列满秩且要求 $R$ 的对角元为正，则分解唯一。
-
-### 豪斯霍尔德反射
-
-给定非零向量 $\mathbf v$，定义
-
-$$
-H=I-\frac{2\mathbf v\mathbf v^T}{\mathbf v^T\mathbf v}.
-$$
-
-它把 $\mathbf v$ 方向反转，把与 $\mathbf v$ 垂直的方向保持不变。并且
-
-$$
-H^T=H,
-\qquad
-H^TH=H^2=I.
-$$
-
-所以 $H$ 既对称又正交，是一个反射。
-
-要把向量 $\mathbf x$ 送到第一个坐标轴，取
-
-$$
-\alpha=-\operatorname{sign}(x_1)\|\mathbf x\|_2,
-\qquad
-\mathbf v=\mathbf x-\alpha\mathbf e_1.
-$$
-
-这里约定 $\operatorname{sign}(0)=1$。如此选择，首分量 $v_1=x_1-\alpha$ 的绝对值是 $|x_1|+\|\mathbf x\|_2$，计算它时两个接近的数不会相消。其余分量照抄原向量。可以用 $\mathbf x=(0,2)^T$ 检查零首项：$\alpha=-2$，$\mathbf v=(2,2)^T$，反射把它所作用的 $\mathbf x$ 送到 $(-2,0)^T$。若整列都是零，直接取 $H=I$。
-
-因为
-
-$$
-\mathbf v^T\mathbf v=2\mathbf v^T\mathbf x,
-$$
-
-所以
-
-$$
-H\mathbf x
-=\mathbf x-\frac{2\mathbf v\mathbf v^T\mathbf x}{\mathbf v^T\mathbf v}
-=\mathbf x-\mathbf v
-=\alpha\mathbf e_1.
-$$
-
-于是一整列只剩第一个分量。处理下一列时，只反射它从第二行往下的尾段，第一行保持原样。以后每一步都保留已完成的行，得到
-
-$$
-H_k\cdots H_2H_1A=R,
-\qquad
-A=QR,
-$$
-
-这里写的是完整 QR：$Q=H_1H_2\cdots H_k$ 是方阵，每个反射都等于自己的逆。高矩阵的 $R$ 下方还有 $m-n$ 行零；删去这些行，同时只取 $Q$ 的前 $n$ 列，就回到薄 QR。
-
-### 吉文斯旋转
-
-吉文斯旋转只动两个坐标。两个分量都为零时直接用单位矩阵。其余情形令
-
-$$
-\rho=\sqrt{a^2+b^2},
-\qquad
-c=\frac a\rho,
-\qquad
-s=\frac b\rho,
-$$
-
-则
-
-$$
-G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},
-\qquad
-G\begin{pmatrix}a\\b\end{pmatrix}
-=\begin{pmatrix}\rho\\0\end{pmatrix}.
-$$
-
-把 $G$ 嵌入更大的单位矩阵，只替换第 $i,j$ 行和列，就能一次消去一个指定元素。它适合稀疏矩阵、并行计算，或者只需要局部消元的场景。
-
-### 用 QR 解最小二乘
-
-设 $A$ 有 $m$ 行、$n$ 个独立列，$m\ge n$。用刚才的反射同时处理系数和观测，记完整的正交矩阵为 $Q$：
-
-$$
-Q^TA=\begin{pmatrix}R_1\\0\end{pmatrix},\qquad
-Q^T\mathbf b=\begin{pmatrix}c\\d\end{pmatrix}.
-$$
-
-上面 $n$ 行能回代；下面的 $m-n$ 行，任何参数都只会预测零。正交变换保持长度，因此
-
-$$
-\|A\mathbf x-\mathbf b\|_2^2
-=\|R_1\mathbf x-c\|_2^2+\|d\|_2^2.
-$$
-
-解 $R_1\mathbf x=c$，第一项降到零，第二项就是无法再减小的残差平方。只用第九章的薄 $Q_1$ 时，$Q_1^T\mathbf b$ 给出上半段 $c$；剩余误差仍可由 $\mathbf b-A\mathbf x$ 读回。
-
-拿只测一个参数的装置检验。两次测量都预测 $x$，实际报 $3$ 和 $5$。用正交坐标 $(u,v)=((b_1+b_2)/\sqrt2,(b_2-b_1)/\sqrt2)$ 读数，预测成为 $(\sqrt2 x,0)$，观测成为 $(4\sqrt2,\sqrt2)$。第一行给 $x=4$，第二行留下残差长度 $\sqrt2$。回到原读数，两个偏差是 $-1,1$，平方和同样是 $2$。
-
-## A1.4.4 把一个向量送到坐标轴
-
-取 $\mathbf x=(3,4)^T$。则 $\|\mathbf x\|=5$，$x_1=3\gt0$，所以
-
-$$
-\alpha=-5,
-\qquad
-\mathbf v=\mathbf x-\alpha\mathbf e_1
-=\begin{pmatrix}3\\4\end{pmatrix}
--\begin{pmatrix}-5\\0\end{pmatrix}
-=\begin{pmatrix}8\\4\end{pmatrix}.
-$$
-
-计算
-
-$$
-H=I-\frac{2}{80}\begin{pmatrix}64&32\\32&16\end{pmatrix}
-=
-\begin{pmatrix}
--\frac35&-\frac45\\[2pt]
--\frac45&\frac35
-\end{pmatrix}.
-$$
-
-验证：
-
-$$
-H\begin{pmatrix}3\\4\end{pmatrix}
-=
-\begin{pmatrix}
--\frac95-\frac{16}{5}\\[2pt]
--\frac{12}{5}+\frac{12}{5}
-\end{pmatrix}
-=
-\begin{pmatrix}-5\\0\end{pmatrix}.
-$$
-
-把它作用到
-
-$$
-A=\begin{pmatrix}3&4\\4&3\end{pmatrix}
-$$
-
-上：
-
-$$
-HA=
-\begin{pmatrix}
--5&-\frac{24}{5}\\[2pt]
-0&-\frac75
-\end{pmatrix}
-=R.
-$$
-
-于是
-
-$$
-A=QR,
-\qquad
-Q=H,
-\qquad
-R=\begin{pmatrix}
--5&-\frac{24}{5}\\[2pt]
-0&-\frac75
-\end{pmatrix}.
-$$
-
-$R$ 的对角元为负。若希望对角元为正，可把 $Q$ 的两列和 $R$ 的两行同时变号，分解仍然成立。
-
-同一组 $(3,4)$ 也可以用吉文斯旋转处理：
-
-$$
-c=\frac35,
-\qquad
-s=\frac45,
-\qquad
-G=\begin{pmatrix}
-\frac35&\frac45\\[2pt]
--\frac45&\frac35
-\end{pmatrix},
-$$
-
-$$
-G\begin{pmatrix}3\\4\end{pmatrix}
-=
-\begin{pmatrix}5\\0\end{pmatrix}.
-$$
-
-豪斯霍尔德用一次反射消掉整列，吉文斯用一次旋转只消一个元素。前者适合稠密矩阵，后者适合稀疏或局部更新。
-
-
-
-### 第三份测量晚到，还能用刚才的 QR 吗？
-
-刚才两块表报 $3,5$，都在测同一个 $x$。变换后只用解 $\sqrt2\,x=4\sqrt2$，另外有一项始终无法消掉的残差平方 $2$。现在第三块同精度的表报 $1$。原来那两条方程都还在，只多出一条 $x\approx1$。把还能影响答案的两行放在一起，左列是系数，右列是读数：
-
-$$
-\left[\begin{array}{c|c}\sqrt2&4\sqrt2\\1&1\end{array}\right].
-$$
-
-用一次吉文斯旋转消去左下角的 $1$。取 $c=\sqrt2/\sqrt3,\ s=1/\sqrt3$，系数和读数一起旋转，得到
-
-$$
-\left[\begin{array}{c|c}\sqrt3&3\sqrt3\\0&-\sqrt6\end{array}\right].
-$$
-
-第一行给出新的估计 $x=3$。第二行新留下残差平方 $6$，加上前两块表原已留下的 $2$，总残差平方为 $8$。代回三份原记录，$0^2+2^2+(-2)^2=8$。这说明为什么保存三角因子、变换后的右端和旧残差平方，就有机会在加测一行时局部更新。只留下旧答案 $4$，会丢失支撑它的测量次数和拟合误差。
-
-## A1.4.5 正交变换为什么不放大误差
-
-<details data-pagefind-ignore>
-<summary>检查：豪斯霍尔德矩阵 $H=I-2\mathbf v\mathbf v^T/(\mathbf v^T\mathbf v)$ 为什么满足 $H^2=I$？</summary>
-令 $P=\mathbf v\mathbf v^T/(\mathbf v^T\mathbf v)$。则 $P^T=P$，且 $P^2=P$。于是
-
-$$
-H^2=(I-2P)^2=I-4P+4P^2=I.
-$$
-
-所以 $H$ 的逆就是它自己，作用两次回到原向量。
-</details>
-
-<details data-pagefind-ignore>
-<summary>检查：为什么最小二乘不先解正规方程 $A^TA\mathbf x=A^T\mathbf b$？</summary>
-<p>因为 $\kappa_2(A^TA)=\kappa_2(A)^2$。当 $A$ 的列接近相关时，$A^TA$ 的条件数会被平方，误差被放大得更厉害。QR 直接在 $A$ 上做正交变换，不平方条件数，因此更稳定。</p>
-</details>
-
-> QR 用正交变换把矩阵变成上三角。如果允许两套不同的正交基，就能把矩阵变成对角形——这正是奇异值分解；如果只允许同一套酉基，则得到 舒尔形。下一节把这几种“最简形”放在一起比较。
+现在留意刚才的等式 $Q^TM$。这里只改了输出坐标。若要把输出原样送回去再作用一次，改过的坐标怎样接回输入端？

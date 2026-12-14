@@ -1,0 +1,188 @@
+---
+title: "两层网络的自动微分、梯度核对与参数更新"
+chapter: 27
+section: 6
+chapterLabel: "C2"
+chapterTitle: "自动微分与反向传播"
+part: "专题 C"
+volume: "专题 C"
+kind: "section"
+objectives: ["手算两层网络的前向值与反向梯度，用方向导数验证","实现反向累加并用独立的差分程序检查","同时更新全部权重，解释学习率、参数共享和激活饱和的影响"]
+prerequisites: ["topics/c/02/05"]
+keywords: ["两层网络", "反向传播", "VJP", "梯度更新", "数值检查"]
+difficulty: "advanced"
+estimatedMinutes: 50
+legacyIds: ["l47-s1", "l48-s3", "l48-s4"]
+order: 6
+---
+
+import { NetworkStepLab } from '../../../../../components/labs/NetworkStepLab';
+
+这一节只用三个权重。先用纸笔把计算图从左到右算一次，再从右到左算一次。最后写一小段程序，让它只凭每道加法、乘法留下的记录，自己找回这三个梯度。
+
+## C2.6.1 三个权重与一份预测
+
+输入为 $x=(2,1)^T$，目标为 $y=4$。第一层把两个数加权合成一个数，第二层再将它放大。记 $W_1=(a,b)$，$W_2=c$，于是
+
+$$
+z=W_1x=2a+b,\qquad \hat y=cz,\qquad
+r=\hat y-y,\qquad L=\tfrac12r^2.
+$$
+
+初始取 $(a,b,c)=(1,2,3)$。先算到终点，把沿途的值留下，
+
+| 中间量 | $z$ | $\hat y$ | $r$ | $L$ |
+|---|---:|---:|---:|---:|
+| 当前值 | 4 | 12 | 8 | 32 |
+
+还没求导，已经能预判两件事。预测高于目标，三个权重中任意一个单独略微调高，损失都会增加。再看 $z=2a+b$，给 $a$ 同样的改动，对中间量的影响是给 $b$ 的两倍，后面的路完全相同，所以两个斜率也应当相差一倍。
+
+## C2.6.2 从末端的 1 反向累加
+
+令 $\bar L=1$。通过半平方损失和减法，$\bar r=r=8$，$\overline{\hat y}=8$。乘法节点 $\hat y=cz$ 有两项输入，$d\hat y=z\,dc+c\,dz$，因此
+
+$$
+\bar c=z\,\overline{\hat y}=32,\qquad
+\bar z=c\,\overline{\hat y}=24.
+$$
+
+现在 $z$ 这一格的分数够了，沿 $dz=2\,da+db$ 传给第一层，
+
+$$
+\bar a=2\bar z=48,\qquad \bar b=\bar z=24.
+$$
+
+三个分量都是正数，前两个恰好相差一倍。第二层的梯度是标量 32，第一层的梯度是一行 $(48,24)$。把标量理解成一阶方阵，这就是 [C1.6](/book/topics/c/01/06/) 的 $G_2=rz^T,\ \bar z=W_2^Tr,\ G_1=\bar z x^T$。
+
+可以从另一头再算一次。任选输入方向 $v=(1,-2,1)^T$，前向得到 $\dot z=2-2=0$，$\dot{\hat y}=4$，$\dot L=8\times4=32$。回传的梯度也给出 $48-48+32=32$。两种算法在同一方向上对上了。
+
+## C2.6.3 一份只记录局部导数的程序
+
+手算时我们主动保存了 $z=4$ 和 $c=3$，因为乘法回传时正好要用这两个数。程序可以更直接。每产生一个节点，记下它的值、每个直接输入的编号、对该输入的局部偏导。正向计算时父节点先登记，反向从大编号往小编号读，每个节点就能先收齐所有贡献。
+
+下面是独立的 Python 3 程序。先找出平方运算在哪一行，再看记录乘法时，同一个编号能否出现两次。
+
+~~~python
+tape = []
+
+def node(value, *parents):
+    tape.append((value, parents))
+    return len(tape) - 1
+
+def add(a, b):
+    return node(tape[a][0] + tape[b][0], (a, 1), (b, 1))
+
+def mul(a, b):
+    x, y = tape[a][0], tape[b][0]
+    return node(x * y, (a, y), (b, x))
+
+def backward(output):
+    grad = [0.0] * len(tape)
+    grad[output] = 1.0
+    for current in range(output, -1, -1):
+        for parent, slope in tape[current][1]:
+            grad[parent] += grad[current] * slope
+    return grad
+
+def evaluate(weights):
+    tape.clear()
+    a, b, c = [node(w) for w in weights]
+    z = add(mul(a, node(2)), mul(b, node(1)))
+    r = add(mul(c, z), node(-4))
+    loss = mul(node(0.5), mul(r, r))
+    g = backward(loss)
+    return tape[loss][0], [g[a], g[b], g[c]]
+
+weights = [1.0, 2.0, 3.0]
+loss, gradient = evaluate(weights)
+print(loss, gradient)
+~~~
+
+输出为 `32.0 [48.0, 24.0, 32.0]`。平方节点 `mul(r, r)` 的左右输入指向同一个编号。回传到这一层的分数是 $1/2$，两个输入各给 $r$ 传回 $\tfrac12\times8=4$，合在一起才是 8。若把累加 `+=` 改成赋值，后一份会覆盖前一份，这个网络的三个参数梯度都会减半，前向损失却仍为 32。
+
+同样的程序结构也可以为矩阵乘法、卷积等运算保存一次局部回传所需的量。实际自动微分框架可以整批处理数组、复用中间量，并按算子并行执行。至于模型是否用了正确的样本、标签和损失，仍要拿原问题核对。
+
+## C2.6.4 用原始公式检查，再同时更新
+
+先从计算图外面检查程序。固定 $a,b$，损失作为 $c$ 的函数是 $\tfrac12(4c-4)^2$。在 $c=3$ 处，两侧各取一步 $h$，中心差商恰为 32。固定另外两项时，损失关于每个单独的权重也是二次函数。可以把下面的代码接在上一段后面，用直接展开的原始公式逐格核对。
+
+~~~python
+def direct(a, b, c):
+    return 0.5 * (c * (2*a + b) - 4)**2
+
+for h in (1e-3, 1e-5, 1e-6):
+    slopes = []
+    for i in range(3):
+        plus, minus = weights.copy(), weights.copy()
+        plus[i] += h
+        minus[i] -= h
+        slopes.append((direct(*plus) - direct(*minus)) / (2*h))
+    print(h, slopes)
+
+for eta in (0.01, 0.2):
+    new = [w - eta*g for w, g in zip(weights, gradient)]
+    print(eta, new, direct(*new))
+~~~
+
+前面三组斜率都应接近 $(48,24,32)$，末位可能有浮点偏差。若不一致，先回查是否漏了分支、平方损失的系数是否相同、求值和求梯度是否用了同一组权重。若损失去掉 $1/2$，三个分量会一起加倍。
+
+取学习率 $\eta=0.01$，三格的改动都由更新前算出的梯度决定，
+
+$$
+(a',b',c')=(1,2,3)-0.01(48,24,32)=(0.52,1.76,2.68).
+$$
+
+新中间量为 $2.8$，预测为 $2.68\times2.8=7.504$，于是损失降到 $3.504^2/2=6.139008$。若先更新 $c$ 再回传给 $z$，用到的就是 $2.68\times8$，它与刚才的 24 来自不同的计算条件。要等所有梯度算完，才一起更新。
+
+## C2.6.5 沿下降方向走出的有限一步
+
+梯度经过两种检查，步长就可以放心加大吗？在图中比较 $0.01$ 和 $0.02$，观察新预测与目标线的距离。然后从同一个起点改走 $0.20$，看两个乘数各自变成了什么数。
+
+<NetworkStepLab client:visible />
+
+顺着同一方向，把预测写成学习率的函数，
+
+$$
+\hat y(\eta)=(3-32\eta)(4-120\eta)
+=12-488\eta+3840\eta^2.
+$$
+
+每一层对自己的权重都线性，两层一起改动时却多出了它们改变量的乘积。起点处，损失沿这条路的导数为 $8(-488)=-3904$，也正是 $-(48^2+24^2+32^2)$。足够小的正步长一定能下降。
+
+但取 $\eta=0.20$，第一层得到 $-20$，第二层权重为 $-3.4$。两个负数相乘，预测竟然变成 68，损失升到 $64^2/2=2048$。导数给的是起点的趋势。走完以后必须用新的预测重新结算，尤其当两个乘数都发生了很大改动时。
+
+## C2.6.6 共享参数与中间激活
+
+最后改两处计算规则，看看哪些局部贡献必须跟着变。
+
+**两处权重共用一个参数。** 把第一层第一个权重固定为 1，其余两个可调量暂记为 $a,b$，于是预测为 $b(2+a)$。这次取 $a=b=2$，预测为 8，残差为 4。单独调整时，$a$ 的斜率为 $4\times2=8$，$b$ 的斜率为 $4\times4=16$。若两处实际共用同一参数 $w$，就像方板和长板共用一项尺寸，两份贡献都要加在它身上。
+
+把以下代码接在定义了 `node` 和 `backward` 的程序后面。区别只在于第二个权重是否沿用第一个节点的编号。
+
+~~~python
+def compare_weights(shared):
+    tape.clear()
+    a = node(2)
+    b = a if shared else node(2)
+    z = add(node(2), a)
+    residual = add(mul(b, z), node(-4))
+    loss = mul(node(0.5), mul(residual, residual))
+    gradients = backward(loss)
+    return [gradients[a]] if shared else [gradients[a], gradients[b]]
+
+print(compare_weights(False))
+print(compare_weights(True))
+~~~
+
+独立时得到 `[8.0, 16.0]`，共享时得到 `[24.0]`。共享时预测是 $w(2+w)$，在 $w=2$ 的斜率为 6，乘残差 4 正好得到 24。若两处随同一个参数反向改变，就要像 [C2.3](/book/topics/c/02/03/) 的两块板一样按符号相加。
+
+**中间再经过一个非线性函数。** 恢复最初的三个权重 $(1,2,3)$，在 $z=W_1x$ 和输出之间插入 $h=\tanh z$，令 $\hat y=W_2h$。由 $\tanh z=(e^{2z}-1)/(e^{2z}+1)$ 求导可得 $dh/dz=1-h^2$，于是
+
+$$
+\bar W_2=rh,\qquad \bar h=W_2r,\qquad
+\bar z=W_2r(1-h^2),\qquad \nabla_{W_1}L=\bar z x^T.
+$$
+
+此时 $z=4,\ h\approx0.99933$，残差已变成 $3h-4\approx-1.00201$。再乘上很小的 $1-h^2$，最后 $\bar z\approx-0.00403$。和原来的 24 比，符号改变来自预测由偏高转为偏低，幅度很小还因为 $\tanh$ 已接近饱和。保存前向结果 $h$，反向时便能用它直接求出这一步的倍率。
+
+我们已经能从一个标量损失出发，算出所有参数的梯度。若有四项实测读数，把它们立刻合成一个损失，就不容易看清同一改动会改善哪一行、牺牲哪一行。[下一章](/book/topics/c/03/)先把四行残差都留下来，再请最小二乘帮忙选一步。

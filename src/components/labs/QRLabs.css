@@ -1,0 +1,23 @@
+.qr-lab .svd-readout { grid-template-columns: 1fr; }
+.qr-lab .svd-readout dt { font-size: .8rem; }
+.qr-lab .vector-presets button { font-size: .8rem; min-height: 2.2rem; }
+.qr-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.qr-stage {
+  min-width: 0;
+  padding: .8rem .2rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: .9rem;
+}
+.qr-stage svg { display: block; width: 100%; max-width: 19rem; margin: 0 auto; }
+.qr-stage span { display: block; color: var(--muted); font-size: .78rem; margin-top: .35rem; }
+.qr-tuple { font: 600 .95rem/1.5 var(--font-mono); color: var(--green); }
+.qr-stages + .vector-presets { margin: .9rem 0 .3rem; }
+@media (max-width: 730px) {
+  .qr-stages { grid-template-columns: 1fr; }
+  .qr-stage svg { max-height: 10rem; }
+  .qr-lab .svd-plot-wrap { order: 0; }
+}

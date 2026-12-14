@@ -106,6 +106,15 @@ export const entryChecks: Record<string, [string, string]> = {
 
 export const trails = [
   {
+    name: '一块三格屏幕', question: '消元留下的三个数，为什么还能修正照片、检验误差和解释反向传播？',
+    stops: [
+      ['找出假照片', 'core/02/summary', 'three-screen'], ['分清输入与输出', 'core/06/summary', 'which-side'],
+      ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['认出原来的绘图仪', 'core/11/summary', 'screen-score'],
+      ['亲手调两个按钮', 'core/12/05', 'screen-return'], ['检验三只探头', 'core/14/04'],
+      ['识别传不回去的评分', 'topics/c/02/05', 'silent-score'],
+    ],
+  },
+  {
     name: '一张方格纸', question: '想看懂矩阵怎样改变空间',
     stops: [
       ['换格纸', 'core/01'], ['试画两步', 'core/03/01'], ['压成直线', 'core/03/06', 'investigation'],

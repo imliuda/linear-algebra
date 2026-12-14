@@ -28,8 +28,8 @@ export function LinearizationLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="linearization-lab-title">
       <div className="svd-lab-head">
-        <h3 id="linearization-lab-title">一阶项与真实变化差多少</h3>
-        <p>在 x=3 附近看 f(x)=x²。切线预测 6h，真实变化是 6h+h²；虚线上的空心圈标出切线的预测，曲线上的实心点标出实际值。</p>
+        <h3 id="linearization-lab-title">平方函数的切线与余项</h3>
+        <p>在 x=3 附近看 f(x)=x²。切线预测的增量为 6h，真实增量为 6h+h²。虚线上的空心圈标出切线的预测，曲线上的实心点标出实际值。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -54,9 +54,9 @@ export function LinearizationLab() {
             <label>扰动 h <b>{fmt(h)}</b>
               <input type="range" min="-1.5" max="1.5" step="0.01" value={h} onChange={(e) => setH(Number(e.target.value))} />
             </label>
-            <div className="vector-buttons">
+            <div className="vector-presets">
               {[0.5, 0.25, 0.1, -0.5].map((v) => (
-                <button key={v} type="button" onClick={() => setH(v)}>{v}</button>
+                <button key={v} type="button" aria-pressed={v===h} className={v===h?"active":""} onClick={() => setH(v)}>{v}</button>
               ))}
             </div>
           </div>
@@ -66,7 +66,7 @@ export function LinearizationLab() {
             <div><dt>余项 h²</dt><dd>{fmt(error)}</dd></div>
             <div><dt>余项 / |h|</dt><dd>{h === 0 ? "未定义" : fmt(Math.abs(h))}</dd></div>
           </dl>
-          <p className="svd-note">h 越小，余项相对一阶项越小。导数只承诺局部线性近似，不承诺精确相等。</p>
+          <p className="svd-note">步长 |h| 越小，每单位步长留下的误差就越小。h 等于零时要看附近的读数来判断极限。</p>
         </div>
       </div>
     </section>

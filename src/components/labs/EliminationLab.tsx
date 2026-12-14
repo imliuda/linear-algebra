@@ -44,7 +44,7 @@ export function EliminationLab() {
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="消元过程中两条直线绕交点转动">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="第一条直线固定，第二条直线绕交点转动">
             <g className="v-grid">
               {[1, 2, 3].map((v) => (
                 <g key={v}>
@@ -66,9 +66,9 @@ export function EliminationLab() {
             <label>乘数 m <b>{fmt(m)}</b>
               <input type="range" min="0" max="3" step="0.05" value={m} onChange={(e) => setM(Number(e.target.value))} />
             </label>
-            <div className="vector-buttons">
+            <div className="vector-presets" role="group" aria-label="消元乘数">
               {[0, 1, 2, 3].map((v) => (
-                <button key={v} type="button" className={m === v ? 'is-active' : ''} onClick={() => setM(v)}>{v}</button>
+                <button key={v} type="button" aria-pressed={m === v} className={m === v ? 'active' : ''} onClick={() => setM(v)}>{v}</button>
               ))}
             </div>
           </div>
@@ -77,7 +77,7 @@ export function EliminationLab() {
             <div><dt>行列式</dt><dd>{fmt(det)}</dd></div>
             <div><dt>交点</dt><dd>(1, 1)</dd></div>
           </dl>
-          <p className="svd-note">m=2 时第二行变成 y=1；m=3 时变成 x=1。无论 m 取多少，直线都经过 (1,1)，行列式保持不变。</p>
+          <p className="svd-note">m=2 时第二行化为 y=1。m=3 时化为 −2x=−2，也就是 x=1。无论 m 取多少，直线都经过 (1,1)，行列式保持不变。</p>
         </div>
       </div>
     </section>

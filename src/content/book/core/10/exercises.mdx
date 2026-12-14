@@ -6,260 +6,170 @@ chapterTitle: "特征值与特征向量"
 part: "核心册"
 volume: "核心册"
 kind: "exercises"
-objectives: ["用特征值、对角化、若尔当结构与应用检查本章"]
+objectives: ["能用特征基核对分解并预报轨迹","能从观测和反例辨别稳定性与对角化条件","能由核的维数和共同特征基分析变换"]
 prerequisites: ["core-10-06"]
 keywords: ["特征值习题", "对角化", "若尔当块", "差分方程"]
 difficulty: "core"
-estimatedMinutes: 50
+estimatedMinutes: 80
 legacyIds: []
 order: 90
 ---
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-## 习题
+## 从特征空间到换基
 
 <Exercise number="10.1" type="计算" difficulty={1}>
-求 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$ 的特征值与特征向量。
+求 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$ 的特征值与全部特征向量。把每一组解画成直线时，图上哪一个点要特别标明？
 
 <Fragment slot="answer">
-$\operatorname{tr}A=7$，$\det A=10$，所以
-
-$$
-p_A(t)=t^2-7t+10=(t-5)(t-2).
-$$
-
-$\lambda=5$ 时，$A-5I=\begin{pmatrix}-1&1\\2&-2\end{pmatrix}$，得 $x=y$，特征向量为 $(1,1)$ 的所有非零倍数。
-
-$\lambda=2$ 时，$A-2I=\begin{pmatrix}2&1\\2&1\end{pmatrix}$，得 $2x+y=0$，特征向量为 $(1,-2)$ 的所有非零倍数。
+迹为 $7$，行列式为 $10$，故 $p_A(t)=t^2-7t+10=(t-5)(t-2)$。解 $(A-5I)v=0$ 得 $x=y$，解 $(A-2I)v=0$ 得 $2x+y=0$。全部特征向量分别为 $(1,1)$ 与 $(1,-2)$ 的非零倍数。原点属于两个特征空间，但必须从特征向量中排除。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.2" type="概念" difficulty={1}>
-$A=\begin{pmatrix}2&1&0\\0&2&1\\0&0&3\end{pmatrix}$ 的特征值、代数重数与几何重数各是什么？它可对角化吗？
+矩阵 $A=\begin{pmatrix}2&1&0\\0&2&1\\0&0&3\end{pmatrix}$ 的每个根各能提供几个独立方向？若把第一行第二列的 $1$ 改成零，重数和对角化的结论有哪些变化？
 
 <Fragment slot="answer">
-$A$ 是上三角矩阵，特征值为对角线元素 $2,2,3$，所以
+两次的特征多项式均为 $(t-2)^2(t-3)$。原来 $(A-2I)v=0$ 要求 $v_2=v_3=0$，$E_2$ 只有一维。$E_3$ 由 $(1,1,1)$ 张成，只有两支独立特征向量可选，无法对角化。
 
-$$
-p_A(t)=(t-2)^2(t-3).
-$$
-
-$\lambda=2$ 的代数重数是 $2$。解 $(A-2I)v=0$：
-
-$$
-\begin{pmatrix}0&1&0\\0&0&1\\0&0&1\end{pmatrix}v=0
-$$
-
-要求 $v_2=0$ 且 $v_3=0$，只剩 $v=t(1,0,0)$，几何重数为 $1$。
-
-$\lambda=3$ 是单根，代数重数与几何重数都是 $1$。也可直接解出 $E_3=\operatorname{span}\{(1,1,1)\}$。于是最多能选出的独立特征向量数为 $1+1=2<3$，所以不可对角化。
+改动后 $E_2$ 只要求 $v_3=0$，维数升为二。$E_3$ 改由 $(0,1,1)$ 张成，仍为一维。代数重数没变，现在能选出三支独立特征向量。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.3" type="计算" difficulty={1}>
-把 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$ 对角化，写出 $P$ 与 $D$，使 $P^{-1}AP=D$。
+对第 10.1 题的 $A$，有人交来 $P=\begin{pmatrix}1&1\\1&-2\end{pmatrix}$ 和 $D=\operatorname{diag}(2,5)$。不用求逆，指出配对错误并修正。再求 $(1,0)$ 在这组基下的坐标。
 
 <Fragment slot="answer">
-由 10.1，特征值为 $5,2$，对应特征向量 $(1,1)$、$(1,-2)$。取
-
-$$
-P=\begin{pmatrix}1&1\\1&-2\end{pmatrix},
-\qquad
-D=\begin{pmatrix}5&0\\0&2\end{pmatrix}.
-$$
-
-验证 $AP=PD$：
-
-$$
-AP=\begin{pmatrix}5&2\\5&-4\end{pmatrix},
-\qquad
-PD=\begin{pmatrix}5&2\\5&-4\end{pmatrix}.
-$$
-
-所以 $P^{-1}AP=D$。
+$AP$ 的第一列为 $(5,5)^T$，原来的 $PD$ 第一列为 $(2,2)^T$。保留 $P$，把 $D$ 改为 $\operatorname{diag}(5,2)$，两边都变为 $\begin{pmatrix}5&2\\5&-4\end{pmatrix}$。又 $\det P=-3\ne0$，所以 $P^{-1}AP=D$。解 $c+d=1,c-2d=0$ 得新坐标 $(2/3,1/3)$。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.4" type="计算" difficulty={1}>
-$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$，用对角化求 $A^5$。
+用对角化求 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ 的 $A^5$。用它作用在 $(1,-1)$ 上的结果检查两列之差。
 
 <Fragment slot="answer">
-取 $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$，$D=\operatorname{diag}(3,1)$，则 $A=PDP^{-1}$，且
+取 $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$，则 $P^{-1}=P/2$，$D=\operatorname{diag}(3,1)$。于是
 
 $$
-A^5=P\begin{pmatrix}3^5&0\\0&1^5\end{pmatrix}P^{-1}.
+A^5=P\operatorname{diag}(243,1)P^{-1}
+=\begin{pmatrix}122&121\\121&122\end{pmatrix}.
 $$
 
-$3^5=243$，$P^{-1}=\frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}$，所以
-
-$$
-A^5=\frac12
-\begin{pmatrix}1&1\\1&-1\end{pmatrix}
-\begin{pmatrix}243&0\\0&1\end{pmatrix}
-\begin{pmatrix}1&1\\1&-1\end{pmatrix}
-=
-\begin{pmatrix}122&121\\121&122\end{pmatrix}.
-$$
+两列之差为 $(1,-1)^T$，符合倍率 $1$ 的五次方。
 </Fragment>
 </Exercise>
+
+## 一次变换与反复更新
 
 <Exercise number="10.5" type="计算" difficulty={1}>
-$J=\begin{pmatrix}3&1\\0&3\end{pmatrix}$。说明它不可对角化。选做：求 $J^k$。
+设 $J=\begin{pmatrix}3&1\\0&3\end{pmatrix}$。说明它为什么不能对角化。再从 $(0,1)$ 出发，分别算出第一步和最后一步加入横坐标的量，在第 $k$ 步各贡献多少，据此写出 $J^k$。
 
 <Fragment slot="answer">
-$p_J(t)=(t-3)^2$，但
+$p_J(t)=(t-3)^2$，而 $(J-3I)(x,y)^T=(y,0)^T$，只留下水平直线。第一步加进来的 $1$ 经 $k-1$ 次放大后为 $3^{k-1}$，最后一步直接加入的高度也是 $3^{k-1}$。第 $j$ 步的贡献同样为 $3^{j-1}3^{k-j}$。再算 $J^ke_1=3^ke_1$，得到
 
 $$
-J-3I=\begin{pmatrix}0&1\\0&0\end{pmatrix}
-$$
-
-的核只有 $\operatorname{span}\{(1,0)\}$，几何重数为 $1$，凑不出两个独立特征向量，所以不可对角化。
-
-写 $J=3I+N$，$N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$，$N^2=0$。于是
-
-$$
-J^k=3^kI+k\,3^{k-1}N
-=
-\begin{pmatrix}
-3^k&k\,3^{k-1}\\
-0&3^k
-\end{pmatrix},
-\qquad k\ge1.
+J^k=\begin{pmatrix}3^k&k\,3^{k-1}\\0&3^k\end{pmatrix},\qquad k\ge1.
 $$
 </Fragment>
 </Exercise>
 
-<Exercise number="10.6" type="概念" difficulty={1}>
-选做：用凯莱–哈密顿定理，把 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ 的 $A^3$ 化成 $A$ 与 $I$ 的组合。
+<Exercise number="10.6" type="计算" difficulty={2}>
+选做。用凯莱–哈密顿定理把第 10.4 题的 $A^3$ 化成 $A$ 与 $I$ 的组合。再用同一关系求 $A^{-1}$，说明其中哪一步依赖可逆性。
 
 <Fragment slot="answer">
-$p_A(t)=t^2-4t+3$，所以
-
-$$
-A^2-4A+3I=0
-\quad\Longrightarrow\quad
-A^2=4A-3I.
-$$
-
-于是
-
-$$
-A^3=4A^2-3A
-=4(4A-3I)-3A
-=13A-12I.
-$$
-
-代入得
-
-$$
-A^3=13\begin{pmatrix}2&1\\1&2\end{pmatrix}-12I
-=\begin{pmatrix}14&13\\13&14\end{pmatrix}.
-$$
+$p_A(t)=t^2-4t+3$，所以 $A^2=4A-3I$。再乘 $A$ 得 $A^3=4A^2-3A=13A-12I$。降次无需可逆性。因 $\det A=3\ne0$，可以在 $A^2-4A+3I=0$ 两边乘 $A^{-1}$，得到 $A^{-1}=(4I-A)/3$。也可从 $A(4I-A)=3I$ 直接验证。
 </Fragment>
 </Exercise>
 
-<Exercise number="10.7" type="计算" difficulty={1}>
-Fibonacci 数列由 $F_{k+1}=F_k+F_{k-1}$ 给出，$F_0=0,F_1=1$。写出矩阵形式，求两个特征值，并说明 $F_k$ 的长期增长率。
+<Exercise number="10.7" type="应用" difficulty={2}>
+沿用斐波那契递推 $a_{k+2}=a_{k+1}+a_k$，改取 $a_0=1,a_1=r$。写出状态矩阵与特征值。选一个实数 $r$，使数列趋于零。为什么原来的 $F_0=0,F_1=1$ 会增长？
 
 <Fragment slot="answer">
-令 $x_k=(F_{k+1},F_k)^T$，则
-
-$$
-x_{k+1}=\begin{pmatrix}1&1\\1&0\end{pmatrix}x_k.
-$$
-
-特征多项式 $t^2-t-1$ 的根为
-
-$$
-\lambda_+=\frac{1+\sqrt5}{2},
-\qquad
-\lambda_-=\frac{1-\sqrt5}{2}.
-$$
-
-由 Binet 公式
-
-$$
-F_k=\frac{\lambda_+^k-\lambda_-^k}{\sqrt5}.
-$$
-
-因为 $|\lambda_+|\approx1.618>1$，$|\lambda_-|\approx0.618<1$，长期由 $\lambda_+$ 主导，$F_k$ 近似按 $1.618^k$ 增长。$F_5=5$ 可用来核对。
+状态 $(a_{k+1},a_k)^T$ 按 $\begin{pmatrix}1&1\\1&0\end{pmatrix}$ 更新，根为 $\lambda_\pm=(1\pm\sqrt5)/2$。取 $r=\lambda_-$，初值 $(r,1)$ 已在衰减方向，故 $a_k=\lambda_-^k\to0$。其他 $r$ 都会使增长方向的系数 $(r-\lambda_-)/\sqrt5$ 非零。原数列的初始状态是 $(1,0)$，增长方向的系数为 $1/\sqrt5$，故 $F_{k+1}/F_k\to\lambda_+$。
 </Fragment>
 </Exercise>
 
-<Exercise number="10.8" type="概念" difficulty={1}>
-随机矩阵
-
-$$
-P=\begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}
-$$
-
-的平稳分布是什么？从任意初始分布出发，收敛速度由什么决定？
+<Exercise number="10.8" type="应用" difficulty={2}>
+列随机矩阵 $P=\begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}$ 从 $p_0=(0,1)^T$ 开始更新。求平稳分布与第 $k$ 步第一项的精确值。迭代多少次后第一项与极限的差首次小于 $0.1$？
 
 <Fragment slot="answer">
-解 $P\pi=\pi$。第一行给
-
-$$
-0.9x+0.2y=x
-\quad\Longrightarrow\quad
-0.2y=0.1x
-\quad\Longrightarrow\quad
-x=2y.
-$$
-
-再归一化 $x+y=1$，得 $y=1/3$，$x=2/3$，所以
-
-$$
-\pi=\begin{pmatrix}2/3\\1/3\end{pmatrix}.
-$$
-
-特征值是 $1$ 和
-
-$$
-\operatorname{tr}P-1=1.7-1=0.7.
-$$
-
-第二特征值 $0.7$ 决定收敛速度，误差每步恰好乘 $0.7$：两份总和均为 $1$ 的分布之差是 $(d,-d)$，直接相乘即可验证。
+解 $P\pi=\pi$ 与 $\pi_1+\pi_2=1$ 得 $\pi=(2/3,1/3)^T$。$p_0-\pi=(-2/3,2/3)^T$ 对应倍率 $0.7$，故第一项为 $(2/3)(1-0.7^k)$。绝对误差依次递减，第五步约 $0.1120$，第六步约 $0.0784$，所以要六次。
 </Fragment>
 </Exercise>
 
-<Exercise number="10.9" type="应用" difficulty={2}>
-一台装置将 $(x,y)$ 变成 $(y,x)$。一位同学试了 $(3,1)$，发现输出长度相同，便猜它是特征向量。这次检验漏了什么？请设计两个输入，让装置的正、负倍率分别显现。
+<Exercise number="10.9" type="概念" difficulty={1}>
+交换 $T(x,y)=(y,x)$ 把 $(3,1)$ 送到一支等长向量。这足以说它是特征向量吗？给出两支对应正、负倍率的特征向量，再解释 $T^2=I$ 对所有向量成立的原因。
 
 <Fragment slot="answer">
-$(1,3)$ 与 $(3,1)$ 等长，但两个分量的倍率分别是 $1/3$ 和 $3$，不能写成同一个数乘原向量。取 $(1,1)$ 和 $(1,-1)$，输出分别是它自己和它的相反数，倍率为 $1$ 和 $-1$。
+$(1,3)$ 的两个坐标分别要求倍率 $1/3$ 与 $3$，无法共用同一个数。$u=(1,1)$ 与 $v=(1,-1)$ 对应 $1,-1$，两次作用都乘 $1$。它们组成一组基，因而 $T^2$ 对任意输入都是恒等。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.10" type="建模" difficulty={2}>
-有两页网页。甲的唯一链接指向乙，乙没有出链。按本节的规则，先给没有出链的页面补上均匀转移，再让每一步有一半概率均匀跳到任一页。请把转移写成矩阵，并求最终两页各占多少。若把乙的出站列保留成全零，第一步就能用哪项检查发现问题？
+两页网页中，甲的唯一链接指向乙，乙没有出链。给乙补上均匀转移，再让每一步有一半概率均匀跳到任一页。写出转移矩阵，求 PageRank 分数和误差每步的实际倍率。若乙的出站列保留全零，怎样发现问题？
 
 <Fragment slot="answer">
-按甲、乙的顺序，补列后 $P$ 的两列是 $(0,1)^T$ 和 $(1/2,1/2)^T$。加入均匀跳转后，两列变成 $(1/4,3/4)^T$ 和 $(1/2,1/2)^T$。令甲的平稳概率为 $s$，则 $s=s/4+(1-s)/2$，得到 $s=2/5$，乙占 $3/5$。代回矩阵，两项都保持原值。若保留零列，加入跳转后乙列之和也只有 $1/2$；从乙出发走一步，分布的概率总和就少了一半。
+按甲、乙排序，$P$ 的两列是 $(0,1)^T$ 和 $(1/2,1/2)^T$。加入跳转后，
+
+$$
+G=\begin{pmatrix}1/4&1/2\\3/4&1/2\end{pmatrix}.
+$$
+
+甲的平稳份额 $s=s/4+(1-s)/2$，解得 $s=2/5$，乙占 $3/5$。因 $G(1,-1)^T=-(1,-1)^T/4$，误差交替变号，绝对值每步缩为四分之一，比通用上界 $1/2$ 更小。若保留零列，混合后乙列之和只有 $1/2$，从乙出发第一步就少了一半总概率。
 </Fragment>
 </Exercise>
+
+## 由有限信息作判断
 
 <Exercise number="10.11" type="应用" difficulty={3}>
-一台机器的规则是线性的，但矩阵标签脱落了。三张连续的记录为 $z_0=(2,0)$、$z_1=(1,2)$、$z_2=(5,2)$，每张都是前一张经机器运行一次的结果。有人猜机器有倍率 $2$ 和 $-1$。只用这些记录，构造两支箭头来检验猜测，并预报第十步的终点。若只知道某一支箭头每次都加倍，信息够吗？
+同一个平面线性变换连续给出 $z_0=(2,0)$、$z_1=(1,2)$、$z_2=(5,2)$。不求原矩阵，用这些记录检验倍率 $2$ 和 $-1$，并预报 $z_{10}$。若只知道一支箭头的下一步，能否作同样的预报？
 
 <Fragment slot="hint">
-原机器把 $z_0$ 送到 $z_1$，把 $z_1$ 送到 $z_2$。它会把 $z_0+z_1$ 送到哪里？再试试 $2z_0-z_1$。
+分别考察 $z_0+z_1$ 和 $2z_0-z_1$ 的下一步。
 </Fragment>
-
 <Fragment slot="answer">
-令 $u=z_0+z_1=(3,2)$，则 $Au=z_1+z_2=(6,4)=2u$。令 $v=2z_0-z_1=(3,-2)$，则 $Av=2z_1-z_2=(-3,2)=-v$。两向量独立，确实为这台平面机器给出一组特征基。初始状态 $z_0=(u+v)/3$，故 $z_{10}=(2^{10}u+v)/3=(1025,682)$。代 $k=1$ 检验同一算法：$(2u-v)/3=(1,2)$。若只知道一个加倍方向，能预报那个方向上的输入；要预报任意输入，还缺一支独立箭头的去向。
+$u=z_0+z_1=(3,2)$，其像为 $z_1+z_2=(6,4)=2u$。$v=2z_0-z_1=(3,-2)$，其像为 $2z_1-z_2=(-3,2)=-v$。二者独立，且 $z_0=(u+v)/3$，故 $z_{10}=(2^{10}u+v)/3=(1025,682)$。只有 $z_0,z_1$ 时，$z_1$ 与 $z_0$ 独立，$z_1$ 的像可以任取。例如取零或取 $z_1$，预报就不同。若已知的非零输入本身是特征向量，则它自己的后续可以确定。
 </Fragment>
 </Exercise>
 
-## 换个条件，再试一次
-
 <Exercise number="10.12" type="反例" difficulty={3}>
-两台机器的特征值都是两个 $1$。一台永远保持纸面不动，另一台能否让某个点越跑越远？用同一支箭头检验一百次后的差别。
+构造两张特征多项式均为 $(t-1)^2$ 的二阶矩阵，让同一个非零输入在一张矩阵下不动，在另一张矩阵下无界增长。写出第一百步的位置。再找一张让所有输入有界、部分输入不收敛的实矩阵，说明它能否继续沿用这两个特征值。
 
 <Fragment slot="hint">
-让横向每次多走当前的高度。
+先试剪切，再试翻转。若两个根都是 $1$，考虑特征空间维数的两种可能。
 </Fragment>
 <Fragment slot="answer">
-单位矩阵与剪切 $S(x,y)=(x+y,y)$ 的特征多项式都是 $(\lambda-1)^2$。输入 $(0,1)$，前者原地不动，后者第 $k$ 步到 $(k,1)$。剪切只有一条独立的特征方向，无法凑成特征基。
+取 $I$ 与 $S=\begin{pmatrix}1&1\\0&1\end{pmatrix}$。输入 $e_2$，第一百步分别是 $(0,1)$ 和 $(100,1)$。$\operatorname{diag}(1,-1)$ 使所有输入有界，$e_2$ 来回翻转。最后一种表现无法沿用两个 $1$。若有特征基，矩阵就是 $I$。若没有，令 $N=A-I$，由特征多项式知 $N^2=0$ 且 $N\ne0$，故 $A^kx=x+kNx$ 对某个输入无界。
+</Fragment>
+</Exercise>
+
+<Exercise number="10.13" type="证明" difficulty={2}>
+对任意实方阵 $P$，只知道 $P^2=P$。用 $x=Px+(x-Px)$ 证明 $P$ 可对角化。这个条件还能保证它是正交投影吗？
+
+<Fragment slot="answer">
+$P(Px)=Px$，而 $P(x-Px)=0$，所以两项分别落在像与核中。像与核的交只有零，因为交中的向量同时满足 $Pv=v$ 与 $Pv=0$。在两部分各取一组基就得特征基，其中某个子空间可以只有零向量。例如 $P=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ 满足 $P^2=P$，但核由 $(1,-1)$ 张成，与水平的像不垂直。这是斜投影。
+</Fragment>
+</Exercise>
+
+<Exercise number="10.14" type="推理" difficulty={3}>
+选做。五阶矩阵 $A$ 的特征多项式为 $(t-2)^5$，已知 $\dim\ker(A-2I)=2$，$\dim\ker(A-2I)^2=4$。确定各若尔当块大小与最小多项式。若第二个维数改为 $3$，结论怎样变？
+
+<Fragment slot="hint">
+第一个维数数链条数，第二次增加的维数数至少有两格的链条数。
+</Fragment>
+<Fragment slot="answer">
+总长度为 $5$，有两条链。第一种情形两条都至少长 $2$，只能为 $3,2$，最小多项式为 $(t-2)^3$。第二种情形只有一条至少长 $2$，另一条长 $1$，故为 $4,1$，最小多项式为 $(t-2)^4$。
+</Fragment>
+</Exercise>
+
+<Exercise number="10.15" type="应用" difficulty={3}>
+对任意实数 $s,t$，先用 $A(s)=\begin{pmatrix}2&s\\s&2\end{pmatrix}$，再用 $A(t)$。找出使每个输入都回到原处的所有参数对。若只用 $(1,1)$ 做实验，会误收哪些参数？
+
+<Fragment slot="hint">
+在和方向与差方向上分别写出两次作用的总倍率，再将两个条件相减。
+</Fragment>
+<Fragment slot="answer">
+需要 $(2+s)(2+t)=1$ 和 $(2-s)(2-t)=1$。相减得 $4(s+t)=0$，代回得 $4-s^2=1$。因此 $(s,t)=(\sqrt3,-\sqrt3)$ 或 $(-\sqrt3,\sqrt3)$。只试和方向会接受所有 $s\ne-2,\ t=1/(2+s)-2$ 的组合，其中除上面两对以外都会误收。例如 $s=t=-1$ 在差方向的总倍率是 $9$。
 </Fragment>
 </Exercise>

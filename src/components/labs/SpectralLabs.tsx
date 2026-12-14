@@ -16,6 +16,25 @@ function eig2(a: number, b: number, d: number) {
   return { l1, l2 };
 }
 
+type Preset = [label: string, a: number, b: number, d: number];
+
+function MatrixPresets({ values, options, onChange }: {
+  values: [number, number, number];
+  options: Preset[];
+  onChange: (a: number, b: number, d: number) => void;
+}) {
+  const [a,b,d] = values;
+  return (
+    <div className="vector-presets" role="group" aria-label="矩阵示例">
+      {options.map(([label,x,y,z]) => {
+        const active = a===x && b===y && d===z;
+        return <button key={label} type="button" aria-pressed={active}
+          className={active ? 'active' : ''} onClick={() => onChange(x,y,z)}>{label}</button>;
+      })}
+    </div>
+  );
+}
+
 export function EigenLab() {
   const [a, setA] = useState(2);
   const [d, setD] = useState(1);
@@ -74,11 +93,8 @@ export function EigenLab() {
             <label>b <b>{fmt(b)}</b>
               <input type="range" min="-1.5" max="1.5" step="0.05" value={b} onChange={(e) => setB(Number(e.target.value))} />
             </label>
-            <div className="vector-buttons">
-              <button type="button" onClick={() => { setA(2); setD(1); setB(0); }}>水平伸长</button>
-              <button type="button" onClick={() => { setA(1); setD(-1); setB(0); }}>竖直翻转</button>
-              <button type="button" onClick={() => { setA(1); setD(0); setB(0); }}>压到横轴</button>
-            </div>
+            <MatrixPresets values={[a,b,d]} options={[['水平伸长',2,0,1], ['竖直翻转',1,0,-1], ['压到横轴',1,0,0]]}
+              onChange={(x,y,z)=>{ setA(x); setB(y); setD(z); }} />
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>λ₁</dt><dd>{fmt(l1)}</dd></div>
@@ -131,8 +147,8 @@ export function QuadraticFormLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="quad-lab-title">
       <div className="svd-lab-head">
-        <h3 id="quad-lab-title">等高线是椭圆还是双曲线</h3>
-        <p>二次型 xᵀAx。A 正定是椭圆（碗），不定是双曲线（鞍）；改变 b 会旋转主轴。</p>
+        <h3 id="quad-lab-title">二次型的正负等值线</h3>
+        <p>两条轴上的平方项系数为 a 和 d，交叉项的系数为 2b。绿色曲线表示得分 1，橙色曲线表示得分 −1。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -156,18 +172,15 @@ export function QuadraticFormLab() {
             <label>b <b>{fmt(b)}</b>
               <input type="range" min="-1.5" max="1.5" step="0.05" value={b} onChange={(e) => setB(Number(e.target.value))} />
             </label>
-            <div className="vector-buttons">
-              <button type="button" onClick={() => { setA(1); setD(2); setB(0.5); }}>椭圆</button>
-              <button type="button" onClick={() => { setA(1); setD(-1); setB(0); }}>双曲线</button>
-              <button type="button" onClick={() => { setA(1); setD(1); setB(1); }}>退化</button>
-            </div>
+            <MatrixPresets values={[a,b,d]} options={[['椭圆',1,0.5,2], ['双曲线',1,0,-1], ['退化',1,1,1]]}
+              onChange={(x,y,z)=>{ setA(x); setB(y); setD(z); }} />
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>λ₁</dt><dd>{fmt(l1)}</dd></div>
             <div><dt>λ₂</dt><dd>{fmt(l2)}</dd></div>
             <div><dt>类型</dt><dd>{kind}</dd></div>
           </dl>
-          <p className="svd-note">绿色是 xᵀAx=1 的正分支，橙色是 xᵀAx=−1 的等高线。b 不为 0 时主轴旋转。</p>
+          <p className="svd-note">试着把 a 和 d 都设为 1。让 b 从 0 经过 1 再继续增大，留意较小特征值的符号。</p>
         </div>
       </div>
     </section>

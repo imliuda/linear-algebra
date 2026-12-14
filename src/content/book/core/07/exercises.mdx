@@ -6,37 +6,39 @@ chapterTitle: "行列式"
 part: "核心册"
 volume: "核心册"
 kind: "exercises"
-objectives: ["用面积、性质、展开、消元与可逆性检查本章"]
+objectives: ["能利用几何和不同计算方法交叉检验行列式","能用反例辨别可逆性判据的条件","能用多线性和行列式分析外积与插值"]
 prerequisites: ["core-07-06"]
 keywords: ["行列式习题", "余子式", "克莱姆法则", "分块三角矩阵"]
 difficulty: "core"
-estimatedMinutes: 45
+estimatedMinutes: 65
 legacyIds: []
 order: 90
 ---
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-## 习题
+## 从图形到运算规则
 
 <Exercise number="7.1" type="计算" difficulty={1}>
-求 $\det\begin{pmatrix}3&1\\2&4\end{pmatrix}$，并说明它对应的面积倍率和定向。
+取 $u=(3,2)^T$、$v=(1,4)^T$。先选择 $s$ 让 $v+su$ 竖直，算出这两列围成的有向面积。再用二阶行列式核对，并说明矩阵 $[u\ v]$ 对定向的影响。
 
 <Fragment slot="answer">
-$\det=3\cdot4-1\cdot2=10$。面积扩大 $10$ 倍，符号为正，定向不变。
+横分量 $1+3s$ 应当等于零，故 $s=-1/3$。新边为 $(0,10/3)^T$。横向跨度为 3，竖直跨度为 $10/3$，有向面积为 10。直接计算 $\det=3\cdot4-1\cdot2=10$。面积扩大 $10$ 倍，符号为正，定向不变。
 </Fragment>
 </Exercise>
 
 <Exercise number="7.2" type="计算" difficulty={1}>
-设 $A$ 是 $3$ 阶方阵，$\det A=5$。求 $\det(2A)$、$\det A^T$、$\det(A^{-1})$。
+设 $A$ 是 $3$ 阶方阵，$\det A=5$。求 $\det(2A)$、$\det A^T$、$\det(A^{-1})$。若在 $A$ 上依次把第一列加倍，把新第一列加到第二列，再交换后两列，结果又是多少？
 
 <Fragment slot="answer">
-$\det(2A)=2^3\det A=8\cdot5=40$；$\det A^T=5$；$\det(A^{-1})=1/5$。
+$\det(2A)=2^3\det A=8\cdot5=40$，因为三列各贡献一个 2。转置保持行列式，故 $\det A^T=5$。由 $AA^{-1}=I$ 得 $\det(A^{-1})=1/5$。最后三步依次给出 $10,10,-10$，只放大第一列与整个矩阵加倍不同。
 </Fragment>
 </Exercise>
 
+## 展开与消元的相互检验
+
 <Exercise number="7.3" type="计算" difficulty={1}>
-用余子式展开求
+先沿第一行展开，再选一列以较少的项核对下式的值。
 
 $$
 \det\begin{pmatrix}
@@ -47,17 +49,19 @@ $$
 $$
 
 <Fragment slot="answer">
-沿第一行展开：
+沿第一行展开可得
 
 $$
 1(4\cdot6-5\cdot0)-2(0\cdot6-5\cdot1)+3(0\cdot0-4\cdot1)
 =24+10-12=22.
 $$
+
+也可以沿第一列展开。两个非零项都在正号位置，得到 $1\cdot24+1\cdot(2\cdot5-3\cdot4)=22$。
 </Fragment>
 </Exercise>
 
 <Exercise number="7.4" type="计算" difficulty={1}>
-用消元求
+用消元求下列行列式。若第一步先把第一行除以 2，最后得到的对角积与原行列式有什么关系？
 
 $$
 \det\begin{pmatrix}
@@ -68,9 +72,11 @@ $$
 $$
 
 <Fragment slot="answer">
-$R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$；$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$；再 $R_3\leftarrow R_3-2R_2$ 得 $(0,0,-4)$。上三角对角线为 $2,1,-4$，所以 $\det=2\cdot1\cdot(-4)=-8$。
+$R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$。$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$。再 $R_3\leftarrow R_3-2R_2$ 得 $(0,0,-4)$。上三角对角线为 $2,1,-4$，所以 $\det=2\cdot1\cdot(-4)=-8$。若先把第一行除以 2，接下来只用行加法消元，对角积会变成 $-4$。还原原行列式时要把它乘回 2。
 </Fragment>
 </Exercise>
+
+## 从代数余子式到坐标
 
 <Exercise number="7.5" type="辨析" difficulty={2}>
 求 $A=\begin{pmatrix}1&3\\2&5\end{pmatrix}$ 的逆时，一位同学写下 $B=\begin{pmatrix}-5&2\\3&-1\end{pmatrix}$。不用把整个乘积算完，找一项检验这份答案，再指出应当怎样改正。
@@ -88,16 +94,18 @@ $R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$；$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$�
 </Fragment>
 </Exercise>
 
+## 分块、参数与可逆性
+
 <Exercise number="7.7" type="计算" difficulty={1}>
-设 $M=\begin{pmatrix}1&2&4\\3&1&5\\0&0&2\end{pmatrix}$。把最后一行和最后一列单独分块。若把右上角的 $4,5$ 换成别的数，行列式会改变吗？
+设 $M=\begin{pmatrix}1&2&4\\3&1&5\\0&0&2\end{pmatrix}$。把最后一行和最后一列单独分块，求它的行列式。若把右上角的 $4,5$ 换成别的数，行列式会改变吗？若只把左下角的 0 换成 1，原结论还成立吗？
 
 <Fragment slot="answer">
-两个对角块的行列式为 $1-6=-5$ 和 $2$，所以 $\det M=-10$。右上块可以任意改变，左下块仍为零，乘积不变。
+左下角的两个零使 $M$ 成为分块上三角矩阵。两个对角块的行列式为 $1-6=-5$ 和 $2$，所以 $\det M=-10$。右上块可以任意改变，左下块仍为零，乘积不变。只将第 3 行第 1 列改成 1，沿第三行展开便多出 $2\cdot5-4\cdot1=6$，得到 $-4$。这时右上块里的两个数都能影响行列式。
 </Fragment>
 </Exercise>
 
 <Exercise number="7.8" type="计算" difficulty={1}>
-设 $A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。求 $A(3)$ 的行列式与逆矩阵，并解释 $t=2$ 时为什么不可逆。
+设 $A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。求 $A(3)$ 的行列式与逆矩阵，并解释 $t=2$ 时为什么不可逆。比较 $t=3$ 与 $t=2$ 时定向的情况。
 
 <Fragment slot="answer">
 $\det A(3)=4-9=-5$。伴随矩阵为 $\begin{pmatrix}2&-3\\-3&2\end{pmatrix}$，所以
@@ -107,9 +115,11 @@ A(3)^{-1}=-\frac15\begin{pmatrix}2&-3\\-3&2\end{pmatrix}
 =\begin{pmatrix}-\frac25&\frac35\\\frac35&-\frac25\end{pmatrix}.
 $$
 
-$t=2$ 时 $A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$，两列相同，行列式为 $0$。核空间含 $(1,-1)$，不同输入会得到同一输出，所以不可逆。
+负行列式说明 $t=3$ 时定向反转。$t=2$ 时 $A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$，两列相同，行列式为 $0$。核空间含 $(1,-1)$，不同输入会得到同一输出，所以不可逆。此时图形退化，不能再称为保持或反转平面定向。
 </Fragment>
 </Exercise>
+
+## 判据失效的边界
 
 <Exercise number="7.9" type="辨析" difficulty={2}>
 设 $A=\operatorname{diag}(1,0,0)$。对两份右端 $b=(1,0,0)^T$ 和 $b=(0,1,0)^T$，原行列式与克莱姆法则的三个分子都等于零。一位同学据此判断两个系统都有无穷多解。你同意吗？选一个能分辨两份右端的方法，给出依据。
@@ -122,10 +132,10 @@ $A(x,y,z)^T=(x,0,0)^T$。第一份右端在列空间里，全部解为 $(1,s,t)^
 </Exercise>
 
 <Exercise number="7.10" type="辨析" difficulty={2}>
-两张表的系数矩阵分别是 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 和 $\begin{pmatrix}1&50\\0.02&1\end{pmatrix}$。有人看主对角线判断第一张表丢了信息，第二张表可以倒推。用行变换检查这两句话，再分别找出能恢复或不能恢复输入的理由。
+两个线性变换的矩阵分别是 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 和 $\begin{pmatrix}1&50\\0.02&1\end{pmatrix}$。有人看主对角线判断第一个变换丢了信息，第二个可以倒推。用行变换检查这两句话，再分别找出能恢复或不能恢复输入的理由。
 
 <Fragment slot="answer">
-第一张表交换两行便成单位矩阵，输出只是把输入的两个数对调，当然能恢复。第二张表用第二行减去第一行的 $0.02$ 倍，得到零行。输入 $(-50,1)$ 和 $(0,0)$ 都产生零输出。两张表的行列式分别为 $-1$ 和 $0$。
+第一个矩阵交换两行便成单位矩阵，输出只是把输入的两个数对调，当然能恢复。第二个矩阵用第二行减去第一行的 $0.02$ 倍，得到零行。输入 $(-50,1)$ 和 $(0,0)$ 都产生零输出。两个矩阵的行列式分别为 $-1$ 和 $0$。
 </Fragment>
 </Exercise>
 
@@ -140,15 +150,58 @@ $A(x,y,z)^T=(x,0,0)^T$。第一份右端在列空间里，全部解为 $(1,s,t)^
 </Fragment>
 </Exercise>
 
-## 换个条件，再试一次
+## 构造与证明
 
 <Exercise number="7.12" type="反例" difficulty={3}>
-两台机器把每一块平行四边形的有向面积都保留了。一台原样输出，另一台能否把某支单位箭头拉到一百倍长？画出它们作用后的单位方格。
+两个平面线性变换都保留每一块平行四边形的有向面积。其中一个是恒等变换，另一个能否把某支单位箭头拉到一百倍长？画出它们作用后的单位方格。
 
 <Fragment slot="hint">
 让横边伸长，竖边做相反的补偿。
 </Fragment>
 <Fragment slot="answer">
-取 $\operatorname{diag}(100,0.01)$。行列式为 $1$，单位方格变成长 $100$、高 $0.01$ 的细长矩形。面积和定向都与原来一样，长度却可相差极大。把 $100$ 换成任意正数，结论仍成立。
+取 $\operatorname{diag}(100,0.01)$。行列式为 $1$，单位方格变成长 $100$、高 $0.01$ 的细长矩形。面积和定向都与原来一样，长度却可相差极大。把 $100$ 换成任意正数 $k$，同时将另一方向的倍率改为 $1/k$，仍然保有向面积。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.13" type="证明" difficulty={3}>
+令 $u,v\in\mathbb R^n$。矩阵 $I_n+uv^T$ 的各列都沿同一个方向改动。只用多线性与交替性证明
+
+$$
+\det(I_n+uv^T)=1+v^Tu.
+$$
+
+当 $v^Tu=-1$ 时，再找出一个被送到零的非零向量。
+
+<Fragment slot="hint">
+第 $j$ 列为 $e_j+v_j u$。逐列拆开后，若有两列同时取了含 $u$ 的项，会出现什么情况？若只有第 $j$ 列取了这一项，试着把 $u$ 再按标准基展开。
+</Fragment>
+
+<Fragment slot="answer">
+每列都取 $e_j$ 的那一项为 1。至少两列同时取含 $u$ 的部分，会产生两列成比例的行列式，贡献为零。只在第 $j$ 列取 $v_j u$ 时，先提出 $v_j$，再将 $u$ 展开为 $\sum_i u_i e_i$，只有 $i=j$ 不会造成重复列。于是这一项为 $v_j u_j$。相加得到 $1+\sum_j v_j u_j=1+v^Tu$。
+
+若 $v^Tu=-1$，则 $u\ne0$ 且 $(I_n+uv^T)u=(1+v^Tu)u=0$。这也从核直接说明此时矩阵不可逆。
+</Fragment>
+</Exercise>
+
+<Exercise number="7.14" type="综合" difficulty={3}>
+回到第四章的多项式 $f(t)=a+bt+ct^2$。依次记录 $f(r),f(s),f(q)$。写出从系数到这三个高度的矩阵，证明其行列式为 $(s-r)(q-r)(q-s)$。说明什么时候能唯一还原多项式。节点从 $(-1,0,1)$ 改成 $(1,0,-1)$ 时，什么发生了变化？
+
+<Fragment slot="hint">
+给每个节点写一行。让后两行都减去第一行，用平方差公式分别提出公因子。全程可以不做除法。
+</Fragment>
+
+<Fragment slot="answer">
+矩阵以 $(1,r,r^2)$、$(1,s,s^2)$、$(1,q,q^2)$ 为三行。消去第一列下面的两个 1 后，沿第一列展开，
+
+$$
+\begin{aligned}
+\det\begin{pmatrix}1&r&r^2\\1&s&s^2\\1&q&q^2\end{pmatrix}
+&=\det\begin{pmatrix}s-r&s^2-r^2\\q-r&q^2-r^2\end{pmatrix}\\
+&=(s-r)(q-r)\det\begin{pmatrix}1&s+r\\1&q+r\end{pmatrix}\\
+&=(s-r)(q-r)(q-s).
+\end{aligned}
+$$
+
+三个节点两两不同，行列式才非零，任意三个高度都能唯一还原多项式。若节点重复，重复处的读数互相矛盾就无解，相容时则有不止一个解。把第一、三个节点交换，行列式从 2 变为 $-2$。同时交换相应的函数值，只改变记录次序，原多项式不变。
 </Fragment>
 </Exercise>

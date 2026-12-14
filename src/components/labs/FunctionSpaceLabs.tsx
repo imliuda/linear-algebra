@@ -102,6 +102,72 @@ export function PolyLab() {
   );
 }
 
+const sampleNodes = [-1, 0, 1];
+const originalValues = [-2, 2, 4];
+
+export function InterpolationBasisLab() {
+  const [values, setValues] = useState(originalValues);
+  const [u, v, w] = values;
+  const coefficients = [v, (w-u)/2, (u+w)/2-v];
+  const tuple = (xs: number[]) => '(' + xs.map(fmt).join(', ') + ')';
+  const projectX = (t: number) => 250 + 155*t;
+  const projectY = (h: number) => 174 - 30*h;
+  // A quadratic Bézier represents the interpolating parabola exactly on [-1.35, 1.35].
+  function curve([a, b, c]: number[]) {
+    const t = 1.35;
+    const y = (s: number) => projectY(a + b*s + c*s*s);
+    return 'M' + projectX(-t) + ' ' + y(-t) + ' Q250 ' + projectY(a-c*t*t) + ' ' + projectX(t) + ' ' + y(t);
+  }
+
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="interpolation-title">
+      <div className="svd-lab-head">
+        <h3 id="interpolation-title">用三个高度调节一条曲线</h3>
+        <p>虚线保留章首的曲线，实线经过三个圆点。先把中间的高度从 2 调到 3，观察两端。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 500 380" role="img" aria-label={'三个高度依次为 ' + tuple(values) + '，多项式系数为 ' + tuple(coefficients)}>
+            {[-4,-2,0,2,4].map(h => <g key={h}>
+              <line x1={40} x2={460} y1={projectY(h)} y2={projectY(h)} stroke={h ? 'var(--line)' : 'var(--muted)'} />
+              <text x={33} y={projectY(h)+6} fontSize={17} fill="var(--muted)" textAnchor="end">{fmt(h)}</text>
+            </g>)}
+            {sampleNodes.map(t => <g key={t}>
+              <line x1={projectX(t)} x2={projectX(t)} y1={24} y2={324} stroke="var(--line-strong)" strokeDasharray={t ? '4 5' : undefined}/>
+              <text x={projectX(t)} y={353} textAnchor="middle" fontSize={18} fill="var(--ink)">t = {fmt(t)}</text>
+            </g>)}
+            <svg x={40} y={24} width={420} height={300} viewBox="40 24 420 300" overflow="hidden">
+              <path d={curve([2,3,-1])} stroke="var(--muted)" strokeDasharray="7 6" strokeWidth={2} fill="none" />
+              <path d={curve(coefficients)} stroke="var(--green)" strokeWidth={3} fill="none" />
+            </svg>
+            {values.map((h,i) => <g key={i} transform={'translate('+projectX(sampleNodes[i])+' '+projectY(h)+')'}>
+              <circle r={7} fill="var(--paper)" stroke="var(--green)" strokeWidth={3}/>
+              <text y={-15} fontSize={20} fontWeight={600} fill="var(--ink)" stroke="var(--bg)" strokeWidth={5} paintOrder="stroke" textAnchor="middle">{fmt(h)}</text>
+            </g>)}
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            {sampleNodes.map((t,i) => <label key={t}>p({fmt(t)}) <b>{fmt(values[i])}</b>
+              <input type="range" min="-4" max="4" step="1" value={values[i]}
+                onChange={e=>setValues(values.map((value,j)=>i===j ? e.target.valueAsNumber : value))} />
+            </label>)}
+          </div>
+          <div className="vector-presets">
+            <button type="button" onClick={()=>setValues(originalValues)}>章首曲线</button>
+            {sampleNodes.map((t,i) => <button type="button" key={t}
+              onClick={()=>setValues(sampleNodes.map((_,j)=>i===j ? 1 : 0))}>只在 {fmt(t)} 处取 1</button>)}
+          </div>
+          <dl className="svd-readout" style={{gridTemplateColumns:'1fr'}} aria-live="polite">
+            <div><dt>三个函数值 p(−1), p(0), p(1)</dt><dd>{tuple(values)}</dd></div>
+            <div><dt>常数项、一次项、二次项的系数</dt><dd>{tuple(coefficients)}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function PolynomialSplitLab() {
   const [leftLinear, setLeftLinear] = useState(1);
   const [sharedLinear, setSharedLinear] = useState(true);

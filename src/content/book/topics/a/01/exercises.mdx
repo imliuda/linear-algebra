@@ -6,11 +6,11 @@ chapterTitle: "矩阵分解的统一视角"
 part: "专题 A"
 volume: "专题 A"
 kind: "exercises"
-objectives: ["用分解选择、计算与稳定性检查本章"]
+objectives: ["能在测量、求解和作用多次的任务中选择并检验分解","能证明恢复残差与连续伸长的条件","能估算多右端运算量与填充"]
 prerequisites: ["topics/a/01/06"]
 keywords: ["分解习题", "LU", "乔莱斯基", "QR", "奇异值分解"]
 difficulty: "advanced"
-estimatedMinutes: 45
+estimatedMinutes: 80
 legacyIds: []
 order: 90
 ---
@@ -18,55 +18,50 @@ order: 90
 import Exercise from '../../../../../components/ui/Exercise.astro';
 
 
-## 习题
+## 先看三角因子能做什么
 
 <Exercise number="A1.1" type="概念" difficulty={1}>
-两台装置的系数矩阵分别是 $A=\begin{pmatrix}4&2\\2&5\end{pmatrix}$ 和 $B=\begin{pmatrix}1&2\\2&1\end{pmatrix}$。每天都要为同一台装置处理几十组右端。两张表都是对称的，对角元也都是正数。哪台可以保存正对角的乔莱斯基因子？对另一台，怎样证明方程仍能求解？
-
-<Fragment slot="hint">
-先消去左下角，再看第二个主元。遇到负主元时，分别想想“开平方”和“三角回代”各需要什么条件。
-</Fragment>
+两台装置每天各有几十份右端，系数矩阵为
+$$
+A=\begin{pmatrix}4&2\\2&5\end{pmatrix},\qquad
+B=\begin{pmatrix}1&2\\2&1\end{pmatrix}.
+$$
+它们都对称，而且对角元都为正。哪台能保存正对角乔莱斯基因子？另一台能否对任意右端唯一求解？
 
 <Fragment slot="answer">
-$A$ 的主元为 $4,4$，可以保存乔莱斯基因子。$B$ 的主元为 $1,-3$，第二个主元无法在实数里开平方。沿 $(1,-1)$ 的二次型值为 $-2$，也能查出它不正定。不过消元后的两个主元都非零，任意右端都能回代出唯一解。可以保存 LU 因子或带符号的 $LDL^T$ 因子供这台装置反复使用。
+两次消元分别给出主元 $4,4$ 和 $1,-3$。$A$ 可作正对角乔莱斯基分解。$B$ 的第二个主元为负，沿 $(1,-1)^T$ 的二次型值为 $-2$，无法写成实因子乘其转置。两个主元仍都非零，可以用 LU 或带符号的 $LDL^T$ 求出每份右端的唯一解。
 </Fragment>
 </Exercise>
 
 <Exercise number="A1.2" type="计算" difficulty={1}>
-对
-
-$$
-A=\begin{pmatrix}2&1\\4&3\end{pmatrix}
-$$
-
-做一次消元，写出 $L,U$。
+对 $A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$ 按原行序消元，写出 $L,U$。用它们解 $Ax=(3,7)^T$。若采取部分主元消元，第一步有什么变化？
 
 <Fragment slot="answer">
-$R_2\leftarrow R_2-2R_1$，得 $U=\begin{pmatrix}2&1\\0&1\end{pmatrix}$，$L=\begin{pmatrix}1&0\\2&1\end{pmatrix}$。验证 $LU=A$。
+第二行减第一行的两倍，得
+$$
+L=\begin{pmatrix}1&0\\2&1\end{pmatrix},\qquad U=\begin{pmatrix}2&1\\0&1\end{pmatrix}.
+$$
+前代得到 $(3,1)^T$，回代得 $(1,1)^T$。部分主元消元先交换两行，乘数变为 $1/2$，右端也应换为 $(7,3)^T$。
 </Fragment>
 </Exercise>
 
 <Exercise number="A1.3" type="计算" difficulty={1}>
-对
-
-$$
-A=\begin{pmatrix}4&2\\2&5\end{pmatrix}
-$$
-
-求乔莱斯基因子 $L$。
+给第 1 题的 $A$ 先作 $LDL^T$ 分解，再求正对角乔莱斯基因子 $C$。若右下角从 $5$ 改为 $1$，哪一步首次无法满足原要求？
 
 <Fragment slot="answer">
-$l_{11}=2$，$l_{21}=1$，$l_{22}=\sqrt{5-1}=2$。所以 $L=\begin{pmatrix}2&0\\1&2\end{pmatrix}$。
+$L=\begin{pmatrix}1&0\\1/2&1\end{pmatrix}$，$D=4I$，故 $C=2L$。改后第二主元为 $1-2^2/4=0$，仍可让第二个平方根为零，但失去了正对角，也无法唯一回代。
 </Fragment>
 </Exercise>
 
-<Exercise number="A1.4" type="概念" difficulty={1}>
-为什么豪斯霍尔德/吉文斯通常比经典格拉姆–施密特更稳定？
+<Exercise number="A1.4" type="概念" difficulty={2}>
+把 $(1,1.001)^T$ 沿 $(1,1)^T$ 的投影先舍入成 $(1.001,1.001)^T$，再减投影并归一化。所得单位向量和第一根单位轴的内积是多少？解释为什么常用反射或旋转做数值 QR，以及它们仍无法补救哪种损失。
 
 <Fragment slot="answer">
-经典格拉姆–施密特需要从一列中减去已算出的投影；若相减后只剩极小的量，舍入误差就可能明显改变余下方向。反射或旋转对整块数据做正交变换，保持已存在的误差向量的长度。浮点运算仍有舍入，最后回代的解也会受原问题条件数影响。
+相减得 $(-0.001,0)^T$，归一化得 $(-1,0)^T$，内积为 $-1/\sqrt2$。小的绝对舍入误差已明显改变剩余向量的方向。反射和旋转从正交变换构造基，精确的单步保持已有误差的长度，通常能更好地维持正交性。若输入时就已把 $1.001$ 舍入成 $1$，再稳定的算法也无法从两根相同的列里恢复丢掉的差异。
 </Fragment>
 </Exercise>
+
+## 一次作用和反复使用
 
 <Exercise number="A1.5" type="应用" difficulty={1}>
 装置 $D(x,y)=(3y,x)$ 单次作用的最大伸长率是多少？若连续作用两次，只准报一个数作为所有单位输入的最大输出长度，应报多少？一位同学把最大奇异值直接平方。用一支具体的箭头解释他的算法漏掉了哪一步。
@@ -80,7 +75,7 @@ $l_{11}=2$，$l_{21}=1$，$l_{22}=\sqrt{5-1}=2$。所以 $L=\begin{pmatrix}2&0\\
 已知 $A=\operatorname{diag}(-3,2)$。写出右极分解 $A=QS$，再沿第一坐标轴跟踪一个单位向量。这里的正交因子能用平面旋转实现吗？
 
 <Fragment slot="answer">
-$A^TA=\operatorname{diag}(9,4)$，故 $S=\operatorname{diag}(3,2)$，$Q=AS^{-1}=\operatorname{diag}(-1,1)$。$e_1$ 先变成 $3e_1$，再变成 $-3e_1$。第二个坐标方向保持，$\det Q=-1$，这是关于纵轴的反射；平面旋转的行列式为 $1$。
+$A^TA=\operatorname{diag}(9,4)$，故 $S=\operatorname{diag}(3,2)$，$Q=AS^{-1}=\operatorname{diag}(-1,1)$。$e_1$ 先变成 $3e_1$，再变成 $-3e_1$。第二个坐标方向保持，$\det Q=-1$，这是关于纵轴的反射。平面旋转的行列式为 $1$。
 </Fragment>
 </Exercise>
 
@@ -92,17 +87,19 @@ $A^TA=\operatorname{diag}(9,4)$，故 $S=\operatorname{diag}(3,2)$，$Q=AS^{-1}=
 </Fragment>
 
 <Fragment slot="answer">
-要得到 $x_1=e_1^Tx$，先解 $A^Tw=e_1$。本题 $A=A^T$，可以用原来的乔莱斯基因子解得 $w=(5/16,-1/8)^T$。以后报告 $w^Tb$ 即可。对 $(6,7)^T$ 得 $30/16-7/8=1$；原矩阵乘 $(1,1)^T$ 正好给出 $(6,7)^T$。若矩阵非对称，仍需解 $A^Tw=e_1$。只报告一个固定的线性量时，一次预先求解可以省下每天的回代。
+要得到 $x_1=e_1^Tx$，先解 $A^Tw=e_1$。本题 $A=A^T$，可以用原来的乔莱斯基因子解得 $w=(5/16,-1/8)^T$。以后报告 $w^Tb$ 即可。对 $(6,7)^T$ 得 $30/16-7/8=1$。原矩阵乘 $(1,1)^T$ 正好给出 $(6,7)^T$。若矩阵非对称，仍需解 $A^Tw=e_1$。只报告一个固定的线性量时，一次预先求解可以省下每天的回代。
 </Fragment>
 </Exercise>
 
-<Exercise number="A1.8" type="计算" difficulty={1}>
-为什么“显式求逆再乘 $b$”通常不如“分解后求解”？
+<Exercise number="A1.8" type="计算" difficulty={2}>
+一张可逆稠密 $1000$ 阶矩阵将配上 $100$ 份右端。只计 A1.2 给出的运算量主项，比较每次从头消元和只分解一次的总成本。若已经有因子，先求全逆再乘右端会额外计算什么？
 
 <Fragment slot="answer">
-若只需要一个解，用分解因子对实际右端做两次三角求解即可。求整个逆相当于还要处理单位矩阵的所有列，存下结果，再与右端相乘，这些计算都可能带来舍入。原方程对数据扰动的条件数不会因为选用某个解法而改变。
+每次从头算共约 $100(2\times10^9/3+2\times10^6)\approx6.69\times10^{10}$ 次运算。复用因子约 $2\times10^9/3+200\times10^6\approx8.67\times10^8$ 次。求全逆还要构造对应于全部 $1000$ 个单位向量的解，再乘实际右端。只为求这些解，通常直接用已有因子更省。
 </Fragment>
 </Exercise>
+
+## 微小差别与行置换
 
 <Exercise number="A1.9" type="建模" difficulty={3}>
 三块表分别预测 $x+y$、$x+1.001y$、$x+y$，实际报 $2,\ 2.001,\ 2.02$。假设每项同样可靠。先解释为什么三条方程不能同时成立，再求残差平方和最小的输入。如果换掉一块重复的表，测 $2x+2y$ 或测 $x-y$，哪种接线更有助于分辨两个输入？说明理由。
@@ -112,7 +109,7 @@ $A^TA=\operatorname{diag}(9,4)$，故 $S=\operatorname{diag}(3,2)$，$Q=AS^{-1}=
 </Fragment>
 
 <Fragment slot="answer">
-第一、三块的预测必须相同，记录却不同。令 $u=x+y$、$v=u+0.001y$。给定任意 $u,v$ 都可解回 $y=(v-u)/0.001$、$x=u-y$，所以可分别选择最佳的 $u,v$。第一、三项的平方和是 $2(u-2.01)^2+0.0002$，在 $u=2.01$ 时最小；第二项取 $v=2.001$ 就能完全吻合。于是 $y=-9$、$x=11.01$，预测为 $(2.01,2.001,2.01)$，残差平方和为 $0.0002$。用原矩阵做 QR 也会给出这组最小二乘解。
+第一、三块的预测必须相同，记录却不同。令 $u=x+y$、$v=u+0.001y$。给定任意 $u,v$ 都可解回 $y=(v-u)/0.001$、$x=u-y$，所以可分别选择最佳的 $u,v$。第一、三项的平方和是 $2(u-2.01)^2+0.0002$，在 $u=2.01$ 时最小。第二项取 $v=2.001$ 就能完全吻合。于是 $y=-9$、$x=11.01$，预测为 $(2.01,2.001,2.01)$，残差平方和为 $0.0002$。用原矩阵做 QR 也会给出这组最小二乘解。
 
 沿 $(1,-1)$ 改变输入，测 $2x+2y$ 的表毫无反应。换成 $x-y$，同一步会明确地改变读数 $2$。这样区分两个输入就不必全靠第二块表里那一项微弱的 $0.001y$。
 </Fragment>
@@ -128,5 +125,94 @@ L=\begin{pmatrix}1&0&0\\1/2&1&0\\1/4&0&1\end{pmatrix},
 \qquad U=\operatorname{diag}(4,2,1).
 $$
 将右端换成 $Pb=(4,4,2)^T$，前代得 $z=(4,2,1)^T$，回代得 $x=(1,1,1)^T$。若漏换乘数，$LU$ 第二行第一列会是 $1$，而 $PA$ 对应位置是 $2$。
+</Fragment>
+</Exercise>
+
+## 取回四路记录与核对量
+
+<Exercise number="A1.11" type="计算" difficulty={2}>
+试验台原始系数与昨天的读数为
+$$
+[\,M\mid y\,]=
+\left(\begin{array}{ccc|c}
+1&-1/2&-1&0\\1&3/2&0&2\\1&-1/2&1&1\\1&3/2&2&5
+\end{array}\right).
+$$
+按 A1.4 的两轮配对，每对取和与后项减前项，各除以 $\sqrt2$。写出变换后四个读数、三角方程的解和四路原始残差。
+
+<Fragment slot="hint">
+第一轮配第 $1,2$ 行和第 $3,4$ 行，第二轮配第 $1,3$ 行和第 $2,4$ 行。
+</Fragment>
+<Fragment slot="answer">
+第一轮读数为 $(2,2,6,4)^T/\sqrt2$，第二轮为 $(4,3,2,1)^T$。前面三行的系数为
+$$
+R=\begin{pmatrix}2&1&1\\0&2&1\\0&0&2\end{pmatrix}.
+$$
+回代得 $(1,1,1)^T$。第四项是 $1$，乘上对应的单位法向量得到原残差 $(1,-1,-1,1)^T/2$。代回原始四行可验算。
+</Fragment>
+</Exercise>
+
+<Exercise number="A1.12" type="证明" difficulty={3}>
+软件只保留 $A=M^TM$、$b=M^Ty$，以及原始读数的长度平方 $\gamma=y^Ty$。已知 $M$ 列满秩。能否恢复最小残差的长度？若试验台的法向量 $n$ 已知，能否仅从这三项确定 $n^Ty$ 的符号？
+
+<Fragment slot="hint">
+展开 $\|y-M\hat x\|_2^2$ 并用 $A\hat x=b$。再把原始记录沿理想读数平面作一次镜面反射。
+</Fragment>
+<Fragment slot="answer">
+由 $\hat x=A^{-1}b$，
+$$
+\|y-M\hat x\|_2^2=\gamma-2\hat x^Tb+\hat x^TA\hat x=\gamma-\hat x^Tb.
+$$
+精确运算可以取平方根得到长度。当两项很接近时，相减会丢掉有效数字，直接从完整 QR 的末段取长度更合适。对任意非零 $t$，$M\hat x+tn$ 与 $M\hat x-tn$ 的三项记录完全相同，核对量却反号。要保留有向偏差，应另存相应坐标。
+</Fragment>
+</Exercise>
+
+<Exercise number="A1.13" type="应用" difficulty={2}>
+已有四份等权读数都测同一个 $x$，平均值为 $5$，残差平方和为 $6$。第五份读数为 $0$。只用旧的三角方程、残差平方和和一次吉文斯旋转，求新估计与总残差平方和。
+
+<Fragment slot="answer">
+旧系数列长度为 $2$，三角方程为 $2x=10$。追加 $x\approx0$，用 $c=2/\sqrt5,s=1/\sqrt5$ 得到
+$$
+\left(\begin{array}{c|c}2&10\\1&0\end{array}\right)
+\longrightarrow
+\left(\begin{array}{c|c}\sqrt5&4\sqrt5\\0&-2\sqrt5\end{array}\right).
+$$
+新估计为 $4$，总残差平方和为 $6+20=26$。另一种核对是旧四项的中心移动 $1$，平方和增加 $4$，第五项贡献 $16$。
+</Fragment>
+</Exercise>
+
+## 变换要保留的性质
+
+<Exercise number="A1.14" type="证明" difficulty={3}>
+设 $A$ 的最大奇异值 $\sigma_1$ 为正且单重，相应单位右、左奇异向量为 $v_1,u_1$。$A$ 为实方阵。证明 $\|A^2\|_2=\sigma_1^2$ 当且仅当 $u_1=\pm v_1$。
+
+<Fragment slot="hint">
+单位球面上有向量取得最大值。若两步都达到上界，第一次的输入和第二次的输入分别要沿哪条轴？
+</Fragment>
+<Fragment slot="answer">
+若取到等号，取单位 $x$ 使 $\|A^2x\|_2=\sigma_1^2$。由 $\|A^2x\|_2\le\sigma_1\|Ax\|_2\le\sigma_1^2$，两步都取等号。最大奇异值单重，故 $x=\pm v_1$，而 $Ax/\|Ax\|_2=\pm u_1$ 也必须沿 $v_1$。反过来，若 $u_1=\pm v_1$，从 $v_1$ 出发两次都得到最大倍率，次乘上界可以达到。
+</Fragment>
+</Exercise>
+
+<Exercise number="A1.15" type="计算" difficulty={2}>
+取 $F=\begin{pmatrix}2&1\\1&2\end{pmatrix}$，作一次带位移 $\mu=1$ 的 QR 迭代。令 $F-I$ 的第一列归一化作为 $Q$ 第一列，第二列取 $(-1,1)^T/\sqrt2$。求 $R$ 和 $RQ+I$。$R$ 的第二个对角元为零，妨碍这一步吗？
+
+<Fragment slot="answer">
+$$
+R=Q^T(F-I)=\begin{pmatrix}\sqrt2&\sqrt2\\0&0\end{pmatrix},\qquad
+RQ+I=\begin{pmatrix}3&0\\0&1\end{pmatrix}.
+$$
+这一步只需要分解和重组，不需要除以第二个主元。位移恰好是特征值，$F-I$ 秩亏，在本例中一次就找到了特征基。
+</Fragment>
+</Exercise>
+
+<Exercise number="A1.16" type="建模" difficulty={3}>
+一个中心变量分别与 $m$ 个外围变量相连。实对称系数矩阵的首项为 $m+1$，首行和首列其余项均为 $-1$，右下角为 $2I_m$。比较先消中心和最后消中心产生的填充，按下三角部分计算新增的非零位置数。再用一种次序证明矩阵正定。
+
+<Fragment slot="hint">
+先消中心时写出外积更新。先消外围时，一个外围变量只会改变哪一项？
+</Fragment>
+<Fragment slot="answer">
+先消中心后，舒尔补为 $2I_m-\mathbf1\mathbf1^T/(m+1)$。每对外围变量之间都多出非零项，严格下三角新增 $m(m-1)/2$ 个位置。若依次先消外围，每次只将中心对角元减去 $1/2$，无填充。外围主元均为 $2$，最后的中心主元为 $m+1-m/2=1+m/2\gt0$，故同步重排后的矩阵正定，原矩阵也正定。
 </Fragment>
 </Exercise>

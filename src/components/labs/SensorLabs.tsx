@@ -83,12 +83,14 @@ function human(n: number) {
   return `${Math.round(n)} B`;
 }
 
-export function SparseStorageLab() {
-  const sizes = [3, 10, 100, 1000, 10000, 100000, 1000000];
+export function SparseStorageLab({ allowPlate = false }: { allowPlate?: boolean }) {
+  const [plate, setPlate] = useState(false);
+  const sizes = plate ? [3, 4, 10, 30, 100, 300, 1000] : [3, 10, 100, 1000, 10000, 100000, 1000000];
   const [index, setIndex] = useState(0);
-  const n = sizes[index];
+  const size = sizes[index];
+  const n = plate ? size*size : size;
   const dense = n * n;
-  const sparse = 3 * n - 2;
+  const sparse = plate ? 5*n - 4*size : 3*n - 2;
   const denseBytes = dense * 8;
   const sparseBytes = sparse * 12 + (n + 1) * 4;
   const bar = (v: number) => Math.min(1, Math.log10(Math.max(1, v)) / 14) * 230;
@@ -96,8 +98,8 @@ export function SparseStorageLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="sparse-lab-title">
       <div className="svd-lab-head">
-        <h3 id="sparse-lab-title">只存非零项，一定更省空间吗？</h3>
-        <p>从三个测点开始，先数非零项，再比较数组占用。每个数值用 8 字节，每个列号或行指针用 4 字节。</p>
+        <h3 id="sparse-lab-title">非零项与索引的存储量</h3>
+        <p>{plate ? "方板的每个内点连接四个邻居。" : "一维杆的每个内点连接两个邻居。"}每个数值用 8 字节，每个列号或行指针用 4 字节。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -105,24 +107,29 @@ export function SparseStorageLab() {
             <line x1={90} y1={30} x2={90} y2={H - 40} stroke="var(--line)" />
             <line x1={90} y1={H - 40} x2={W - 20} y2={H - 40} stroke="var(--line)" />
             <rect x={110} y={H - 40 - bar(denseBytes)} width={90} height={bar(denseBytes)} rx={4} fill="var(--orange)" opacity={0.8} />
-            <text x={155} y={H - 22} textAnchor="middle" fontSize={12} fill="var(--ink)">稠密数组</text>
-            <text x={155} y={H - 52 - bar(denseBytes)} textAnchor="middle" fontSize={11} fill="var(--muted)">{human(denseBytes)}</text>
+            <text x={155} y={H - 15} textAnchor="middle" fontSize={17} fill="var(--ink)">稠密数组</text>
+            <text x={155} y={H - 52 - bar(denseBytes)} textAnchor="middle" fontSize={17} fill="var(--muted)">{human(denseBytes)}</text>
             <rect x={250} y={H - 40 - bar(sparseBytes)} width={90} height={bar(sparseBytes)} rx={4} fill="var(--green)" opacity={0.85} />
-            <text x={295} y={H - 22} textAnchor="middle" fontSize={12} fill="var(--ink)">CSR 三个数组</text>
-            <text x={295} y={H - 52 - bar(sparseBytes)} textAnchor="middle" fontSize={11} fill="var(--muted)">{human(sparseBytes)}</text>
+            <text x={295} y={H - 15} textAnchor="middle" fontSize={17} fill="var(--ink)">CSR 三个数组</text>
+            <text x={295} y={H - 52 - bar(sparseBytes)} textAnchor="middle" fontSize={17} fill="var(--muted)">{human(sparseBytes)}</text>
           </svg>
         </div>
         <div className="svd-panel">
+          {allowPlate && <div className="vector-presets" role="group" aria-label="测点排列">
+            {['一维杆', '方板'].map((name, i) => <button key={name} type="button"
+              className={plate === (i === 1) ? 'active' : ''} aria-pressed={plate === (i === 1)}
+              onClick={() => setPlate(i === 1)}>{name}</button>)}
+          </div>}
           <div className="vector-controls">
-            <label>内点数 n <b>{n}</b>
+            <label>内点数 n <b>{plate ? size+' × '+size+' = '+n : n}</b>
               <input type="range" min="0" max={sizes.length - 1} step="1" value={index} aria-valuetext={n + ' 个内点'} onChange={e => setIndex(Number(e.target.value))} />
             </label>
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>非零项</dt><dd>{sparse}</dd></div>
             <div><dt>稠密存储</dt><dd>{human(denseBytes)}</dd></div>
-            <div><dt>三对角存储</dt><dd>{human(sparseBytes)}</dd></div>
-            <div><dt>稠密字节数 / CSR 字节数</dt><dd>{fmt(denseBytes / sparseBytes, 2)}</dd></div>
+            <div><dt>CSR 存储</dt><dd>{human(sparseBytes)}</dd></div>
+            <div><dt>字节比（稠密 / CSR）</dt><dd>{fmt(denseBytes / sparseBytes, 2)}</dd></div>
           </dl>
           <p className="svd-note">柱高按字节数取常用对数。CSR 存 {sparse} 个数值、同样多个列号和 {n + 1} 个行指针。比值大于 1 表示 CSR 更省。</p>
         </div>

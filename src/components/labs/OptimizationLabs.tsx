@@ -30,10 +30,10 @@ export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="simplex-lab-title">
       <div className="svd-lab-head">
-        <h3 id="simplex-lab-title">等收益线最后贴在哪里？</h3>
+        <h3 id="simplex-lab-title">收益方向与最优面</h3>
         <p>蓝箭头指向收益增加的方向，虚线标出最大收益。改变系数，看它们分别怎样转动。</p>
       </div>
-      <div className="svd-lab-grid">
+      <div className="svd-lab-grid geometry-grid">
         <div className="svd-plot-wrap">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="线性规划可行域与等收益线">
             <g className="v-grid">
@@ -59,7 +59,8 @@ export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
             {vertices.map(([x, y], i) => (
               <g key={i}>
                 <circle cx={sx(x)} cy={sy(y)} r={5} fill={winners.some(([wx, wy]) => wx === x && wy === y) ? 'var(--orange)' : 'var(--green)'} />
-                <text x={sx(x) + 6} y={sy(y) - 6} fontSize={10} fill="var(--muted)">({x},{y})</text>
+                <text x={sx(x) + (y === 2 ? 13 : 6)} y={sy(y) + (y === 0 ? 22 : y === 2 ? 6 : -9)}
+                  fontSize={16} fill="var(--ink)" stroke="var(--bg)" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">({x},{y})</text>
               </g>
             ))}
           </svg>
@@ -72,6 +73,11 @@ export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
             <label>c₂ <b>{fmt(c2, 1)}</b>
               <input type="range" min="-5" max="5" step="0.1" value={c2} onChange={(e) => setC2(Number(e.target.value))} />
             </label>
+          </div>
+          <div className="vector-presets" role="group" aria-label="每份收益">
+            {[[1,1],[1,1.1],[1,2],[2,3],[1,0],[0,0]].map(([a,b])=>
+              <button key={a+','+b} type="button" aria-pressed={a===c1 && b===c2} className={a===c1 && b===c2?'active':''}
+                onClick={()=>{ setC1(a); setC2(b); }}>({a}, {b})</button>)}
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>最优值</dt><dd>{fmt(best)}</dd></div>
@@ -116,9 +122,9 @@ export function TrialStepLab({ damping = false }) {
   }).join(' ');
 
   return <section className="svd-lab vector-lab" aria-labelledby={title}>
-    <h3 id={title}>{damping ? '同一个起点，加阻尼后值得走吗？' : '切线落在零，曲线落在哪里？'}</h3>
-    <p>横轴是参数，纵轴是残差。实线是实际残差，虚线是当前点处的切线。候选点的空心圆是预测，实心圆是实测。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id={title}>{damping ? '阻尼、预测下降与真实下降' : '切线上的预测与曲线上的真实残差'}</h3>
+    <p>横轴是参数，纵轴是残差。实线是实际残差，虚线是当前点处的切线。方块是起点，空心圆按切线预测，实心圆按原式重算。</p></div>
+    <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 420 260" role="img" aria-label={'从 '+fmt(x)+' 到 '+fmt(trial,4)+'，预测残差 '+fmt(predicted,4)+'，实际残差 '+fmt(actual,4)}>
         <g stroke="var(--line)"><line x1="42" x2="392" y1={sy(0)} y2={sy(0)}/>
           <line x1={sx(0)} x2={sx(0)} y1="38" y2="216"/></g>
@@ -134,11 +140,13 @@ export function TrialStepLab({ damping = false }) {
         <circle cx={sx(trial)} cy={sy(actual)} r="3.8" fill="var(--orange)"/>
       </svg>
     </div><div className="svd-panel">
+      <div className="vector-presets" role="group" aria-label="起点示例">{(damping?[0.5,1,0,2]:[3,1,0.1,0,2]).map(v=>
+        <button key={v} type="button" className={x===v?'active':''} aria-pressed={x===v} onClick={()=>setX(v)}>x = {v}</button>)}</div>
       <div className="vector-controls">
         <label>起点 x = {fmt(x)}<input type="range" min="-3" max="3" step="0.05" value={x} onChange={e => setX(Number(e.target.value))}/></label>
         {damping && <label>阻尼 μ = {fmt(mu)}<input type="range" min="0" max="12" step="0.25" value={mu} onChange={e => setMu(Number(e.target.value))}/></label>}
       </div>
-      <dl className="svd-readout" aria-live="polite">
+      <dl className="svd-readout trial-values" aria-live="polite">
         <div><dt>候选步 h</dt><dd>{fmt(h,4)}</dd></div>
         <div><dt>新点 x+h</dt><dd>{fmt(trial,4)}</dd></div>
         <div><dt>预测残差 / 实际残差</dt><dd>{fmt(predicted,4)} / {fmt(actual,4)}</dd></div>
@@ -170,9 +178,9 @@ export function GrowthReadingsLab() {
   const sy = (y: number) => 196 - 17 * y;
   const curve = Array.from({ length: 61 }, (_,i) => sx(i/20) + ',' + sy(predict(i/20))).join(' ');
   return <section className="svd-lab vector-lab" aria-labelledby="growth-fit-title">
-    <h3 id="growth-fit-title">最后一次更准，要付出多少代价？</h3>
-    <p>每分钟乘同一个数。圆点是原始记录，曲线从所选的起始值出发。竖线越长，这一行的误差越大。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="growth-fit-title">增长曲线与四个时刻的残差</h3>
+    <p>每分钟乘同一个数。圆点是原始记录，曲线从所选的起始值出发。竖线越长，这一行的误差越大。</p></div>
+    <div className="svd-lab-grid geometry-grid growth-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 420 240" role="img" aria-label={'每分钟乘 '+fmt(factor)+'，第三分钟预测 '+fmt(predict(3),4)}>
         {[0,2,4,6,8,10].map(y => <g key={y}><line x1="48" x2="364" y1={sy(y)} y2={sy(y)} stroke="var(--line)"/>
           <text x="40" y={sy(y)+4} textAnchor="end" fontSize="12" fill="var(--ink)">{y}</text></g>)}
@@ -183,15 +191,15 @@ export function GrowthReadingsLab() {
           <circle cx={sx(t)} cy={sy(y)} r="4" fill="var(--ink)"/>
           <text x={sx(t)} y="221" textAnchor="middle" fontSize="12" fill="var(--ink)">{t}</text></g>)}
       </svg></div><div className="svd-panel">
-      <label>每分钟的倍数 {fmt(factor)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
+      <div className="vector-controls"><label>每分钟的倍数 {fmt(factor)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
       <label>起始值的依据<select value={fitStart ? 'fit' : 'known'} onChange={e => setFitStart(e.target.value === 'fit')}>
         <option value="known">独立校准，固定为 2</option>
         <option value="fit">四条读数等权，共同估计</option>
-      </select></label>
-      <table><thead><tr><th>分钟</th><th>实测</th><th>预测</th><th>预测减实测</th></tr></thead>
+      </select></label></div>
+      <table className="calc-table"><thead><tr><th>分钟</th><th>实测</th><th>预测</th><th>残差</th></tr></thead>
         <tbody>{readings.map((y,t) => <tr key={t}><th>{t}</th><td>{y}</td><td>{fmt(predict(t),5)}</td><td>{fmt(errors[t],5)}</td></tr>)}</tbody>
       </table>
-      <dl className="svd-readout" aria-live="polite"><div><dt>四项误差平方和的一半</dt><dd>{fmt(errors.reduce((sum,e) => sum + e*e,0)/2,6)}</dd></div></dl>
+      <dl className="svd-readout" aria-live="polite"><div style={{gridColumn:'1 / -1'}}><dt>四项误差平方和的一半</dt><dd>{fmt(errors.reduce((sum,e) => sum + e*e,0)/2,6)}</dd></div></dl>
     </div></div>
   </section>;
 }

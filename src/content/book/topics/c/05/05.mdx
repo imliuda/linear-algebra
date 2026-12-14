@@ -1,0 +1,171 @@
+---
+title: "机体速度、空间速度与位姿的伴随变换"
+chapter: 30
+section: 5
+chapterLabel: "C5"
+chapterTitle: "SE(3)、李群与李代数"
+part: "专题 C"
+volume: "专题 C"
+kind: "section"
+objectives: ["从速度场解释两个参考原点下的线分量","从共轭推导伴随矩阵并用光心速度检查叉积符号","说明伴随换算有限增量时对数分支的要求","计算左右扰动下的点坐标雅可比，用链式法则核对"]
+prerequisites: ["topics/c/05/04"]
+keywords: ["左扰动", "右扰动", "伴随", "局部坐标", "误差"]
+difficulty: "advanced"
+estimatedMinutes: 45
+legacyIds: ["l51-s9", "l51-s10"]
+order: 5
+---
+
+import { OriginSpeedLab } from '../../../../../components/labs/OriginSpeedLab';
+
+回到[第二节的光心实验](/book/topics/c/05/02/#pose-correction-title)。光心在基座的 $t=(2,0,0)^T$ 厘米处，相机正 $x$ 轴朝基座的正 $y$。它只绕自己的光心转动，角速度为每秒 1 弧度，方向沿正 $z$。
+
+相机旁的同学写下“角速度 $(0,0,1)$，线分量为零”。基座旁的同学却写下“角速度 $(0,0,1)$，线分量 $(0,-2,0)$”。如果光心始终不动，第二份记录里向下的速度究竟属于谁？
+
+## C5.5.1 同一片速度场的两个原点
+
+第三节得到的速度场是 $u(p)=\omega\times p+v$。令 $p=0$，立刻看出 $v$ 表示把这个速度场代入**当前所用坐标系的原点**得到的速度。换掉原点，常数项就有可能改变。
+
+本例的转动中心是光心 $t$。基座中位置 $p$ 离光心的向量为 $p-t$。在这一瞬，
+
+$$
+u(p)=e_3\times(p-t)=e_3\times p+\underbrace{t\times e_3}_{(0,-2,0)^T}.
+$$
+
+把 $p$ 换成光心、基座原点和机身上的标记，分别算一次。下图里可以移动光心的初始位置，看看哪一支速度的大小跟着变。
+
+<OriginSpeedLab client:visible />
+
+光心处，$(0,2,0)^T$ 与 $(0,-2,0)^T$ 抵消。标记在 $(2,1,0)^T$，两项相加得 $(-1,0,0)^T$，恰好沿圆周切线向左。只有把 $p=0$ 代入，才直接读到 $(0,-2,0)^T$。
+
+基座当然没有随相机转。我们求的是假如相机的刚性延伸恰好经过基座原点，那个机身点会有的速度。两份记录各自选了不同的位置报告常数项。
+
+## C5.5.2 从有限变换的共轭得到速度换算
+
+现在允许相机既转又移。记当前位姿为 $T=(R,t)$，从机体系换到基座系。只看一次修正，起初的 $T$ 固定。用机体轴描述的增量 $D_R(s)$ 乘在右边，用基座轴描述的 $D_L(s)$ 乘在左边。由第二节，
+
+$$
+D_L(s)T=TD_R(s),\qquad
+D_L(s)=TD_R(s)T^{-1}.
+$$
+
+两条增量曲线都从 $I_4$ 出发。在 $s=0$ 求导，令 $\dot D_R(0)=\xi_R^\wedge$、$\dot D_L(0)=\xi_L^\wedge$，得到
+
+$$
+\xi_L^\wedge=T\xi_R^\wedge T^{-1}.
+$$
+
+对给定的 $T$，左右两边的乘法都是线性运算。把这个作用用六维坐标写出来，称为**位姿的伴随变换**，记作 $\xi_L=\operatorname{Ad}_T\xi_R$。
+
+亲手做一次分块乘法，有助于记住叉积项的符号。设 $\xi_R=(\omega_R,v_R)$，$\Omega=[\omega_R]_\times$，
+
+$$
+\begin{aligned}
+T\xi_R^\wedge&=
+\begin{pmatrix}R\Omega&Rv_R\\0&0\end{pmatrix},\\
+T\xi_R^\wedge T^{-1}&=
+\begin{pmatrix}
+R\Omega R^T&Rv_R-R\Omega R^Tt\\
+0&0
+\end{pmatrix}.
+\end{aligned}
+$$
+
+上式用到 $R\Omega R^T=[R\omega_R]_\times$。理由是旋转保持叉积。将 $R(a\times b)$ 和 $(Ra)\times(Rb)$ 分别与任意 $Rc$ 做内积，前者得到 $\det[a\ b\ c]$，后者得到 $\det R\det[a\ b\ c]$。由于 $\det R=1$，两个向量相等。
+
+因此角速度换到基座后是 $\omega_L=R\omega_R$。线分量则是 $Rv_R-\omega_L\times t=Rv_R+t\times\omega_L$。仍按角分量在前的次序排列，
+
+$$
+\boxed{\operatorname{Ad}_T=
+\begin{pmatrix}
+R&0\\
+[t]_\times R&R
+\end{pmatrix}},\qquad
+\binom{\omega_L}{v_L}=\operatorname{Ad}_T\binom{\omega_R}{v_R}.
+$$
+
+想核对正负号，最短的办法是检查光心本身。把 $p=t$ 送进基座速度场，得到
+
+$$
+\omega_L\times t+v_L=Rv_R.
+$$
+
+右边正是光心的真实速度换成基座读数。若把叉积顺序抄反，原点偏移带来的两项就会相加，连绕自己转动的光心也会被算出速度。
+
+若两个原点重合，伴随只需把两根向量都乘 $R$。若坐标轴平行，$R=I$，就只给线分量补上 $t\times\omega_R$。若动作是纯平移，$\omega_R=0$，回到了第一节的位移换算。
+
+这里的 $\operatorname{Ad}_T$ 在六维运动坐标之间换算。第七章用余子式构造的 $\operatorname{adj}(A)$ 和内积下定义的 $A^*$ 也常译成“伴随”，要从它们作用的对象和定义式认清含义。
+
+## C5.5.3 在任意时刻读出机体速度和空间速度
+
+若现在给出一条随时间变化的位姿曲线 $T(s)$，在某个时刻把它的值简记为 $T$。过 $h$ 秒后，右、左增量分别是 $T^{-1}T(s+h)$ 和 $T(s+h)T^{-1}$。对 $h$ 在零处求导，
+
+$$
+\xi_R^\wedge=T^{-1}\dot T,\qquad
+\xi_L^\wedge=\dot T T^{-1}.
+$$
+
+这两种写法常称为**机体速度**和**空间速度**。从左式的右上角直接读出 $v_R=R^T\dot t$。从右式读出 $v_L=\dot t-\omega_L\times t$。所以只转动相机时，$\dot t=0$ 与 $v_L\ne0$ 可以同时成立。
+
+现在也能解释为什么上节积分时要把每段局部线速度乘上当时的旋转。由 $v_R=R^T\dot t$ 得 $\dot t=Rv_R$，积起来就是那条圆弧。
+
+## C5.5.4 有限增量的指数坐标也按伴随换算
+
+刚才是求导得到的关系。若一次转动并不小，例如绕光心转九十度，伴随还可以用吗？
+
+先固定一份累计指数坐标 $\xi_R=(\phi_R,\rho_R)$，令 $B=\xi_R^\wedge$。每个正整数 $k$ 都有 $(TBT^{-1})^k=TB^kT^{-1}$，因为中间的 $T^{-1}T$ 两两抵消。用在指数级数的每一项上，
+
+$$
+T\exp(B)T^{-1}
+=\exp(TBT^{-1})
+=\exp((\operatorname{Ad}_T\xi_R)^\wedge).
+$$
+
+所以**从选定的右侧指令换到左侧**，这条等式对有限动作也精确成立。若从两个终点分别取对数，仍需选择相互对应的分支。相对转角为半圈时两边各自随意选轴向，就可能得到两份无法直接用伴随对上的记录。
+
+以图中的 $t=(2,0,0)^T$ 为例，绕光心正转九十度。右指令 $\phi_R=(0,0,\pi/2)^T$，$\rho_R=0$。伴随给出左指令 $\rho_L=t\times\phi_L=(0,-\pi,0)^T$。把这个累计量代入上节四分之一圈的 $V$，
+
+$$
+\frac{2}{\pi}\begin{pmatrix}1&-1\\1&1\end{pmatrix}
+\binom{0}{-\pi}=\binom{2}{-2}.
+$$
+
+这就找回了第二节中让光心停在原处的补偿量。现在三组不同的数各自有了位置。每秒 1 弧度时的线分量为 $(0,-2)$ 厘米每秒，转完九十度的累计量为 $(0,-\pi)$ 厘米，有限增量的平移列才是 $(2,-2)$ 厘米。
+
+若一次换算要经过几层坐标系，依次套用共轭就有
+
+$$
+\operatorname{Ad}_{T_1T_2}=\operatorname{Ad}_{T_1}\operatorname{Ad}_{T_2},
+\qquad
+\operatorname{Ad}_{T^{-1}}=(\operatorname{Ad}_T)^{-1}.
+$$
+
+所以速度的坐标链和位置的坐标链遵循同一个顺序。
+
+## C5.5.5 局部扰动与雅可比的换算
+
+在 C3 的优化中，试一步需要一个可变的输入。若未知量是位姿，可以在当前 $T$ 上用六维向量 $\delta$ 给出附近的候选。右扰动用 $T\exp(\delta_R^\wedge)$，左扰动用 $\exp(\delta_L^\wedge)T$。这两种写法都让每次试步满足刚体约束。
+
+拿机身点 $p$ 做一次检验。它在基座里的预测为 $y=Rp+t$。右边的小转动先让 $p$ 增加 $\delta\phi_R\times p$，再加局部小平移，最后乘 $R$。所以右扰动下的预测雅可比为
+
+$$
+J_R=\begin{pmatrix}-R[p]_\times&R\end{pmatrix}.
+$$
+
+左扰动直接作用到已经换算好的 $y$，给出
+
+$$
+J_L=\begin{pmatrix}-[y]_\times&I\end{pmatrix}.
+$$
+
+这两个三行六列的矩阵看起来差别很大。右乘伴随试试，
+
+$$
+J_L\operatorname{Ad}_T
+=\begin{pmatrix}(-[y]_\times+[t]_\times)R&R\end{pmatrix}
+=\begin{pmatrix}-R[p]_\times&R\end{pmatrix}.
+$$
+
+原点偏移恰好抵消。对任意可微的残差，只要**输出的坐标和计量方式保持不变**，链式法则都给出 $J_R=J_L\operatorname{Ad}_T$。若还改变输出坐标，要对输出的变换另求导。
+
+下一节回到最初的检测台。把相机从 $90^\circ$ 调到 $91^\circ$，同时把光心从 $(100,40)$ 移到 $(101,42)$。这一次先把两份有限修正分别写对，再求两套指数坐标，并且直接用标记检查。

@@ -6,22 +6,28 @@ const px = (hour: number) => 42 + hour * 15;
 const py = (count: number) => 182 - count * 0.25;
 const points = (series: number[]) => series.map((n, h) => px(h) + ',' + py(n)).join(' ');
 
+const two = (n: number) => n.toFixed(2).replace('-', '−');
+const signed = (n: number) => (n > 0 ? '+' : '') + two(n);
+function reconstruct(day: number, hour: number, rank: number) {
+  return data.modes.slice(0, rank).reduce((sum, mode, j) => sum + data.weights[day][j] * mode[hour], 0);
+}
+
 export function BikeWeekLab() {
   const [day, setDay] = useState(1);
   const [rank, setRank] = useState(1);
   const [hour, setHour] = useState(8);
   const observed = data.week[day];
-  const reconstructed = observed.map((_, h) =>
-    data.modes.slice(0, rank).reduce((sum, mode, i) => sum + data.weights[day][i] * mode[h], 0));
+  const reconstructed = observed.map((_, h) => reconstruct(day, h, rank));
+  const addition = data.weights[day][rank-1] * data.modes[rank-1][hour];
   return <section className="svd-lab vector-lab" aria-labelledby="bike-week-title">
-    <div className="svd-lab-head"><h3 id="bike-week-title">一周的早高峰需要几项才能画出来？</h3>
+    <div className="svd-lab-head"><h3 id="bike-week-title">周表的原曲线和重构曲线</h3>
       <p>实线是训练期同星期、同时段的平均租借次数，虚线是保留所选项数后的重构。移动竖线可以逐小时核对。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
-      <svg viewBox="0 0 410 216" role="img" aria-label={days[day] + '平均租借曲线和秩 ' + rank + ' 的重构曲线'}>
+    <div className="svd-lab-grid bike-grid"><div className="svd-plot-wrap">
+      <svg viewBox="0 0 418 220" role="img" aria-label={days[day] + '平均租借曲线和秩 ' + rank + ' 的重构曲线'}>
         {[0, 200, 400, 600].map(n => <g key={n}>
           <line x1={px(0)} x2={px(23)} y1={py(n)} y2={py(n)} stroke="var(--line)"/>
-          <text x="35" y={py(n)+4} textAnchor="end" fill="var(--ink)" fontSize="12">{n}</text></g>)}
-        {[0, 4, 8, 12, 16, 20, 23].map(h => <text key={h} x={px(h)} y="206" textAnchor="middle" fill="var(--ink)" fontSize="12">{h}时</text>)}
+          <text x="35" y={py(n)+4} textAnchor="end" fill="var(--ink)" fontSize="16">{n}</text></g>)}
+        {[0, 4, 8, 12, 16, 20, 23].map(h => <text key={h} x={px(h)} y="206" textAnchor="middle" fill="var(--ink)" fontSize="16">{h}时</text>)}
         <line x1={px(hour)} x2={px(hour)} y1="20" y2="187" stroke="var(--muted)" />
         <polyline points={points(observed)} fill="none" stroke="var(--green)" strokeWidth="3"/>
         <polyline points={points(reconstructed)} fill="none" stroke="var(--orange)" strokeWidth="2.5" strokeDasharray="6 4"/>
@@ -39,7 +45,132 @@ export function BikeWeekLab() {
         <div><dt>训练均值（次/小时）</dt><dd>{observed[hour].toFixed(1)}</dd></div>
         <div><dt>重构值（次/小时）</dt><dd>{reconstructed[hour].toFixed(1)}</dd></div>
         <div><dt>重构减均值（次/小时）</dt><dd>{(reconstructed[hour] - observed[hour]).toFixed(1)}</dd></div>
+        <div><dt>本格的历史记录</dt><dd>{data.counts[day][hour]} 条</dd></div>
       </dl>
+      <p className="svd-note" aria-live="polite">{days[day]} {hour} 时，第 {rank} 项贡献 {signed(addition)} 次。保留 {rank} 项时，按奇异值与方向分开计，共需 {32 * rank} 个数。</p>
     </div></div>
+  </section>;
+}
+
+export function ForecastGapLab() {
+  const [index, choose] = useState(1);
+  const [rank, setRank] = useState(2);
+  const [reveal, setReveal] = useState(false);
+  const {day, actual} = data.mornings[index];
+  const mean = data.week[day][8];
+  const sent = rank ? reconstruct(day, 8, rank) : mean;
+  const gap = sent - actual;
+  const original = mean - actual;
+  const improvement = Math.abs(original) - Math.abs(gap);
+  const values = [mean, sent, actual];
+  const names = ['训练均值', '终端报数', '当班实际'];
+  return <section className="svd-lab vector-lab" aria-labelledby="forecast-gap-title">
+    <div className="svd-lab-head">
+      <h3 id="forecast-gap-title">七个早班的重构和预报</h3>
+      <p>选取 2012 年 7 月第一周的一个早班。先看八点前能报出的两个数，再揭开当班记录。切换传法时仍核对同一个小时。</p>
+    </div>
+    <div className="vector-presets">
+      {data.mornings.map((r,i) => <button key={r.date} type="button" className={i===index ? 'active' : ''}
+        aria-pressed={i===index} onClick={()=>{choose(i); setReveal(false);}}>{i+1} 日{days[r.day]}</button>)}
+    </div>
+    <div className="svd-lab-grid bike-grid">
+      <div className="svd-plot-wrap">
+        <svg viewBox="0 0 348 255" role="img" aria-label={days[day]+'八点，训练均值 '+two(mean)+'，终端报数 '+two(sent)+(reveal?'，实际 '+actual:'，尚未揭晓实际记录')}>
+          {values.map((n,i) => {
+            const visible = i!==2 || reveal;
+            return <g key={i} transform={`translate(16 ${8+71*i})`}>
+              <text y="19" fontSize="16" fill="currentColor">{names[i]}</text>
+              <text x="316" y="19" textAnchor="end" fontSize="16" fill="currentColor">{visible ? (i===2 ? n : two(n)) : '九点揭晓'}</text>
+              <rect y="31" width="316" height="19" rx="3" fill="var(--line)"/>
+              {visible && <rect y="31" width={316*n/700} height="19" rx="3" fill={['var(--green)','var(--orange)','var(--ink)'][i]}/>}
+            </g>;
+          })}
+          <text x="16" y="239" fill="currentColor" fontSize="15">同一刻度，满格为 700 次</text>
+        </svg>
+      </div>
+      <div className="svd-panel">
+        <div className="vector-presets">
+          {[1,2,3,0].map(k=><button key={k} type="button" aria-pressed={k===rank} className={k===rank ? 'active' : ''}
+            onClick={()=>setRank(k)}>{k ? k+' 项' : '完整表'}</button>)}
+          <button type="button" aria-pressed={reveal} className={reveal ? 'active' : ''} onClick={()=>setReveal(!reveal)}>
+            {reveal ? '遮住实际记录' : '查看实际记录'}
+          </button>
+        </div>
+        <div aria-live="polite">
+          <dl className="svd-readout">
+            <div><dt>报数减均值</dt><dd>{signed(sent-mean)}</dd></div>
+            <div><dt>均值减实际</dt><dd>{reveal ? signed(original) : '待核对'}</dd></div>
+            <div><dt>报数减实际</dt><dd>{reveal ? signed(gap) : '待核对'}</dd></div>
+            <div><dt>存储个数</dt><dd>{rank ? 32*rank : 168}</dd></div>
+          </dl>
+          <p className="svd-note">{!reveal ? '在九点之前，只能核对重构有没有改动历史表。' : rank===0 ?
+            '原表完整送达，剩下的是历史均值与当班实际的差。' :
+            '与完整表相比，这次预报的绝对误差'+(improvement>0?'减少了':'增加了')+two(Math.abs(improvement))+' 次。'}</p>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+const evening = data.tuesdays.map(r=>r.actual);
+const average = evening.reduce((total,x)=>total+x,0)/evening.length;
+const ordered = [...evening].sort((a,b)=>a-b);
+const options = [
+  {name:'日历预测', value:data.tuesdays[0].forecast},
+  {name:'事后均值', value:average},
+  {name:'中位数', value:ordered[Math.floor(ordered.length/2)]},
+  {name:'极差中点', value:(ordered[0]+ordered[ordered.length-1])/2},
+];
+
+export function TuesdayLab() {
+  const [guess, setGuess] = useState(options[0].value);
+  const errors = evening.map(n=>Math.abs(guess-n));
+  const rmse = Math.hypot(...errors)/Math.sqrt(errors.length);
+  const mae = errors.reduce((s,x)=>s+x,0)/errors.length;
+  const largest = Math.max(...errors);
+  const y = (n:number)=>239-n*0.21;
+  const x = (i:number)=>58+23*i;
+  return <section className="svd-lab vector-lab" aria-labelledby="tuesday-title">
+    <div className="svd-lab-head">
+      <h3 id="tuesday-title">十三个周二共用一个预报</h3>
+      <p>绿点依次为测试期每个周二 17 时的实际次数。移动横线，观察各条竖线的长度。只有“日历预测”来自预先拟合的模型，其余位置供事后比较。</p>
+    </div>
+    <div className="vector-presets">
+      {options.map(({name,value})=><button key={name} type="button" aria-pressed={guess===value}
+        className={guess===value?'active':''} onClick={()=>setGuess(value)}>{name}</button>)}
+    </div>
+    <div className="svd-lab-grid bike-grid">
+      <div className="svd-plot-wrap">
+        <svg viewBox="0 0 356 284" role="img" aria-label={`共同预报 ${two(guess)} 次，十三次实测从 50 到 943，最大偏差 ${two(largest)}`}>
+          {[0,250,500,750,1000].map(n=><g key={n}>
+            <line x1="49" y1={y(n)} x2="344" y2={y(n)} stroke="var(--line-strong)"/>
+            <text x="44" y={y(n)+5} textAnchor="end" fontSize="15" fill="currentColor">{n}</text>
+          </g>)}
+          {evening.map((n,i)=><line key={i} x1={x(i)} x2={x(i)} y1={y(n)} y2={y(guess)} stroke="var(--muted)" strokeDasharray="4 3" strokeWidth="1.6" />)}
+          <line x1="49" y1={y(guess)} x2="344" y2={y(guess)} stroke="var(--orange)" strokeWidth="3"/>
+          {evening.map((n,i)=><circle key={i} cx={x(i)} cy={y(n)} r="5" fill="var(--green)">
+            <title>{data.tuesdays[i].date + '，' + n + ' 次'}</title>
+          </circle>)}
+          {[0,5,9,12].map(i=><text key={i} x={x(i)} y="266" fontSize="15" textAnchor="middle" fill="currentColor">{data.tuesdays[i].date.slice(5).replace('-','/')}</text>)}
+        </svg>
+      </div>
+      <div className="svd-panel">
+        <div className="vector-controls">
+          <label>共同报数 <b>{two(guess)} 次</b>
+            <input type="range" min="0" max="1000" step="1" aria-valuetext={two(guess)+' 次'} value={Math.round(guess)} onChange={e=>setGuess(Number(e.target.value))} />
+          </label>
+        </div>
+        <div aria-live="polite">
+          <dl className="svd-readout">
+            <div><dt>RMSE</dt><dd>{two(rmse)}</dd></div>
+            <div><dt>MAE</dt><dd>{two(mae)}</dd></div>
+            <div><dt>最大绝对误差</dt><dd>{two(largest)}</dd></div>
+            <div><dt>平均预测减实际</dt><dd>{signed(guess-average)}</dd></div>
+          </dl>
+          <p className="svd-note">拖动以整次为步长。预设按钮按未舍入的数值计算，显示保留两位小数。</p>
+        </div>
+      </div>
+    </div>
+    <p className="svd-note">按日期依次记录的次数为 {evening.join('、')}。</p>
   </section>;
 }

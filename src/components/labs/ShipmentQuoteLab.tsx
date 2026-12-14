@@ -39,7 +39,7 @@ export function ShipmentQuoteLab() {
         className={custom === Boolean(i) ? 'active' : ''} aria-pressed={custom === Boolean(i)}
         onClick={()=>setCustom(Boolean(i))}>{label}</button>)}
     </div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap" style={{ padding: '0.7rem' }}>
+    <div className="svd-lab-grid shipment-grid"><div className="svd-plot-wrap" style={{ padding: '0.7rem' }}>
       <table style={{ width: '100%', fontSize: '0.9rem' }}><caption>六箱订单资源核算</caption>
         <thead><tr><th>环节</th><th>需求</th><th>上限</th><th>结果</th></tr></thead>
         <tbody>{rows.map(row=><tr key={row.name}><th scope="row">{row.name}（{row.unit}）</th>

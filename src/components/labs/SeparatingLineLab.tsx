@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const targets = [
   { name: '斜边外', x: 4, y: 2 }, { name: '顶点外', x: 6, y: 0 },
-  { name: '边上', x: 3, y: 1 }, { name: '内部', x: 1, y: 1 },
+  { name: '边上', x: 3, y: 1 }, { name: '内部', x: 2, y: 1 },
 ];
 const ticks = [0, 1, 2, 3, 4, 5, 6];
 const px = (x: number) => 70 + 44 * x;
@@ -28,9 +28,9 @@ export function SeparatingLineLab() {
       stroke={dashed ? 'var(--orange)' : 'var(--ink)'} strokeWidth="2" strokeDasharray={dashed ? '6 4' : undefined}/>;
   }
   return <section className="svd-lab vector-lab" aria-labelledby="separating-line-title">
-    <div className="svd-lab-head"><h3 id="separating-line-title">朝哪个方向量，才能排除这个点？</h3>
-      <p>三角形是能配出的全部方案，圆点是客户的要求。实线贴着投影读数最大的顶点；若目标读数更大，虚线取两者的中间位置。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="separating-line-title">支撑线与目标的投影差</h3>
+      <p>三角形是能配出的全部方案，圆点是客户的要求。实线经过投影读数最大的点。若目标读数更大，虚线平分这段间隔。</p></div>
+    <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 388 294" role="img" aria-label={'目标 ('+target.x+', '+target.y+')，法向角 '+angle+' 度，'+verdict}>
         <defs><clipPath id="separator-frame"><rect x="8" y="8" width="369" height="257"/></clipPath></defs>
         <g clipPath="url(#separator-frame)">
@@ -41,10 +41,10 @@ export function SeparatingLineLab() {
           {line(support)}
           {separate && line((reading+support)/2, true)}
           <circle cx={px(target.x)} cy={py(target.y)} r="5" fill="var(--orange)" stroke="var(--ink)"/>
-          <text x={px(target.x)+8} y={py(target.y)-7} fill="var(--ink)" fontSize="13">({target.x}, {target.y})</text>
+          <text x={px(target.x)+(target.x===6?-10:11)} textAnchor={target.x===6?'end':'start'} y={py(target.y)-10} fill="var(--ink)" fontSize="16">({target.x}, {target.y})</text>
         </g>
-        {[0,2,4,6].map(t=><text key={t} x={px(t)} y="283" textAnchor="middle" fill="var(--muted)" fontSize="12">{t}</text>)}
-        {[0,2,4].map(t=><text key={t} x="10" y={py(t)-4} fill="var(--muted)" fontSize="12">{t}</text>)}
+        {[0,2,4,6].map(t=><text key={t} x={px(t)} y="283" textAnchor="middle" fill="var(--muted)" fontSize="15">{t}</text>)}
+        {[0,2,4].map(t=><text key={t} x="10" y={py(t)-4} fill="var(--muted)" fontSize="15">{t}</text>)}
       </svg></div><div className="svd-panel">
       <div className="vector-presets" role="group" aria-label="客户的目标点">
         {targets.map((item,i)=><button type="button" key={item.name} aria-pressed={i===targetIndex}
@@ -53,12 +53,17 @@ export function SeparatingLineLab() {
       <div className="vector-controls"><label>法向角（从正横轴逆时针）<b>{angle}°</b>
         <input type="range" min="-180" max="180" step="1" value={angle} onChange={e=>setAngle(Number(e.target.value))}/>
       </label></div>
+      <div className="vector-presets" role="group" aria-label="常用法向角">
+        {[0,45,90].map(v=><button key={v} type="button" aria-pressed={angle===v} className={angle===v?'active':''} onClick={()=>setAngle(v)}>{v}°</button>)}
+      </div>
       <dl className="svd-readout" aria-live="polite">
         <div><dt>三角形的最大读数</dt><dd>{fmt(support)}</dd></div>
         <div><dt>目标读数</dt><dd>{fmt(reading)}</dd></div>
         <div><dt>目标读数减最大读数</dt><dd>{fmt(gap)}</dd></div>
         <div><dt>判定</dt><dd>{verdict}</dd></div>
       </dl>
+      <p className="svd-note" aria-live="polite">{separate ? '虚线把整块三角形和目标严格分在两侧。' : Math.abs(gap)<1e-9 ?
+        '读数相等。目标还可能落在这条线的延长部分，须再查另外的限制。' : '没有超出这个方向的上界。请换一个方向或直接求配比。'}</p>
     </div></div>
   </section>;
 }

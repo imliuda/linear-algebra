@@ -21,18 +21,18 @@ export function ToneProbeLab() {
     return value;
   });
   return <section className="svd-lab vector-lab" aria-labelledby="tone-probe-title">
-    <div className="svd-lab-head"><h3 id="tone-probe-title">低音还在，哪一把尺会读到零？</h3>
+    <div className="svd-lab-head"><h3 id="tone-probe-title">八个样本中的余弦和正弦读数</h3>
       <p>八个点覆盖低音的一周期，高音在同一段时间内转三圈。试着把低音推迟两格，再关掉低音，比较两次测量。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 400 235" role="img" aria-label={view + '，八个值为 ' + plotted.map(fmt).join('，')}>
         {[-1,0,1].map(v => <g key={v}><line x1="38" x2="374" y1={py(v)} y2={py(v)} stroke={v === 0 ? 'var(--ink)' : 'var(--line)'}/>
-          <text x="29" y={py(v)+4} textAnchor="end" fill="var(--ink)" fontSize="12">{v}</text></g>)}
+          <text x="29" y={py(v)+4} textAnchor="end" fill="var(--ink)" fontSize="16">{v}</text></g>)}
         {plotted.map((v, n) => <g key={n}>
           <line x1={px(n)} x2={px(n)} y1={py(0)} y2={py(v)} stroke="var(--green)" strokeWidth="3"/>
           <circle cx={px(n)} cy={py(v)} r="4" fill="var(--green)"/>
-          <text x={px(n)} y="215" textAnchor="middle" fill="var(--ink)" fontSize="12">{n}</text>
+          <text x={px(n)} y="215" textAnchor="middle" fill="var(--ink)" fontSize="16">{n}</text>
         </g>)}
-        <text x="10" y="19" fontSize="12" fill="var(--ink)">{view}</text>
+        <text x="10" y="19" fontSize="16" fill="var(--ink)">{view}</text>
       </svg>
       <div className="vector-presets" role="group" aria-label="图上显示的八项">
         {views.map(label => <button type="button" key={label} aria-pressed={view === label}
@@ -44,13 +44,15 @@ export function ToneProbeLab() {
         {settings.map((label, i) => <button type="button" key={label} aria-pressed={i === source}
           className={i === source ? 'active' : ''} onClick={() => setSource(i)}>{label}</button>)}
       </div>
-      <label>低音推迟的采样格数 <b>{delay}</b><input type="range" min="0" max="7" step="1" value={delay}
-        disabled={source === 2} onChange={e=>setDelay(Number(e.target.value))}/></label>
-      <dl className="svd-readout" aria-live="polite">
+      <div className="vector-controls"><label>低音推迟的采样格数 <b>{delay}</b><input type="range" min="0" max="7" step="1" value={delay}
+        disabled={source === 2} onChange={e=>setDelay(Number(e.target.value))}/></label></div>
+      <dl className="svd-readout tone-values" aria-live="polite">
         <div><dt>余弦尺读数</dt><dd>{fmt(cosine)}</dd></div>
         <div><dt>正弦尺读数</dt><dd>{fmt(sine)}</dd></div>
         <div><dt>两把尺合出的低音振幅</dt><dd>{fmt(Math.hypot(cosine, sine))}</dd></div>
       </dl>
+      <p className="svd-note" aria-live="polite">{source===2?'两项读数同时为零，低音振幅为零。':
+        '低音的波峰在第 '+delay+' 格。两项读数的平方和为 '+fmt(cosine*cosine+sine*sine)+'，取平方根得到振幅。'}</p>
     </div></div>
   </section>;
 }

@@ -159,6 +159,77 @@ export function CoordinateBasisLab() {
   );
 }
 
+export function FrameRotationLab() {
+  const [turnVector, setTurnVector] = useState(false);
+  const [turnAxes, setTurnAxes] = useState(false);
+  const [x, y] = turnVector ? [-1, 2] : [2, 1];
+  const [s, t] = turnAxes ? [y, -x] : [x, y];
+  const first: V = turnAxes ? [0, 1] : [1, 0];
+  const second: V = turnAxes ? [-1, 0] : [0, 1];
+  const pair = (a: number, b: number) => '(' + fmt(a) + ', ' + fmt(b) + ')';
+  const grid = [-3,-2,-1,0,1,2,3];
+  const X = (n: number) => 200+49*n;
+  const Y = (n: number) => 200-49*n;
+  const elbow = [X(first[0]*s), Y(first[1]*s)];
+  const dx = X(x), dy = Y(y);
+  const dir = (a: number, b: number) => Math.atan2(-b,a)*180/Math.PI;
+
+  return <section className="svd-lab vector-lab" aria-labelledby="frame-rotation-title">
+    <div className="svd-lab-head">
+      <h3 id="frame-rotation-title">分别转动向量与坐标轴</h3>
+      <p>地面上的东、北方向固定。选择要逆时针转 90° 的对象，再按一次即可还原。两项可以同时选中。</p>
+    </div>
+    <div className="svd-lab-grid">
+      <div className="svd-plot-wrap">
+        <svg viewBox="0 0 400 400" role="img" aria-label={'位移的东、北分量为 '+pair(x,y)+'，沿当前两轴的分量为 '+pair(s,t)}>
+          {grid.map(n=><g key={n} stroke={n===0?'var(--line-strong)':'var(--line)'}>
+            <line x1={X(n)} x2={X(n)} y1="43" y2="357"/>
+            <line x1="43" x2="357" y1={Y(n)} y2={Y(n)}/>
+          </g>)}
+          <g fontSize={17} fill="var(--muted)" textAnchor="middle">
+            <text x="200" y="26">北</text><text x="200" y="389">南</text>
+            <text x="19" y="206">西</text><text x="381" y="206">东</text>
+            <text x="184" y="221">O</text>
+          </g>
+          {[first,second].map(([a,b],i) => {
+            const color = i ? 'var(--orange)' : 'var(--green)';
+            return <g key={i} fill={color}>
+              <g transform={'translate(200 200) rotate('+dir(a,b)+')'}>
+                <path d="M-155 0H150" stroke={color} strokeWidth="2"/>
+                <path d="M158 0L145 -6V6Z"/>
+              </g>
+              <text x={X(2.7*a)-b*16} y={Y(2.7*b)-a*17+5} fontSize="21" fontWeight="600" textAnchor="middle">{i ? 'b₂' : 'b₁'}</text>
+            </g>;
+          })}
+          <path d={'M200 200L'+elbow.join(' ')} stroke="var(--green)" strokeWidth="5" strokeDasharray="7 4" />
+          <path d={'M'+elbow.join(' ')+'L'+dx+' '+dy} stroke="var(--orange)" strokeWidth="4" strokeDasharray="7 4"/>
+          <circle cx={elbow[0]} cy={elbow[1]} r={4} fill="var(--ink)"/>
+          <line x1="200" y1="200" x2={dx} y2={dy} stroke="var(--blue)" strokeWidth="4"/>
+          <path d="M0 0L-16 -7V7Z" fill="var(--blue)" transform={'translate('+dx+' '+dy+') rotate('+dir(x,y)+')'} />
+        </svg>
+      </div>
+      <div className="svd-panel">
+        <div className="vector-presets">
+          <button type="button" aria-pressed={turnVector} className={turnVector ? 'active' : ''} onClick={()=>setTurnVector(!turnVector)}>转箭头</button>
+          <button type="button" aria-pressed={turnAxes} className={turnAxes ? 'active' : ''} onClick={()=>setTurnAxes(!turnAxes)}>转坐标轴</button>
+          <button type="button" onClick={()=>{setTurnVector(false); setTurnAxes(false);}}>复原</button>
+        </div>
+        <div role="status">
+          <dl className="svd-readout">
+            <div><dt>按东、北读</dt><dd>{pair(x,y)}</dd></div>
+            <div><dt>按 b₁、b₂ 读</dt><dd>{pair(s,t)}</dd></div>
+          </dl>
+          <p className="svd-note">{turnAxes ? '第一轴向北，第二轴向西。' : '第一轴向东，第二轴向北。'}
+            {turnVector && turnAxes ? '箭头和坐标轴一起旋转，箭头相对这两根轴的坐标保持原样。'
+              : turnVector ? '只转箭头，两种读法都记录了新的位移。'
+              : turnAxes ? '箭头在地面上没动。沿向西的第二轴取负两份，就向东走了两格。'
+              : '蓝箭头表示位移。先沿第一轴走两格，再沿第二轴走一格。'}</p>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
 export function InvertibilityLab() {
   const [k, setK] = useState(1);
   const [y, setY] = useState(2);

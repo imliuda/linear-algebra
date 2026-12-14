@@ -21,16 +21,16 @@ export function PoseLab() {
   const sx = (x:number) => 45+2*x;
   const sy = (y:number) => 210-2*y;
   return <section className="svd-lab vector-lab" aria-labelledby="pose-lab-title">
-    <h3 id="pose-lab-title">光心移走后，哪份记录会变？</h3>
-    <p>俯视台面。可以保持相机读数，也可以把孔固定在台面上。方块是光心，圆点是孔心，虚线连接两点。坐标单位为毫米。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="pose-lab-title">移动光心与固定孔位</h3>
+    <p>俯视台面。可以保持相机读数，也可以把孔固定在台面上。方块是光心，圆点是孔心，虚线连接两点。坐标单位为毫米。蓝色短线标出相机的正 x 和正 y 方向。</p></div>
+    <div className="svd-lab-grid geometry-grid rotation-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 415 250" role="img" aria-label={'基座中光心 '+pair([tx,ty])+'，孔心 '+pair(hole)}>
         {[0,40,80,120,160].map(x=><g key={x}><line x1={sx(x)} x2={sx(x)} y1="15" y2="210" stroke="var(--line)"/><text x={sx(x)} y="230" textAnchor="middle" fill="var(--ink)" fontSize="12">{x}</text></g>)}
         {[0,20,40,60,80].map(y=><g key={y}><line x1="45" x2="375" y1={sy(y)} y2={sy(y)} stroke="var(--line)"/><text x="37" y={sy(y)+4} textAnchor="end" fill="var(--ink)" fontSize="12">{y}</text></g>)}
         <text x="386" y="220" fill="var(--ink)" fontSize="12">x</text><text x="31" y="16" fill="var(--ink)" fontSize="12">y</text>
         {[axisX,axisY].map(([x,y],i)=><g key={i}>
-          <line x1={sx(tx)} y1={sy(ty)} x2={sx(tx+x)} y2={sy(ty+y)} stroke="var(--blue)" strokeWidth="2"/>
-          <text x={sx(tx+x)+3} y={sy(ty+y)-3} fill="var(--blue)" fontSize="12">{i===0?'相机 x':'相机 y'}</text></g>)}
+          <line x1={sx(tx)} y1={sy(ty)} x2={sx(tx+x)} y2={sy(ty+y)} stroke="var(--blue)" strokeWidth="2.5"/>
+          <text x={sx(tx+1.45*x)} y={sy(ty+1.45*y)+5} textAnchor="middle" fill="var(--blue)" fontSize="12">{i===0?'x':'y'}</text></g>)}
         <line x1={sx(tx)} y1={sy(ty)} x2={sx(hole[0])} y2={sy(hole[1])} stroke="var(--green)" strokeWidth="2" strokeDasharray="5 3"/>
         <rect x={sx(tx)-3} y={sy(ty)-3} width="6" height="6" fill="var(--ink)"/>
         <circle cx={sx(hole[0])} cy={sy(hole[1])} r="5" fill="var(--orange)"/>
@@ -64,9 +64,9 @@ export function PoseCorrectionLab() {
   const mark: Pair = [origin[0]+direction[0],origin[1]+direction[1]];
   const sx=(x:number)=>190+31*x, sy=(y:number)=>150-31*y;
   return <section className="svd-lab vector-lab" aria-labelledby="pose-correction-title">
-    <h3 id="pose-correction-title">同一次修正，光心该不该移动？</h3>
-    <p>原来相机 x 轴朝基座的 +y，机身上有一个沿相机 x 轴距光心 1 cm 的标记。虚线是修正前的机身，实线连接修正后的光心和标记，单位为厘米。</p>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-head"><h3 id="pose-correction-title">绕光心转动与绕基座原点转动</h3>
+    <p>原来相机 x 轴朝基座的 +y，机身上有一个沿相机 x 轴距光心 1 cm 的标记。虚线是修正前的机身，实线连接修正后的光心和标记，单位为厘米。</p></div>
+    <div className="svd-lab-grid geometry-grid rotation-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 400 310" role="img" aria-label={'光心 '+pair(origin)+'，标记 '+pair(mark)}>
         <line x1="22" x2="370" y1={sy(0)} y2={sy(0)} stroke="var(--line)"/>
         <line x1={sx(0)} x2={sx(0)} y1="12" y2="290" stroke="var(--line)"/>

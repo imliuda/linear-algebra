@@ -6,7 +6,7 @@ chapterTitle: "三维旋转与 SO(3)"
 part: "专题 C"
 volume: "专题 C"
 kind: "exercises"
-objectives: ["练习旋转矩阵、罗德里格斯、四元数与姿态误差"]
+objectives: ["用基向量核对旋转次序和参考坐标系","在轴角、矩阵和四元数之间转换并检验插值","用半圈反例、误差与独立观测判断安装数据是否充分"]
 prerequisites: ["topics/c/04/01", "topics/c/04/06"]
 keywords: ["SO(3)", "罗德里格斯", "四元数", "slerp", "姿态误差"]
 difficulty: "advanced"
@@ -18,120 +18,184 @@ order: 90
 import Exercise from '../../../../../components/ui/Exercise.astro';
 
 
-## 习题
+## 从基向量的像复原动作
 
-<Exercise number="C4.1" type="概念" difficulty={1}>
-在平面内绕同一原点，$R(\theta)$ 与 $R(\phi)$ 的复合是什么？逆是什么？
+以下都用右手系和列向量。记 $X=R_x(90^\circ),Z=R_z(90^\circ)$。请在每个矩阵乘积旁写下先做哪一步。
+
+<Exercise number="C4.1" type="计算" difficulty={1}>
+把书平放，绕中心的竖轴依次转 $35^\circ,-80^\circ,15^\circ$。合成一个动作，再给出撤销它的矩阵。若换成同一根斜轴，净角的计算还成立吗？
 
 <Fragment slot="answer">
-$R(\theta)R(\phi)=R(\theta+\phi)$，逆 $R(-\theta)=R(\theta)^T$。
+净角为 $-30^\circ$。撤销用 $R_z(30^\circ)=R_z(-30^\circ)^T$。换成同一根有向斜轴仍可相加，因为沿轴分量不变，在固定的垂直平面内有 $P(\alpha)P(\beta)=P(\alpha+\beta)$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.2" type="概念" difficulty={1}>
-用 $R_x(90^\circ)$ 和 $R_z(90^\circ)$ 作用在 $e_1$ 上，说明复合顺序不同结果不同。
+<Exercise number="C4.2" type="计算" difficulty={1}>
+不做整矩阵乘法，先算 $XZ$ 与 $ZX$ 作用在 $e_1$ 上的结果，再把 $ZX$ 的另外两列补齐。
 
 <Fragment slot="answer">
-$R_zR_xe_1=e_2$；$R_xR_ze_1=e_3$。$e_2\ne e_3$，所以不交换。
+先 $Z$ 后 $X$ 把 $e_1$ 送到 $e_3$，先 $X$ 后 $Z$ 送到 $e_2$。后一个动作将 $e_2$ 送往 $Ze_3=e_3$，将 $e_3$ 送往 $Z(-e_2)=e_1$，所以 $ZX=[e_2\ e_3\ e_1]$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.3" type="计算" difficulty={1}>
-验证 $R_z(90^\circ)$ 满足 $R^TR=I$、$\det R=1$。
+<Exercise number="C4.3" type="概念" difficulty={1}>
+把 $Z$ 的三列写出来，逐项说明它为什么属于 $SO(3)$。若第三列取反，哪一项检查会失败？只试水平箭头能发现吗？
 
 <Fragment slot="answer">
-$R_z(90^\circ)=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}$。$R^TR=I$，$\det=1$。
+三列是 $e_2,-e_1,e_3$，长度为一、两两垂直，所以 $Z^TZ=I$。交换前两列和其中一列取反各改变一次符号，行列式为一。第三列取反后行列式为负一，内积不变。水平箭头不使用第三列，无法发现。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.4" type="计算" difficulty={1}>
-用罗德里格斯公式求绕 $x$ 轴转 $90^\circ$ 的矩阵。
+<Exercise number="C4.4" type="应用" difficulty={1}>
+书已经到达 $Z$。起初向右的一支箭头随书转，另一支铅笔留在桌上向右。分别求箭头的房间坐标与铅笔的书坐标。书此后绕自身 $x$ 轴再正转九十度，哪支书轴留在原处？
 
 <Fragment slot="answer">
-$n=(1,0,0)$，$[n]_\times=\begin{pmatrix}0&0&0\\0&0&-1\\0&1&0\end{pmatrix}$，$[n]_\times^2=\operatorname{diag}(0,-1,-1)$。$R=I+[n]_\times+[n]_\times^2=\begin{pmatrix}1&0&0\\0&0&-1\\0&1&0\end{pmatrix}$。
+箭头的房间坐标为 $Ze_1=e_2$，铅笔的书坐标为 $Z^Te_1=-e_2$。随后姿态为 $ZX$，书的 $x$ 轴仍指向房间的 $e_2$。若改绕房间的 $x$ 轴，则姿态为 $XZ$，该箭头会朝 $e_3$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.5" type="计算" difficulty={1}>
-写出绕 $x$ 轴转 $180^\circ$ 的单位四元数。
+<Exercise number="C4.5" type="推导" difficulty={2}>
+采用 $R_z(\psi)R_y(\theta)R_x(\phi)$。在 $\theta=-90^\circ$ 处求第一列和第二列，找两组不同的 $(\psi,\phi)$ 给出相同姿态。
 
 <Fragment slot="answer">
-$q=(\cos90^\circ,\sin90^\circ,0,0)=(0,1,0,0)$。
+第一列是 $e_3$。第二列依次由 $e_2$ 变成 $(0,\cos\phi,\sin\phi)^T$、$(-\sin\phi,\cos\phi,0)^T$，最后为 $(-\sin(\psi+\phi),\cos(\psi+\phi),0)^T$。第三列由前两列确定。取 $(30^\circ,0^\circ)$ 或 $(10^\circ,20^\circ)$ 相同。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.6" type="概念" difficulty={1}>
-$q$ 与 $-q$ 表示同一旋转，为什么插值时还要区分？
+## 在垂直平面上量角
+
+<Exercise number="C4.6" type="计算" difficulty={1}>
+用罗德里格斯公式求 $X$，指出为什么不能直接用 $[e_1]_\times$ 代替它。
 
 <Fragment slot="answer">
-因为 $q$ 与 $-q$ 在四维球面上位于对径点，直接插值会走远路；要选同一半球使点积非负，走短弧。
+$K=[e_1]_\times$ 的三列依次为 $0,e_3,-e_2$，$K^2=\operatorname{diag}(0,-1,-1)$。取直角，$X=I+K+K^2=[e_1\ e_3\ {-e_2}]$。只用 $K$ 会把转轴本身送到零。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.7" type="概念" difficulty={1}>
-$q_0=(1,0,0,0)$，$q_1=(0,1,0,0)$。$t=0.5$ 时 slerp 结果是什么？
+<Exercise number="C4.7" type="推导" difficulty={2}>
+用第 2 题的 $ZX$ 找不动方向，由迹求主转角，并用第一列判定轴的正向。和章首的斜轴比较。
 
 <Fragment slot="answer">
-$\Omega=90^\circ$，$q(0.5)=\frac{\sin45^\circ}{\sin90^\circ}q_0+\frac{\sin45^\circ}{\sin90^\circ}q_1=(\frac{\sqrt2}{2},\frac{\sqrt2}{2},0,0)$，对应绕 $x$ 转 $90^\circ$。若用 $-q_1$ 记录同一终点，点积仍为零，另一条等长路径的半程绕 $x$ 转 $-90^\circ$。
+$(a,b,c)^T$ 被送到 $(c,a,b)^T$，故不动方向满足 $a=b=c$。迹为零，转角为 $120^\circ$。取 $n=(1,1,1)^T/\sqrt3$，$n\times e_1=(0,1,-1)^T/\sqrt3$ 与终点 $e_2$ 内积为正，故此取向正确。与 $XZ$ 比，转角一样而轴的第二个分量反号。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.8" type="概念" difficulty={1}>
-$R_1=I$，$R_2=R_z(30^\circ)$。相对旋转和误差角是多少？
+<Exercise number="C4.8" type="推导" difficulty={2}>
+一支单位箭头 $v$ 和单位轴 $n$ 的内积为 $a$。绕轴转 $\theta$ 后，首尾夹角为 $\beta$。证明 $\cos\beta=a^2+(1-a^2)\cos\theta$。用它复查章首的 $90^\circ$ 和 $120^\circ$。
 
 <Fragment slot="answer">
-$R_\Delta=R_1^TR_2=R_z(30^\circ)$，误差角 $30^\circ$。
+沿轴投影 $an$ 保持不变，垂直分量的长度平方是 $1-a^2$。首尾内积等于沿轴两段的内积加上垂直平面内的内积，交叉项为零。章首 $a=1/\sqrt3$，代 $\cos\theta=-1/2$ 得 $\cos\beta=0$。当 $|a|=1$ 时更无法由 $\beta$ 反求 $\theta$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.9" type="计算" difficulty={1}>
-$R_{cw}=I$，光心的世界坐标 $o_w=(1,2,3)^T$，点 $p_w=(4,5,6)^T$。求相机坐标 $p_c$。
+<Exercise number="C4.9" type="计算" difficulty={2}>
+已知 $R=\begin{pmatrix}0&1&0\\1&0&0\\0&0&-1\end{pmatrix}$。为何 $R-R^T=0$ 却有转动？求轴线和从恒等姿态出发的两条等长短弧的中点。
 
 <Fragment slot="answer">
-$p_c=R_{cw}(p_w-o_w)=(3,3,3)^T$。
+迹为 $-1$，主转角为 $\pi$，正弦为零，反对称部分消失。将 $R+I$ 第一列单位化得 $n=(1,1,0)^T/\sqrt2$。两条路的半程姿态是 $\exp(\pm\frac{\pi}{2}[n]_\times)$。它们分别把 $e_3$ 送到 $\pm(1,-1,0)^T/\sqrt2$，再走一次相同的步子都到达 $R$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.10" type="应用" difficulty={2}>
-书已绕房间 $z$ 轴正转九十度，书面的箭头原本沿书的 $e_1$。两位同学都说“再绕 $x$ 转九十度”，一位指房间的轴，一位指书的轴。分别写出新姿态，把箭头的终点换成房间坐标。
+<Exercise number="C4.10" type="推导" difficulty={3}>
+令 $A=[a]_\times,\ B=[b]_\times$。证明 $AB-BA=[a\times b]_\times$。若先绕 $z$ 再绕 $x$ 各转很小的 $\epsilon$，相对于反序乘积，二阶差项是哪一项？
+
+<Fragment slot="hint">
+先对任意向量展开两次叉积。再把指数展开到二次，单个矩阵的平方项在相减时消失。
+</Fragment>
 
 <Fragment slot="answer">
-记 $R_0=R_z(90^\circ)$。房间轴修正左乘，$R_x(90^\circ)R_0 e_1=e_3$。书轴修正右乘，$R_0 R_x(90^\circ)e_1=e_2$。第二种操作的轴就是已经指向前方的那支箭头。
+$AB=ba^T-(a^Tb)I$，$BA=ab^T-(a^Tb)I$。差作用在 $v$ 上为 $b(a^Tv)-a(b^Tv)=(a\times b)\times v$。取 $a=e_1,b=e_3$，先 $z$ 后 $x$ 为 $e^{\epsilon A}e^{\epsilon B}$，减去反序得到 $-\epsilon^2[e_2]_\times+O(\epsilon^3)$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.11" type="推导" difficulty={2}>
-双帧记录从恒等姿态到 $R=\begin{pmatrix}0&1&0\\1&0&0\\0&0&-1\end{pmatrix}$。试图由 $R-R^T$ 找轴，算出零矩阵。能否据此判定没有转动？找出轴，给出两个同样短的半程姿态应如何构造。
+## 给同一姿态选择表示和路径
+
+<Exercise number="C4.11" type="计算" difficulty={1}>
+绕 $x$ 轴转半圈，给出两个单位四元数。若起点是 $(1,0,0,0)$，分别用它们作终点求 SLERP 半程。
 
 <Fragment slot="answer">
-迹为 $-1$，故主转角为 $\pi$。取 $R+I$ 的第一列归一化，得 $n=(1,1,0)^T/\sqrt2$。沿 $n$ 转 $+\pi/2$ 或 $-\pi/2$ 都是一个半程姿态，各走同样的一步都会得到 $R$。可用罗德里格斯公式，也可以取四元数 $(\sqrt2/2,\pm n\sqrt2/2)$。
+两终点为 $(0,\pm1,0,0)$，与起点的四维夹角都是 $\pi/2$。在两根正交单位向量间走一半，得 $(1,\pm1,0,0)/\sqrt2$，对应绕 $x$ 转 $\pm90^\circ$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.12" type="应用" difficulty={2}>
-相机光心在房间坐标 $(2,3,1)^T$，相机三根轴在房间中依次指向 $+y,-x,+z$。标记的房间坐标是 $(0,4,1)^T$。求它的相机坐标。软件却报 $(-1,-2,0)^T$，哪一步能产生这个结果？再设计一次已知方向的移动验证你的诊断。
+<Exercise number="C4.12" type="计算" difficulty={2}>
+计算 $(1,0,0,1)(1,1,0,0)/2$ 的四元数乘积，读出轴角，并与第 7 题核对。
 
 <Fragment slot="answer">
-相对光心的房间位移是 $(-2,1,0)^T$。逐个与相机轴做内积，得 $(1,2,0)^T$。若错用 $R_{wc}$ 代替 $R_{wc}^T$，就会得到所报结果。把标记沿房间 $+y$ 移动一单位，正确的相机读数应只有第一分量增加一，错误程序会显示它减少一。
+$(1+k)(1+i)/2=(1+i+j+k)/2$。标量部为 $1/2$，对应物理转角 $120^\circ$。向量部单位化为 $(1,1,1)^T/\sqrt3$，恰好对应 $ZX$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C4.13" type="应用" difficulty={2}>
-安装朝向 $X$ 把相机方向换到末端坐标。已知相机的 $e_1$ 对应末端的 $e_2$。第二份记录给出相机的斜向 $(e_1+e_2)/\sqrt2$ 对应末端的 $(e_2+e_3)/\sqrt2$。这些读数够不够确定 $X$？求出三列，再用一支未参与计算的箭头检验。若第二份记录的末端方向其实是 $e_3$，还能得到一个精确满足记录的旋转吗？
+<Exercise number="C4.13" type="概念" difficulty={2}>
+两次记录为单位四元数 $q,-q$。预测最短路径上的半程姿态，并判断能否由此断言设备一直没动。若直接对两个记录作线性平均会怎样？
 
 <Fragment slot="answer">
-把第二组等式乘以 $\sqrt2$，再减去第一组，就有 $Xe_2=e_3$。右手系要求第三列为 $e_2\times e_3=e_1$，三列均已确定。可另测相机中的 $(e_1-e_3)/\sqrt2$，应在末端读到 $(e_2-e_1)/\sqrt2$。若将第二份末端方向改为 $e_3$，相机中两支记录箭头的内积是 $1/\sqrt2$，末端中却是零，旋转保持内积，两份记录无法同时精确满足。
+先将终点换号，最短路径全程取 $q$ 代表的姿态。平均原始记录却得到零，无法归一化。设备可能静止而软件改了符号，也可能连续绕一根轴转了一圈。只凭这两个姿态不能还原运动。
 </Fragment>
 </Exercise>
 
 <Exercise number="C4.14" type="应用" difficulty={2}>
-一台装置只绕竖轴转。光心固定，台上的一个标记到转轴的垂直距离是 80 毫米。验收时只检查这个标记，容许位置误差 1 毫米。若姿态报告给出 $0.8^\circ$ 的偏航误差，这次能通过吗？另一位同学把标记沿转轴方向移高 40 毫米，认为这样更容易检出偏航。判断理由是否成立，再提出一次能提高检测灵敏度的移动。
+转台只绕竖轴转动，两秒内从 $0^\circ$ 到 $100^\circ$，转速绝对值不超过每秒 $70^\circ$。求第一秒结束时可能的累计有向角范围，并构造到达两个端点的方案。
+
+<Fragment slot="answer">
+总路程至多 $140^\circ$，净角只能是 $100^\circ$。前一秒至多走 $70^\circ$，后一秒也至多走 $70^\circ$，所以第一秒末在 $[30^\circ,70^\circ]$。以每秒 $30^\circ$ 和 $70^\circ$ 各走一秒，交换次序就得到另一个端点。
+</Fragment>
+</Exercise>
+
+<Exercise number="C4.15" type="推导" difficulty={3}>
+对 $M=\operatorname{diag}(1,0.9,-0.1)$ 求一个最近的旋转矩阵和距离。若把它换成 $\operatorname{diag}(0,0,1)$，说明为何不能靠最近旋转唯一恢复中间帧。
 
 <Fragment slot="hint">
-从正上方画出标记转动前后的两个点，连接转轴与两点。尺量的是哪条线段？把标记升高后，这张俯视图哪一笔会改变？
+先按奇异值从大到小排列。第二例也可以直接展开距离平方，看看哪些矩阵元素会被用到。
 </Fragment>
 
 <Fragment slot="answer">
-误差对应的弦长为 $2(80)\sin(0.4^\circ)\approx1.117$ 毫米，超过容差。移高后标记仍在半径 80 毫米的圆柱面上，两次预测的高度相同，弦长也一样。若把标记水平向外移到离轴 120 毫米，弦长增到约 1.676 毫米。同一偏航角造成了更明显的位置差。
+第一例可取 $U=\operatorname{diag}(1,1,-1),\ \Sigma=\operatorname{diag}(1,0.9,0.1),\ V=I$，定向修正后得到 $I$。距离为 $\sqrt{0.1^2+1.1^2}=\sqrt{1.22}$。第二例最大化的迹只有 $r_{33}$，任一绕 $z$ 的旋转都使它等于一，最近解有无穷多个。
+</Fragment>
+</Exercise>
+
+## 用额外观测检验相机姿态
+
+<Exercise number="C4.16" type="应用" difficulty={2}>
+光心位于房间的 $(2,3,1)^T$，相机三根轴在房间中依次指向 $+y,-x,+z$。标记的房间坐标是 $(0,4,1)^T$。求相机坐标。软件却报 $(-1,-2,0)^T$，给出一种可能的错误和一次能检出它的移动。
+
+<Fragment slot="answer">
+相对光心的位移是 $(-2,1,0)^T$。与相机三根轴依次取内积，得 $(1,2,0)^T$。误将 $R_{wc}^T$ 写成 $R_{wc}$ 就会得到软件的结果。将标记沿房间正 $y$ 移动一单位，正确的相机读数只有第一分量加一，错误程序会将它减一。
+</Fragment>
+</Exercise>
+
+<Exercise number="C4.17" type="应用" difficulty={2}>
+安装矩阵 $X$ 满足 $Xe_1=e_2$，又把 $(e_1+e_2)/\sqrt2$ 送到 $(e_2+e_3)/\sqrt2$。求三列，设计独立检验。若第二个目标改成 $e_3$，能否精确满足这两条记录？
+
+<Fragment slot="answer">
+第二式乘 $\sqrt2$ 再减去第一式，得到 $Xe_2=e_3$。第三列为 $e_2\times e_3=e_1$。可再测 $(e_1-e_3)/\sqrt2$，应得到 $(e_2-e_1)/\sqrt2$。改成 $e_3$ 后，两输入的内积为 $1/\sqrt2$，两输出的内积却为零，不存在这样的旋转。
+</Fragment>
+</Exercise>
+
+<Exercise number="C4.18" type="推导" difficulty={3}>
+标定得到两对运动，$A_1=B_1=R_x(\pi)$，$A_2=B_2=R_y(\pi)$。两根轴互相垂直。找出所有同时满足 $A_iX=XB_i$ 的 $X\in SO(3)$。为什么第六节的九十度例子能排除这里的多解？
+
+<Fragment slot="hint">
+从 $A_1(Xe_1)=Xe_1$ 开始。先找保持不动的直线，再看转过半圈能否区分直线的两端。
+</Fragment>
+
+<Fragment slot="answer">
+两个半圈都是对角矩阵。要与第一个交换，必须把它的特征值 $1$ 的方向 $e_1$ 送回自身所在直线，故 $Xe_1=\pm e_1$。同理 $Xe_2=\pm e_2$。第三列由右手定向补齐，得到 $I,R_x(\pi),R_y(\pi),R_z(\pi)$ 四个解，逐个代回均成立。九十度时翻转轴的正向会把动作变成逆转，两者不同，所以能确定两根有向轴。
+</Fragment>
+</Exercise>
+
+<Exercise number="C4.19" type="应用" difficulty={2}>
+标记到竖直转轴的垂直距离为 80 毫米，只允许端点偏差 1 毫米。偏航误差 $0.8^\circ$ 能通过吗？把标记沿轴向移高 40 毫米能否让检查更灵敏？
+
+<Fragment slot="answer">
+弦长为 $160\sin(0.4^\circ)\approx1.117$ 毫米，超过容差。移高并不改变圆的半径，弦长不变。把标记水平向外移到离轴 120 毫米，间距增至约 $1.676$ 毫米，灵敏度提高。
+</Fragment>
+</Exercise>
+
+<Exercise number="C4.20" type="应用" difficulty={2}>
+相机朝向为 $Z$，光心在基座的 $(100,40,0)^T$ 毫米处。相机报告两个孔的坐标为 $(20,10,0)^T$ 和 $(21,10,0)^T$。求两孔的基座坐标和相对位移。若固定两孔，只将光心沿基座 $+x$ 移动 10 毫米，第一孔在相机中的读数如何改变？
+
+<Fragment slot="answer">
+先转动从光心出发的两段位移，得 $(-10,20,0)^T$ 和 $(-10,21,0)^T$。再加光心，两孔是 $(90,60,0)^T$ 和 $(90,61,0)^T$，差为 $(0,1,0)^T$ 毫米。第一孔相对新光心的位移变为 $(-20,20,0)^T$，乘 $Z^T$ 后相机报 $(20,20,0)^T$，第二分量增加 10 毫米。
 </Fragment>
 </Exercise>

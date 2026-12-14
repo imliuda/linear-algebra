@@ -23,10 +23,10 @@ export function FloorTemperatureLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="floor-temperature-title">
       <div className="svd-lab-head">
-        <h3 id="floor-temperature-title">中心不动，温度估计会动吗？</h3>
-        <p>每对对角的温度计平分分给它们的权重。把权重从 B、C 逐渐挪给 A、D，看哪一个读数会变。</p>
+        <h3 id="floor-temperature-title">同一位置的不同温度估计</h3>
+        <p>每条对角线上的两支表平分这条线的权重。把权重从 B、C 逐渐挪给 A、D，看哪一个读数会变。</p>
       </div>
-      <div className="svd-lab-grid">
+      <div className="svd-lab-grid geometry-grid">
         <div className="svd-plot-wrap">
           <svg viewBox="0 0 310 242" role="img" aria-label={'四个角的权重依次为 ' + weightText + '，中心温度估计为 ' + estimate.toFixed(2) + ' 摄氏度'}>
             <rect x="68" y="22" width="173" height="173" fill="none" stroke="var(--line-strong)" />
@@ -36,13 +36,13 @@ export function FloorTemperatureLab() {
                 <circle cx={plotX(sensor.x)} cy={plotY(sensor.y)} r={4 + 14 * weights[i]}
                   stroke="var(--green)" strokeWidth="2" fill={weights[i] > 0 ? 'var(--green)' : 'var(--paper)'} />
                 <text x={plotX(sensor.x) + (sensor.x === 0 ? -13 : 13)} y={plotY(sensor.y) + (sensor.y === 0 ? 25 : -2)}
-                  textAnchor={sensor.x === 0 ? 'end' : 'start'} fontSize="13" fill="var(--ink)">
+                  textAnchor={sensor.x === 0 ? 'end' : 'start'} fontSize="15" fill="var(--ink)">
                   {sensor.name} {readings[i]}°
                 </text>
               </g>
             ))}
             <circle cx={plotX(x)} cy={plotY(y)} r="5" fill="var(--orange)" />
-            <text x="154.5" y="137" textAnchor="middle" fontSize="13" fill="var(--ink)">中心 {location}</text>
+            <text x="154.5" y="137" textAnchor="middle" fontSize="15" fill="var(--ink)">中心 {location}</text>
           </svg>
         </div>
         <div className="svd-panel">
@@ -55,7 +55,7 @@ export function FloorTemperatureLab() {
             {[34, 30].map(value => <button key={value} type="button" aria-pressed={fourthReading === value}
               className={fourthReading === value ? 'active' : ''} onClick={() => setFourthReading(value)}>D 读 {value}°C</button>)}
           </div>
-          <dl className="svd-readout" aria-live="polite">
+          <dl className="svd-readout affine-values" aria-live="polite">
             <div><dt>A、B、C、D 的权重</dt><dd>({weightText})</dd></div>
             <div><dt>组合点坐标</dt><dd>{location}</dd></div>
             <div><dt>用这些权重估计的温度</dt><dd>{Number(estimate.toFixed(2))} °C</dd></div>

@@ -6,8 +6,41 @@ function fmt(x: number, digits = 3) {
   return Number(v.toFixed(digits)).toString().replace('-', '−');
 }
 
-const W = 440;
-const H = 220;
+export function CancellationLab() {
+  const [digits, setDigits] = useState(6);
+  const h = 1e-6;
+  // For this fixed h and 4–9 digits, none of the exact results is at a rounding tie.
+  const round = (x: number) => Number(x.toPrecision(digits));
+  const sum = round(1 + h);
+  const root = round(Math.sqrt(sum));
+  const denominator = round(root + 1);
+  const direct = round(root - 1);
+  const stable = round(h / denominator);
+  const show = (x: number) => x ? x.toPrecision(digits).replace('e-', 'e−') : '0';
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="cancellation-title">
+      <div className="svd-lab-head">
+        <h3 id="cancellation-title">逐步舍入的十进制计算器</h3>
+        <p>固定 h = 0.000001。两个算法共用同一次开方，逐步保留指定的有效数字。</p>
+      </div>
+      <div className="vector-controls">
+        <label>有效数字 <b>{digits} 位</b>
+          <input type="range" min="4" max="9" step="1" value={digits} onChange={e => setDigits(Number(e.target.value))} />
+        </label>
+      </div>
+      <div aria-live="polite">
+        <dl className="svd-readout cancellation-values">
+          <div><dt>① 加上 1</dt><dd>{show(sum)}</dd></div>
+          <div><dt>② 开平方</dt><dd>{show(root)}</dd></div>
+          <div><dt>直接减去 1</dt><dd>{show(direct)}</dd></div>
+          <div><dt>用 h 除以根号与 1 的和</dt><dd>{show(stable)}</dd></div>
+        </dl>
+        <p className="svd-note">{sum === 1 ? '加法已把增量舍去。' : root === 1 ? '加法保住了增量，开方后它才消失。' : '开方后仍能分辨增量，直接相减也能得到正数。'}
+          用原增量作分子时，分母为 {show(denominator)}。数值末尾的 e−7 表示乘以 10 的负七次方。</p>
+      </div>
+    </section>
+  );
+}
 
 export function RidgeLab() {
   const [s, setS] = useState(0.001);
@@ -23,25 +56,27 @@ export function RidgeLab() {
   const err = (x: number[]) => Math.hypot(x[0] - xTrue[0], x[1] - xTrue[1]);
   const eDirect = err(xDirect);
   const eRidge = err(xRidge);
-  const maxErr = Math.max(eDirect, eRidge, 0.05);
-  const bar = (v: number) => Math.min(1, v / maxErr) * (W - 120);
+  const maxErr = Math.max(eDirect, eRidge, 1);
+  const bar = (v: number) => Math.min(1, v / maxErr) * 288;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="ridge-lab-title">
       <div className="svd-lab-head">
-        <h3 id="ridge-lab-title">压低噪声时，真信号留下了多少？</h3>
+        <h3 id="ridge-lab-title">直接反演与岭估计</h3>
         <p>真值固定为 (1, 1)，第二路读数是 s 加上噪声。先把噪声从 +0.001 调到 0，再调到 −0.001，比较两种方法离真值有多远。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="直接反演与岭回归的误差柱状对比">
-            <line x1={80} y1={20} x2={80} y2={H - 30} stroke="var(--line)" />
-            <line x1={80} y1={H - 30} x2={W - 20} y2={H - 30} stroke="var(--line)" />
-            <text x={8} y={30} fontSize={11} fill="var(--muted)">误差</text>
-            <rect x={100} y={40} width={bar(eDirect)} height={50} rx={4} fill="var(--orange)" opacity={0.8} />
-            <text x={106} y={70} fontSize={12} fill="var(--ink)">直接 {fmt(eDirect)}</text>
-            <rect x={100} y={120} width={bar(eRidge)} height={50} rx={4} fill="var(--green)" opacity={0.8} />
-            <text x={106} y={150} fontSize={12} fill="var(--ink)">岭回归 {fmt(eRidge, 6)}</text>
+          <svg viewBox="0 0 320 196" role="img" aria-label={`欧氏误差，直接反演 ${fmt(eDirect, 6)}，岭估计 ${fmt(eRidge, 6)}`}>
+            {[eDirect, eRidge].map((error, i) => (
+              <g key={i} transform={`translate(16 ${i * 76 + 8})`}>
+                <text y="22" fill="currentColor" fontSize="16">{i ? '岭估计' : '直接反演'}</text>
+                <text x="288" y="22" fill="currentColor" fontSize="16" textAnchor="end">{fmt(error,6)}</text>
+                <rect y="35" width="288" height="21" rx="3" fill="var(--line)" />
+                <rect y="35" width={bar(error)} height="21" rx="3" fill={i ? 'var(--green)' : 'var(--orange)'} />
+              </g>
+            ))}
+            <text x="16" y="180" fontSize="15" fill="currentColor">欧氏误差，满格为 {fmt(maxErr, 4)}</text>
           </svg>
         </div>
         <div className="svd-panel">
@@ -70,7 +105,7 @@ export function RidgeLab() {
 }
 
 export function ConditionLab() {
-  const [s, setS] = useState(0.05);
+  const [s, setS] = useState(0.001);
   const [angle, setAngle] = useState(0);
   const radians = angle * Math.PI / 180;
   const dx = 0.001 * Math.cos(radians);
@@ -87,17 +122,17 @@ export function ConditionLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="condition-lab-title">
       <div className="svd-lab-head">
-        <h3 id="condition-lab-title">同样大小的读数误差，转个方向会怎样？</h3>
+        <h3 id="condition-lab-title">读数误差的方向与反演增益</h3>
         <p>第一路原样报告位移，第二路只报告位移的 s 倍。固定读数误差的长度为 0.001，从只扰动第一路慢慢转到只扰动第二路。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
           <svg viewBox="0 0 440 218" role="img" aria-label={'反演绝对误差放大倍数随噪声方向的变化，当前为 ' + fmt(gain) + ' 倍'}>
-            <text x="13" y="19" fill="var(--ink)" fontSize="13">位移误差长度 / 读数误差长度</text>
+            <text x="13" y="19" fill="var(--ink)" fontSize="17">位移误差长度 / 读数误差长度</text>
             <path d="M55 40V172H379" fill="none" stroke="var(--line-strong)" />
             <path d="M55 40H379" stroke="var(--line-strong)" strokeDasharray="4 4" />
-            <g fill="var(--ink)" fontSize="13">
-              <text x="48" y="44" textAnchor="end">{fmt(maxGain, 1)}</text>
+            <g fill="var(--ink)" fontSize="17">
+              <text x="50" y="44" textAnchor="end">{fmt(maxGain, 1)}</text>
               <text x="48" y="175" textAnchor="end">0</text>
               <text x="55" y="198">0° 第一路</text>
               <text x="379" y="198" textAnchor="end">90° 第二路</text>
@@ -109,11 +144,14 @@ export function ConditionLab() {
         <div className="svd-panel">
           <div className="vector-controls">
             <label>第二奇异值 s <b>{fmt(s)}</b>
-              <input type="range" min="0.01" max="1" step="0.01" value={s} onChange={(e) => setS(Number(e.target.value))} />
+              <input type="range" min="0.001" max="1" step="0.001" value={s} onChange={(e) => setS(Number(e.target.value))} />
             </label>
             <label>噪声方向 <b>{angle}°</b>
               <input type="range" min="0" max="90" step="1" value={angle} onChange={(e) => setAngle(Number(e.target.value))} />
             </label>
+          </div>
+          <div className="vector-presets">
+            {[0.001, 0.01, 0.1, 1].map(v => <button key={v} type="button" aria-pressed={s === v} className={s === v ? 'active' : ''} onClick={() => setS(v)}>s = {v}</button>)}
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>条件数</dt><dd>{fmt(maxGain, 1)}</dd></div>
@@ -121,6 +159,69 @@ export function ConditionLab() {
             <div><dt>本次绝对误差放大倍数</dt><dd>{fmt(gain, 2)}</dd></div>
           </dl>
           <p className="svd-note">曲线顶端的刻度是 1/s。本例的最大奇异值恰为 1，所以最大绝对放大倍数与条件数数值相同。</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ProbeBudgetLab() {
+  const [angle, setAngle] = useState(22);
+  const [three, setThree] = useState(false);
+  const rad = (three ? 45 : angle) * Math.PI / 180;
+  const minRate = three ? 1 : Math.SQRT2 * Math.sin(rad / 2);
+  const tiltGain = three ? 0.5 : 1 / Math.sin(rad);
+  const angleBound = 10 * Math.PI / 1800;
+  const base = (0.01 + 0.003) / minRate + 0.002 + 0.0001;
+  const general = base + angleBound / minRate;
+  const specific = base + angleBound * tiltGain;
+  const witness = 0.01 / minRate;
+  const verdict = specific <= 0.1 ? '逐路估计可保证达标' :
+    witness > 0.1 ? '仅噪声就能构造超限反例' : '上界仍超限，现有两项检查不足以判定';
+  const probes = three ? [0,rad,Math.PI/2] : [0,rad];
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="probe-budget-title">
+      <div className="svd-lab-head">
+        <h3 id="probe-budget-title">两种角度误差上界</h3>
+        <p>仅第二只探头可能装偏。观察夹角从 21° 增至 22° 时，哪一项上界先低于 0.1 mm。</p>
+      </div>
+      <div className="vector-presets">
+        {[2,21,22,26,90].map(a => <button type="button" key={a} aria-pressed={!three && angle===a}
+          className={!three && angle===a ? 'active' : ''} onClick={()=>{ setAngle(a); setThree(false); }}>{a}°</button>)}
+        <button type="button" className={three ? 'active' : ''} aria-pressed={three} onClick={()=>setThree(true)}>三探头</button>
+      </div>
+      <div className="svd-lab-grid budget-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 316 252" role="img" aria-label={three ? '水平、斜向和竖直三只探头，斜向有安装误差' : `两探头夹角为 ${angle} 度，第二只可能装偏`}>
+            <path d="M31 24V215H282" fill="none" stroke="var(--line-strong)" />
+            <path d="M31 39 A176 176 0 0 1 207 215" fill="none" stroke="var(--line-strong)" strokeDasharray="5 4" />
+            {probes.map((theta,i) => (
+              <path key={i} d="M0 0 H164 M158 -6 L176 0 158 6 Z"
+                transform={`translate(31 215) rotate(${-theta*180/Math.PI})`}
+                fill={i===1 ? 'var(--orange)' : 'var(--green)'} stroke={i===1 ? 'var(--orange)' : 'var(--green)'}
+                strokeDasharray={i===1 ? '7 2' : undefined} strokeWidth="3" />
+            ))}
+            <g fontSize="16" fill="currentColor">
+              <text x="99" y="23">{three ? '三路 · 0°、45°、90°' : `两路 · 0°、${angle}°`}</text>
+              <text x="31" y="240">虚线为第二只探头</text>
+            </g>
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-controls">
+            <label>两探头夹角 <b>{three ? '当前为三探头' : angle+'°'}</b>
+              <input disabled={three} type="range" min="2" max="90" step="1" value={angle} onChange={e=>setAngle(Number(e.target.value))} />
+            </label>
+          </div>
+          <div aria-live="polite">
+            <dl className="svd-readout">
+              <div><dt>最小奇异值</dt><dd>{fmt(minRate,5)}</dd></div>
+              <div><dt>单计噪声 / mm</dt><dd>{fmt(witness,5)}</dd></div>
+              <div><dt>统一上界 / mm</dt><dd>{fmt(general,5)}</dd></div>
+              <div><dt>逐路上界 / mm</dt><dd>{fmt(specific,5)}</dd></div>
+            </dl>
+            <p className="svd-note"><strong>{verdict}</strong>。第二路的误差增益为 {fmt(tiltGain,4)}，整组最大增益为 {fmt(1/minRate,4)}。</p>
+          </div>
         </div>
       </div>
     </section>

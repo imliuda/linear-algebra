@@ -10,9 +10,9 @@ export function WeightChangeLab() {
   const left = (v: number) => 207 + 1450*v;
   const top = (v: number) => 119 - 870*v;
   return <section className="svd-lab vector-lab" aria-labelledby="weight-change-title">
-    <div className="svd-lab-head"><h3 id="weight-change-title">两个权重怎样调，才能保持同一次预测？</h3>
+    <div className="svd-lab-head"><h3 id="weight-change-title">保持预测不变的权重改动</h3>
       <p>横轴是左上权重的改动 h，纵轴是右上权重的改动 k。圆点代表这次调节，斜线上的调节都给出原来的预测。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 418 240" role="img" aria-label={'当前改动 (' + fmt(h) + ', ' + fmt(k) + ')，损失变化 ' + fmt(actual)}>
         {[-0.1,-0.05,0,0.05,0.1].map(v => <g key={v}>
           <line x1={left(v)} x2={left(v)} y1={top(0.1)} y2={top(-0.1)} stroke={v===0?'var(--ink)':'var(--line)'}/>
@@ -60,9 +60,9 @@ export function DirectionCheckLab() {
   const center = (loss(step)-loss(-step))/(2*step);
   const forward = (loss(step)-loss(0))/step;
   return <section className="svd-lab vector-lab" aria-labelledby="direction-check-title">
-    <div className="svd-lab-head"><h3 id="direction-check-title">两张梯度表，怎样验出哪张排反了？</h3>
+    <div className="svd-lab-head"><h3 id="direction-check-title">用方向差分核对两张梯度表</h3>
       <p>只改第一层，按 W₁ + tD 重新计算网络损失。先选梯度表和要测的方向，再对比三种斜率。</p></div>
-    <div className="svd-lab-grid"><div>
+    <div className="svd-lab-grid gradient-check-grid"><div>
       <table className="calc-table"><caption>矩阵的两行依次列出</caption><thead><tr><th>矩阵</th><th>第一行</th><th>第二行</th></tr></thead>
         <tbody><tr><th>候选梯度</th><td>{gradients[candidate].slice(0,2).join('，')}</td><td>{gradients[candidate].slice(2).join('，')}</td></tr>
         <tr><th>方向 D</th><td>{[a,b].join('，')}</td><td>{[c,d].join('，')}</td></tr></tbody></table>

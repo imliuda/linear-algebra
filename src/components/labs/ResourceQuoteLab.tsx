@@ -16,24 +16,26 @@ export function ResourceQuoteLab() {
   const q = Math.max(0, 3 - packaging);
   const upper = resourceBill(packaging);
   const profit = 2 * x + 3 * y;
+  const unused = p*(4-x) + q*(4-y) + packaging*(6-x-y);
+  const over = (p+packaging-2)*x + (q+packaging-3)*y;
   const curve = [0, 2, 3, 4].map(r => plotX(r) + ',' + plotY(resourceBill(r))).join(' ');
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="resource-quote-title">
       <div className="svd-lab-head">
-        <h3 id="resource-quote-title">给包装位报多少，才能把上界压到排班利润？</h3>
+        <h3 id="resource-quote-title">资源总报价与排程收益</h3>
         <p>你定每个包装位的价格。甲、乙两项限额自动取能盖住各自产品利润的最低非负价格。</p>
       </div>
-      <div className="svd-lab-grid">
+      <div className="svd-lab-grid geometry-grid">
         <div className="svd-plot-wrap">
           <svg viewBox="0 0 386 233" role="img" aria-label={'资源总报价为 ' + upper + ' 元，所选排班利润为 ' + profit + ' 元'}>
-            <text x="12" y="18" fill="var(--ink)" fontSize="13">金额（元）</text>
+            <text x="12" y="18" fill="var(--ink)" fontSize="15">金额（元）</text>
             {[12, 14, 16, 18, 20, 22, 24].map(v => <g key={v}>
               <line x1={plotX(0)} x2={plotX(4)} y1={plotY(v)} y2={plotY(v)} stroke="var(--line)" />
-              <text x="40" y={plotY(v) + 4} textAnchor="end" fill="var(--ink)" fontSize="12">{v}</text>
+              <text x="40" y={plotY(v) + 4} textAnchor="end" fill="var(--ink)" fontSize="16">{v}</text>
             </g>)}
-            {[0, 1, 2, 3, 4].map(r => <text key={r} x={plotX(r)} y="208" textAnchor="middle" fill="var(--ink)" fontSize="12">{r}</text>)}
-            <text x={plotX(4)} y="228" textAnchor="end" fill="var(--ink)" fontSize="13">每个包装位的价格（元）</text>
+            {[0, 1, 2, 3, 4].map(r => <text key={r} x={plotX(r)} y="208" textAnchor="middle" fill="var(--ink)" fontSize="16">{r}</text>)}
+            <text x={plotX(4)} y="228" textAnchor="end" fill="var(--ink)" fontSize="15">每个包装位的价格（元）</text>
             <line x1={plotX(0)} x2={plotX(4)} y1={plotY(profit)} y2={plotY(profit)} stroke="var(--orange)" strokeWidth="2" strokeDasharray="6 4" />
             <polyline points={curve} fill="none" stroke="var(--green)" strokeWidth="2.5" />
             <circle cx={plotX(packaging)} cy={plotY(upper)} r="5" fill="var(--green)" />
@@ -51,10 +53,12 @@ export function ResourceQuoteLab() {
               甲 {plan.x} 份，乙 {plan.y} 份
             </button>)}
           </div>
-          <dl className="svd-readout" aria-live="polite">
+          <dl className="svd-readout quote-values" aria-live="polite">
             <div><dt>甲限额、乙限额、包装位的单价</dt><dd>({p}, {q}, {packaging})</dd></div>
             <div><dt>资源总报价（实线）</dt><dd>{upper} 元</dd></div>
             <div><dt>排班利润（虚线）</dt><dd>{profit} 元</dd></div>
+            <div><dt>闲置资源总价</dt><dd>{unused} 元</dd></div>
+            <div><dt>产品定价超出收益</dt><dd>{over} 元</dd></div>
             <div><dt>上界与利润之差</dt><dd>{upper - profit} 元</dd></div>
           </dl>
         </div>

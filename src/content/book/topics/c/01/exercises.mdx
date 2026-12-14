@@ -6,7 +6,7 @@ chapterTitle: "矩阵微分与迹技巧"
 part: "专题 C"
 volume: "专题 C"
 kind: "exercises"
-objectives: ["练习梯度、方向导数、矩阵微分与迹技巧"]
+objectives: ["从精确增量证明线性近似，辨认只沿固定直线检验的局限","核查样本方向、梯度形状和转置","用矩阵微分处理共享参数、缺失观测、配方与层间缩放"]
 prerequisites: ["topics/c/01/01", "topics/c/01/06"]
 keywords: ["梯度", "方向导数", "矩阵微分", "迹", "最小二乘"]
 difficulty: "advanced"
@@ -18,79 +18,87 @@ order: 90
 import Exercise from '../../../../../components/ui/Exercise.astro';
 
 
-## 习题
+## 从一阶估计到最速方向
+
+前三题都可以先展开，再用导数核对。每次区分斜率、乘上步长的预测值和真实增量。
 
 <Exercise number="C1.1" type="计算" difficulty={1}>
-$f(x)=x^3$，在 $x=2$ 处展开到一阶，写出余项。
+在 $x=2$ 处把 $f(x)=x^3$ 展开到一阶。若有人把斜率估成 11，步长缩小时，绝对误差与单位步长的误差各趋向多少？
 
 <Fragment slot="answer">
-$f(2+h)=8+12h+6h^2+h^3$。一阶项 $12h$，余项 $6h^2+h^3=o(|h|)$。
+$f(2+h)=8+12h+6h^2+h^3$。一阶项为 $12h$，余项为 $6h^2+h^3=o(|h|)$。猜 11 时，绝对误差 $|h+6h^2+h^3|$ 趋零，除以 $|h|$ 后却趋向 1。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.2" type="概念" difficulty={1}>
-$f(x,y)=x^2+3xy$，在 $(1,2)$ 处沿单位方向 $v=(3,4)/5$ 的方向导数是多少？
+<Exercise number="C1.2" type="计算" difficulty={1}>
+取 $f(x,y)=x^2+3xy$。先算 $(1,2)$ 处沿单位方向 $v=(3,4)^T/5$ 的方向导数，再把 $(1,2)^T+tv$ 代回原式核对。若沿 $(3,4)^T$ 取参数，哪个数会改变？
 
 <Fragment slot="answer">
-梯度 $(8,3)$，方向导数 $(8\cdot3+3\cdot4)/5=36/5=7.2$。
+梯度为 $(8,3)^T$，与 $v$ 的内积是 $36/5$。代入得 $7+(36/5)t+(9/5)t^2$。若不除以 5，单位参数对应路程变为 5，关于参数的斜率变成 36，每单位路程的斜率仍是 $36/5$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.3" type="概念" difficulty={1}>
-第 2 题中，最速上升方向是什么？最大方向导数是多少？
+<Exercise number="C1.3" type="概念" difficulty={2}>
+沿用第 2 题。在欧氏单位圆上求最大方向导数和相应方向。若改动预算改为 $|h|+|k|\le\varepsilon$，怎样分配才使一阶增量最大？
 
 <Fragment slot="answer">
-梯度方向 $(8,3)/\sqrt{73}$，最大方向导数 $\sqrt{73}\approx8.54$。
+欧氏单位圆上最大方向导数为 $\sqrt{73}$，在 $(8,3)^T/\sqrt{73}$ 处达到。改用绝对值之和时，$8h+3k\le8(|h|+|k|)\le8\varepsilon$，应取 $(h,k)=(\varepsilon,0)$。评分系数相同，可用的步子变了。
 </Fragment>
 </Exercise>
+
+## 从一张微分式读回梯度
+
+先在纸上注明各矩阵大小。算出梯度后，任取一个允许的改动，核对它与梯度的内积能否还原原来的微分。
 
 <Exercise number="C1.4" type="计算" difficulty={1}>
-$L(X)=\operatorname{tr}(A^TXB)$，求 $\partial L/\partial X$。
+设 $X$ 为 $m\times n$，$B$ 为 $n\times p$，$A$ 为 $m\times p$。求 $L(X)=\operatorname{tr}(A^TXB)$ 的梯度。
 
 <Fragment slot="answer">
-$dL=\operatorname{tr}(A^TdX\,B)=\operatorname{tr}(BA^TdX)$，所以 $G=(BA^T)^T=AB^T$。
+$dL=\operatorname{tr}(A^TdX\,B)=\operatorname{tr}(BA^TdX)$。故 $G=(BA^T)^T=AB^T$，为 $m\times n$。只令 $dX=E_{ij}$，得到第 $i$ 行 $A$ 与第 $j$ 行 $B$ 的内积，正好是 $G_{ij}$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.5" type="计算" difficulty={1}>
-$L=\operatorname{tr}(A^{-1})$，求对 $A$ 的梯度（不假设对称）。
+<Exercise number="C1.5" type="计算" difficulty={2}>
+设 $A$ 可逆，$L=\operatorname{tr}(A^{-1})$。求梯度。若 $A=\left(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right)$，沿 $E_{12}$ 和 $E_{21}$ 的斜率各是多少？
 
 <Fragment slot="answer">
-$dL=-\operatorname{tr}(A^{-1}dA\,A^{-1})=-\operatorname{tr}(A^{-2}dA)$，所以 $G=-(A^{-2})^T=-(A^T)^{-2}$。
+$dL=-\operatorname{tr}(A^{-1}dA\,A^{-1})=-\operatorname{tr}(A^{-2}dA)$，所以梯度为 $-(A^{-2})^T$。本例 $A^{-1}=\left(\begin{smallmatrix}1/2&-1/2\\0&1\end{smallmatrix}\right)$，两条斜率依次为 0 和 $3/4$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.6" type="计算" difficulty={1}>
-设实矩阵 $A$ 列满秩，$L=\log\det(A^TA)$。为什么需要这个秩条件？求梯度。
+<Exercise number="C1.6" type="计算" difficulty={2}>
+求实矩阵 $A$ 满列秩时 $L=\log\det(A^TA)$ 的梯度，说明秩条件的用途。若 $A$ 有 $n$ 列，沿 $D=A$ 的斜率是多少？用缩放体积核对。
 
 <Fragment slot="answer">
-列满秩使 $A^TA$ 正定，行列式严格为正。$dL=\operatorname{tr}((A^TA)^{-1}(dA^TA+A^TdA))$，整理得 $G=2A(A^TA)^{-1}$。
+$S=A^TA$ 正定，故可逆且行列式为正。$dL=\operatorname{tr}(S^{-1}((dA)^TA+A^TdA))$，两项各给出 $AS^{-1}$，所以 $G=2AS^{-1}$。$\langle G,A\rangle_F=2\operatorname{tr}(S^{-1}S)=2n$。将 $A$ 乘以 $1+t$，格拉姆行列式乘以 $(1+t)^{2n}$，增量 $2n\log(1+t)$ 在零处的斜率也为 $2n$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.7" type="计算" difficulty={1}>
-$L(w)=\frac12\|Xw-y\|^2$，写出梯度和正规方程。
+<Exercise number="C1.7" type="计算" difficulty={2}>
+对 $L(w)=\tfrac12\|Xw-y\|^2$，用 $e=y-Xw$ 写出梯度。推导正规方程，并说明若 $X$ 列相关，哪些参数仍然给出同一个最优预测。
 
 <Fragment slot="answer">
-$\nabla L=X^T(Xw-y)$，正规方程 $X^TXw=X^Ty$。
+$de=-X\,dw$，故 $\nabla_w L=-X^Te$，令它为零得 $X^TXw=X^Ty$。若 $w_*$ 是一个解，沿 $u$ 的真实增量为 $\|Xu\|^2/2$。全体最优参数为 $w_*+\ker X$，它们给出相同的 $Xw_*$。
 </Fragment>
 </Exercise>
 
 <Exercise number="C1.8" type="计算" difficulty={2}>
-对 C1.6 的例子，若 $x=(2,1)^T$，$W_1=I$，$W_2=\begin{pmatrix}1&0\\0&2\end{pmatrix}$，$y=(1,1)^T$，求 $G_2$ 和 $G_1$。
+按 C1.6 的平方损失，取 $x=(2,1)^T$，$W_1=I$，$W_2=\begin{pmatrix}1&0\\0&2\end{pmatrix}$，$y=(1,1)^T$，求 $G_2$ 和 $G_1$。
 
 <Fragment slot="answer">
 $z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1\end{pmatrix}$。$G_1=W_2^Trx^T=\begin{pmatrix}1&0\\0&2\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}(2,1)=\begin{pmatrix}1\\2\end{pmatrix}(2,1)=\begin{pmatrix}2&1\\4&2\end{pmatrix}$。
 </Fragment>
 </Exercise>
 
-<Exercise number="C1.9" type="概念" difficulty={1}>
-为什么要用中心差分而不是前向差分检查梯度？
+<Exercise number="C1.9" type="概念" difficulty={2}>
+用 $g(t)=3/(2-t)$ 的差分估计 $g'(0)$。求前向差分与中心差分的精确表达式，解释为什么步长太小也可能不准。
 
 <Fragment slot="answer">
-沿所选方向足够光滑时，中心差分截断误差为 $O(\epsilon^2)$，前向差分为 $O(\epsilon)$。若已缓存原损失，前向检查只需再求一次损失，中心检查要额外求正负两次。实际精度还受舍入误差影响。
+前向差分为 $3/(4-2t)$，中心差分为 $3/(4-t^2)$，分别与 $3/4$ 相差 $O(|t|)$ 和 $O(t^2)$。已有 $g(0)$ 时，前向只需一次额外计算，中心要两次。浮点读数先舍入再相减，剩下的差很小时舍入误差再除以步长，可能掩盖截断误差的改善。
 </Fragment>
 </Exercise>
+
+## 联动、辨识与成本
 
 <Exercise number="C1.10" type="应用" difficulty={2}>
 设 $A(s)=\left(\begin{smallmatrix}2&s\\s&3\end{smallmatrix}\right)$。在 $s=1$ 时，若只从矩阵梯度表里取一格来预测 $\log\det A(s)$ 的变化，会错多少？请另用标量函数检查。
@@ -101,7 +109,7 @@ $z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1
 </Exercise>
 
 <Exercise number="C1.11" type="应用" difficulty={3}>
-对章末数值例子，把两个权重同时改为 $(1+t)W_1$ 和 $(1-t)W_2$。用两张梯度表预测总损失的一阶变化；再直接计算实际变化，解释为什么一阶项为零仍可下降。
+对章末数值例子，把两个权重同时改为 $(1+t)W_1$ 和 $(1-t)W_2$。用两张梯度表预测总损失的一阶变化。再直接计算实际变化，解释为什么一阶项为零仍可下降。
 
 <Fragment slot="hint">
 两张表的改动方向分别是 $W_1$ 与 $-W_2$。把各自与梯度的逐格乘积加起来。直接验算时，先把两个缩放因子相乘，哪一阶还留着？
@@ -116,7 +124,7 @@ $z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1
 一台传感器用 $a x_1+b x_2$ 预测读数。现有的校准输入是 $(2,1)$。你可以再测一次，候选输入为 $(4,2)$ 和 $(0,1)$。哪次测量能把两个系数分辨开？给一个能通过旧数据却被新数据检出的改动。若两次测量原本都拟合，沿这个改动损失的一阶变化是多少？
 
 <Fragment slot="answer">
-原输入看不见 $(\Delta a,\Delta b)=(t,-2t)$。用 $(4,2)$ 测量，预测仍然改变 $4t-4t=0$，新方程只是旧方程的两倍。用 $(0,1)$ 时，预测改变 $-2t$，可先从这次读数确定 $b$，再从旧读数确定 $a$。若两次原本都拟合，把两个残差的平方和除以二，损失会增加 $2t^2$；起点的一阶变化为零。检查能否分辨系数，要看预测怎样变。
+原输入看不见 $(\Delta a,\Delta b)=(t,-2t)$。用 $(4,2)$ 测量，预测仍然改变 $4t-4t=0$，新方程只是旧方程的两倍。用 $(0,1)$ 时，预测改变 $-2t$，可先从这次读数确定 $b$，再从旧读数确定 $a$。若两次原本都拟合，把两个残差的平方和除以二，损失会增加 $2t^2$。起点的一阶变化为零。检查能否分辨系数，要看预测怎样变。
 </Fragment>
 </Exercise>
 
@@ -128,6 +136,76 @@ $z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1
 </Fragment>
 
 <Fragment slot="answer">
-设 $s,t$ 是投给两种改造的工时。费用的一阶变化为 $300(-0.03s)+1800(-0.004t)=-9s-7.2t$ 元。每份工时第一种约省 9 元，第二种约省 7.2 元，应优先第一种。允许混合时，节省量至多为 $9(s+t)\le9\varepsilon$，把工时全给第一种就达到这个一阶上界。这里两笔工时直接相加；沿 $(9,7.2)$ 的单位向量比较方向，适用于按欧氏长度计算预算的另一种问题。投入较大时，要按新配方重新结算。
+设 $s,t$ 是投给两种改造的工时。费用的一阶变化为 $300(-0.03s)+1800(-0.004t)=-9s-7.2t$ 元。每份工时第一种约省 9 元，第二种约省 7.2 元，应优先第一种。允许混合时，节省量至多为 $9(s+t)\le9\varepsilon$，把工时全给第一种就达到这个一阶上界。这里两笔工时直接相加。沿 $(9,7.2)$ 的单位向量比较方向，适用于按欧氏长度计算预算的另一种问题。投入较大时，要按新配方重新结算。
+</Fragment>
+</Exercise>
+
+## 检验假设与迁移
+
+<Exercise number="C1.14" type="证明" difficulty={3}>
+设 $f(0,0)=0$，在其余位置令
+$$
+f(x,y)=\frac{x^3y}{x^4+y^2}.
+$$
+证明它在原点连续，沿每条固定直线的方向导数都为零，却在原点不可微。
+
+<Fragment slot="hint">
+在分母里让两项同样大。证明连续时，试用两个平方之和控制乘积。
+</Fragment>
+
+<Fragment slot="answer">
+由 $2|x^2y|\le x^4+y^2$，得 $|f(x,y)|\le|x|/2$，所以连续。若 $b\ne0$，沿 $(a,b)$ 的差商为 $ta^3b/(t^2a^4+b^2)$，极限为零。$b=0$ 时恒为零。于是微分的唯一候选是零。但沿 $y=x^2$，$f(x,x^2)=x/2$，其绝对值除以 $\sqrt{x^2+x^4}$ 趋向 $1/2$。逐条直线通过检验仍缺少对所有改动的统一估计。
+</Fragment>
+</Exercise>
+
+<Exercise number="C1.15" type="证明" difficulty={2}>
+对 $A=\operatorname{diag}(2,3,0)$，求 $\det A$ 对所有元素的梯度。若改成 $\operatorname{diag}(2,0,0)$，求沿 $I$ 的一阶项和最低次非零项。
+
+<Fragment slot="answer">
+第一张表只有右下角的代数余子式不为零，梯度为 $6E_{33}$。第二张秩为 1，所有二阶子式都为零，梯度全零。$\det(A+tI)$ 在第二种情况下为 $(2+t)t^2$，一阶项消失，最低次非零项为 $2t^2$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C1.16" type="计算" difficulty={2}>
+设 $M$ 为与 $AX-B$ 同形的固定权重表，$L(X)=\|M\odot(AX-B)\|_F^2$。求梯度。若 $M$ 只取 0 和 1，说明能简化哪一步。
+
+<Fragment slot="answer">
+设 $R=AX-B$。有 $dL=2\langle M\odot R,M\odot(A\,dX)\rangle_F$。把两份逐格权重放在同侧，再将 $A$ 传回去，得 $G=2A^T((M\odot M)\odot R)$。若权重为零或一，则 $M\odot M=M$。全为 1 时还原普通平方损失的梯度 $2A^T(AX-B)$。
+</Fragment>
+</Exercise>
+
+<Exercise number="C1.17" type="证明" difficulty={3}>
+固定非零样本 $x$、目标 $y$，令 $r=Wx-y$。在满足 $(W+D)x=y$ 的所有改动中，证明 $D_*=-rx^T/\|x\|^2$ 的弗罗贝尼乌斯长度最小且解唯一。
+
+<Fragment slot="hint">
+把其他解与候选解相减，考查这个差作用到样本 $x$ 后的结果。
+</Fragment>
+
+<Fragment slot="answer">
+直接代入得 $D_*x=-r$。任意可行的 $D$ 都可写成 $D_*+N$，其中 $Nx=0$。故 $\langle D_*,N\rangle_F=-r^TNx/\|x\|^2=0$。由勾股定理，$\|D\|_F^2=\|D_*\|_F^2+\|N\|_F^2$，只有 $N=0$ 取到最小值。
+</Fragment>
+</Exercise>
+
+<Exercise number="C1.18" type="应用" difficulty={3}>
+B5.2 的两厂保持 $b=(65,20)^T$，单位直接费用 $c=(3,9)^T$。若 $A_{21}$ 改为 $0.1+h$，推导费用的精确增量，算出 $h=-0.01$ 时的实际节省额，并与一阶预测比较。
+
+<Fragment slot="hint">
+这次改变的是甲厂领乙的数量。找出新增领料按新产量中的哪一个分量重复发生。
+</Fragment>
+
+<Fragment slot="answer">
+设 $S=(I-A)^{-1}$，则 $x'-x=h x'_1 S e_2$。$S_{12}=2/3$，故 $x'_1=100/(1-2h/3)$。又 $c^TS e_2=18$，所以 $\Delta J=1800h/(1-2h/3)$。当 $h=-0.01$ 时，实际节省 $2700/151\approx17.880795$ 元，比预估的 18 元略少。
+</Fragment>
+</Exercise>
+
+<Exercise number="C1.19" type="应用" difficulty={3}>
+在 C1.6 的两层例子中改为 $W'_1=2W_1,\ W'_2=W_2/2$。设两种写法都同时沿各自两层的负梯度走同样小的步长 $\eta$。求两种损失增量关于 $\eta$ 的一阶系数。输出相同能否保证这两个系数相同？
+
+<Fragment slot="hint">
+先按新分解重算中间量和反传的评分，再用两份内积求和。注意步长系数相同并不保证两份改动的总长度相同。
+</Fragment>
+
+<Fragment slot="answer">
+原来的 $G_1,G_2$ 平方范数分别为 $36.25,25$，所以沿两份负梯度的总斜率为 $-61.25$。缩放后梯度分别为 $G_1/2,2G_2$，斜率为 $-(36.25/4+100)=-109.0625$。两层乘积虽然相同，参数空间中各自走出的改动和它们的长度都变了。比较相同的学习率与比较相同的改动长度要分开。
 </Fragment>
 </Exercise>

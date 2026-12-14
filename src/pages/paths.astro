@@ -3,10 +3,10 @@ import PortalLayout from '@/layouts/PortalLayout.astro';
 import { parts, trails } from '@/data/journey';
 import outline from '@/data/outline.json';
 ---
-<PortalLayout title="选读路线" description="从一个问题进入《线性代数》，沿着方格纸、测量仪或车流读下去，也可以按专业和学时选择课程。">
+<PortalLayout title="选读路线" description="从一个问题进入《线性代数》，沿着三格屏幕、方格纸、测量仪或车流读下去，也可以按专业和学时选择课程。">
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
-    <p>想知道同一个问题会在不同章节里怎样出现？选一条线索，按顺序打开下面的几个片段。要按章顺读，请到<a href="/contents/">全书目录</a>。</p>
+    <p>第一次学，可以从<a href="/preface/">前言的两格照片</a>开始。学过一遍，想弄清不同章节为什么要用同一个方法，选一条线索，带着同一张草稿读下去。按章顺读请到<a href="/contents/">全书目录</a>。</p>
     {trails.map(trail => (
       <section class="path">
         <div>

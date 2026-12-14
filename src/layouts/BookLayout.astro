@@ -12,9 +12,10 @@ const navGroups = [{ id: 'opening', label: '', title: '', units: [preface] }, ..
 const part = parts.find(p => p.units.some(c => c.number === data.chapter));
 const chapter = isPreface ? preface : part!.units.find(c => c.number === data.chapter)!;
 const entryCheck = entryChecks[chapter.label];
-const trail = trails.find(t => t.stops.some(stop => stop.path === Astro.url.pathname));
-const stopIndex = trail?.stops.findIndex(stop => stop.path === Astro.url.pathname) ?? -1;
-const nextStop = trail?.stops[stopIndex + 1];
+const readingRoutes = trails.flatMap(trail => {
+  const stopIndex = trail.stops.findIndex(stop => stop.path === Astro.url.pathname);
+  return stopIndex < 0 ? [] : [{ trail, stopIndex, nextStop: trail.stops[stopIndex + 1] }];
+});
 const sections = chapter?.sections ?? [];
 const isAppendix = (data.volume ?? data.part) === '附录';
 const hasExercises = chapter?.hasExercises !== false;
@@ -219,15 +220,18 @@ const reportUrl = reportBase
               </div>
             )}
 
-            {trail && <nav class="trail-step" aria-label="按问题选读" data-pagefind-ignore>
-              {nextStop?.path === '/book/core/12/04/' && <div class="trail-help">先找图上缩得最短的箭头。想解释两根轴为何垂直，可补读<a href="/book/core/11/04/#1145-瑞利商方向上的平均单价">瑞利商</a>和<a href="/book/core/12/01/">最长输出</a>。</div>}
+            {readingRoutes.map(({trail, stopIndex, nextStop}) => (
+              <nav class="trail-step" aria-label={readingRoutes.length > 1 ? '按问题选读 · ' + trail.name : '按问题选读'} data-pagefind-ignore>
+              {nextStop?.path === '/book/core/12/04/' && <div class="trail-help">先找图上缩得最短的箭头。想解释两根轴为何垂直，可补读<a href="/book/core/11/04/#rayleigh">瑞利商</a>和<a href="/book/core/12/01/">最长输出</a>。</div>}
               {nextStop?.path === '/book/core/09/exercises/' && <div class="trail-help">若要证明已经调到最近，先问剩余误差和两个可调方向是否垂直。需要时回看<a href="/book/core/09/01/">垂直判据</a>。</div>}
               {nextStop?.path === '/book/topics/c/06/02/' && <div class="trail-help">画一画手臂伸直时指尖的切线。要推公式，可先看<a href="/book/topics/c/02/01/">雅可比的列</a>和<a href="/book/topics/c/06/01/">两根连杆</a>。</div>}
+              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">先照抄前两格，再沿垂线修正。换成乙，看看按钮要不要跟着改。</div>}
               <a href="/paths/#trails">{trail.name}</a>
               <span>{stopIndex + 1} / {trail.stops.length}</span>
               {nextStop ? <a href={nextStop.href}>沿这条线读下去 · {nextStop.task} →</a> :
                 <a href="/paths/#trails">换一个问题继续探索 →</a>}
-            </nav>}
+              </nav>
+            ))}
             <nav class="pager" aria-label="翻页" data-pagefind-ignore>
               {prev ? (
                 <a href={prev.route}>

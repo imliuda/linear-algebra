@@ -1,0 +1,39 @@
+.cofactor-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-ui);
+}
+.cofactor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .4rem;
+  max-width: 12rem;
+  margin: auto;
+}
+.cofactor-grid button {
+  min-height: 2.8rem;
+  border-radius: .45rem;
+  font: 600 1.1rem var(--font-mono);
+  color: var(--ink);
+  background: var(--green-soft);
+  border: 1px solid var(--line);
+}
+.cofactor-grid button.removed {
+  background: var(--paper);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.cofactor-grid button.selected {
+  background: var(--green);
+  color: #fff;
+}
+.cofactor-grid button:hover { border-color: var(--green); }
+.cofactor-lab .vector-presets { justify-content: center; margin: .8rem 0 0; }
+.cofactor-lab .vector-presets button { font-size: .83rem; min-height: 2.35rem; }
+.cofactor-lab .svd-readout { grid-template-columns: 1fr; margin: 0; }
+.cofactor-lab .svd-readout dt { font-size: .8rem; }
+.cofactor-result { margin-top: .65rem; color: var(--green); font-size: .88rem; }
+.cofactor-result > div { color: var(--ink); font: 600 1rem/1.7 var(--font-mono); }
+.cofactor-result .current-term { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }

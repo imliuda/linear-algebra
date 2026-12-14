@@ -9,48 +9,33 @@ objectives:
 prerequisites: ["core-12-06"]
 keywords: ["奇异值分解习题", "伪逆", "主成分分析"]
 difficulty: "core"
-estimatedMinutes: 45
+estimatedMinutes: 85
 legacyIds: []
 order: 90
 ---
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-## 习题
-
-先自己做，再展开答案。答案里标出了常见错误，建议对照检查。
+## 两端的坐标与倍率
 
 <Exercise number="12.1" type="概念" difficulty={1}>
-设 $A$ 是 $3\times2$ 矩阵，$\operatorname{rank}A=2$。它的标准奇异值列表有几项？零空间维数是多少？
+设 $A$ 为 $3\times2$ 矩阵，秩为 $2$。分别列出 $A$ 与 $A^T$ 的标准奇异值列表长度、正奇异值个数、核与左核的维数。有一位读者略去第三根左奇异向量就把 $A$ 完整地乘了回来。这与输出需要三根基向量矛盾吗？
 
 <Fragment slot="answer">
-标准奇异值列表有 $\min(3,2)=2$ 项，且都为正。零空间维数是 $2-2=0$。
-
-常见错误：把 $A^TA$ 的 2 个特征值也算成“3 个奇异值”，或者把行数 3 当成列表长度。
+$A$ 的列表长 $2$，两个都正，核为零维，左核一维。$A^T$ 的列表完全相同，核一维，左核零维。重构 $A$ 时只需列空间中的两根输出轴。要描述任意三维目标，才需补上左核中的第三根轴。
 </Fragment>
 </Exercise>
 
 <Exercise number="12.2" type="计算" difficulty={1}>
-对
-$$
-A=\begin{pmatrix}2&2\\1&-1\end{pmatrix}
-$$
-求 $A^TA$、两个奇异值，以及 $A$ 的秩。
+设 $A=\begin{pmatrix}2&2\\1&-1\end{pmatrix}$，求 $A^TA$、奇异值、左右奇异向量和秩。若在输出端接上逆时针直角旋转，写出新矩阵的一组左奇异向量。
 
 <Fragment slot="answer">
-$$
-A^TA=\begin{pmatrix}5&3\\3&5\end{pmatrix}
-$$
-特征值为 $8,2$，所以
-$$
-\sigma_1=2\sqrt2,\qquad \sigma_2=\sqrt2.
-$$
-两个奇异值都非零，故 $\operatorname{rank}A=2$。
+$A^TA=\begin{pmatrix}5&3\\3&5\end{pmatrix}$，特征值为 $8,2$，故奇异值为 $2\sqrt2,\sqrt2$，秩为 $2$。取 $v_1=(1,1)^T/\sqrt2$、$v_2=(1,-1)^T/\sqrt2$，分别计算 $Av_i/\sigma_i$ 得 $u_1=e_1,u_2=e_2$。旋转后保留这对输入轴，把输出轴换成 $e_2,-e_1$ 即可。
 </Fragment>
 </Exercise>
 
 <Exercise number="12.3" type="计算" difficulty={1}>
-沿用 12.2 的矩阵，写出保留最大奇异值后的秩 1 近似 $A_1$，并求 $\|A-A_1\|_F$。
+沿用第 12.2 题的原矩阵，写出截断到一项的近似 $A_1$，求两种范数下的误差。对于输入 $(3,1)^T$，实际误差是否会超过刚才的谱范数？
 
 <Fragment slot="answer">
 $$
@@ -58,37 +43,30 @@ A_1=\sigma_1u_1v_1^T=\begin{pmatrix}2&2\\0&0\end{pmatrix},
 \qquad
 A-A_1=\begin{pmatrix}0&0\\1&-1\end{pmatrix}.
 $$
-因此
-$$
-\|A-A_1\|_F=\sqrt{1^2+(-1)^2}=\sqrt2.
-$$
-这也等于被舍弃的奇异值 $\sigma_2=\sqrt2$。
+
+剩下一个正奇异值 $\sqrt2$，所以谱范数和弗罗贝尼乌斯范数都是 $\sqrt2$。输入 $(3,1)^T$ 时输出相差 $(0,2)^T$，长度 $2>\sqrt2$。谱范数对单位输入取最大值，这支输入的长度为 $\sqrt{10}$。
 </Fragment>
 </Exercise>
 
 <Exercise number="12.4" type="证明" difficulty={3}>
-设 $A=U\Sigma V^T$ 是实矩阵的奇异值分解。证明
-$$
-A^TA=V\Sigma^T\Sigma V^T,
-$$
-并说明 $V$ 的列为什么是 $A^TA$ 的正交归一特征向量。
+设 $A=U\Sigma V^T$ 为实 $m\times n$ 矩阵的完整奇异值分解。分别写出 $A^TA$、$AA^T$ 的正交对角化，证明两者的正特征值连同重数完全相同。为什么零特征值的重数可能不同？
 
 <Fragment slot="hint">
-先在纸上写出 $(U\Sigma V^T)^T$，再从乘积中间消掉一对矩阵。最后在右边乘 $V$，只读等号两侧第 $j$ 列。
+展开 $(U\Sigma V^T)^T$，消去乘积中间的一对正交矩阵。分别数 $\Sigma^T\Sigma$ 与 $\Sigma\Sigma^T$ 的对角位置。
 </Fragment>
-
 <Fragment slot="answer">
-由 $A=U\Sigma V^T$，得
+由 $U^TU=I_m$ 和 $V^TV=I_n$ 得
+
 $$
-A^TA=(U\Sigma V^T)^T(U\Sigma V^T)=V\Sigma^TU^TU\Sigma V^T.
+A^TA=V(\Sigma^T\Sigma)V^T,\qquad
+AA^T=U(\Sigma\Sigma^T)U^T.
 $$
-因为 $U$ 是正交矩阵，$U^TU=I$，所以
-$$
-A^TA=V(\Sigma^T\Sigma)V^T.
-$$
-$\Sigma^T\Sigma$ 是对角矩阵，前 $\min(m,n)$ 个对角元为 $\sigma_i^2$，若 $n>m$ 则其余对角元为零；因此 $V$ 的列是 $A^TA$ 的单位正交特征向量，对应特征值 $\sigma_i^2$。反过来，正奇异值就是这些特征值的平方根。
+
+两张对角矩阵的正项都是 $\sigma_1^2,\ldots,\sigma_r^2$。因此 $V,U$ 的列分别是这两个矩阵的标准正交特征基，正特征值及重数一致。第一张矩阵还有 $n-r$ 个零，第二张还有 $m-r$ 个零，长方形矩阵两边的个数就不同。
 </Fragment>
 </Exercise>
+
+## 反推输入与计算核对
 
 <Exercise number="12.5" type="概念" difficulty={1}>
 两台仪器分别按 $A=\operatorname{diag}(1,0.01)$ 和 $B=10A$ 记录同一输入 $(1,0)$。两台的第二个读数都多报了 $0.01$。分别算出倒推的输入。有人说“两台条件数相同，所以这次输入误差也必须一样大”，你会用哪个数解释两份结果的差别？
@@ -103,7 +81,7 @@ $\Sigma^T\Sigma$ 是对角矩阵，前 $\min(m,n)$ 个对角元为 $\sigma_i^2$�
 </Exercise>
 
 <Exercise number="12.6" type="计算" difficulty={1}>
-用 NumPy 对 12.2 的矩阵做奇异值分解，验证重构误差，并打印两个奇异值。
+选做。用 NumPy 对第 12.2 题的矩阵作薄奇异值分解，打印奇异值，检查两端的正交性和重构误差。若软件给出的第一对向量与手算结果都反向，该怎样判断？
 
 <Fragment slot="answer">
 ```python
@@ -112,54 +90,38 @@ import numpy as np
 A = np.array([[2.0, 2.0], [1.0, -1.0]])
 U, s, Vt = np.linalg.svd(A, full_matrices=False)
 print(s)                 # [2.82842712 1.41421356]
-print(np.allclose(U @ np.diag(s) @ Vt, A))
+print(np.allclose(U.T @ U, np.eye(2)))
+print(np.allclose(Vt @ Vt.T, np.eye(2)))
+print(np.linalg.norm(A - U @ np.diag(s) @ Vt, 'fro'))
 ```
-`np.linalg.svd` 返回的 `s` 已经按从大到小排列；`Vt` 的每一行是右奇异向量的转置。若要验证 $A^TA$ 的特征值，可再算 `np.linalg.eigvalsh(A.T @ A)`，应得到 `[2., 8.]`（顺序可能不同）。
+两个正交性检查都应为真，最后的误差应接近零。将 $u_1$ 和 $v_1$ 同时反向不会改变 $u_1v_1^T$，因此分解仍然正确。
+
+`np.linalg.svd` 返回的 `s` 已经按从大到小排列。`Vt` 的每一行是右奇异向量的转置。若要验证 $A^TA$ 的特征值，可再算 `np.linalg.eigvalsh(A.T @ A)`，应得到 `[2., 8.]`（顺序可能不同）。
 </Fragment>
 </Exercise>
-
 
 <Exercise number="12.7" type="计算" difficulty={2}>
-设
-$$
-A=\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad b=\begin{pmatrix}2\\2\end{pmatrix}.
-$$
-求 $A$ 的伪逆 $A^+$，以及 $Ax=b$ 的最小范数解。
+设 $A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$。求伪逆 $A^+$，先对 $b=(2,2)^T$ 求最小范数解，再把目标改成 $(3,1)^T$。两次的最短输入相同吗？误差平方和呢？
 
 <Fragment slot="answer">
-$A$ 的秩为 1，非零奇异值是 $2$，左右奇异向量都可以取
-$$
-u_1=v_1=\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
-$$
-因此
-$$
-A^+=\frac{1}{2}v_1u_1^T
-=\frac14\begin{pmatrix}1&1\\1&1\end{pmatrix}.
-$$
-于是
-$$
-x^+=A^+b=\frac14\begin{pmatrix}1&1\\1&1\end{pmatrix}\begin{pmatrix}2\\2\end{pmatrix}
-=\begin{pmatrix}1\\1\end{pmatrix}.
-$$
-所有解形如 $(1,1)+t(1,-1)$，其中 $t=0$ 时长度最小。
+秩为 $1$，$\sigma_1=2$，可取 $u_1=v_1=(1,1)^T/\sqrt2$，于是 $A^+=v_1u_1^T/2=\tfrac14\begin{pmatrix}1&1\\1&1\end{pmatrix}$。两份目标都给出最短输入 $(1,1)^T$，预测均为 $(2,2)^T$。所有同样接近的输入可写成 $(1+h,1-h)^T$，长度平方 $2+2h^2$ 在 $h=0$ 最小。第一份误差平方和为 $0$，第二份为 $2$。两份目标之差恰落在左核中。
 </Fragment>
 </Exercise>
 
-<Exercise number="12.8" type="计算" difficulty={1}>
-三个中心化后的二维样本为 $(-2,-1)$、$(0,0)$、$(2,1)$。求样本协方差矩阵、第一主成分方向和第一主成分方差。
+## 用一个坐标描述样本
+
+<Exercise number="12.8" type="计算" difficulty={2}>
+三次观测为 $(8,-1),(10,0),(12,1)$，每次记录两项。按样本作行，求中心化矩阵、样本协方差矩阵、第一主成分方向和方差。只保留一个坐标，怎样还原最后一次观测？
 
 <Fragment slot="answer">
-样本协方差矩阵为
+均值是 $(10,0)$，故
+
 $$
-C=\frac{1}{3-1}\begin{pmatrix}-2&0&2\\-1&0&1\end{pmatrix}
-\begin{pmatrix}-2&-1\\0&0\\2&1\end{pmatrix}
-=\begin{pmatrix}4&2\\2&1\end{pmatrix}.
+X=\begin{pmatrix}-2&-1\\0&0\\2&1\end{pmatrix},\qquad
+C=\frac12X^TX=\begin{pmatrix}4&2\\2&1\end{pmatrix}.
 $$
-特征值为 $5$ 和 $0$。第一主成分方向是对应 $5$ 的单位特征向量
-$$
-w_1=\frac{1}{\sqrt5}\begin{pmatrix}2\\1\end{pmatrix},
-$$
-第一主成分方差为 $5$。
+
+$C$ 的特征值是 $5,0$。第一主成分方向取 $w=(2,1)^T/\sqrt5$，方差为 $5$。最后一项的投影坐标为 $\sqrt5$，乘回 $w$ 得 $(2,1)^T$，再加回均值才是 $(12,1)^T$。三个中心化样本共线，所以这次没有重构损失。
 </Fragment>
 </Exercise>
 
@@ -171,12 +133,14 @@ $$
 </Fragment>
 
 <Fragment slot="answer">
-两列内积为零，平方和分别为 $400$ 和 $4$。协方差矩阵为 $\operatorname{diag}(400,4)/3$，所以按重构误差应保留横坐标。它保留的方差占 $400/404=100/101$，约为 $99.01\%$。第一件和第三件却都登记为 $-10$，合格状态相反。若任务是区分这四件，存纵坐标就够：$-1$ 对应合格，$1$ 对应不合格。
+两列内积为零，平方和分别为 $400$ 和 $4$。协方差矩阵为 $\operatorname{diag}(400,4)/3$，所以按重构误差应保留横坐标。它保留的方差占 $400/404=100/101$，约为 $99.01\%$。第一件和第三件却都登记为 $-10$，合格状态相反。若任务是区分这四件，存纵坐标就够了，$-1$ 对应合格，$1$ 对应不合格。
 </Fragment>
 </Exercise>
 
+## 从观测与反例判断信息是否足够
+
 <Exercise number="12.10" type="应用" difficulty={2}>
-装置 $N$ 把 $(x,y)$ 变为 $(3y,0)$。一位同学说：“它的两个特征值都是零，所以它连一步也放大不了信号。”请分别回答：哪支单位输入使一步输出最长？同一输入连续经过装置两次，最多能留下多长的输出？
+装置 $N$ 把 $(x,y)$ 变为 $(3y,0)$。它的两个特征值都是零，能据此断言它一步也放大不了信号吗？哪支单位输入使一步输出最长？同一输入连续经过装置两次，最多能留下多长的输出？
 
 <Fragment slot="answer">
 单位输入满足 $x^2+y^2=1$，输出长度为 $3|y|$，在 $(0,\pm1)$ 处达到 $3$。$N^TN=\operatorname{diag}(0,9)$，所以最大的奇异值是 $3$。第一次输出已落在横轴上，下一次必被送到零，故 $N^2=0$。若 $Nv=\lambda v$ 且 $v\ne0$，则 $0=N^2v=\lambda^2v$，只能有 $\lambda=0$。一步的增益与反复作用的结果回答了不同的问题。
@@ -184,10 +148,10 @@ $$
 </Exercise>
 
 <Exercise number="12.11" type="应用" difficulty={2}>
-一个仪表只报告两项：$a+c$ 与 $b$。工程师算出两个奇异值都是正数，便断定能够从任何读数唯一恢复三个输入。用读数 $(6,4)$ 检查他的结论。若仪表软件报告的是最小范数解，它会显示哪三个数？
+一个仪表只报告两项，$a+c$ 与 $b$。工程师算出两个奇异值都是正数，便断定能够从任何读数唯一恢复三个输入。用读数 $(6,4)$ 检查他的结论。若仪表软件报告的是最小范数解，它会显示哪三个数？
 
 <Fragment slot="answer">
-仪表矩阵的两行是 $(1,0,1)$、$(0,1,0)$，互相垂直，长度为 $\sqrt2,1$；这正是它的两个奇异值。任意读数确实都能得到，但 $(6,4)$ 对应整条直线 $(3+t,4,3-t)$。沿 $(1,0,-1)$ 的变化在读数里完全消失。输入长度平方为 $34+2t^2$，最短输入是 $(3,4,3)$。两行独立保证每种读数都有来源；三列只有秩 2，则每种读数都有一维的选解余地。
+仪表矩阵的两行是 $(1,0,1)$、$(0,1,0)$，互相垂直，长度为 $\sqrt2,1$。这正是它的两个奇异值。任意读数确实都能得到，但 $(6,4)$ 对应整条直线 $(3+t,4,3-t)$。沿 $(1,0,-1)$ 的变化在读数里完全消失。输入长度平方为 $34+2t^2$，最短输入是 $(3,4,3)$。两行独立保证每种读数都有来源。三列只有秩 2，则每种读数都有一维的选解余地。
 </Fragment>
 </Exercise>
 
@@ -199,8 +163,6 @@ $$
 </Fragment>
 </Exercise>
 
-## 换个条件，再试一次
-
 <Exercise number="12.13" type="迁移" difficulty={2}>
 绘图仪只留下和方向。你收到错误的目标 $(3,1)$，规则是 $(x,y)\mapsto(2x+2y,2x+2y)$。分别给画图员和操作员写一张单，前者要最近的终点，后者要达到该终点的最短输入。若把第二个旋钮固定为零呢？
 
@@ -209,5 +171,50 @@ $$
 </Fragment>
 <Fragment slot="answer">
 最近点是 $(2,2)$。所有输入满足 $x+y=1$，去掉差方向后得 $(1/2,1/2)$。固定 $y=0$ 后仍可到原来的最近点，但输入变成 $(1,0)$。两张单所优化的距离属于不同空间。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.14" type="迁移" difficulty={3}>
+维修后，第三格改报两数之差，整块屏幕按 $B(x,y)=(x,y,x-y)$ 显示。照片上是 $b=(4,1,0)^T$。两键可以取任意实数。
+
+1. 三格误差的平方等权相加。求最佳按法与对应的三格读数，并说明怎样检验它确实最好。
+2. 再给出一张不同的照片，让最佳按法保持不变。这样的照片有多少张？
+3. 如果前两格经过校准，要求逐项精确复现，第一问的按法还可用吗？
+
+<Fragment slot="hint">
+试着调高右键。哪一格跟着变小？找一组权重，使三格读数的加权和无论怎样调都等于零。
+</Fragment>
+<Fragment slot="answer">
+可达读数满足 $-p_1+p_2+p_3=0$，平面的法向量是 $w=(-1,1,1)^T$。由于 $w^Tb=-3$、$w^Tw=3$，垂足为 $p=b+w=(3,2,1)^T$。按法是 $(3,2)$。残差 $r=(1,-1,-1)^T$ 满足 $r_1+r_3=0$ 和 $r_2-r_3=0$。第二个式子用了减号，因为右键会让第三格变小。此时 $B^Tr=0$，再改动只会增加误差平方和。
+
+例如拍到 $(2,3,2)^T$ 也会得到同一按法。所有这样的照片恰好是 $p+tw$，其中 $t$ 可取任意实数。沿法线移动不改变垂足，反过来，垂足为 $p$ 的照片与 $p$ 的差也必与整个平面垂直。
+
+要求前两格精确时只能按 $(4,1)$，第三格显示 $3$。平方和从 $3$ 增到 $9$，原先的最佳按法已经不满足新要求。
+</Fragment>
+</Exercise>
+
+## 最佳近似与选择尺度
+
+<Exercise number="12.15" type="建模" difficulty={3}>
+四个样本分别为 $(8,20),(12,20),(10,19),(10,21)$。要求每个样本只存一个主成分坐标。求保留方差比例与原坐标下的重构误差平方和。若先将每一列的中心化读数都除以各自的样本标准差，第一主成分方向还唯一到只差一个符号吗？
+
+<Fragment slot="hint">
+两列都中心化后内积为零。比较标准化前后的两个对角元，再想想所有特征值相等时怎样选轴。
+</Fragment>
+<Fragment slot="answer">
+均值为 $(10,20)$。中心化后的两列平方和为 $8,2$，内积为零，故 $C=\operatorname{diag}(8/3,2/3)$。保留横轴时，解释方差比例为 $8/10=80\%$，丢失的两项竖直偏差为 $-1,1$，误差平方和是 $2$。
+
+标准化后两列仍正交，方差都为 $1$，协方差矩阵成为单位阵。此时标准化坐标里的每条单位轴都能保留一半方差，选择不唯一。若选竖直轴再恢复单位，原坐标下的误差平方和将是 $8$。两次评比采用了不同的误差尺度。
+</Fragment>
+</Exercise>
+
+<Exercise number="12.16" type="证明" difficulty={3}>
+令 $A=\operatorname{diag}(4,1)$。在秩至多为一的近似中，证明 $B=\operatorname{diag}(3,0)$ 与截断分解 $A_1=\operatorname{diag}(4,0)$ 在谱范数下同样最优。再用弗罗贝尼乌斯范数评比，结论有何变化？
+
+<Fragment slot="hint">
+任何候选矩阵都要抹掉至少一支单位输入。先找出谱范数误差的下界，再分别检查两张误差矩阵的所有奇异值。
+</Fragment>
+<Fragment slot="answer">
+任取秩至多为一的 $D$，存在单位 $w$ 使 $Dw=0$，因此 $\|(A-D)w\|=\|Aw\|\ge1$。而 $A-B=\operatorname{diag}(1,1)$，$A-A_1=\operatorname{diag}(0,1)$，谱范数均为 $1$，两者都达到下界。前者的弗罗贝尼乌斯范数是 $\sqrt2$，后者为 $1$。截断分解在两种尺度下都最优，另一个方案只在第一种尺度下最优。
 </Fragment>
 </Exercise>

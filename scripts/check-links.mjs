@@ -37,15 +37,30 @@ function existsAsPage(base) {
 const files = walk(dist);
 const broken = [];
 const seen = new Set();
+const bookIds = new Map();
+const bookAnchors = new Map();
 
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   const $ = cheerio.load(html);
   const pageDir = path.dirname(file);
+  const inBook = file.startsWith(path.join(dist, 'book') + path.sep);
+  if (inBook) {
+    bookIds.set(file, new Set($('[id]').map((_, el) => $(el).attr('id')).get()));
+  }
   $('a[href], link[href], script[src], img[src]').each((_, el) => {
     const raw = $(el).attr('href') || $(el).attr('src');
     if (!raw) return;
     if (/^(https?:|mailto:|tel:|data:|javascript:)/i.test(raw)) return;
+    if (el.tagName === 'a' && raw.includes('#')) {
+      const fragment = decodeURIComponent(raw.slice(raw.indexOf('#') + 1));
+      const url = new URL(raw, 'https://textbook.local/' + path.relative(dist, file).split(path.sep).join('/'));
+      if (fragment && url.origin === 'https://textbook.local' && url.pathname.startsWith('/book/')) {
+        const target = path.join(dist, decodeURIComponent(url.pathname));
+        const page = target.endsWith('.html') ? target : path.join(target, 'index.html');
+        bookAnchors.set(page + '#' + fragment, { file, raw, page, fragment });
+      }
+    }
     if (raw.startsWith('#')) return;
 
     const clean = raw.split('#')[0].split('?')[0];
@@ -63,9 +78,15 @@ for (const file of files) {
   });
 }
 
+for (const { file, raw, page, fragment } of bookAnchors.values()) {
+  if (!bookIds.get(page)?.has(fragment)) {
+    broken.push({ page: path.relative(dist, file), href: raw, target: path.relative(dist, page) + '#' + fragment });
+  }
+}
+
 if (broken.length) {
   console.error(`Found ${broken.length} broken internal link(s):`);
   for (const b of broken) console.error(`  ${b.page} -> ${b.href}  (missing ${b.target})`);
   process.exit(1);
 }
-console.log(`Checked ${files.length} HTML pages: no broken internal links.`);
+console.log(`Checked ${files.length} HTML pages and ${bookAnchors.size} book anchors: no broken internal links.`);

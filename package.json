@@ -6,7 +6,7 @@
   "scripts": {
     "test": "npm run build && npm run check:links && npm run check:content",
     "dev": "astro dev",
-    "build": "astro build && node scripts/render-raw-math.mjs && node scripts/inject-formula-text.mjs && node scripts/build-question-bank.mjs && pagefind --site dist --force-language zh --exclude-selectors \".katex,.katex-display\"",
+    "build": "node --max-old-space-size=8192 ./node_modules/astro/astro.js build && node scripts/render-raw-math.mjs && node scripts/inject-formula-text.mjs && node scripts/build-question-bank.mjs && pagefind --site dist --force-language zh --exclude-selectors \".katex,.katex-display\"",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs",
     "clean": "node -e \"const fs=require(\\\"fs\\\"); for (const p of [\\\".astro\\\",\\\"node_modules/.astro\\\"]) fs.rmSync(p,{recursive:true,force:true})\"",

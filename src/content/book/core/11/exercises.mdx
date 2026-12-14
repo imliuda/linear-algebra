@@ -6,73 +6,46 @@ chapterTitle: "对称矩阵、二次型与正定"
 part: "核心册"
 volume: "核心册"
 kind: "exercises"
-objectives: ["用谱定理、二次型、正定判据与乔莱斯基检查本章"]
+objectives: ["能由评分与测量恢复矩阵并核对主轴","能检验谱判据、合同变换与对称消元的条件","能用反例和投影、QR 分解解释结论的边界"]
 prerequisites: ["core-11-06"]
 keywords: ["对称矩阵习题", "二次型", "正定", "乔莱斯基"]
 difficulty: "core"
-estimatedMinutes: 50
+estimatedMinutes: 80
 legacyIds: []
 order: 90
 ---
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-## 习题
+## 由读数恢复矩阵与主轴
 
 <Exercise number="11.1" type="概念" difficulty={1}>
-把
-$$
-A=\begin{pmatrix}3&5\\-1&2\end{pmatrix}
-$$
-拆成对称部分与反对称部分。
+将 $M=\begin{pmatrix}3&5\\-1&2\end{pmatrix}$ 拆成对称与反对称两部分。只知道每支输入 $w$ 的分数 $w^TMw$，能区分 $M$ 和 $M^T$ 吗？
+
 <Fragment slot="answer">
-$$
-S=\frac{A+A^T}{2}
-=\begin{pmatrix}3&2\\2&2\end{pmatrix},
-\qquad
-K=\frac{A-A^T}{2}
-=\begin{pmatrix}0&3\\-3&0\end{pmatrix}.
-$$
-直接相加回到 $A$。
+对称部分 $S=(M+M^T)/2=\begin{pmatrix}3&2\\2&2\end{pmatrix}$，反对称部分 $K=(M-M^T)/2=\begin{pmatrix}0&3\\-3&0\end{pmatrix}$。$M=S+K$，$M^T=S-K$。因 $w^TKw=0$，两次评分都为 $3x^2+4xy+2y^2$，无法区分。
 </Fragment>
 </Exercise>
 
 <Exercise number="11.2" type="计算" difficulty={1}>
-求
-$$
-A=\begin{pmatrix}3&1\\1&3\end{pmatrix}
-$$
-的特征值，并写出正交对角化 $A=Q\Lambda Q^T$。
+求 $A=\begin{pmatrix}3&1\\1&3\end{pmatrix}$ 的正交对角化和谱分解。把 $e_1$ 分别投到两条特征轴上，再按倍率合成 $Ae_1$。
+
 <Fragment slot="answer">
-特征多项式为 $(3-\lambda)^2-1=0$，所以 $\lambda_1=4,\lambda_2=2$。单位特征向量取
+取 $q_1=(1,1)^T/\sqrt2$、$q_2=(1,-1)^T/\sqrt2$。沿两轴的倍率为 $4,2$。令 $Q=[q_1\ q_2]$，则
+
 $$
-q_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
-\qquad
-q_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+A=Q\operatorname{diag}(4,2)Q^T=4q_1q_1^T+2q_2q_2^T.
 $$
-于是
-$$
-Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},
-\qquad
-\Lambda=\begin{pmatrix}4&0\\0&2\end{pmatrix}.
-$$
+
+两个投影为 $(1,1)^T/2$ 和 $(1,-1)^T/2$。分别乘 $4,2$ 后相加得 $(3,1)^T$，与矩阵第一列相同。
 </Fragment>
 </Exercise>
 
-<Exercise number="11.3" type="计算" difficulty={1}>
-选读 11.2 后再做。求旋转矩阵
-$$
-R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}
-$$
-的复特征值与一组复特征向量，并说明两组特征向量之间的关系。
+<Exercise number="11.3" type="计算" difficulty={2}>
+选读 11.2 后再做。求直角旋转 $R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ 的一组标准正交复特征向量。沿用这组基判断 $I+R$ 是否正规、是否酉，并求它在实平面上把长度放大多少倍。
+
 <Fragment slot="answer">
-特征方程为 $\lambda^2+1=0$，所以 $\lambda=\pm i$。对应
-$$
-v_+=\begin{pmatrix}1\\-i\end{pmatrix},
-\qquad
-v_-=\begin{pmatrix}1\\i\end{pmatrix}.
-$$
-它们互为共轭。实矩阵的复特征值与复特征向量都成共轭对出现。
+取 $v_\pm=(1,\mp i)^T/\sqrt2$，分别对应 $\pm i$。有 $v_+^Hv_-=0$，且二者长度均为一。$I+R$ 在同一组酉基下对角元为 $1+i,1-i$，故正规。两者的模都是 $\sqrt2$，所以不酉。也可直接算 $(I+R)^T(I+R)=2I$，每支非零实向量都伸长到原来的 $\sqrt2$ 倍。
 </Fragment>
 </Exercise>
 
@@ -87,38 +60,27 @@ $$
 </Fragment>
 </Exercise>
 
-<Exercise number="11.5" type="概念" difficulty={1}>
-用顺序主子式判断
-$$
-A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}
-$$
-是否正定。
+## 正定、极值与分解
+
+<Exercise number="11.5" type="计算" difficulty={1}>
+用顺序主子式判断 $A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}$ 是否正定。接着不用重新消元，直接写出 $LDL^T$ 中的三个主元。
+
 <Fragment slot="answer">
-三个顺序主子式为
-$$
-\Delta_1=2\gt0,
-\qquad
-\Delta_2=2\cdot2-1=3\gt0,
-$$
-$$
-\Delta_3=2(4-1)-1(2-0)=6-2=4\gt0.
-$$
-全部为正，所以 $A$ 正定。
+$\Delta_1=2$，$\Delta_2=4-1=3$，沿第一行展开得 $\Delta_3=2(4-1)-2=4$。三个顺序主子式都为正，故 $A$ 正定。相邻主子式之比为 $2,3/2,4/3$，乘积等于 $4$。
 </Fragment>
 </Exercise>
 
 <Exercise number="11.6" type="计算" difficulty={2}>
-对
-$$
-A=\begin{pmatrix}2&1\\1&2\end{pmatrix},
-$$
-分别计算 $x=(1,0)$ 与 $x=(1,1)$ 处的瑞利商，并写出所有可能取值的范围。
+设 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$。求 $(1,0)$ 与 $(1,1)$ 的瑞利商及所有可能取值的范围。再找出所有使瑞利商等于 $2$ 的非零向量。它们是特征向量吗？
+
 <Fragment slot="answer">
-$R_A(1,0)=2/1=2$。$R_A(1,1)=6/2=3$。特征值是 $1$ 和 $3$，所以对所有 $x\neq0$，
+两次分别为 $2$ 与 $6/2=3$。特征值为 $1,3$，沿差方向与和方向取到两端。单位向量在这两根轴上的坐标平方可取任意一对和为 $1$ 的非负数，故范围是 $[1,3]$。由
+
 $$
-1\le R_A(x)\le3.
+R_A(x,y)=2+\frac{2xy}{x^2+y^2},
 $$
-最小值在 $(1,-1)$ 方向取得，最大值在 $(1,1)$ 方向取得。
+
+取值为 $2$ 当且仅当 $xy=0$ 且输入非零，即两条坐标轴上除原点外的向量。$2$ 不是特征值，这些向量都不是特征向量。
 </Fragment>
 </Exercise>
 
@@ -126,27 +88,19 @@ $$
 把 $q(x,y)=9x^2+12xy+8y^2$ 配成两个平方项。用这个结果写出评分矩阵的 $LDL^T$ 分解及正对角乔莱斯基因子 $L_c$。有人用 $\|L_cv\|^2$ 来读位移 $v=(1,0)$ 的分数，怎样用原式核对乘法次序？
 
 <Fragment slot="answer">
-$q=9(x+2y/3)^2+4y^2=(3x+2y)^2+(2y)^2$。令 $L=\begin{pmatrix}1&0\\2/3&1\end{pmatrix}$、$D=\operatorname{diag}(9,4)$，则 $A=\begin{pmatrix}9&6\\6&8\end{pmatrix}=LDL^T$。$L_c=L D^{1/2}=\begin{pmatrix}3&0\\2&2\end{pmatrix}$。原式给 $(1,0)$ 的分数为 $9$；用 $L_cv=(3,2)$ 会读出 $13$。乘 $L_c^T$ 则得 $(3,0)$，长度平方为 $9$，与 $v^T L_cL_c^T v$ 一致。
+$q=9(x+2y/3)^2+4y^2=(3x+2y)^2+(2y)^2$。令 $L=\begin{pmatrix}1&0\\2/3&1\end{pmatrix}$、$D=\operatorname{diag}(9,4)$，则 $A=\begin{pmatrix}9&6\\6&8\end{pmatrix}=LDL^T$。$L_c=L D^{1/2}=\begin{pmatrix}3&0\\2&2\end{pmatrix}$。原式给 $(1,0)$ 的分数为 $9$。用 $L_cv=(3,2)$ 会读出 $13$。乘 $L_c^T$ 则得 $(3,0)$，长度平方为 $9$，与 $v^T L_cL_c^T v$ 一致。
 </Fragment>
 </Exercise>
 
-<Exercise number="11.8" type="计算" difficulty={2}>
-设
-$$
-A=\begin{pmatrix}1&0\\0&-2\end{pmatrix},
-\qquad
-P=\begin{pmatrix}3&0\\0&1\end{pmatrix},
-\qquad
-B=P^TAP.
-$$
-求 $B$，并说明 $A$ 与 $B$ 是否合同、是否相似。
+<Exercise number="11.8" type="辨析" difficulty={2}>
+给定 $A=\operatorname{diag}(1,-2)$、$P=\operatorname{diag}(3,1)$，求 $B=P^TAP$ 和 $M=P^{-1}AP$。判断 $A,B$ 是否合同、是否相似。新坐标 $z=(1,1)^T$ 表示的位移，其原长度平方与评分各为多少？
+
 <Fragment slot="answer">
-$$
-B=\begin{pmatrix}9&0\\0&-2\end{pmatrix}.
-$$
-$P$ 可逆，所以 $A$ 与 $B$ 合同。它们的惯性指数都是 $p=1,q=1,r=0$，但特征值从 $1,-2$ 变成了 $9,-2$，所以不相似。合同保持符号结构，不保持特征值。
+$B=\operatorname{diag}(9,-2)$ 与 $A$ 合同，惯性指数同为 $(1,1,0)$。特征值不同，故不相似。$M=A$。原位移 $Pz=(3,1)^T$，长度平方为 $10$，评分为 $7$。也可用 $G=P^TP=\operatorname{diag}(9,1)$ 核对 $z^TGz=10$，$z^TGMz=z^TBz=7$。
 </Fragment>
 </Exercise>
+
+## 从测量反推条件
 
 <Exercise number="11.9" type="应用" difficulty={2}>
 两个读数方向分别为 $(1,0)$、$(1,1)$。设计一个变换，沿第一个方向放大两倍，沿第二个方向放大三倍。这样的变换是否存在？它在标准正交基下能由实对称矩阵表示吗？
@@ -175,8 +129,6 @@ $P$ 可逆，所以 $A$ 与 $B$ 合同。它们的惯性指数都是 $p=1,q=1,r=
 </Fragment>
 </Exercise>
 
-## 换个条件，再试一次
-
 <Exercise number="11.12" type="辨析" difficulty={2}>
 两台仪器对每一支输入箭头给出的分数都相同，即 $\|Ax\|^2=\|Bx\|^2$。能据此断定输出箭头相同吗？写出一对例子。仅凭这些分数，能确定哪个对称矩阵？
 
@@ -185,5 +137,49 @@ $P$ 可逆，所以 $A$ 与 $B$ 合同。它们的惯性指数都是 $p=1,q=1,r=
 </Fragment>
 <Fragment slot="answer">
 取 $A=I$，$B$ 为平面上的直角旋转。长度处处相同，非零箭头的方向却不同。设分数为 $q(x)$，则 $G=A^TA$ 的对角元是 $q(e_i)$。当 $i\ne j$，有 $G_{ij}=(q(e_i+e_j)-q(e_i)-q(e_j))/2$。所以所有元素都已确定，$B^TB=G$。
+</Fragment>
+</Exercise>
+
+## 改变假设与综合推理
+
+<Exercise number="11.13" type="反例" difficulty={3}>
+构造一张三阶实对称矩阵，对角元和所有顺序主子式都非负，但二次型仍能取负值。指出检查哪一个遗漏的主子式就能发现问题。
+
+<Fragment slot="hint">
+把第一行和第一列都置零。剩余的二阶块可以独立选择，试着让交叉项过大。
+</Fragment>
+<Fragment slot="answer">
+取 $A=\begin{pmatrix}0&0&0\\0&1&2\\0&2&1\end{pmatrix}$。对角元为 $0,1,1$，三个顺序主子式都是零。取 $(0,1,-1)^T$ 得分为 $-2$。保留下标 $2,3$ 的行与列得到的主子式是 $1-4=-3$，可立即否定半正定。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.14" type="证明" difficulty={3}>
+已知 $P$ 是实方阵，$P^2=P$。证明它是正交投影当且仅当 $P^T=P$。若去掉对称性，$P$ 的特征值只可能是 $0,1$，能否保证 $x^TPx\ge0$？
+
+<Fragment slot="hint">
+先看 $P$ 在像与核上的作用。尝试第 10.13 题里的斜投影，计算 $(1,-2)$ 的分数。
+</Fragment>
+<Fragment slot="answer">
+若 $P$ 对称，谱定理给出正交特征基。由 $P^2=P$，特征值满足 $\lambda^2=\lambda$，故 $P$ 在像上乘 $1$、在与像垂直的核上乘 $0$，就是正交投影。反过来，正交投影可写作 $QQ^T$，其中 $Q$ 的列是像的一组标准正交基，故对称。零投影也对称。
+
+斜投影 $P=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ 把 $(1,-2)$ 送到 $(-1,0)$，与输入的内积为 $-1$。对非对称矩阵，不能直接拿它自己的特征值作评分的符号判据。
+</Fragment>
+</Exercise>
+
+<Exercise number="11.15" type="综合" difficulty={3}>
+回到第九章的斜交两列 $a_1=(1,1,0)^T$、$a_2=(1,1,1)^T$，记 $M=[a_1\ a_2]$。先求 $M^TM$ 的正对角乔莱斯基因子，再从它恢复 $M$ 的薄 QR 分解。若目标为 $b=(2,4,5)^T$，求最小二乘参数。若把第二列改为 $(1,1,0)^T$，哪一步失效？
+
+<Fragment slot="hint">
+比较 $M^TM=L_cL_c^T$ 和 $M^TM=R^TR$。先用唯一性确定 $R$，再从 $M=QR$ 逐列读出 $Q$。
+</Fragment>
+<Fragment slot="answer">
+由两列的内积，
+
+$$
+M^TM=\begin{pmatrix}2&2\\2&3\end{pmatrix},\qquad
+L_c=\begin{pmatrix}\sqrt2&0\\\sqrt2&1\end{pmatrix}.
+$$
+
+由唯一性得 $R=L_c^T$。第一列给出 $q_1=a_1/\sqrt2$，第二列给出 $q_2=a_2-\sqrt2q_1=(0,0,1)^T$。两列正交且长度为一。解 $Rx=Q^Tb=(3\sqrt2,5)^T$ 得 $x=(-2,5)^T$，预测为 $(3,3,5)^T$，残差与两列都正交。若两列重合，第二个主元是零，失去正对角乔莱斯基因子，也不能再用可逆的 $R$ 唯一还原参数。
 </Fragment>
 </Exercise>

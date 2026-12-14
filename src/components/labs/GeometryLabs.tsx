@@ -9,9 +9,12 @@ function fmt(x: number) {
 }
 
 function makePlot(xmin: number, xmax: number, ymin: number, ymax: number) {
-  const sx = (W - 50) / (xmax - xmin);
-  const sy = (H - 50) / (ymax - ymin);
-  return { x: (v: number) => 25 + (v - xmin) * sx, y: (v: number) => H - 25 - (v - ymin) * sy, xmin, xmax, ymin, ymax };
+  const scale = Math.min((W - 50) / (xmax - xmin), (H - 50) / (ymax - ymin));
+  return {
+    x: (v: number) => W / 2 + (v - (xmin + xmax) / 2) * scale,
+    y: (v: number) => H / 2 - (v - (ymin + ymax) / 2) * scale,
+    xmin, xmax, ymin, ymax,
+  };
 }
 
 function Grid({ p }: { p: ReturnType<typeof makePlot> }) {
@@ -28,14 +31,17 @@ function Grid({ p }: { p: ReturnType<typeof makePlot> }) {
 }
 
 export function DetLab({ slideAlongBase = false }: { slideAlongBase?: boolean }) {
-  const [a, setA] = useState(1.5);
+  const [a, setA] = useState(1);
   const [d, setD] = useState(1);
-  const [b, setB] = useState(0.5);
+  const [b, setB] = useState(0);
   const [slide, setSlide] = useState(0);
   const p = slideAlongBase ? makePlot(-2, 6, -1, 6) : makePlot(-4.5, 5.5, -3, 4);
   const c1: [number, number] = slideAlongBase ? [2, 1] : [a, 0];
   const c2: [number, number] = slideAlongBase ? [1 + 2 * slide, 3 + slide] : [b, d];
   const det = c1[0] * c2[1] - c1[1] * c2[0];
+  const outline = (u: number[], v: number[]) =>
+    [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v].map(([x, y]) => p.x(x) + ',' + p.y(y)).join(' ');
+  const reference = slideAlongBase ? outline([2, 1], [1, 3]) : outline([1, 0], [0, 1]);
   const point = c1.every(v => v === 0) && c2.every(v => v === 0);
   const explanation = point ? '两列都为零，整块方格只留下原点。'
     : det === 0 ? '两列只张成一条直线，单位方格的像是一条线段。'
@@ -46,17 +52,22 @@ export function DetLab({ slideAlongBase = false }: { slideAlongBase?: boolean })
     <section className="svd-lab vector-lab" aria-labelledby="det-title">
       <div className="svd-lab-head">
         <h3 id="det-title">{slideAlongBase ? "沿底边推移对边" : "底、高与剪切"}</h3>
-        <p>{slideAlongBase ? "绿色底边固定为 (2,1)。移动对边，观察第二列的横坐标什么时候变成零。" : "两列是 (a,0) 和 (b,d)。改变 a、b、d，观察平行四边形面积和定向。"}</p>
+        <p>{slideAlongBase ? "虚线是原图。固定底边 u = (2, 1)，让第二条边 v + su 移到竖直位置。" : "虚线是单位方格。从原点沿第一条边走到圆点，再沿第二条边走到对角，经过空心方块回到原点。"}</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="行列式对应的平行四边形面积">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`两列为 (${c1.map(fmt).join(', ')}) 和 (${c2.map(fmt).join(', ')})。有向面积 ${fmt(det)}。${explanation}`}>
             <Grid p={p} />
-            <polygon points={`${p.x(0)},${p.y(0)} ${p.x(c1[0])},${p.y(c1[1])} ${p.x(c1[0] + c2[0])},${p.y(c1[1] + c2[1])} ${p.x(c2[0])},${p.y(c2[1])}`} fill="var(--green)" fillOpacity={0.12} stroke="var(--green)" strokeWidth={2} />
+            <polygon points={reference} fill="none" stroke="var(--muted)" strokeDasharray="6 5" strokeWidth={1.8} />
+            <polygon points={outline(c1, c2)} fill="var(--green)" fillOpacity={0.12} stroke="var(--green)" strokeWidth={2} />
             <line x1={p.x(0)} y1={p.y(0)} x2={p.x(c1[0])} y2={p.y(c1[1])} stroke="var(--green)" strokeWidth={2.6} />
             <line x1={p.x(0)} y1={p.y(0)} x2={p.x(c2[0])} y2={p.y(c2[1])} stroke="var(--orange)" strokeWidth={2.6} />
-            <text x={p.x(c1[0]) + 7} y={p.y(c1[1]) - 7} fill="var(--green)" fontSize={12}>c₁</text>
-            <text x={p.x(c2[0]) + 7} y={p.y(c2[1]) - 7} fill="var(--orange)" fontSize={12}>c₂</text>
+            <circle cx={p.x(c1[0])} cy={p.y(c1[1])} r={5} fill="var(--green)" />
+            <rect x={p.x(c2[0]) - 8} y={p.y(c2[1]) - 8} width={16} height={16} fill="none" stroke="var(--orange)" strokeWidth={2} />
+            <g fill="var(--ink)" fontSize={18} fontWeight={600} textAnchor="middle">
+              <text x={p.x(c1[0])} y={p.y(c1[1]) + (c2[1] < 0 ? -15 : 27)}>{slideAlongBase ? 'u' : 'c₁'}</text>
+              <text x={p.x(c2[0])} y={p.y(c2[1]) + (c2[1] < 0 ? 28 : -16)}>{slideAlongBase ? 'v + su' : 'c₂'}</text>
+            </g>
           </svg>
         </div>
         <div className="svd-panel">
@@ -70,7 +81,7 @@ export function DetLab({ slideAlongBase = false }: { slideAlongBase?: boolean })
                 <label>水平倍率 a <b>{fmt(a)}</b>
                   <input type="range" min="-2" max="3" step="0.1" value={a} onChange={(e) => setA(Number(e.target.value))} />
                 </label>
-                <label>高度 d <b>{fmt(d)}</b>
+                <label>有向高度 d <b>{fmt(d)}</b>
                   <input type="range" min="-2" max="3" step="0.1" value={d} onChange={(e) => setD(Number(e.target.value))} />
                 </label>
                 <label>剪切 b <b>{fmt(b)}</b>
@@ -78,6 +89,11 @@ export function DetLab({ slideAlongBase = false }: { slideAlongBase?: boolean })
                 </label>
               </>
             )}
+          </div>
+          <div className="vector-presets">
+            {slideAlongBase
+              ? <button type="button" onClick={() => setSlide(0)}>回到原图</button>
+              : <button type="button" onClick={() => { setA(1); setB(0); setD(1); }}>还原单位方格</button>}
           </div>
           <dl className="svd-readout" aria-live="polite">
             {slideAlongBase && <div><dt>第二列 v + su</dt><dd>({fmt(c2[0])}, {fmt(c2[1])})</dd></div>}

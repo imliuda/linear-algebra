@@ -23,18 +23,18 @@ export function DepthRaysLab() {
   else if (disparity < 0) result = '交点在相机后方，读数不相容';
 
   return <section className="svd-lab vector-lab" aria-labelledby="depth-rays-title">
-    <div className="svd-lab-head"><h3 id="depth-rays-title">第二张照片给出的是哪一条视线？</h3>
+    <div className="svd-lab-head"><h3 id="depth-rays-title">两次拍照的视线与深度</h3>
       <p>静止标记在两张照片上都位于水平中线。第一张横坐标为 340 px，两次拍照的朝向相同。横向已放大，网格标注的单位为毫米。</p></div>
-    <div className="svd-lab-grid"><div className="svd-plot-wrap">
+    <div className="svd-lab-grid geometry-grid arm-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 400 268" role="img" aria-label={result + (depth === null ? '' : '，深度 ' + depth + ' 毫米')}>
         {[0, 250, 500, 750, 1000].map(z => <g key={z}>
           <line x1="15" x2="378" y1={sy(z)} y2={sy(z)} stroke="var(--line)" />
-          <text x="15" y={sy(z)-4} fontSize="11" fill="var(--ink)">{z}</text></g>)}
+          <text x="15" y={sy(z)-4} fontSize="14" fill="var(--ink)">{z}</text></g>)}
         {[-10, 0, 20, 40, 60, 80].map(v => <g key={v}>
           <line x1={sx(v)} x2={sx(v)} y1="36" y2="236" stroke="var(--line)" />
-          <text x={sx(v)} y="251" textAnchor="middle" fontSize="12" fill="var(--ink)">{v}</text></g>)}
+          <text x={sx(v)} y="251" textAnchor="middle" fontSize="14" fill="var(--ink)">{v}</text></g>)}
         <text x="16" y="20" fontSize="13" fill="var(--ink)">前方 Z</text>
-        <text x="340" y="265" fontSize="13" fill="var(--ink)">横向 X</text>
+        <text x="350" y="263" fontSize="13" fill="var(--ink)">横向 X</text>
         <svg x="14" y="30" width="365" height="210" viewBox="14 30 365 210" overflow="hidden">
           <line x1={sx(0)} y1={sy(0)} x2={sx(maxDepth*slope)} y2={sy(maxDepth)} stroke="var(--green)" strokeWidth="3" />
           <line x1={sx(baseline)} y1={sy(0)} x2={sx(baseline+maxDepth*(secondPixel-principal)/focal)} y2={sy(maxDepth)}
