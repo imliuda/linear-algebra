@@ -37,11 +37,11 @@ $$
 
 $$
 p=f(q)=
-\begin{pmatrix}
+\begin{bmatrix}
 l_1\cos q_1+l_2\cos(q_1+q_2)\\
 l_1\sin q_1+l_2\sin(q_1+q_2)
-\end{pmatrix},
-\qquad q=\binom{q_1}{q_2}.
+\end{bmatrix},
+\qquad q=\begin{bmatrix}q_1\\q_2\end{bmatrix}.
 $$
 
 由关节位置算出末端位置或姿态，称为**正运动学**。这里先把任务限定为指尖的两个坐标。若还要标出贴在第二根杆上的箭头，就再记一个朝向 $q_1+q_2$。图中用度数方便摆放，三角函数的求导和后面的数值迭代统一用弧度。
@@ -49,8 +49,8 @@ $$
 例如两根单位杆，肩角 $30^\circ$，肘角 $60^\circ$。第二根杆此时竖直向上，所以从肘到指尖，横坐标不变、纵坐标增加一格，
 
 $$
-p=\binom{\sqrt3/2}{1/2}+\binom{0}{1}
-=\binom{\sqrt3/2}{3/2}.
+p=\begin{bmatrix}\sqrt3/2\\1/2\end{bmatrix}+\begin{bmatrix}0\\1\end{bmatrix}
+=\begin{bmatrix}\sqrt3/2\\3/2\end{bmatrix}.
 $$
 
 若横坐标算出了 $\sqrt3/2+1/2$，你很可能把肘角直接当成了第二根杆相对纸面的方向角。

@@ -31,9 +31,9 @@ $$
 令 $w=(x,y)^T$，取
 
 $$
-q_1=\frac1{\sqrt5}\begin{pmatrix}2\\1\end{pmatrix},
+q_1=\frac1{\sqrt5}\begin{bmatrix}2\\1\end{bmatrix},
 \qquad
-q_2=\frac1{\sqrt5}\begin{pmatrix}-1\\2\end{pmatrix}.
+q_2=\frac1{\sqrt5}\begin{bmatrix}-1\\2\end{bmatrix}.
 $$
 
 按第八章的方法，沿 $q_1$ 的坐标是 $u=q_1^Tw=(2x+y)/\sqrt5$。设另一坐标为 $v$，则
@@ -46,7 +46,7 @@ $$
 
 $$
 f_{\text{乙}}(w)=5(w^Tq_1)(q_1^Tw)=w^TBw,\qquad
-B=5q_1q_1^T=\begin{pmatrix}4&2\\2&1\end{pmatrix}.
+B=5q_1q_1^T=\begin{bmatrix}4&2\\2&1\end{bmatrix}.
 $$
 
 $q_1q_1^T$ 是第九章沿 $q_1$ 的正交投影。于是 $Bq_1=5q_1$，$Bq_2=0$。**刚才从平方里认出的两条轴，正是评分矩阵的特征方向。**
@@ -56,7 +56,7 @@ $q_1q_1^T$ 是第九章沿 $q_1$ 的正交投影。于是 $Bq_1=5q_1$，$Bq_2=0$
 甲单在 $(1,1)$ 处得 $7$ 分，评分为 $4x^2+2xy+y^2$。这次没法写成一个完全平方。先仿照乙单，给它找一张矩阵。
 
 $$
-A=\begin{pmatrix}4&1\\1&1\end{pmatrix},
+A=\begin{bmatrix}4&1\\1&1\end{bmatrix},
 \qquad
 w^TAw=x(4x+y)+y(x+y).
 $$
@@ -135,25 +135,34 @@ $$
 2t\,h^TAq+t^2(h^TAh-\mu\|h\|^2)\le0.
 $$
 
-如果 $h^TAq$ 不为零，朝使第一项为正的那一侧挪。步子减半，第一项只减半，第二项的绝对值却缩成四分之一。不断减半，最后第一项必占上风，与不等式矛盾。于是对每个 $h\perp q$ 都有 $h^TAq=0$。这正是图里消失的交叉项。
+如果 $a=h^TAq\ne0$，就朝使第一项为正的那一侧挪。步子减半，第一项只减半，第二项的绝对值却缩成四分之一。具体地，记 $d=h^TAh-\mu\|h\|^2$，取与 $a$ 同号的 $t$，使 $0\lt |t|\lt 2|a|/(1+|d|)$。此时 $2ta+t^2d\ge |t|(2|a|-|t||d|)>0$，与不等式矛盾。于是对每个 $h\perp q$ 都有 $h^TAq=0$。这正是图里消失的交叉项。
 
 所以 $Aq$ 垂直于整个 $q^\perp$，只能是 $q$ 的倍数。再与 $q$ 取内积得倍率为 $\mu$，即 $Aq=\mu q$。
 
-**第二步，证明垂直于它的空间在变换下不变。** 对任意 $h\perp q$，
+**第二步，把问题降一维。** 找到 $q$ 之后，希望在 $q^\perp$ 内单独解余下的问题。要是某个 $h\perp q$ 经过 $A$ 后又带上了沿 $q$ 的分量，这一步就走不通。检验这个分量只要算一个数，
 
 $$
 q^TAh=(Aq)^Th=\mu q^Th=0.
 $$
 
-故 $Ah$ 仍在 $q^\perp$ 内。若把 $q$ 补成标准正交基 $[q\ U]$，换基后的矩阵就是
+中间把 $A$ 移到 $q$ 上，用了 $A^T=A$。因此 $Ah$ 仍在 $q^\perp$ 内。把 $q$ 补成标准正交基 $[q\ U]$，换基后的矩阵就是
 
 $$
-\begin{pmatrix}q^T\\U^T\end{pmatrix}A
-\begin{pmatrix}q&U\end{pmatrix}
-=\begin{pmatrix}\mu&0\\0&U^TAU\end{pmatrix}.
+\begin{bmatrix}q^T\\U^T\end{bmatrix}A
+\begin{bmatrix}q&U\end{bmatrix}
+=\begin{bmatrix}\mu&0\\0&U^TAU\end{bmatrix}.
 $$
 
 右下角仍是实对称矩阵，阶数却少了一。对它重复刚才的论证，一直降到一维。每一次都在已选方向的正交补内选新轴，最终得到 $n$ 支正交单位特征向量。证明也涵盖了重根的情形。
+
+如果去掉对称性，已经知道 $Ae_1=e_1$，还能把第一根轴拿开吗？请写出一个二阶矩阵，让 $e_1$ 保持不动，却让 $e_2$ 离开原来的直线。指出第二步中哪个等号会失效。
+
+<details data-pagefind-ignore>
+<summary>用两列核对</summary>
+
+第一列固定为 $(1,0)^T$，第二列的第一项只要非零就行。例如[第十章的剪切](/book/core/10/04/)取倍率为 $1$，就有 $J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$，有 $e_1^TJe_2=1$，而 $(Je_1)^Te_2=0$。一个方向单独保持不变，并不能保证它的正交补也保持不变。
+
+</details>
 
 ## 11.1.6 谱分解与正交投影
 
@@ -173,7 +182,7 @@ $$
 
 <div data-practice="exit">
 
-**独立练习 · 一条直线就够否决**　一张新单的评分矩阵是 $\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$。两支坐标轴上的单位向量都得 1 分。能接受它吗？找出两支互相垂直的单位特征向量，解释它漏掉了哪种偏差。
+**独立练习 · 审核一张新单**　评分矩阵是 $\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$。两支坐标轴上的单位向量都得 1 分。你会签字接受吗？给出足以支持决定的证据，再用一组标准正交特征基解释结果。
 
 <details data-pagefind-ignore>
 <summary>一点提示</summary>

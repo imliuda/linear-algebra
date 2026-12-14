@@ -27,10 +27,10 @@ import { ProbeBudgetLab } from '../../../../../components/labs/NumericsLabs';
 原来的水平、斜向、竖直三只探头还在。另有一个节省空间的方案，只装两只，第一只水平，第二只与它成 $\theta$ 角。最紧凑的设计只留 $2^\circ$。两套名义矩阵为
 
 $$
-A_3=\begin{pmatrix}
+A_3=\begin{bmatrix}
 1&0\\1/\sqrt2&1/\sqrt2\\0&1
-\end{pmatrix},\qquad
-A_2(\theta)=\begin{pmatrix}1&0\\\cos\theta&\sin\theta\end{pmatrix}.
+\end{bmatrix},\qquad
+A_2(\theta)=\begin{bmatrix}1&0\\\cos\theta&\sin\theta\end{bmatrix}.
 $$
 
 本节用一组假定的验收规格演算，所有上界均为确定的限值。位移长度至多 $10$ mm，整组读数的噪声二范数至多 $0.01$ mm。只有第二只探头的安装角可能偏离，至多 $0.1^\circ$。基准位置另有至多 $0.002$ mm 的偏差，已按位移计。
@@ -42,7 +42,7 @@ $$
 用名义矩阵的最小二乘解估计位移。两套矩阵都满列秩，反演增益为 $\|A^+\|_2=1/\sigma_{\min}$。先算三探头的
 
 $$
-A_3^TA_3=\begin{pmatrix}3/2&1/2\\1/2&3/2\end{pmatrix}.
+A_3^TA_3=\begin{bmatrix}3/2&1/2\\1/2&3/2\end{bmatrix}.
 $$
 
 和、差方向上的特征值为 $2,1$，故 $\sigma_{\min}=1$，$\kappa_2=\sqrt2$。噪声单独引起的位移误差至多 $0.01$ mm。
@@ -50,7 +50,7 @@ $$
 两探头改从行看。对 $0\lt\theta\le90^\circ$，
 
 $$
-A_2A_2^T=\begin{pmatrix}1&\cos\theta\\\cos\theta&1\end{pmatrix},
+A_2A_2^T=\begin{bmatrix}1&\cos\theta\\\cos\theta&1\end{bmatrix},
 \qquad
 \sigma_{\min}=\sqrt{1-\cos\theta}=\sqrt2\sin(\theta/2).
 $$
@@ -180,7 +180,7 @@ $$
 | 两只，$26^\circ$ | $0.0978$ | $0.0828$ | 两种估计都可以保证 |
 | 三只，斜向 $45^\circ$ | $0.0326$ | $0.0238$ | 还有较大余量 |
 
-在 $2^\circ$ 到 $90^\circ$ 范围内，两个分母 $\sqrt2\sin(\theta/2)$ 和 $\sin\theta$ 都随角度增大。若只能按整度调整，$22^\circ$ 是**逐路上界第一次能够保证达标**的角度。要证明更小的角度一定不行，还得另找反例或求更精确的最坏误差。特别是 $21^\circ$，不能把“上界超过要求”直接当作失败证据。
+在 $2^\circ$ 到 $90^\circ$ 范围内，两个分母 $\sqrt2\sin(\theta/2)$ 和 $\sin\theta$ 都随角度增大。若只能按整度调整，$22^\circ$ 是**逐路上界第一次能够保证达标**的角度。采购单把这句话简写成“最小可用夹角为 $22^\circ$”。要签这句话，还需要为 $21^\circ$ 补上什么证据？
 
 <div data-practice="exit">
 
@@ -189,7 +189,7 @@ $$
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-第一对迫使至少一次误差达到 $0.12$ mm，足以否决。第二对的中点离两端都只有 $0.08$ mm，不能据此否决，也还没有检查其他候选位置。
+第一对迫使至少一次误差达到 $0.12$ mm，足以否决。第二对的中点离两端都只有 $0.08$ mm，不能据此否决，也还没有检查其他候选位置。 同理，$21^\circ$ 的 $0.1012$ mm 只是上界。要否决该布局，需要给出符合规格却不能满足要求的情形，或证明最坏误差的下界严格超过限额。
 
 </details>
 

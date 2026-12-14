@@ -23,12 +23,12 @@ import { ReadingSensitivityLab } from '../../../../../components/labs/ReadingSen
 先把所有分解的名字遮住。拿 A1.4 中几乎平行的两列做一次测量。以 $(1,1)^T$ 为已知输入，第一路报 $2$，第二路应报 $2+\varepsilon$，实际多了 $\delta$。要求同时还原两个输入 $x,y$。方程为
 
 $$
-\begin{pmatrix}1&1\\1&1+\varepsilon\end{pmatrix}
-\begin{pmatrix}x\\y\end{pmatrix}
-=\begin{pmatrix}2\\2+\varepsilon+\delta\end{pmatrix}.
+\begin{bmatrix}1&1\\1&1+\varepsilon\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+=\begin{bmatrix}2\\2+\varepsilon+\delta\end{bmatrix}.
 $$
 
-先把两条方程相减，试着写出 $y$ 和真实值 $1$ 相差多少。第二行减去第一行，得 $\varepsilon y=\varepsilon+\delta$。只要 $\varepsilon\ne0$，就有
+若要判断误差有多大，先找出哪一种读数变化能保持第一路完全准确。这时 $x$ 的增加量与 $y$ 的减少量恰好相等，第二路只剩下 $\varepsilon$ 倍的变化可供辨认。两式相减得 $\varepsilon y=\varepsilon+\delta$，在 $\varepsilon\ne0$ 时有
 
 $$
 x=1-\delta/\varepsilon,\qquad y=1+\delta/\varepsilon.
@@ -53,7 +53,7 @@ $$
 
 取 $\varepsilon=10^{-8}$，$\kappa_2(F)$ 约为 $4\times10^8$，而 $\kappa_2(F^TF)$ 约为 $1.6\times10^{17}$。直接作 QR 可以绕开形成 $F^TF$ 造成的额外风险。它若一丝不差地解出多报后的方程，仍会得到 $(-99,101)$。
 
-真正改善测量的一种办法是将第二行换成 $(1,-1)$。两行正交且等长，新矩阵条件数为 $1$。第二路多报 $\delta$，两个输入分别只改动 $\delta/2$ 和 $-\delta/2$。若无法改装，至少应在报告中明示误差范围。若考虑截断弱方向，还要交代另加了什么假设。
+真正改善测量的一种办法是将第二行换成 $\begin{bmatrix}1&-1\end{bmatrix}$。两行正交且等长，新矩阵条件数为 $1$。第二路多报 $\delta$，两个输入分别只改动 $\delta/2$ 和 $-\delta/2$。若无法改装，至少应在报告中明示误差范围。若考虑截断弱方向，还要交代另加了什么假设。
 
 ## A1.6.3 用任务决定保存的因子
 
@@ -93,12 +93,12 @@ $$
 
 <div data-practice="exit">
 
-**独立练习 · 先查验收要求**　两路读数为 $x+y$ 和 $x+1.01y$，第一路准确，第二路误差最多 $0.002$。有人承诺用精确 QR 保证还原的 $y$ 误差不超过 $0.1$。这个承诺靠得住吗？
+**独立练习 · 先查验收要求**　两路读数为 $x+y$ 和 $x+1.01y$，第一路准确，第二路误差最多 $0.002$。有人承诺用精确 QR 保证还原的 $y$ 误差不超过 $0.1$。这个承诺靠得住吗？ 若允许换成任意一种估计规则呢？
 
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-两路之差应是 $0.01y$。直接解方程时第二路偏 $0.002$ 就使 $y$ 偏 $0.2$。即使算法没有舍入误差也做不到。可把第二路限差收紧到 $0.001$，或增大两次测量的区别。
+两路之差应是 $0.01y$。第二路偏 $0.002$ 就使直接倒推的 $y$ 偏 $0.2$。要排除其他规则，还需让它们面对同一份记录。设两路都报 $2$，输入 $(1.8,0.2)$ 和 $(2.2,-0.2)$ 都符合规格。任报一个数，与两个 $y$ 中至少一个相差不小于 $0.2$。要兑现承诺，可以把第二路限差收紧到 $0.001$，或把第二个系数从 $1.01$ 改到 $1.02$。
 
 </details>
 
@@ -111,15 +111,15 @@ $$
 先拿三个未知量试一次，
 
 $$
-K=\begin{pmatrix}3&-1&-1\\-1&2&0\\-1&0&2\end{pmatrix}.
+K=\begin{bmatrix}3&-1&-1\\-1&2&0\\-1&0&2\end{bmatrix}.
 $$
 
 第二个和第三个变量原来没有直接联系。先消第一个，舒尔补为
 
 $$
-\begin{pmatrix}2&0\\0&2\end{pmatrix}
--\frac13\begin{pmatrix}1&1\\1&1\end{pmatrix}
-=\begin{pmatrix}5/3&-1/3\\-1/3&5/3\end{pmatrix}.
+\begin{bmatrix}2&0\\0&2\end{bmatrix}
+-\frac13\begin{bmatrix}1&1\\1&1\end{bmatrix}
+=\begin{bmatrix}5/3&-1/3\\-1/3&5/3\end{bmatrix}.
 $$
 
 原来为零的两项变成了 $-1/3$，这就是**填充**。从方程看，原来两个变量都同第一个打交道。把第一个解出再代回，两个变量的关系就写到了彼此的方程里。

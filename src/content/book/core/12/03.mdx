@@ -23,8 +23,8 @@ import { ScreenAxesLab } from '../../../../components/labs/ScreenAxesLab';
 把屏幕的矩阵记为 $M$。上一章已经算出
 
 $$
-M=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix},
-\qquad M^TM=\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+M=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},
+\qquad M^TM=\begin{bmatrix}2&1\\1&2\end{bmatrix}.
 $$
 
 在纸上分出左右两栏，左边留两行写按法，右边留三行写照片。先不计算倍率，试把第三章的验错式 $b_3-b_1-b_2$ 写成一次内积。哪个栏位已经能填上一根单位轴？
@@ -59,10 +59,10 @@ $$
 现在可以把三组坐标完整写出来。令 $V=[v_1\ v_2]$、$U=[u_1\ u_2\ u_3]$，则
 
 $$
-U^TMV\begin{pmatrix}s\\t\end{pmatrix}
-=\begin{pmatrix}\sqrt3\,s\\t\\0\end{pmatrix},
+U^TMV\begin{bmatrix}s\\t\end{bmatrix}
+=\begin{bmatrix}\sqrt3\,s\\t\\0\end{bmatrix},
 \qquad
-U^TMV=\underbrace{\begin{pmatrix}\sqrt3&0\\0&1\\0&0\end{pmatrix}}_{\Sigma}.
+U^TMV=\underbrace{\begin{bmatrix}\sqrt3&0\\0&1\\0&0\end{bmatrix}}_{\Sigma}.
 $$
 
 **两条输入轴，三条输出轴，两个奇异值。** 最后一行零表示每个输出在 $u_3$ 上的坐标都为零。这里没有第三个输入，也没有第三个对角位置可供填写。
@@ -120,7 +120,7 @@ $$
 这也解开了上一节留下的疑问。考虑抹去第三个坐标的矩阵
 
 $$
-B=\begin{pmatrix}1&0&0\\0&1&0\end{pmatrix}.
+B=\begin{bmatrix}1&0&0\\0&1&0\end{bmatrix}.
 $$
 
 它本身已经是长方形对角矩阵。标准列表为 $1,1$，两个都正。但 $B^TB=\operatorname{diag}(1,1,0)$，输入 $e_3$ 被完全抹去。列表里的最后一项是 $1$，所有单位输入上的最小增益却是 $0$。
@@ -172,6 +172,6 @@ $$
 
 奇异值便是特征值的模，按从大到小重新排列。实对称矩阵是其中一个重要特例。
 
-一般矩阵可不能这样读。取 $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$，两个特征值都是零，竖直单位输入却变成了水平单位输出。$N^TN=\operatorname{diag}(0,1)$ 给出奇异值 $1,0$。一次作用可以完整保留一个分量，第二次作用才将它抹去。
+一般矩阵可不能这样读。取 $N=\begin{bmatrix}0&1\\0&0\end{bmatrix}$，两个特征值都是零，竖直单位输入却变成了水平单位输出。$N^TN=\operatorname{diag}(0,1)$ 给出奇异值 $1,0$。一次作用可以完整保留一个分量，第二次作用才将它抹去。
 
 至此已经数清哪些输入信息彻底消失。若某个倍率还大于零，却小到只留下千分之一的读数，它与真正的零在反推时会有什么差别？[下一节](/book/core/12/04/)从两张显示相同的读数单开始。

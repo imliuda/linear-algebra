@@ -23,9 +23,9 @@ import { InducedNormLab } from '../../../../components/labs/InducedNormLab';
 把乙第二次开半分钟的方案写出来。由上一节的两条差式，
 
 $$
-\begin{pmatrix}x_b-x_*\\y_b-y_*\end{pmatrix}
-=\underbrace{\begin{pmatrix}-1&2\\2&-2\end{pmatrix}}_B
-\begin{pmatrix}e_1\\e_2\end{pmatrix}.
+\begin{bmatrix}x_b-x_*\\y_b-y_*\end{bmatrix}
+=\underbrace{\begin{bmatrix}-1&2\\2&-2\end{bmatrix}}_B
+\begin{bmatrix}e_1\\e_2\end{bmatrix}.
 $$
 
 矩阵 $B=A_{0.5}^{-1}$ 把两次读数偏差变成两项流量误差。若每次水量最多偏 $0.01$ 升，我们想给出一个数，使甲、乙两项流量的误差都不超过它。
@@ -103,7 +103,7 @@ $$
 
 ## 13.2.4 总量限制给出最大绝对列和
 
-换成 $\|x\|_1\le1$，所有输入分量共用一份额度。把 $Ax$ 看成各列的线性组合，记第 $j$ 列为 $a_j$。由三角不等式，
+换成 $\|x\|_1\le1$，所有输入分量共用一份额度。先想想，若把这一份全交给一个分量，你会选哪个？分给几个分量能否做得更好？记第 $j$ 列为 $a_j$，由三角不等式，
 
 $$
 \begin{aligned}
@@ -114,7 +114,7 @@ $$
 \end{aligned}
 $$
 
-若把全部额度放到最长的一列，取相应的 $x=e_j$，就能把那一列完整取出。因此
+上界恰好就是最长一列的长度。若这一列是 $a_j$，取 $x=e_j$ 就能达到它。和前面沿一行逐个选符号的办法相比，这次全部额度花在了一列上。因此
 
 $$
 \boxed{\|A\|_1=\max_j\sum_i |a_{ij}|}.
@@ -143,8 +143,8 @@ $$
 在实验中选“换一张矩阵”，用
 
 $$
-C=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
-C^TC=\begin{pmatrix}10&14\\14&20\end{pmatrix}
+C=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+C^TC=\begin{bmatrix}10&14\\14&20\end{bmatrix}
 $$
 
 核对四个数。最大绝对列和为 $6$，最大绝对行和为 $7$。$C^TC$ 的迹为 $30$，行列式为 $4$，最大特征值为 $15+\sqrt{221}$。故
@@ -171,7 +171,7 @@ $$
 \|AB\|_p\le\|A\|_p\|B\|_p.
 $$
 
-这个界可能很宽。例如 $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ 的谱范数为 $1$，但 $N^2=0$。第一步把竖直分量送到了横轴，而第二步恰好消掉整条横轴。前一步最能放大的方向，未必能把输出交到下一步最能放大的方向上。
+这个界可能很宽。例如 $N=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ 的谱范数为 $1$，但 $N^2=0$。第一步把竖直分量送到了横轴，而第二步恰好消掉整条横轴。前一步最能放大的方向，未必能把输出交到下一步最能放大的方向上。
 
 弗罗贝尼乌斯范数也满足次乘性。把 $B$ 按列写为 $[b_1\ \cdots\ b_k]$，
 

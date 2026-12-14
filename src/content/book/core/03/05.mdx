@@ -19,9 +19,9 @@ order: 5
 设一个线性变换把输入 $x=(x_1,x_2)^T$ 送到
 
 $$
-Ax=\begin{pmatrix}1&2\\0&1\end{pmatrix}
-\begin{pmatrix}x_1\\x_2\end{pmatrix}
-=\begin{pmatrix}x_1+2x_2\\x_2\end{pmatrix}.
+Ax=\begin{bmatrix}1&2\\0&1\end{bmatrix}
+\begin{bmatrix}x_1\\x_2\end{bmatrix}
+=\begin{bmatrix}x_1+2x_2\\x_2\end{bmatrix}.
 $$
 
 现在只关心输出的一个数值。我们给第一项两倍权重，第二项三倍权重，再把它们相加。若有许多不同的输入需要处理，能否先把这两项权重换算到输入上，以后直接从输入读出结果？
@@ -40,9 +40,9 @@ $$
 
 $$
 w^T(Ax)=(w^TA)x,\qquad
-w^TA=\begin{pmatrix}2&3\end{pmatrix}
-\begin{pmatrix}1&2\\0&1\end{pmatrix}
-=\begin{pmatrix}2&7\end{pmatrix}.
+w^TA=\begin{bmatrix}2&3\end{bmatrix}
+\begin{bmatrix}1&2\\0&1\end{bmatrix}
+=\begin{bmatrix}2&7\end{bmatrix}.
 $$
 
 先算 $Ax$ 再测量，与预先算出一行新的权重再测量输入，给出的数始终相同。
@@ -50,8 +50,8 @@ $$
 如果想同时读出几个数，我们把对应的行叠起来即可。例如同时读出高度 $y$ 和差值 $x-y$，就得到
 
 $$
-M=\begin{pmatrix}0&1\\1&-1\end{pmatrix},\qquad
-M\begin{pmatrix}3\\2\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}.
+M=\begin{bmatrix}0&1\\1&-1\end{bmatrix},\qquad
+M\begin{bmatrix}3\\2\end{bmatrix}=\begin{bmatrix}2\\1\end{bmatrix}.
 $$
 
 输入再沿 $(1,1)^T$ 移动一步，高度增加 1，差值不动。这个改变量本身就是 $M(1,1)^T=(1,0)^T$。
@@ -66,13 +66,13 @@ $$
 用交换两项的矩阵 $P$ 和水平拉伸矩阵 $D$ 作一次对照。
 
 $$
-P=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
-D=\begin{pmatrix}2&0\\0&1\end{pmatrix}.
+P=\begin{bmatrix}0&1\\1&0\end{bmatrix},\qquad
+D=\begin{bmatrix}2&0\\0&1\end{bmatrix}.
 $$
 
 $$
-PD=\begin{pmatrix}0&1\\2&0\end{pmatrix},\qquad
-DP=\begin{pmatrix}0&2\\1&0\end{pmatrix}.
+PD=\begin{bmatrix}0&1\\2&0\end{bmatrix},\qquad
+DP=\begin{bmatrix}0&2\\1&0\end{bmatrix}.
 $$
 
 $PD$ 交换了 $D$ 的两行，输入 $(3,1)^T$ 先变成 $(6,1)^T$，再得到 $(1,6)^T$。$DP$ 交换了 $D$ 的两列，同一输入先变成 $(1,3)^T$，再得到 $(2,3)^T$。到了下一章，交换方程与交换未知量的区别，就可以用这里的左右乘来解释。
@@ -81,17 +81,17 @@ $PD$ 交换了 $D$ 的两行，输入 $(3,1)^T$ 先变成 $(6,1)^T$，再得到 
 
 回到开头的算式。$w^TA$ 给出一行输入权重，如果仍想像 $w$ 那样把权重写成一列，我们只需把这行数竖过来。
 
-> **定义　转置**　把 $m\times n$ 矩阵 $A$ 的各列依次写成行，得到的 $n\times m$ 矩阵叫作 $A$ 的转置，记作 $A^T$。按元素写就是 $(A^T)_{ij}=A_{ji}$。
+> **定义　转置**　把 $m\times n$ 矩阵 $A$ 的各列依次写成行，得到的 $n\times m$ 矩阵叫作 $A$ 的转置，记作 $A^T$。按元素写就是 $(A^T)_{ij}=a_{ji}$。
 
 把列改成行，再做一次转置就回到了原来的矩阵，因而 $(A^T)^T=A$。现在，$A$ 的每一列都是一次单位输入的结果。把它们分别拿来与 $w$ 加权求和，恰好就是用 $A^T$ 的每一行去乘 $w$。
 
 $$
-A^Tw=\begin{pmatrix}1&0\\2&1\end{pmatrix}
-\begin{pmatrix}2\\3\end{pmatrix}
-=\begin{pmatrix}2\\7\end{pmatrix}.
+A^Tw=\begin{bmatrix}1&0\\2&1\end{bmatrix}
+\begin{bmatrix}2\\3\end{bmatrix}
+=\begin{bmatrix}2\\7\end{bmatrix}.
 $$
 
-一般地，若 $A$ 有 $m$ 行、$n$ 列，$A^T$ 就把 $m$ 个输出权重换算成 $n$ 个输入权重。按分量看，$A^Tw$ 的第 $j$ 项与行向量 $w^TA$ 的第 $j$ 项都是 $\sum_i w_iA_{ij}$。因此
+一般地，若 $A$ 有 $m$ 行、$n$ 列，$A^T$ 就把 $m$ 个输出权重换算成 $n$ 个输入权重。按分量看，$A^Tw$ 的第 $j$ 项与行向量 $w^TA$ 的第 $j$ 项都是 $\sum_i w_ia_{ij}$。因此
 
 $$
 \boxed{w^T(Ax)=(A^Tw)^Tx.}
@@ -120,9 +120,9 @@ $$
 来看一个具体的外积。取 $u=(1,2)^T$ 和 $v=(3,4)^T$，有
 
 $$
-uv^T=\begin{pmatrix}1\\2\end{pmatrix}
-\begin{pmatrix}3&4\end{pmatrix}
-=\begin{pmatrix}3&4\\6&8\end{pmatrix}.
+uv^T=\begin{bmatrix}1\\2\end{bmatrix}
+\begin{bmatrix}3&4\end{bmatrix}
+=\begin{bmatrix}3&4\\6&8\end{bmatrix}.
 $$
 
 两列分别是 $3u$ 和 $4u$。给定输入 $(x_1,x_2)^T$，输出就是 $(3x_1+4x_2)u$。中间只传递了一个实数，输出自然只能沿着 $u$ 所在的直线变化。
@@ -131,9 +131,9 @@ $$
 
 ## 2.5.5 方阵的迹
 
-外积还给我们一个观察方阵的角度。若 $u,v$ 的维数相同，沿 $uv^T$ 的主对角线读下去，得到的依次是 $u_1v_1,u_2v_2,\ldots,u_nv_n$。把它们相加，恰好得到交换乘法次序后的那个数 $v^Tu$。
+上例把输入先变成一个数，再把这个数变成一个向量。试把这两步反过来，从一个数 $s$ 出发，先得到 $su$，再给它评分。若 $u,v$ 维数相同，这趟往返把 $s$ 乘以 $v^Tu$。这个倍率也藏在刚才那张大表里。沿 $uv^T$ 的主对角线读下去，依次是 $u_1v_1,\ldots,u_nv_n$，相加正好得到它。
 
-一个方阵主对角线上各元素的和叫作它的**迹**，记为 $\operatorname{tr}A=\sum_{i=1}^n A_{ii}$。我们刚刚发现了 $\operatorname{tr}(uv^T)=v^Tu$。本例的对角和是 $3+8=11$，也就是 $1\cdot3+2\cdot4$。[第十章](/book/core/10/02/)会用这个和核对两个特征值。
+一个方阵主对角线上各元素的和叫作它的**迹**，记为 $\operatorname{tr}A=\sum_{i=1}^n a_{ii}$。刚才发现了 $\operatorname{tr}(uv^T)=v^Tu$。本例的对角和是 $3+8=11$。换一套坐标，这张表的每个数都可能变化。这个和还认得出来吗？[第五章](/book/core/05/05/)会来回答，[第十章](/book/core/10/02/)还会用它核对特征值。
 
 <div data-practice="exit">
 
@@ -157,8 +157,8 @@ $$
 $$
 \begin{aligned}
 \operatorname{tr}(AB)
-&=\sum_{i=1}^m\sum_{j=1}^n A_{ij}B_{ji}\\
-&=\sum_{j=1}^n\sum_{i=1}^m B_{ji}A_{ij}
+&=\sum_{i=1}^m\sum_{j=1}^n a_{ij}b_{ji}\\
+&=\sum_{j=1}^n\sum_{i=1}^m b_{ji}a_{ij}
 =\operatorname{tr}(BA).
 \end{aligned}
 $$
@@ -166,10 +166,10 @@ $$
 这里交换的是有限次求和的次序，以及两个实数相乘的次序。两个矩阵乘积本身仍然可能不同。例如
 
 $$
-A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
-B=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+B=\begin{bmatrix}0&1\\1&0\end{bmatrix}
 $$
 
-给出 $AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}$ 和 $BA=\begin{pmatrix}3&4\\1&2\end{pmatrix}$，迹却同为 5。把一串矩阵中的第一项与余下的乘积看成两块，就能把第一项循环移到末尾。这个性质称为迹的**循环性**，在[矩阵微分](/book/topics/c/01/)中很有用。
+给出 $AB=\begin{bmatrix}2&1\\4&3\end{bmatrix}$ 和 $BA=\begin{bmatrix}3&4\\1&2\end{bmatrix}$，迹却同为 5。把一串矩阵中的第一项与余下的乘积看成两块，就能把第一项循环移到末尾。这个性质称为迹的**循环性**，在[矩阵微分](/book/topics/c/01/)中很有用。
 
 **回到绘图仪。** 本节我们学会了用权重重新组合矩阵的行。下一节回到章首的绘图仪。它的两行恰好有一种对称性，改读和与差以后，两个原来纠缠在一起的输入就可以分开研究了。

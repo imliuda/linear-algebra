@@ -33,7 +33,7 @@ $x_k=3v_1+2(0.5)^kv_2\to3v_1$。一般初值 $av_1+bv_2$ 趋于 $av_1$，第一�
 </Exercise>
 
 <Exercise number="B3.2" type="概念" difficulty={1}>
-$A=\begin{pmatrix}0.6&0.8\\-0.8&0.6\end{pmatrix}$。先用列向量的几何关系判断 $x_{k+1}=Ax_k$ 是否稳定，再求特征值。非零轨迹会收敛吗？
+$A=\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}$。先用列向量的几何关系判断 $x_{k+1}=Ax_k$ 是否稳定，再求特征值。非零轨迹会收敛吗？
 
 <Fragment slot="answer">
 两列正交且都是单位向量，行列式为一，所以每步都是旋转，始终保长，原点稳定。特征值为 $0.6\pm0.8i$，模为一。非零初值下，$\|x_{k+1}-x_k\|_2=\|Ax_0-x_0\|_2$ 恒大于零，轨迹不收敛，原点也不渐近稳定。
@@ -67,18 +67,18 @@ $A=\begin{pmatrix}0.6&0.8\\-0.8&0.6\end{pmatrix}$。先用列向量的几何关�
 ## 从概率表到稳态和排名
 
 <Exercise number="B3.6" type="计算" difficulty={1}>
-给定行随机矩阵 $P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}$。求稳态分布，并从第一天肯定在 B 出发，写出经过 $k$ 步后在 A 的概率。
+给定行随机矩阵 $P=\begin{bmatrix}0.9&0.1\\0.2&0.8\end{bmatrix}$。求稳态分布，并从第一天肯定在 B 出发，写出经过 $k$ 步后在 A 的概率。
 
 <Fragment slot="answer">
-稳态时 $0.1\pi_A=0.2\pi_B$，归一化得到概率行 $(2/3,1/3)$。递推 $s_{k+1}=0.2+0.7s_k$，从 $s_0=0$ 出发得 $s_k=\tfrac23(1-0.7^k)$。第一步为 $0.2$，与转移表第二行相符。
+稳态时 $0.1\pi_A=0.2\pi_B$，归一化得到概率行 $\begin{bmatrix}2/3&1/3\end{bmatrix}$。递推 $s_{k+1}=0.2+0.7s_k$，从 $s_0=0$ 出发得 $s_k=\tfrac23(1-0.7^k)$。第一步为 $0.2$，与转移表第二行相符。
 </Fragment>
 </Exercise>
 
 <Exercise number="B3.7" type="概念" difficulty={1}>
-若 $P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$，哪些初始分布能使分布序列收敛？任选初始分布，前 $2m$ 份分布的平均又是多少？
+若 $P=\begin{bmatrix}0&1\\1&0\end{bmatrix}$，哪些初始分布能使分布序列收敛？任选初始分布，前 $2m$ 份分布的平均又是多少？
 
 <Fragment slot="answer">
-$(s,1-s)$ 与 $(1-s,s)$ 交替出现。只有 $s=1/2$ 时收敛，这也是唯一稳态。无论起点如何，每相邻两份的和都是 $(1,1)$，故前 $2m$ 份的平均恒为 $(1/2,1/2)$。
+$\begin{bmatrix}s&1-s\end{bmatrix}$ 与 $\begin{bmatrix}1-s&s\end{bmatrix}$ 交替出现。只有 $s=1/2$ 时收敛，这也是唯一稳态。无论起点如何，每相邻两份的和都是 $\begin{bmatrix}1&1\end{bmatrix}$，故前 $2m$ 份的平均恒为 $\begin{bmatrix}1/2&1/2\end{bmatrix}$。
 </Fragment>
 </Exercise>
 
@@ -120,7 +120,7 @@ $(s,1-s)$ 与 $(1-s,s)$ 交替出现。只有 $s=1/2$ 时收敛，这也是唯�
 </Exercise>
 
 <Exercise number="B3.12" type="应用" difficulty={2}>
-四页模型中，页 1 和页 4 在补齐后的链接矩阵 $P$ 中有相同的列。保留页 4 的均匀补法，只把所有页面的共同跳转分布改为 $(1/2,1/4,1/4,0)$，仍取 $\alpha=0.85$。第一步后页 1 和页 4 相差多少？误差上界还能用吗？
+四页模型中，页 1 和页 4 在补齐后的链接矩阵 $P$ 中有相同的列。保留页 4 的均匀补法，只把所有页面的共同跳转分布改为 $\begin{bmatrix}1/2&1/4&1/4&0\end{bmatrix}$，仍取 $\alpha=0.85$。第一步后页 1 和页 4 相差多少？误差上界还能用吗？
 
 <Fragment slot="answer">
 从任何分布按 $P$ 走，两页得到的份额相同。共同跳转使页 1 比页 4 多 $(1-0.85)(1/2-0)=0.075$，以后每步仍然如此。比较两种初始分布时，跳转项相减后消失。一范数距离每步至多乘 $0.85$，故相邻差推得的误差上界仍然有效。这个论证不要求跳转分布本身每项严格为正。
@@ -155,7 +155,7 @@ $d(t)=16\gamma t e^{-\gamma t}$。流入等于流出时 $u=d$，即 $\gamma t=1$
 若这一列是第 $j$ 列，试从每行中拿走同一份 $\varepsilon e_j^T$，把余下的部分重新归一化。
 </Fragment>
 <Fragment slot="answer">
-写 $P=\varepsilon\mathbf1e_j^T+(1-\varepsilon)R$，则 $R$ 非负且每行和为一。概率行 $r,s$ 满足 $(r-s)\mathbf1=0$，所以 $\|(r-s)P\|_1=(1-\varepsilon)\|(r-s)R\|_1\le(1-\varepsilon)\|r-s\|_1$。取其中一份为已知存在的稳态，任意起点就都趋于它。例子是 $P=\left(\begin{smallmatrix}1&0\\1/4&3/4\end{smallmatrix}\right)$，A 不能到 B，第一列却都不小于 $1/4$。
+写 $P=\varepsilon\mathbf1e_j^T+(1-\varepsilon)R$，则 $R$ 非负且每行和为一。概率行 $r,s$ 满足 $(r-s)\mathbf1=0$，所以 $\|(r-s)P\|_1=(1-\varepsilon)\|(r-s)R\|_1\le(1-\varepsilon)\|r-s\|_1$。取其中一份为已知存在的稳态，任意起点就都趋于它。例子是 $P=\left[\begin{smallmatrix}1&0\\1/4&3/4\end{smallmatrix}\right]$，A 不能到 B，第一列却都不小于 $1/4$。
 </Fragment>
 </Exercise>
 

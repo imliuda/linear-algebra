@@ -43,9 +43,9 @@ order: 0
 每格用一个数表示灰度，越大越亮。两张原图分别为
 
 $$
-A_{\text{甲}}=\begin{pmatrix}110&90\\90&110\end{pmatrix},
+A_{\text{甲}}=\begin{bmatrix}110&90\\90&110\end{bmatrix},
 \qquad
-A_{\text{乙}}=\begin{pmatrix}90&110\\110&90\end{pmatrix}.
+A_{\text{乙}}=\begin{bmatrix}90&110\\110&90\end{bmatrix}.
 $$
 
 假设你在接收端，刚收到一句话，“每格先填 $100$”。照着做，整张图的平均亮度一点没错，每个像素也只差 $10$。可若此时通信中断，你能判断发来的标记吗？

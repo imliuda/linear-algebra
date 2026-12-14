@@ -45,7 +45,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 求
 
 $$
-A=\begin{pmatrix}1&2\\3&4\end{pmatrix}
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix}
 $$
 
 的逆矩阵。再用并排消元核对。
@@ -54,15 +54,15 @@ $$
 $ad-bc=1\cdot4-2\cdot3=-2$，所以
 
 $$
-A^{-1}=-\frac12\begin{pmatrix}4&-2\\-3&1\end{pmatrix}
-=\begin{pmatrix}-2&1\\\frac32&-\frac12\end{pmatrix}.
+A^{-1}=-\frac12\begin{bmatrix}4&-2\\-3&1\end{bmatrix}
+=\begin{bmatrix}-2&1\\\frac32&-\frac12\end{bmatrix}.
 $$
 在 $[A\mid I]$ 上先做 $R_2\leftarrow R_2-3R_1$，再把第二行除以 $-2$，最后做 $R_1\leftarrow R_1-2R_2$。左边成为 $I$，右边恰好是上述矩阵。
 </Fragment>
 </Exercise>
 
 <Exercise number="5.4" type="概念" difficulty={1}>
-设 $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$。请分别从输入和输出说明，为什么不存在矩阵 $L$ 使 $LA=I_2$，也不存在矩阵 $S$ 使 $AS=I_2$。
+设 $A=\begin{bmatrix}1&0\\0&0\end{bmatrix}$。请分别从输入和输出说明，为什么不存在矩阵 $L$ 使 $LA=I_2$，也不存在矩阵 $S$ 使 $AS=I_2$。
 
 <Fragment slot="answer">
 输入 $(0,1)^T$ 和零向量有同一个输出，任何 $L$ 都无法从中分辨原输入，左逆不存在。每个输出的第二项均为零，所以没有任何输入能产生 $(0,1)^T$，右逆也不存在。
@@ -95,11 +95,11 @@ $\mathcal B=((1,1),(1,0))$，$\mathcal C=((1,0),(1,2))$。已知 $[v]_{\mathcal 
 </Fragment>
 
 <Fragment slot="answer">
-按 $(u,v)$ 记录，翻折保留第一栏，第二栏变号。因为 $2u+v=(4,3)$，印迹为 $2u-v=(0,5)$。在原纸上标出两点，它们的中点是 $(2,4)=2u$，恰好在折痕上。从中点沿 $v$ 走一步和退一步，分别到达这两个点，确实对称。取 $P=\begin{pmatrix}1&2\\2&-1\end{pmatrix}$。由 $P^2=5I$ 知 $P^{-1}=P/5$。把斜基下的矩阵换回标准基得到
+按 $(u,v)$ 记录，翻折保留第一栏，第二栏变号。因为 $2u+v=(4,3)$，印迹为 $2u-v=(0,5)$。在原纸上标出两点，它们的中点是 $(2,4)=2u$，恰好在折痕上。从中点沿 $v$ 走一步和退一步，分别到达这两个点，确实对称。取 $P=\begin{bmatrix}1&2\\2&-1\end{bmatrix}$。由 $P^2=5I$ 知 $P^{-1}=P/5$。把斜基下的矩阵换回标准基得到
 
 $$
-P\begin{pmatrix}1&0\\0&-1\end{pmatrix}P^{-1}
-=\frac15\begin{pmatrix}-3&4\\4&3\end{pmatrix}.
+P\begin{bmatrix}1&0\\0&-1\end{bmatrix}P^{-1}
+=\frac15\begin{bmatrix}-3&4\\4&3\end{bmatrix}.
 $$
 
 乘 $(4,3)^T$ 仍得到 $(0,5)^T$。
@@ -109,18 +109,18 @@ $$
 ## 还原、检验与选基
 
 <Exercise number="5.8" type="计算" difficulty={1}>
-$A(1)=\begin{pmatrix}2&1\\1&2\end{pmatrix}$。求 $A(1)^{-1}$，并验证 $A(1)(3,1)^T=(7,5)^T$ 时能反推回 $(3,1)$。
+$A(1)=\begin{bmatrix}2&1\\1&2\end{bmatrix}$。求 $A(1)^{-1}$，并验证 $A(1)(3,1)^T=(7,5)^T$ 时能反推回 $(3,1)$。
 
 <Fragment slot="answer">
 二阶公式的分母为 $2\cdot2-1\cdot1=3$，
 
 $$
-A(1)^{-1}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+A(1)^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.
 $$
 
 $$
-\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\begin{pmatrix}7\\5\end{pmatrix}
-=\begin{pmatrix}3\\1\end{pmatrix}.
+\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\begin{bmatrix}7\\5\end{bmatrix}
+=\begin{bmatrix}3\\1\end{bmatrix}.
 $$
 </Fragment>
 </Exercise>
@@ -128,8 +128,8 @@ $$
 <Exercise number="5.9" type="建模" difficulty={3}>
 这次机器接收一条直线的表达式 $p(t)=a+bt$，输出 $T(p)(t)=p(2t)$。原来的两栏按基 $(1,t)$ 填写，现在输入和输出都改按 $(1,t-1)$ 填写。两位同学分别给出新矩阵
 $$
-M=\begin{pmatrix}1&1\\0&2\end{pmatrix},\qquad
-N=\begin{pmatrix}1&-1\\0&2\end{pmatrix}.
+M=\begin{bmatrix}1&1\\0&2\end{bmatrix},\qquad
+N=\begin{bmatrix}1&-1\\0&2\end{bmatrix}.
 $$
 只送入常数 $1$，两张表都通过检验。你会送入哪个多项式来分辨它们？用你选定的表处理新坐标 $(-1,3)$，将输出还原成多项式，再代入定义验算。
 
@@ -185,7 +185,7 @@ $$
 <Fragment slot="answer">
 取 $u=(1,1,1,1)$、$v=(0,1,0,-1)$。第一项决定 $u$ 的份数，第二项再决定 $v$ 的份数，故表示唯一。第一天是 $4u+4v$，坐标 $(4,4)$。任意组合的第一、三项都相等，第二天超出了这张表能记录的范围。
 
-任意合法记录都形如 $(a,a+b,a,a-b)$。设第二、四段的读数为 $s,t$，则 $a=(s+t)/2$、$b=(s-t)/2$。所以只读这两段就能恢复平面上的记录，换算矩阵为 $\tfrac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}$。若不限制在这个平面上，第一段或第三段可以单独改变，就无法由 $s,t$ 唯一确定了。
+任意合法记录都形如 $(a,a+b,a,a-b)$。设第二、四段的读数为 $s,t$，则 $a=(s+t)/2$、$b=(s-t)/2$。所以只读这两段就能恢复平面上的记录，换算矩阵为 $\tfrac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}$。若不限制在这个平面上，第一段或第三段可以单独改变，就无法由 $s,t$ 唯一确定了。
 </Fragment>
 </Exercise>
 
@@ -201,15 +201,15 @@ $$
 把 $t$ 换成 $-t$，只有一次项变号。在采样点上，左右读数互换，中间不动。于是
 
 $$
-A_{\mathcal H}=\begin{pmatrix}1&0&0\\0&-1&0\\0&0&1\end{pmatrix},
+A_{\mathcal H}=\begin{bmatrix}1&0&0\\0&-1&0\\0&0&1\end{bmatrix},
 \qquad
-A_{\mathcal L}=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}.
+A_{\mathcal L}=\begin{bmatrix}0&0&1\\0&1&0\\1&0&0\end{bmatrix}.
 $$
 
-从系数得到三个函数值的矩阵为 $S=\begin{pmatrix}1&-1&1\\1&0&0\\1&1&1\end{pmatrix}$。右乘 $A_{\mathcal H}$ 会让 $S$ 的第二列变号，左乘 $A_{\mathcal L}$ 会交换 $S$ 的首末两行。两种操作都得到
+从系数得到三个函数值的矩阵为 $S=\begin{bmatrix}1&-1&1\\1&0&0\\1&1&1\end{bmatrix}$。右乘 $A_{\mathcal H}$ 会让 $S$ 的第二列变号，左乘 $A_{\mathcal L}$ 会交换 $S$ 的首末两行。两种操作都得到
 
 $$
-\begin{pmatrix}1&1&1\\1&0&0\\1&-1&1\end{pmatrix}.
+\begin{bmatrix}1&1&1\\1&0&0\\1&-1&1\end{bmatrix}.
 $$
 
 所以 $A_{\mathcal L}=SA_{\mathcal H}S^{-1}$。这里 $S$ 把旧的幂基坐标换成新的插值坐标，方向正好与第 5.5 节约定的 $P$ 相反。计算时先用 $S^{-1}$ 把插值坐标换回幂基坐标，做完变换再用 $S$ 返回。

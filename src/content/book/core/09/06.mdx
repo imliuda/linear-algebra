@@ -25,15 +25,15 @@ import { ProbeAngleLab } from '../../../../components/labs/SensorLabs';
 再看三次实验组成的另一组数据 $(1,1),(2,3),(3,4)$。这一次三个点不共线。把直线 $y=wx+c$ 的两个参数按斜率、截距排列，得到
 
 $$
-X=\begin{pmatrix}1&1\\2&1\\3&1\end{pmatrix},\qquad
-y=\begin{pmatrix}1\\3\\4\end{pmatrix}.
+X=\begin{bmatrix}1&1\\2&1\\3&1\end{bmatrix},\qquad
+y=\begin{bmatrix}1\\3\\4\end{bmatrix}.
 $$
 
 由正规方程，
 
 $$
-\begin{pmatrix}14&6\\6&3\end{pmatrix}
-\begin{pmatrix}w\\c\end{pmatrix}=\begin{pmatrix}19\\8\end{pmatrix}.
+\begin{bmatrix}14&6\\6&3\end{bmatrix}
+\begin{bmatrix}w\\c\end{bmatrix}=\begin{bmatrix}19\\8\end{bmatrix}.
 $$
 
 从第一式减掉第二式的两倍，得到 $2w=3$，代回得 $c=-1/3$。预测与残差为
@@ -68,7 +68,7 @@ $$
 
 $$
 s=Au,\qquad
-A=\begin{pmatrix}1&0\\\cos\theta&\sin\theta\end{pmatrix}.
+A=\begin{bmatrix}1&0\\\cos\theta&\sin\theta\end{bmatrix}.
 $$
 
 第一项给出 $u_x=s_1$。在 $0^\circ<\theta<180^\circ$ 时，从第二项扣除水平贡献，就能求出

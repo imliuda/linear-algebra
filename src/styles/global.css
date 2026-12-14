@@ -405,7 +405,14 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
 .svd-vector-label.orange { fill: var(--orange); }
 .svd-panel { font-family: var(--font-ui); }
 .svd-matrix { display: flex; align-items: center; justify-content: center; gap: 0.2rem; margin: 0.2rem 0 0.8rem; }
-.svd-bracket { font-family: var(--font-mono); font-size: 3.1rem; line-height: 1; color: var(--muted); font-weight: 300; }
+.svd-matrix::before, .svd-matrix::after {
+  content: "";
+  align-self: stretch;
+  width: 0.45rem;
+  border-block: 2px solid var(--muted);
+}
+.svd-matrix::before { border-left: 2px solid var(--muted); }
+.svd-matrix::after { border-right: 2px solid var(--muted); }
 .svd-cells { display: grid; gap: 0.35rem; }
 .svd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
 .svd-cell { display: grid; gap: 0.15rem; font-size: 0.66rem; color: var(--muted); text-align: center; }

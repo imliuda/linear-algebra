@@ -31,9 +31,9 @@ $$
 例如两端固定为 $40$ 和 $80$ 度，取三个内点，将已知温度移到右端并除以 $g$，得到
 
 $$
-\underbrace{\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}}_{D_3}
-\begin{pmatrix}T_1\\T_2\\T_3\end{pmatrix}
-=\begin{pmatrix}40+q_1/g\\ q_2/g\\80+q_3/g\end{pmatrix}.
+\underbrace{\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}}_{D_3}
+\begin{bmatrix}T_1\\T_2\\T_3\end{bmatrix}
+=\begin{bmatrix}40+q_1/g\\ q_2/g\\80+q_3/g\end{bmatrix}.
 $$
 
 为了区分矩阵和温度，下面把有 $m$ 个内点时这张三对角矩阵记作 $D_m$，金属板的温度记作 $u$。没有热源时，杆上三个内点是 $50,60,70$ 度。每一段温差相同，流出和流入恰好相抵。
@@ -51,9 +51,9 @@ $$
 把九个内点按列编号。左边是格点在板上的位置，右边是这些点各自从边界收到的已知项。
 
 $$
-\begin{pmatrix}1&4&7\\2&5&8\\3&6&9\end{pmatrix},
+\begin{bmatrix}1&4&7\\2&5&8\\3&6&9\end{bmatrix},
 \qquad
-\begin{pmatrix}80&0&0\\80&0&0\\80&0&0\end{pmatrix}.
+\begin{bmatrix}80&0&0\\80&0&0\\80&0&0\end{bmatrix}.
 $$
 
 先用手指按住 $3$ 号点，沿上下左右找相邻内点。编号紧挨着它的 $4$ 号点算不算？再把边界贡献圈在右图中。

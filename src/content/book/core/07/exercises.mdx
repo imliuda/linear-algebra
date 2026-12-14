@@ -43,11 +43,11 @@ $\det(2A)=2^3\det A=8\cdot5=40$，因为三列各贡献一个 2。转置保持�
 先沿第一行展开，再选一列以较少的项核对下式的值。
 
 $$
-\det\begin{pmatrix}
+\det\begin{bmatrix}
 1&2&3\\
 0&4&5\\
 1&0&6
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 <Fragment slot="answer">
@@ -66,11 +66,11 @@ $$
 用消元求下列行列式。若第一步先把第一行除以 2，最后得到的对角积与原行列式有什么关系？
 
 $$
-\det\begin{pmatrix}
+\det\begin{bmatrix}
 2&1&3\\
 4&3&8\\
 6&5&9
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 <Fragment slot="answer">
@@ -81,10 +81,10 @@ $R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$。$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$�
 ## 从代数余子式到坐标
 
 <Exercise number="7.5" type="辨析" difficulty={2}>
-求 $A=\begin{pmatrix}1&3\\2&5\end{pmatrix}$ 的逆时，一位同学写下 $B=\begin{pmatrix}-5&2\\3&-1\end{pmatrix}$。不用把整个乘积算完，找一项检验这份答案，再指出应当怎样改正。
+求 $A=\begin{bmatrix}1&3\\2&5\end{bmatrix}$ 的逆时，一位同学写下 $B=\begin{bmatrix}-5&2\\3&-1\end{bmatrix}$。不用把整个乘积算完，找一项检验这份答案，再指出应当怎样改正。
 
 <Fragment slot="answer">
-若 $AB=I$，左上角应为 $1$，实际是 $-5+9=4$。$\det A=-1$，对方在除以行列式前漏了转置代数余子式矩阵。改正得到 $A^{-1}=\begin{pmatrix}-5&3\\2&-1\end{pmatrix}$。其两列分别被 $A$ 送到 $(1,0)$ 和 $(0,1)$。
+若 $AB=I$，左上角应为 $1$，实际是 $-5+9=4$。$\det A=-1$，对方在除以行列式前漏了转置代数余子式矩阵。改正得到 $A^{-1}=\begin{bmatrix}-5&3\\2&-1\end{bmatrix}$。其两列分别被 $A$ 送到 $(1,0)$ 和 $(0,1)$。
 </Fragment>
 </Exercise>
 
@@ -99,7 +99,7 @@ $R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$。$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$�
 ## 分块、参数与可逆性
 
 <Exercise number="7.7" type="计算" difficulty={1}>
-设 $M=\begin{pmatrix}1&2&4\\3&1&5\\0&0&2\end{pmatrix}$。把最后一行和最后一列单独分块，求它的行列式。若把右上角的 $4,5$ 换成别的数，行列式会改变吗？若只把左下角的 0 换成 1，原结论还成立吗？
+设 $M=\begin{bmatrix}1&2&4\\3&1&5\\0&0&2\end{bmatrix}$。把最后一行和最后一列单独分块，求它的行列式。若把右上角的 $4,5$ 换成别的数，行列式会改变吗？若只把左下角的 0 换成 1，原结论还成立吗？
 
 <Fragment slot="answer">
 左下角的两个零使 $M$ 成为分块上三角矩阵。两个对角块的行列式为 $1-6=-5$ 和 $2$，所以 $\det M=-10$。右上块可以任意改变，左下块仍为零，乘积不变。只将第 3 行第 1 列改成 1，沿第三行展开便多出 $2\cdot5-4\cdot1=6$，得到 $-4$。这时右上块里的两个数都能影响行列式。
@@ -107,17 +107,17 @@ $R_2\leftarrow R_2-2R_1$ 得 $(0,1,2)$。$R_3\leftarrow R_3-3R_1$ 得 $(0,2,0)$�
 </Exercise>
 
 <Exercise number="7.8" type="计算" difficulty={1}>
-设 $A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。求 $A(3)$ 的行列式与逆矩阵，并解释 $t=2$ 时为什么不可逆。比较 $t=3$ 与 $t=2$ 时定向的情况。
+设 $A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}$。求 $A(3)$ 的行列式与逆矩阵，并解释 $t=2$ 时为什么不可逆。比较 $t=3$ 与 $t=2$ 时定向的情况。
 
 <Fragment slot="answer">
-$\det A(3)=4-9=-5$。伴随矩阵为 $\begin{pmatrix}2&-3\\-3&2\end{pmatrix}$，所以
+$\det A(3)=4-9=-5$。伴随矩阵为 $\begin{bmatrix}2&-3\\-3&2\end{bmatrix}$，所以
 
 $$
-A(3)^{-1}=-\frac15\begin{pmatrix}2&-3\\-3&2\end{pmatrix}
-=\begin{pmatrix}-\frac25&\frac35\\\frac35&-\frac25\end{pmatrix}.
+A(3)^{-1}=-\frac15\begin{bmatrix}2&-3\\-3&2\end{bmatrix}
+=\begin{bmatrix}-\frac25&\frac35\\\frac35&-\frac25\end{bmatrix}.
 $$
 
-负行列式说明 $t=3$ 时定向反转。$t=2$ 时 $A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$，两列相同，行列式为 $0$。核空间含 $(1,-1)$，不同输入会得到同一输出，所以不可逆。此时图形退化，不能再称为保持或反转平面定向。
+负行列式说明 $t=3$ 时定向反转。$t=2$ 时 $A(2)=\begin{bmatrix}2&2\\2&2\end{bmatrix}$，两列相同，行列式为 $0$。核空间含 $(1,-1)$，不同输入会得到同一输出，所以不可逆。此时图形退化，不能再称为保持或反转平面定向。
 </Fragment>
 </Exercise>
 
@@ -134,7 +134,7 @@ $A(x,y,z)^T=(x,0,0)^T$。第一份右端在列空间里，全部解为 $(1,s,t)^
 </Exercise>
 
 <Exercise number="7.10" type="辨析" difficulty={2}>
-两个线性变换的矩阵分别是 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 和 $\begin{pmatrix}1&50\\0.02&1\end{pmatrix}$。有人看主对角线判断第一个变换丢了信息，第二个可以倒推。用行变换检查这两句话，再分别找出能恢复或不能恢复输入的理由。
+两个线性变换的矩阵分别是 $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ 和 $\begin{bmatrix}1&50\\0.02&1\end{bmatrix}$。有人看主对角线判断第一个变换丢了信息，第二个可以倒推。用行变换检查这两句话，再分别找出能恢复或不能恢复输入的理由。
 
 <Fragment slot="answer">
 第一个矩阵交换两行便成单位矩阵，输出只是把输入的两个数对调，当然能恢复。第二个矩阵用第二行减去第一行的 $0.02$ 倍，得到零行。输入 $(-50,1)$ 和 $(0,0)$ 都产生零输出。两个矩阵的行列式分别为 $-1$ 和 $0$。
@@ -197,9 +197,9 @@ $$
 
 $$
 \begin{aligned}
-\det\begin{pmatrix}1&r&r^2\\1&s&s^2\\1&q&q^2\end{pmatrix}
-&=\det\begin{pmatrix}s-r&s^2-r^2\\q-r&q^2-r^2\end{pmatrix}\\
-&=(s-r)(q-r)\det\begin{pmatrix}1&s+r\\1&q+r\end{pmatrix}\\
+\det\begin{bmatrix}1&r&r^2\\1&s&s^2\\1&q&q^2\end{bmatrix}
+&=\det\begin{bmatrix}s-r&s^2-r^2\\q-r&q^2-r^2\end{bmatrix}\\
+&=(s-r)(q-r)\det\begin{bmatrix}1&s+r\\1&q+r\end{bmatrix}\\
 &=(s-r)(q-r)(q-s).
 \end{aligned}
 $$

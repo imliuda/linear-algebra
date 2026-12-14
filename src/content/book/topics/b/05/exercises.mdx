@@ -30,7 +30,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 <Fragment slot="answer">
 按起点写 $+1$，终点写 $-1$，得
 $$
-B=\begin{pmatrix}1&0&1\\-1&1&0\\0&-1&-1\end{pmatrix}.
+B=\begin{bmatrix}1&0&1\\-1&1&0\\0&-1&-1\end{bmatrix}.
 $$
 第三列反号，秩仍为 2。前两列线性无关，三行相加为零。
 </Fragment>
@@ -45,12 +45,12 @@ $Bf=(7,-1,-6)^T$，总和为零。节点 2 收进 3 又送出 2，无外部调�
 </Exercise>
 
 <Exercise number="B5.3" type="计算" difficulty={1}>
-农业、工业的技术系数矩阵为 $A=\begin{pmatrix}0.1&0.2\\0.3&0.1\end{pmatrix}$，最终需求 $d=(10,20)^T$。求总产出，再扣掉内部投入核对。
+农业、工业的技术系数矩阵为 $A=\begin{bmatrix}0.1&0.2\\0.3&0.1\end{bmatrix}$，最终需求 $d=(10,20)^T$。求总产出，再扣掉内部投入核对。
 
 <Fragment slot="answer">
 由 $\det(I-A)=0.75$ 得
 $$
-x=\frac1{0.75}\begin{pmatrix}0.9&0.2\\0.3&0.9\end{pmatrix}d=\binom{52/3}{28}.
+x=\frac1{0.75}\begin{bmatrix}0.9&0.2\\0.3&0.9\end{bmatrix}d=\begin{bmatrix}52/3\\28\end{bmatrix}.
 $$
 $Ax=(22/3,8)^T$，相减得 $(10,20)^T$。
 </Fragment>
@@ -83,10 +83,10 @@ $(2,2)$ 赚 10，两条约束相加给出同一个上界，价格为 $(1,1)$。�
 </Exercise>
 
 <Exercise number="B5.7" type="计算" difficulty={1}>
-小车有 $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}, B=\binom01$。写出能控性矩阵。若从 $(0,1)^T$ 出发，要在两拍后回到 $(0,0)^T$，输入上限 1 是否足够？
+小车有 $A=\begin{bmatrix}1&1\\0&1\end{bmatrix}, B=\begin{bmatrix}0\\1\end{bmatrix}$。写出能控性矩阵。若从 $(0,1)^T$ 出发，要在两拍后回到 $(0,0)^T$，输入上限 1 是否足够？
 
 <Fragment slot="answer">
-$\mathcal C=[B\ AB]=\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)$ 可逆。自然演化给 $A^2x_0=(2,1)^T$，故 $(u_0,u_0+u_1)=(-2,-1)$。唯一解 $(-2,1)$ 超限。能控保证无约束时可达。
+$\mathcal C=[B\ AB]=\left[\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right]$ 可逆。自然演化给 $A^2x_0=(2,1)^T$，故 $(u_0,u_0+u_1)=(-2,-1)$。唯一解 $(-2,1)$ 超限。能控保证无约束时可达。
 </Fragment>
 </Exercise>
 
@@ -98,7 +98,7 @@ $\mathcal C=[B\ AB]=\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)$ �
 </Fragment>
 
 <Fragment slot="answer">
-令 $K=(k_1,k_2)$，特征多项式为 $\lambda^2-(2-k_2)\lambda+1-k_2+k_1$。与 $(\lambda-1/2)^2$ 对比得 $(1/4,1)$。取 $(1,2)$ 则多项式为 $\lambda^2$，凯莱–哈密顿定理给出 $(A-BK)^2=0$。前一矩阵可逆，非零初态不可能在有限拍内精确归零。
+令 $K=\begin{bmatrix}k_1&k_2\end{bmatrix}$，特征多项式为 $\lambda^2-(2-k_2)\lambda+1-k_2+k_1$。与 $(\lambda-1/2)^2$ 对比得 $\begin{bmatrix}1/4&1\end{bmatrix}$。取 $\begin{bmatrix}1&2\end{bmatrix}$ 则多项式为 $\lambda^2$，凯莱–哈密顿定理给出 $(A-BK)^2=0$。前一矩阵可逆，非零初态不可能在有限拍内精确归零。
 </Fragment>
 </Exercise>
 
@@ -183,7 +183,7 @@ $\mathcal C=[B\ AB]=\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)$ �
 </Exercise>
 
 <Exercise number="B5.17" type="证明" difficulty={3}>
-小车只测位置，$C=(1,0)$。取 B5.4 中的 $A,B$，设计列 $L$ 让无噪声观测误差在两拍内归零。若每次测量都固定多报 $0.1$ 格，估计误差 $e=x-\hat x$ 最后是多少？
+小车只测位置，$C=\begin{bmatrix}1&0\end{bmatrix}$。取 B5.4 中的 $A,B$，设计列 $L$ 让无噪声观测误差在两拍内归零。若每次测量都固定多报 $0.1$ 格，估计误差 $e=x-\hat x$ 最后是多少？
 
 <Fragment slot="hint">
 先让误差矩阵的特征多项式为 $\lambda^2$。再把带偏差的读数代回观测器，保留额外的常数项。

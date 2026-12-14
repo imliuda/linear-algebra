@@ -14,6 +14,14 @@
 - `/contents/` 列出篇、章、节、习题与小结，支持按标题和编号筛选。问题选读和课程路线在 `/paths/`。旧书签 `/#outline`、`/#trails` 和 `/#volume-…` 会跳转到对应页面。
 - 篇章、顺读顺序和跨章节选读路线在 `src/data/journey.ts`，章与节的基础数据在 `src/data/book.json`，学时路线在 `src/data/outline.json`。
 
+## 教材记号
+
+续写或使用 `$math-textbook` 审校时，参照[符号表](src/content/book/appendix/01.mdx)和[数学记号审查记录](docs/notation-review.md)。正文、题解、实验里的同一对象使用相同记号。
+
+- 矩阵、显式行列向量用 `bmatrix`，增广矩阵和分块表用方括号包住 `array`。行内小矩阵用方括号包住 `smallmatrix`。行列式用 `\det` 或 `vmatrix`，`\binom` 留给组合数。
+- 有序数对写成 $(x,y)$，列可简写成 $(x,y)^T$。乘法中标明方向。向量与同名分量并列时用粗体区分，如 $\mathbf x=(x,y)^T$。没有歧义时可写 $x=(x_1,x_2)^T$。
+- 元素可写 $a_{ij}=A_{ij}$。分块计算时说明下标指哪一块。切换残差方向时写明定义，并核对导数的符号。
+
 ## 环境
 
 - Node.js **20.3+**（在 20.19.2 与 24.12.0 下构建通过）

@@ -25,7 +25,7 @@ import { MapInvestigation } from '../../../../components/labs/MapInvestigation';
 回到[第二章的绘图仪](/book/core/03/06/)。它用同一个参数控制两列，
 
 $$
-A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}.
+A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}.
 $$
 
 在第五章，我们选了 $u=(1,1)^T$、$v=(1,-1)^T$ 作为基。输入 $(x,y)^T$ 在这组基下的坐标正好是平均值和半差。因为
@@ -45,7 +45,7 @@ $$
 即便事先没找到这组基，消元也能查出全部特殊值。第一行的首项恒为 2，用第二行减去第一行的 $t/2$ 倍，
 
 $$
-A(t)\longrightarrow\begin{pmatrix}2&t\\0&2-t^2/2\end{pmatrix}.
+A(t)\longrightarrow\begin{bmatrix}2&t\\0&2-t^2/2\end{bmatrix}.
 $$
 
 第二个主元消失恰好发生在 $t=\pm2$。此时秩为 1，其余时候秩为 2。把 $2-t^2/2$ 写成 $(2+t)(2-t)/2$，还能认出第五章的两个倍率。
@@ -56,8 +56,8 @@ $$
 
 $$
 \begin{aligned}
-A(2)&=\begin{pmatrix}2\\2\end{pmatrix}\begin{pmatrix}1&1\end{pmatrix},\\[4pt]
-A(-2)&=\begin{pmatrix}2\\-2\end{pmatrix}\begin{pmatrix}1&-1\end{pmatrix}.
+A(2)&=\begin{bmatrix}2\\2\end{bmatrix}\begin{bmatrix}1&1\end{bmatrix},\\[4pt]
+A(-2)&=\begin{bmatrix}2\\-2\end{bmatrix}\begin{bmatrix}1&-1\end{bmatrix}.
 \end{aligned}
 $$
 
@@ -138,16 +138,16 @@ $$
 试着补测 $L_1=x-z$ 和 $L_2=3x+y-z$。沿 $h_1$ 走一步，两项新读数分别增大 1 和 2。沿 $h_2$ 走一步，也分别增大 1 和 2。每次都有反应，看起来不错。把结果并排写下，问题就显出来了，
 
 $$
-\begin{pmatrix}
+\begin{bmatrix}
 L_1(h_1)&L_1(h_2)\\
 L_2(h_1)&L_2(h_2)
-\end{pmatrix}
-=\begin{pmatrix}1&1\\2&2\end{pmatrix}.
+\end{bmatrix}
+=\begin{bmatrix}1&1\\2&2\end{bmatrix}.
 $$
 
 先盖住下面一段。只许在两支核向量之间做一次加法或减法，能让两项新读数一起没反应吗？把这份改动写回三个输入，别只写两个新读数。
 
-两列完全相同，沿 $h_1-h_2=(1,-2,1)^T$ 走一步，所有读数都不变。从行也能看出重复关系，$L_2=(x+y+z)+2L_1$。把第二项补测换成 $z$，矩阵就变成 $\begin{pmatrix}1&1\\0&-1\end{pmatrix}$，两列独立。若总数为 9，$x-z=1$，$z=2$，就能依次求出 $x=3$、$y=4$。
+两列完全相同，沿 $h_1-h_2=(1,-2,1)^T$ 走一步，所有读数都不变。从行也能看出重复关系，$L_2=(x+y+z)+2L_1$。把第二项补测换成 $z$，矩阵就变成 $\begin{bmatrix}1&1\\0&-1\end{bmatrix}$，两列独立。若总数为 9，$x-z=1$，$z=2$，就能依次求出 $x=3$、$y=4$。
 
 一般地，令 $H=[h_1\ \cdots\ h_k]$ 的列是原矩阵 $A$ 的核的一组基，把所有补测行排成 $L$。原记录若有特解 $u_p$，全部候选输入都是 $u_p+Hs$。补测值为 $d$ 时，剩下的任务只有
 

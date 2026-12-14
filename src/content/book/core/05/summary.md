@@ -22,9 +22,9 @@ order: 99
 如果手边只剩下面三列数字，你能说出哪两列表示同一对亮度，哪一列已经经历了一轮混合吗？
 
 $$
-\begin{pmatrix}8\\4\end{pmatrix},\qquad
-\begin{pmatrix}6\\2\end{pmatrix},\qquad
-\begin{pmatrix}6\\1\end{pmatrix}.
+\begin{bmatrix}8\\4\end{bmatrix},\qquad
+\begin{bmatrix}6\\2\end{bmatrix},\qquad
+\begin{bmatrix}6\\1\end{bmatrix}.
 $$
 
 ### 1. 先确定每一列所用的基
@@ -32,9 +32,9 @@ $$
 第一列按标准基 $\mathcal E$ 记录两格亮度。后两列按 $\mathcal D=((1,1)^T,(1,-1)^T)$ 记录平均值与半差。因为
 
 $$
-\begin{pmatrix}8\\4\end{pmatrix}
-=6\begin{pmatrix}1\\1\end{pmatrix}
-+2\begin{pmatrix}1\\-1\end{pmatrix},
+\begin{bmatrix}8\\4\end{bmatrix}
+=6\begin{bmatrix}1\\1\end{bmatrix}
++2\begin{bmatrix}1\\-1\end{bmatrix},
 $$
 
 第一列和第二列描述同一对象，这一步是被动换基。第三列还原成 $(7,5)^T$，亮度已经变化。固定基来比较第二列与第三列，就能看出主动变换的作用。
@@ -44,8 +44,8 @@ $$
 把 $\mathcal D$ 的基向量按列排好，得到
 
 $$
-P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
-P^{-1}=\frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+P=\begin{bmatrix}1&1\\1&-1\end{bmatrix},\qquad
+P^{-1}=\frac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
 $$
 
 $P$ 用平均值与半差合成左右亮度，$P^{-1}$ 则用左右亮度求平均值与半差。验证方向的一个办法是试第一支基向量。$P(1,0)^T=(1,1)^T$，表示平均值为 1、半差为 0 的两格确实都亮 1。
@@ -63,8 +63,8 @@ $$
 在标准基与平均、半差基下，混合矩阵分别为
 
 $$
-M=\frac14\begin{pmatrix}3&1\\1&3\end{pmatrix},\qquad
-M'=P^{-1}MP=\begin{pmatrix}1&0\\0&1/2\end{pmatrix}.
+M=\frac14\begin{bmatrix}3&1\\1&3\end{bmatrix},\qquad
+M'=P^{-1}MP=\begin{bmatrix}1&0\\0&1/2\end{bmatrix}.
 $$
 
 这两个矩阵相似。把新坐标交给 $M'$ 再还原，与先还原再交给 $M$，都得到同一个结果，即 $PM'=MP$。连续计算 $k$ 次，中间的坐标换算两两抵消，得到 $M^k=P(M')^kP^{-1}$。
@@ -78,8 +78,8 @@ $$
 完整的坐标换算一定可逆。方阵可逆当且仅当它的列构成一组基。计算时可把 $[A\mid I]$ 的左边化为 $I$，右边随即得到 $A^{-1}$。二阶矩阵还可以用
 
 $$
-\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}
-=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix},
+\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}
+=\frac1{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix},
 \qquad ad-bc\ne0.
 $$
 
@@ -109,7 +109,7 @@ $$
 </details>
 
 <details data-pagefind-ignore>
-<summary>3. 对 $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$，不求逆，找出一个无法恢复的输入方向。</summary>
+<summary>3. 对 $A=\begin{bmatrix}1&2\\2&4\end{bmatrix}$，不求逆，找出一个无法恢复的输入方向。</summary>
 
 第二列是第一列的两倍，所以 $A(-2,1)^T=\mathbf 0$。输入沿这个方向移动，输出完全相同。核含有非零向量，故矩阵不可逆。
 

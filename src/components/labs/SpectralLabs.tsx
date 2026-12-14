@@ -62,7 +62,7 @@ export function EigenLab() {
     <section className="svd-lab vector-lab" aria-labelledby="eigen-lab-title">
       <div className="svd-lab-head">
         <h3 id="eigen-lab-title">转动一支箭头，寻找留在原直线上的输入</h3>
-        <p>矩阵的两行是 (a,b) 和 (b,d)。蓝点标出单位输入 v，橙点标出输出 Av。转动输入，观察橙点何时落在穿过蓝点和原点的虚线上。</p>
+        <p>矩阵的两行是 [a　b] 和 [b　d]。蓝点标出单位输入 v，橙点标出输出 Av。转动输入，观察橙点何时落在穿过蓝点和原点的虚线上。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">

@@ -23,8 +23,8 @@ import { MatrixPowerLab } from '../../../../../components/labs/DynamicsLabs';
 先按章首的原顺序操作。记第 $k$ 轮结束时两箱的水量为 $u_k,d_k$，初始时刻记为第 $0$ 轮。把上箱写在第一行，下箱写在第二行，
 
 $$
-x_k=\begin{pmatrix}u_k\\d_k\end{pmatrix},
-\qquad x_0=\begin{pmatrix}16\\0\end{pmatrix}.
+x_k=\begin{bmatrix}u_k\\d_k\end{bmatrix},
+\qquad x_0=\begin{bmatrix}16\\0\end{bmatrix}.
 $$
 
 先只写矩阵的右下角。若这一升原来就在下箱，下一轮还剩多少？轮到左下角时，要留神下箱排水是在新水到来之前还是之后。
@@ -38,7 +38,7 @@ $$
 
 $$
 x_{k+1}=
-\underbrace{\begin{pmatrix}1/2&0\\1/2&1/2\end{pmatrix}}_A x_k,
+\underbrace{\begin{bmatrix}1/2&0\\1/2&1/2\end{bmatrix}}_A x_k,
 \qquad
 u_{k+1}=\frac{u_k}{2},\quad
 d_{k+1}=\frac{u_k+d_k}{2}.
@@ -47,9 +47,9 @@ $$
 若下箱先收后排，上箱送来的半升也要被排掉一半，第一列改成 $(1/2,1/4)^T$。第二列不变。从两次操作的矩阵也能读出差别。令 $D$ 表示下箱排水，$T$ 表示上箱向下转移，
 
 $$
-D=\begin{pmatrix}1&0\\0&1/2\end{pmatrix},
+D=\begin{bmatrix}1&0\\0&1/2\end{bmatrix},
 \qquad
-T=\begin{pmatrix}1/2&0\\1/2&1\end{pmatrix}.
+T=\begin{bmatrix}1/2&0\\1/2&1\end{bmatrix}.
 $$
 
 先排再收得到 $TD=A$，先收再排得到 $DT$。两种顺序只改了矩阵里的一个数，却会改变整份报警记录。
@@ -101,7 +101,7 @@ $$
 例如经过三轮，它可以第一轮就下来，可以第二轮下来，也可以最后一轮才下来。无论哪条路径，经过的三个比例都是 $1/2$。三条路径各贡献 $1/8$ 升，合计 $3/8$ 升。一般地，转移时刻有 $k$ 种选择，贡献合计 $k/2^k$。若这升水起初就在下箱，只能每轮留一半。于是
 
 $$
-A^k=2^{-k}\begin{pmatrix}1&0\\k&1\end{pmatrix},
+A^k=2^{-k}\begin{bmatrix}1&0\\k&1\end{bmatrix},
 \qquad
 d_k=2^{-k}(ku_0+d_0).
 $$
@@ -138,7 +138,7 @@ $$
 这种写法还给出处理**高阶差分方程**的通用办法。若 $s_{k+2}=a s_{k+1}+b s_k$，令 $z_k=(s_{k+1},s_k)^T$，便有
 
 $$
-z_{k+1}=\begin{pmatrix}a&b\\1&0\end{pmatrix}z_k.
+z_{k+1}=\begin{bmatrix}a&b\\1&0\end{bmatrix}z_k.
 $$
 
 第一行算新读数，第二行把刚用过的读数保留一轮。需要过去 $m$ 项时，用第一行计算新项，其余各行把旧记录依次下移一格就行。
@@ -163,9 +163,9 @@ $5=6/2+u/2$，故最初上箱有 $4$ 升。第二次读数时上箱还剩 $2$ �
 递推矩阵 $C$ 此时有两条独立的特征方向，
 
 $$
-C=\begin{pmatrix}1/2&1/2\\1&0\end{pmatrix},
-\quad v_1=\begin{pmatrix}1\\1\end{pmatrix},
-\quad v_2=\begin{pmatrix}-1/2\\1\end{pmatrix}.
+C=\begin{bmatrix}1/2&1/2\\1&0\end{bmatrix},
+\quad v_1=\begin{bmatrix}1\\1\end{bmatrix},
+\quad v_2=\begin{bmatrix}-1/2\\1\end{bmatrix}.
 $$
 
 直接相乘得 $Cv_1=v_1,\ Cv_2=-v_2/2$。两个读数已经一样，就会一直保持。另一部分则每步翻向、减半。由 $z_0=(2,0)^T=\tfrac43v_1-\tfrac43v_2$，得到
@@ -191,7 +191,7 @@ $$
 还有一种看似找不到特征方向的情形。让平面上的点每步转四分之一圈，实平面里就没有哪条直线转过以后仍是它自己。我们仍能用长度和角度计算它的幂。
 
 $$
-R=\begin{pmatrix}a&-b\\b&a\end{pmatrix},\qquad
+R=\begin{bmatrix}a&-b\\b&a\end{bmatrix},\qquad
 (ax-by)^2+(bx+ay)^2=(a^2+b^2)(x^2+y^2).
 $$
 

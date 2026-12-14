@@ -49,7 +49,7 @@ $$
 乘法有结合律，所以连续相乘可以重新加括号，但一般不能交换次序。下面给一个检验结合律的办法。把 $q$ 写成左乘作用在四维列向量上的矩阵，
 
 $$
-L(q)=\begin{pmatrix}w&-u^T\\u&wI+[u]_\times\end{pmatrix}.
+L(q)=\begin{bmatrix}w&-u^T\\u&wI+[u]_\times\end{bmatrix}.
 $$
 
 直接由叉积矩阵相乘有 $[u]_\times[v]_\times=vu^T-(u^Tv)I$，将乘积减去其转置，与叉积各分量对照得到 $[u\times v]_\times=vu^T-uv^T$。代入分块乘法，得 $L(q)L(p)=L(qp)$。于是 $q(pr)=L(q)L(p)r=L(qp)r=(qp)r$。
@@ -158,11 +158,11 @@ $q=(1/\sqrt2,e_3/\sqrt2)$。实部 $1/2-1/2=0$，向量部两份 $e_3/2$ 相加�
 
 $$
 R(q)=
-\begin{pmatrix}
+\begin{bmatrix}
 1-2(y^2+z^2)&2(xy-wz)&2(xz+wy)\\
 2(xy+wz)&1-2(x^2+z^2)&2(yz-wx)\\
 2(xz-wy)&2(yz+wx)&1-2(x^2+y^2)
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 例如 $q_\star$ 的第一列为 $(0,0,1)^T$。程序若把标量放在最后，必须先重排。对有轻微舍入误差的非零记录，应先归一化。全零记录无法这样补救。

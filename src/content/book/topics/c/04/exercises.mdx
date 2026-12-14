@@ -91,7 +91,7 @@ $(a,b,c)^T$ 被送到 $(c,a,b)^T$，故不动方向满足 $a=b=c$。迹为零，
 </Exercise>
 
 <Exercise number="C4.9" type="计算" difficulty={2}>
-已知 $R=\begin{pmatrix}0&1&0\\1&0&0\\0&0&-1\end{pmatrix}$。为何 $R-R^T=0$ 却有转动？求轴线和从恒等姿态出发的两条等长短弧的中点。
+已知 $R=\begin{bmatrix}0&1&0\\1&0&0\\0&0&-1\end{bmatrix}$。为何 $R-R^T=0$ 却有转动？求轴线和从恒等姿态出发的两条等长短弧的中点。
 
 <Fragment slot="answer">
 迹为 $-1$，主转角为 $\pi$，正弦为零，反对称部分消失。将 $R+I$ 第一列单位化得 $n=(1,1,0)^T/\sqrt2$。两条路的半程姿态是 $\exp(\pm\frac{\pi}{2}[n]_\times)$。它们分别把 $e_3$ 送到 $\pm(1,-1,0)^T/\sqrt2$，再走一次相同的步子都到达 $R$。

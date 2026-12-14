@@ -32,9 +32,9 @@ import { SpeedReadingsLab } from '../../../../components/labs/SpeedReadingsLab';
 先按第八章的方法，把两次读数合成一支向量，沿对角线和垂直于对角线的方向拆开，
 
 $$
-\begin{pmatrix}60\\64\end{pmatrix}
-=\begin{pmatrix}62\\62\end{pmatrix}
-+\begin{pmatrix}-2\\2\end{pmatrix}.
+\begin{bmatrix}60\\64\end{bmatrix}
+=\begin{bmatrix}62\\62\end{bmatrix}
++\begin{bmatrix}-2\\2\end{bmatrix}.
 $$
 
 第一项符合模型，第二项表示两只表各自还差多少。本章统一用**实测减预测**来定义残差。倘若把车速改成 $62+h$，残差就从 $(-2,2)^T$ 变成 $(-2,2)^T-h(1,1)^T$。这两部分彼此垂直，由勾股定理，

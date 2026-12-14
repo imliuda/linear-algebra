@@ -118,7 +118,7 @@ $\|x\|_1=5$，$\|x\|_2=3$，$\|x\|_\infty=2$。在三维空间里，取 $e_1,e_2
 <details data-pagefind-ignore>
 <summary>3. 基为 $(1,1)^T,(0,1)^T$，坐标为 $(1,1)^T$。怎样用两种算法核对长度？</summary>
 
-格拉姆矩阵 $G=\begin{pmatrix}2&1\\1&1\end{pmatrix}$。长度平方为 $2+2+1=5$。还原向量为 $(1,2)^T$，由标准点积也得到 5。
+格拉姆矩阵 $G=\begin{bmatrix}2&1\\1&1\end{bmatrix}$。长度平方为 $2+2+1=5$。还原向量为 $(1,2)^T$，由标准点积也得到 5。
 
 </details>
 
@@ -130,7 +130,7 @@ $\|x\|_1=5$，$\|x\|_2=3$，$\|x\|_\infty=2$。在三维空间里，取 $e_1,e_2
 </details>
 
 <details data-pagefind-ignore>
-<summary>5. 矩阵 $A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ 的四个基本子空间是什么？为什么只有两条不同的直线？</summary>
+<summary>5. 矩阵 $A=\begin{bmatrix}1&1\\1&1\end{bmatrix}$ 的四个基本子空间是什么？为什么只有两条不同的直线？</summary>
 
 行空间和列空间都由 $(1,1)^T$ 张成，两个零空间都由 $(1,-1)^T$ 张成。这里 $A^T=A$，因此两端的分解相同。一般矩阵的两端甚至可以有不同的维数。
 

@@ -68,7 +68,7 @@ $\|x\|_\infty=\max(2,3,6)=6$。中点是 $x/2$，由绝对齐次性，三个距�
 两个对角元直接来自头两次尺量。把第三次量得的长度平方写成 $\|b_1+b_2\|^2$，展开后还缺哪个数？
 </Fragment>
 <Fragment slot="answer">
-两种步长的平方分别为 $4$ 和 $9$。设 $h=\langle b_1,b_2\rangle$，第三次给出 $4+2h+9=19$，所以 $h=3$，$G=\begin{pmatrix}4&3\\3&9\end{pmatrix}$。对坐标 $(2,-1)$，长度平方是 $4\cdot 2^2+2\cdot 3\cdot2\cdot(-1)+9=13$，直线距离为 $\sqrt{13}$ 厘米。左右翻转保留全部长度和夹角，三次尺量都一样。若还关心两步围成的有向面积的符号，就得另外记下绕行方向。
+两种步长的平方分别为 $4$ 和 $9$。设 $h=\langle b_1,b_2\rangle$，第三次给出 $4+2h+9=19$，所以 $h=3$，$G=\begin{bmatrix}4&3\\3&9\end{bmatrix}$。对坐标 $(2,-1)$，长度平方是 $4\cdot 2^2+2\cdot 3\cdot2\cdot(-1)+9=13$，直线距离为 $\sqrt{13}$ 厘米。左右翻转保留全部长度和夹角，三次尺量都一样。若还关心两步围成的有向面积的符号，就得另外记下绕行方向。
 </Fragment>
 </Exercise>
 
@@ -91,7 +91,7 @@ q_2=\frac{1}{\sqrt{3/2}}\left(\frac12,-\frac12,1\right)
 =\frac1{\sqrt6}(1,-1,2).
 $$
 
-把扣掉的部分加回去，$a_2=q_1/\sqrt2+\sqrt{3/2}\,q_2$。原来第一条边长 $\sqrt2$，第二条边垂直于它的分量长 $\sqrt{3/2}$，所以面积为 $\sqrt3$。两两取内积得到 $G=\begin{pmatrix}2&1\\1&2\end{pmatrix}$，$\det G=3$，与面积平方吻合。
+把扣掉的部分加回去，$a_2=q_1/\sqrt2+\sqrt{3/2}\,q_2$。原来第一条边长 $\sqrt2$，第二条边垂直于它的分量长 $\sqrt{3/2}$，所以面积为 $\sqrt3$。两两取内积得到 $G=\begin{bmatrix}2&1\\1&2\end{bmatrix}$，$\det G=3$，与面积平方吻合。
 </Fragment>
 </Exercise>
 
@@ -99,7 +99,7 @@ $$
 判断
 
 $$
-Q=\begin{pmatrix}0&-1\\1&0\end{pmatrix}
+Q=\begin{bmatrix}0&-1\\1&0\end{bmatrix}
 $$
 
 是否为正交矩阵，求 $\det Q$，并说明它表示的几何变换。若只保留第一列得到 $U$，比较 $U^TU$ 和 $UU^T$。
@@ -107,12 +107,12 @@ $$
 <Fragment slot="answer">
 $$
 Q^TQ=
-\begin{pmatrix}0&1\\-1&0\end{pmatrix}
-\begin{pmatrix}0&-1\\1&0\end{pmatrix}
-=\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\begin{bmatrix}0&1\\-1&0\end{bmatrix}
+\begin{bmatrix}0&-1\\1&0\end{bmatrix}
+=\begin{bmatrix}1&0\\0&1\end{bmatrix}.
 $$
 
-所以 $Q$ 正交。$\det Q=0\cdot0-(-1)\cdot1=1$，它是逆时针旋转 $90^\circ$。取 $U=(0,1)^T$，则 $U^TU=(1)$，而 $UU^T=\begin{pmatrix}0&0\\0&1\end{pmatrix}$。后者只保留纵坐标。
+所以 $Q$ 正交。$\det Q=0\cdot0-(-1)\cdot1=1$，它是逆时针旋转 $90^\circ$。取 $U=(0,1)^T$，则 $U^TU=(1)$，而 $UU^T=\begin{bmatrix}0&0\\0&1\end{bmatrix}$。后者只保留纵坐标。
 </Fragment>
 </Exercise>
 
@@ -122,7 +122,7 @@ $$
 设
 
 $$
-A=\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+A=\begin{bmatrix}1&2\\2&4\end{bmatrix}.
 $$
 
 写出 $\operatorname{Row}(A)$、$\ker(A)$、$\operatorname{Col}(A)$ 和 $\ker(A^T)$，并验证两组正交直和。若将矩阵第二行改为零，原来的两组空间各有哪些变化？
@@ -153,7 +153,7 @@ $$
 =\operatorname{Col}(A)\oplus\ker(A^T).
 $$
 
-改掉第二行后，非零行仍为 $(1,2)$，输入端的行空间和核都不变。输出端的列空间变成横轴，左零空间变成纵轴。原来两对空间相同依赖于矩阵的对称性。
+改掉第二行后，非零行仍为 $\begin{bmatrix}1&2\end{bmatrix}$，输入端的行空间和核都不变。输出端的列空间变成横轴，左零空间变成纵轴。原来两对空间相同依赖于矩阵的对称性。
 </Fragment>
 </Exercise>
 
@@ -174,7 +174,7 @@ $d\cdot a_1=1$，$d\cdot a_2=-1$。它们相加恰好抵消，但单个内积并
 $u\cdot u=5$，$u\cdot v=5$，$v\cdot v=10$，所以
 
 $$
-G=\begin{pmatrix}5&5\\5&10\end{pmatrix},
+G=\begin{bmatrix}5&5\\5&10\end{bmatrix},
 \qquad
 \det G=50-25=25.
 $$
@@ -216,13 +216,13 @@ $a\cdot a=5$。令 $(b-ta)\cdot a=5-5t=0$，得 $t=1$，即走一个 $a$。实�
 </Exercise>
 
 <Exercise number="8.13" type="证明" difficulty={3}>
-取 $A=\begin{pmatrix}1\\1\end{pmatrix}$，把一个实数 $s$ 送到 $(s,s)^T$。输入端用普通乘法作内积，输出端用 $H=\operatorname{diag}(1,4)$。求 $A^*$，再求输出端所有与这条直线正交的向量。最后对一般有限维实内积空间中的线性映射 $T$，证明 $(\operatorname{im}T)^\perp=\ker T^*$。
+取 $A=\begin{bmatrix}1\\1\end{bmatrix}$，把一个实数 $s$ 送到 $(s,s)^T$。输入端用普通乘法作内积，输出端用 $H=\operatorname{diag}(1,4)$。求 $A^*$，再求输出端所有与这条直线正交的向量。最后对一般有限维实内积空间中的线性映射 $T$，证明 $(\operatorname{im}T)^\perp=\ker T^*$。
 
 <Fragment slot="hint">
 先把 $\langle (s,s)^T,(u,v)^T\rangle_H$ 写成 $s$ 乘一个数。一般情形下，若向量与所有输入都正交，也就与它自己正交。
 </Fragment>
 <Fragment slot="answer">
-计算得 $\langle As,(u,v)^T\rangle_H=s(u+4v)$，所以 $A^*=\begin{pmatrix}1&4\end{pmatrix}$。正交条件为 $u+4v=0$，全部答案为 $t(-4,1)^T$。用普通转置会得到 $u+v=0$，那是另一种内积下的结论。
+计算得 $\langle As,(u,v)^T\rangle_H=s(u+4v)$，所以 $A^*=\begin{bmatrix}1&4\end{bmatrix}$。正交条件为 $u+4v=0$，全部答案为 $t(-4,1)^T$。用普通转置会得到 $u+v=0$，那是另一种内积下的结论。
 
 一般地，$y\perp\operatorname{im}T$ 当且仅当对每个 $x$ 都有 $\langle Tx,y\rangle=0$。由伴随的定义，这等价于 $\langle x,T^*y\rangle=0$ 对所有 $x$ 成立。取 $x=T^*y$，由正定性得 $T^*y=0$。反过来，若 $T^*y=0$，所有这些内积都为零，故 $y$ 与像正交。
 </Fragment>

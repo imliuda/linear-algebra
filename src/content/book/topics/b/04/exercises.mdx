@@ -28,7 +28,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 计算 $(1+i)(2-i)$ 和 $|3+4i|$。把乘 $1+i$ 看成实平面上的线性变换，用矩阵乘法检查第一个结果。
 
 <Fragment slot="answer">
-$(1+i)(2-i)=3+i$，$|3+4i|=5$。矩阵 $\left(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\right)$ 乘 $(2,-1)^T$ 得 $(3,1)^T$。原箭头长 $\sqrt5$，结果长 $\sqrt{10}$，正好乘了 $\sqrt2$。
+$(1+i)(2-i)=3+i$，$|3+4i|=5$。矩阵 $\left[\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\right]$ 乘 $(2,-1)^T$ 得 $(3,1)^T$。原箭头长 $\sqrt5$，结果长 $\sqrt{10}$，正好乘了 $\sqrt2$。
 </Fragment>
 </Exercise>
 
@@ -171,10 +171,10 @@ $a=u^Hx/(u^Hu)=(1-i)/2$，投影为 $((1-i)/2,(1+i)/2)^T$，残差为 $((1+i)/2,
 </Exercise>
 
 <Exercise number="B4.16" type="证明" difficulty={2}>
-设 $A=\begin{pmatrix}0&i\\-i&0\end{pmatrix}$。判断它是否埃尔米特、是否酉，求一组标准正交特征基。再举一个特征值也都是实数，却不能酉对角化的二阶矩阵。
+设 $A=\begin{bmatrix}0&i\\-i&0\end{bmatrix}$。判断它是否埃尔米特、是否酉，求一组标准正交特征基。再举一个特征值也都是实数，却不能酉对角化的二阶矩阵。
 
 <Fragment slot="answer">
-$A^H=A$ 且 $A^2=I$，所以同时埃尔米特且酉。对应 $1,-1$ 的单位特征向量为 $(i,1)^T/\sqrt2$ 和 $(-i,1)^T/\sqrt2$，内积为零。剪切矩阵 $\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$ 只有一个独立的特征方向，连普通对角化都做不到，尽管特征值都是一。
+$A^H=A$ 且 $A^2=I$，所以同时埃尔米特且酉。对应 $1,-1$ 的单位特征向量为 $(i,1)^T/\sqrt2$ 和 $(-i,1)^T/\sqrt2$，内积为零。剪切矩阵 $\left[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right]$ 只有一个独立的特征方向，连普通对角化都做不到，尽管特征值都是一。
 </Fragment>
 </Exercise>
 

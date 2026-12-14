@@ -23,13 +23,13 @@ import { FloorTemperatureLab } from '../../../../../components/labs/FloorTempera
 正方形四角是 $A=(0,0)$、$B=(2,0)$、$C=(0,2)$、$D=(2,2)$。中心 $R=(1,1)$ 既是 $B,C$ 的中点，也是 $A,D$ 的中点。沿用上节的增广坐标，按 $A,B,C,D$ 的次序找出**全部**给出中心的权重，
 
 $$
-\begin{pmatrix}
+\begin{bmatrix}
 0&2&0&2\\
 0&0&2&2\\
 1&1&1&1
-\end{pmatrix}
-\begin{pmatrix}a\\b\\c\\d\end{pmatrix}
-=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\end{bmatrix}
+\begin{bmatrix}a\\b\\c\\d\end{bmatrix}
+=\begin{bmatrix}1\\1\\1\end{bmatrix}.
 $$
 
 先把两条对角线提供的两份权重写成列，彼此相减。把差送进上面的矩阵，第三行也必须为零。用它能不能从一份配比慢慢走到另一份？
@@ -37,9 +37,9 @@ $$
 前两行告诉我们 $b+d=c+d=1/2$，代回最后一行得 $a=d$。令 $d=t/2$，全部解为
 
 $$
-\begin{pmatrix}a\\b\\c\\d\end{pmatrix}
-=\begin{pmatrix}0\\1/2\\1/2\\0\end{pmatrix}
-+\frac t2\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}.
+\begin{bmatrix}a\\b\\c\\d\end{bmatrix}
+=\begin{bmatrix}0\\1/2\\1/2\\0\end{bmatrix}
++\frac t2\begin{bmatrix}1\\-1\\-1\\1\end{bmatrix}.
 $$
 
 这正是特解加上核。沿核里的方向调整权重，不改变位置，也不改变权重总和。如果还要求四个数都非负，就只剩 $0\le t\le1$。此时 $t$ 是分给 $A,D$ 这一对的总权重。
@@ -148,12 +148,12 @@ $$
 
 <div data-practice="exit">
 
-**独立练习 · 同一地点的两个温度**　四角 $A,B,C,D$ 分别测得 $10,12,14,20$ 度。两条对角线给出的中心温度相差多少？只改 $D$，怎样让它们一致？
+**独立练习 · 同一地点的两个温度**　四角 $A,B,C,D$ 依次测得 $10,12,14,20$ 度。用所有能给出正方形中心的非负配比估计温度，能得到哪些数？若只改 $D$，怎样让所有配比的估计一致？
 
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-沿 $A,D$ 得 $15$ 度，沿 $B,C$ 得 $13$ 度。要使两组和相等，令 $D$ 为 $16$ 度。位置的权重能互换，不保证测得的量也能互换。
+沿 $A,D$ 得 $15$ 度，沿 $B,C$ 得 $13$ 度。按本节开头的全部配比，估计为 $(1-t)13+15t=13+2t$，其中 $0\le t\le1$。因此恰好得到 $[13,15]$。改成 $D$ 为 $16$ 度时，两端都给 $13$ 度，所有中间配比也相同。一般条件是两条对角线的读数之和相同，恰好使温度读数在权重的核方向 $(1,-1,-1,1)^T$ 上变化为零。
 
 </details>
 

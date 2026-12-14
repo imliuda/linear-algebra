@@ -28,7 +28,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 求 $F(x,y)=(x^2y,x+y)^T$ 的雅可比矩阵。在 $(2,1)$ 处沿 $(1,-1)^T$ 走，两个输出的一阶变化率和实际增量分别是什么？
 
 <Fragment slot="answer">
-$J_F=\left(\begin{smallmatrix}2xy&x^2\\1&1\end{smallmatrix}\right)$，在该点两列均为 $(4,1)^T$，相减得零向量。令 $x=2+t,\ y=1-t$，实际增量为 $(-3t^2-t^3,0)^T$。第二项沿整条直线不变，第一项只在起点斜率为零。
+$J_F=\left[\begin{smallmatrix}2xy&x^2\\1&1\end{smallmatrix}\right]$，在该点两列均为 $(4,1)^T$，相减得零向量。令 $x=2+t,\ y=1-t$，实际增量为 $(-3t^2-t^3,0)^T$。第二项沿整条直线不变，第一项只在起点斜率为零。
 </Fragment>
 </Exercise>
 
@@ -36,7 +36,7 @@ $J_F=\left(\begin{smallmatrix}2xy&x^2\\1&1\end{smallmatrix}\right)$，在该点�
 $f(x,y)=x^2+3xy+y^2$，求海森矩阵，并判断驻点类型。
 
 <Fragment slot="answer">
-$H=\begin{pmatrix}2&3\\3&2\end{pmatrix}$。联立 $2x+3y=0$、$3x+2y=0$ 得到唯一驻点 $(0,0)$。特征值为 $5,-1$。也可以沿 $y=x$ 和 $y=-x$ 验算，函数值分别为 $5x^2$ 和 $-x^2$，从原点出发既能上升又能下降，故原点为鞍点。
+$H=\begin{bmatrix}2&3\\3&2\end{bmatrix}$。联立 $2x+3y=0$、$3x+2y=0$ 得到唯一驻点 $(0,0)$。特征值为 $5,-1$。也可以沿 $y=x$ 和 $y=-x$ 验算，函数值分别为 $5x^2$ 和 $-x^2$，从原点出发既能上升又能下降，故原点为鞍点。
 </Fragment>
 </Exercise>
 
@@ -75,10 +75,10 @@ $v$ 有三项，$Jv$ 有两项。取 $v=e_1-e_3=(1,0,-1)^T$，就得到第一列
 ## 用一次前向记录复算更新
 
 <Exercise number="C2.7" type="计算" difficulty={1}>
-$W_1=(2,-1)$，$W_2=4$，$x=(1,3)^T$，$y=2$。损失 $L=\frac12(W_2W_1x-y)^2$。求两个梯度。
+$W_1=\begin{bmatrix}2&-1\end{bmatrix}$，$W_2=4$，$x=(1,3)^T$，$y=2$。损失 $L=\frac12(W_2W_1x-y)^2$。求两个梯度。
 
 <Fragment slot="answer">
-$z=2\cdot1-1\cdot3=-1$，$\hat y=-4$，$r=-6$。$G_2=rz=6$，$G_1=W_2r x^T=4(-6)(1,3)=(-24,-72)$。
+$z=2\cdot1-1\cdot3=-1$，$\hat y=-4$，$r=-6$。$G_2=rz=6$，$G_1=W_2r x^T=4(-6)\begin{bmatrix}1&3\end{bmatrix}=\begin{bmatrix}-24&-72\end{bmatrix}$。
 </Fragment>
 </Exercise>
 
@@ -86,7 +86,7 @@ $z=2\cdot1-1\cdot3=-1$，$\hat y=-4$，$r=-6$。$G_2=rz=6$，$G_1=W_2r x^T=4(-6)
 第 7 题中取 $\eta=0.1$，写出更新后的两个权重并重算损失。这一步是否有助于拟合？从原起点把步长改为 $0.01$ 再试一次。
 
 <Fragment slot="answer">
-$W_2=4-0.1\cdot6=3.4$，$W_1=(2,-1)-0.1(-24,-72)=(4.4,6.2)$。新隐藏量为 $23$，预测为 $78.2$，损失由 $18$ 升至 $2903.22$。若用原先的参数取步长 $0.01$，则 $W_1=(2.24,-0.28)$、$W_2=3.94$，预测为 $5.516$，损失为 $6.181128$。
+$W_2=4-0.1\cdot6=3.4$，$W_1=\begin{bmatrix}2&-1\end{bmatrix}-0.1\begin{bmatrix}-24&-72\end{bmatrix}=\begin{bmatrix}4.4&6.2\end{bmatrix}$。新隐藏量为 $23$，预测为 $78.2$，损失由 $18$ 升至 $2903.22$。若用原先的参数取步长 $0.01$，则 $W_1=(2.24,-0.28)$、$W_2=3.94$，预测为 $5.516$，损失为 $6.181128$。
 </Fragment>
 </Exercise>
 
@@ -102,7 +102,7 @@ $W_2=4-0.1\cdot6=3.4$，$W_1=(2,-1)-0.1(-24,-72)=(4.4,6.2)$。新隐藏量为 $2
 两只旋钮控制三只表，读数为 $f(x,y)=(x+y,xy,x^2)$。在 $(1,2)$ 处，维修员想知道沿 $v=(1,-1)$ 拨动时每只表的变化率。质检员只关心评分 $S=f_1-2f_2+3f_3$ 对两个旋钮的敏感度。分别从哪一端开始算？用两种结果预测同一个评分变化率。
 
 <Fragment slot="answer">
-雅可比矩阵的三行是 $(1,1),(2,1),(2,0)$。维修员从输入端算 $Jv=(0,1,2)$。质检员从输出端传回 $u=(1,-2,3)$，得 $J^Tu=(3,-1)$。评分沿指定方向的变化率既是 $0-2+6=4$，也是 $3+1=4$。这就是 $u^T(Jv)=(J^Tu)^Tv$。
+雅可比矩阵的三行是 $\begin{bmatrix}1&1\end{bmatrix},\begin{bmatrix}2&1\end{bmatrix},\begin{bmatrix}2&0\end{bmatrix}$。维修员从输入端算 $Jv=(0,1,2)^T$。质检员从输出端传回 $u=(1,-2,3)^T$，得 $J^Tu=(3,-1)^T$。评分沿指定方向的变化率既是 $0-2+6=4$，也是 $3+1=4$。这就是 $u^T(Jv)=(J^Tu)^Tv$。
 </Fragment>
 </Exercise>
 

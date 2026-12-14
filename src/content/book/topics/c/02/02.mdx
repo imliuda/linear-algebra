@@ -30,7 +30,7 @@ import { CurvatureStepLab } from '../../../../../components/labs/CurvatureStepLa
 
 $$
 \nabla S(x+h,y+k)-\nabla S(x,y)
-=\begin{pmatrix}2&1\\1&0\end{pmatrix}\binom hk.
+=\begin{bmatrix}2&1\\1&0\end{bmatrix}\begin{bmatrix}h\\k\end{bmatrix}.
 $$
 
 第一列说，只改 $x$ 时，两项报价分别以 2 和 1 的速率变化。第二列说，只改 $y$ 时，第一项报价也要变，第二项报价不变。**把梯度本身看作向量值函数，它的雅可比矩阵就是海森矩阵。**
@@ -79,8 +79,8 @@ $$
 回到方板和长板。$S$ 是二次函数，海森矩阵处处相同，余项精确为零。二阶项就是
 
 $$
-\frac12\begin{pmatrix}h&k\end{pmatrix}
-\begin{pmatrix}2&1\\1&0\end{pmatrix}\binom hk
+\frac12\begin{bmatrix}h&k\end{bmatrix}
+\begin{bmatrix}2&1\\1&0\end{bmatrix}\begin{bmatrix}h\\k\end{bmatrix}
 =h^2+hk.
 $$
 
@@ -101,8 +101,8 @@ $$
 例如 $F(x,y)=x^2+2xy+3y^2$，只向右挪 $h$，纵向斜率也会增加 $2h$。相应的矩阵为
 
 $$
-\nabla F=\binom{2x+2y}{2x+6y},\qquad
-H=\begin{pmatrix}2&2\\2&6\end{pmatrix}.
+\nabla F=\begin{bmatrix}2x+2y\\2x+6y\end{bmatrix},\qquad
+H=\begin{bmatrix}2&2\\2&6\end{bmatrix}.
 $$
 
 从 $(1,1)$ 走 $u=(0.1,-0.2)^T$，梯度由 $(4,8)^T$ 增加了 $Hu=(-0.2,-1)^T$。一阶项是 $-1.2$，再加 $\tfrac12u^THu=0.09$，得到 $-1.11$。代回原式，函数值从 6 降到 4.89，正好对上。
@@ -136,7 +136,7 @@ $h^2+hk=0$。海森矩阵乘方向得 $(1,1)^T$，只是在原方向上投影为
 把二阶信息用于一次实际调整。令 $F(x,y)=x^2+10y^2$，梯度是 $(2x,20y)^T$，海森矩阵是 $\operatorname{diag}(2,20)$。从 $(1,1)$ 沿负梯度更新，取步长系数 $\eta=0.05$，
 
 $$
-\binom11-0.05\binom2{20}=\binom{0.9}0.
+\begin{bmatrix}1\\1\end{bmatrix}-0.05\begin{bmatrix}2\\20\end{bmatrix}=\begin{bmatrix}0.9\\0\end{bmatrix}.
 $$
 
 第二个分量恰好归零，第一个只走了十分之一。若为了让第一个分量走得快些，把 $\eta$ 改为 $0.08$，第二个分量会越过零。越过零就意味着这一步走坏了吗？

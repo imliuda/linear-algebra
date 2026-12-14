@@ -25,11 +25,11 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 求
 
 $$
-A=\begin{pmatrix}
+A=\begin{bmatrix}
 1&2&3&4\\
 2&4&6&8\\
 0&1&1&0
-\end{pmatrix}
+\end{bmatrix}
 $$
 
 的秩，选出列空间的一组基，并用其余各列的表示式写出核的一组基。
@@ -69,11 +69,11 @@ $$
 第二行是第一行的两倍，消元后只剩 $x+2y+z=3$。令 $y=s$，$z=t$，则 $x=3-2s-t$，所以
 
 $$
-\begin{pmatrix}x\\y\\z\end{pmatrix}
+\begin{bmatrix}x\\y\\z\end{bmatrix}
 =
-\begin{pmatrix}3\\0\\0\end{pmatrix}
-+s\begin{pmatrix}-2\\1\\0\end{pmatrix}
-+t\begin{pmatrix}-1\\0\\1\end{pmatrix}.
+\begin{bmatrix}3\\0\\0\end{bmatrix}
++s\begin{bmatrix}-2\\1\\0\end{bmatrix}
++t\begin{bmatrix}-1\\0\\1\end{bmatrix}.
 $$
 
 解集是一个二维仿射平面。改动右端后，第二行减去第一行的两倍得到 $0=1$。系数矩阵的秩仍为 1，增广矩阵的秩变为 2，解集变为空集。
@@ -86,10 +86,10 @@ $$
 写出
 
 $$
-A=\begin{pmatrix}
+A=\begin{bmatrix}
 1&2&3\\
 2&4&6
-\end{pmatrix}
+\end{bmatrix}
 $$
 
 的四个基本子空间，给出每个空间的一组基和维数。
@@ -107,10 +107,10 @@ $$
 对
 
 $$
-A=\begin{pmatrix}
+A=\begin{bmatrix}
 1&2&5\\
 2&4&10
-\end{pmatrix}
+\end{bmatrix}
 $$
 
 做秩分解 $A=CR$，并说明两个因子的尺寸。若改用第二列作基，写出新的分解并比较两次的中间坐标。
@@ -119,12 +119,12 @@ $$
 三列都是 $(1,2)^T$ 的倍数，秩为 1。取
 
 $$
-C=\begin{pmatrix}1\\2\end{pmatrix},
+C=\begin{bmatrix}1\\2\end{bmatrix},
 \qquad
-R=\begin{pmatrix}1&2&5\end{pmatrix},
+R=\begin{bmatrix}1&2&5\end{bmatrix},
 $$
 
-则 $A=CR$。$C$ 是 $2\times 1$，$R$ 是 $1\times 3$。换基后 $C'=2C=(2,4)^T$，$R'=R/2=\begin{pmatrix}1/2&1&5/2\end{pmatrix}$。同一输出用两倍长的基向量表示，坐标就变成原来的一半。
+则 $A=CR$。$C$ 是 $2\times 1$，$R$ 是 $1\times 3$。换基后 $C'=2C=(2,4)^T$，$R'=R/2=\begin{bmatrix}1/2&1&5/2\end{bmatrix}$。同一输出用两倍长的基向量表示，坐标就变成原来的一半。
 </Fragment>
 </Exercise>
 
@@ -135,10 +135,10 @@ $$
 秩标准形是
 
 $$
-\begin{pmatrix}
+\begin{bmatrix}
 I_3&0\\
 0&0
-\end{pmatrix},
+\end{bmatrix},
 $$
 
 左上角是 $3\times 3$ 单位矩阵，其余为零。先找核的一组基并将它扩充成输入空间的基。排列时，把补进来的三个向量放在最前，把三个核向量放在最后。输出基则依次取前三个输入向量的像，最后补一个方向。在这两组基下，映射只保留前三个坐标，于是得到上述标准形。同秩方阵未必相似。例如 $I_2$ 与 $2I_2$ 均为秩 2 的方阵，而所有可逆的 $P$ 都满足 $P^{-1}I_2P=I_2$。
@@ -151,7 +151,7 @@ $$
 设
 
 $$
-A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}.
+A(2)=\begin{bmatrix}2&2\\2&2\end{bmatrix}.
 $$
 
 写出它的列空间、零空间，并分别判断 $A(2)x=(4,4)^T$ 与 $A(2)x=(3,5)^T$ 是否有解。有解时写出通解。给第一份输出再补记 $3x_1+x_2=4$，能否找回输入？
@@ -160,8 +160,8 @@ $$
 列空间由 $(1,1)^T$ 张成，零空间由 $(1,-1)^T$ 张成。$(4,4)$ 的两个分量相等，相容，通解为
 
 $$
-\begin{pmatrix}2\\0\end{pmatrix}
-+s\begin{pmatrix}1\\-1\end{pmatrix}.
+\begin{bmatrix}2\\0\end{bmatrix}
++s\begin{bmatrix}1\\-1\end{bmatrix}.
 $$
 
 $(3,5)$ 的两个分量不相等，不在列空间里，无解。对第一份输出，补测行在核向量上的取值为 $3-1=2$，故能区分这条线上的点。解 $3(2+s)-s=4$ 得 $s=-1$，唯一输入为 $(1,1)^T$。
@@ -175,9 +175,9 @@ $(3,5)$ 的两个分量不相等，不在列空间里，无解。对第一份输
 取
 
 $$
-A=\begin{pmatrix}1&0\\0&0\end{pmatrix},
+A=\begin{bmatrix}1&0\\0&0\end{bmatrix},
 \qquad
-B=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+B=\begin{bmatrix}0&0\\0&1\end{bmatrix}.
 $$
 
 两者秩都是 1，但 $AB=0$，秩为 0。由于 $\operatorname{Col}(AB)\subseteq\operatorname{Col}(A)$，乘积的秩不超过 $A$ 的秩。又因为 $A$ 把 $\operatorname{im}B$ 的一组基送成了 $\operatorname{im}(AB)$ 的生成组，乘积的秩也不超过 $B$ 的秩。最后令 $B=A$，取上面向横轴的投影。此时 $AB=A^2=A$，乘积的秩等于 $B$ 的秩，但 $A$ 在纵轴上为零，不可逆。只要 $A$ 限制在 $\operatorname{im}B$ 上是单射即可。
@@ -190,7 +190,7 @@ $$
 四个输入产生三项输出，测量矩阵为
 
 $$
-A=\begin{pmatrix}1&2&0&1\\2&4&1&1\\1&2&-1&2\end{pmatrix}.
+A=\begin{bmatrix}1&2&0&1\\2&4&1&1\\1&2&-1&2\end{bmatrix}.
 $$
 
 同事挑了原矩阵的前两列作基，准备用它们生成所有读数。先检查这一步，再选出列空间的一组基。现有两份记录 $(2,3,3)^T$ 和 $(2,3,4)^T$。你能写出一条适用于每份记录的核对关系，排除不可能的那份，并给出另一份的**全部**输入吗？
@@ -203,7 +203,7 @@ $$
 第二列等于第一列的两倍。第一列 $c_1=(1,2,1)^T$ 和第三列 $c_3=(0,1,-1)^T$ 独立，第四列为 $c_1-c_3$，因此可取 $c_1,c_3$ 作基。若读数写成 $p c_1+q c_3=(p,2p+q,p-q)^T$，后两项之和必为第一项的三倍。反过来，一旦 $b_2+b_3=3b_1$，选 $p=b_1,q=b_2-2b_1$ 就能生成它。因此可以直接用一行权重核对每份记录，
 
 $$
-\begin{pmatrix}-3&1&1\end{pmatrix}b=0 .
+\begin{bmatrix}-3&1&1\end{bmatrix}b=0 .
 $$
 
 第二份记录的后两项之和为 $7$，而 $3b_1=6$，无解。第一份满足条件，对应 $p=2,q=-1$。原矩阵按列相加给出 $p=x_1+2x_2+x_4,\ q=x_3-x_4$。取 $x_2=s,x_4=t$，所有输入为 $(2-2s-t,s,-1+t,t)^T$。两项自由选择与 $4-\operatorname{rank}A=2$ 一致。输出端却只有一条独立关系，因为 $3-\operatorname{rank}A=1$。
@@ -266,11 +266,11 @@ $$
 在 $t$ 上，两项补测分别为 $1$ 和 $2-(-1)=3$。在 $t^2$ 上，分别为 $1$ 和 $4-1=3$。故补测矩阵为
 
 $$
-\begin{pmatrix}1&1\\3&3\end{pmatrix}.
+\begin{bmatrix}1&1\\3&3\end{bmatrix}.
 $$
 
 两列相同，沿 $t^2-t$ 的改动仍然看不出来。取 $2+2t$ 为特解，所有可能为 $f(t)=2+2t+s(t^2-t)$，其中 $s$ 为任意实数。也可直接验算，第三条记录永远等于 $3(f(1)-f(0))$。
 
-换成 $f(-1)=-2$，补测矩阵的第二行改为 $(-1,1)$，现在有两个主元。代入通式得到 $2s=-2$，唯一的多项式是 $2+3t-t^2$，正是第四章的曲线。
+换成 $f(-1)=-2$，补测矩阵的第二行改为 $\begin{bmatrix}-1&1\end{bmatrix}$，现在有两个主元。代入通式得到 $2s=-2$，唯一的多项式是 $2+3t-t^2$，正是第四章的曲线。
 </Fragment>
 </Exercise>

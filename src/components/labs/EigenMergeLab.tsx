@@ -12,7 +12,7 @@ export function EigenMergeLab() {
     { label: '分开', value: 0.6 }, { label: '几乎重合', value: 0.01 },
     { label: '重合为横轴', value: 0 }, { label: '换成 2I', value: null },
   ];
-  const rows = '(2, ' + (scalar ? 0 : 1) + ') 和 (' + format(s*s) + ', 2)';
+  const rows = '[2　' + (scalar ? 0 : 1) + '] 和 [' + format(s*s) + '　2]';
   return (
     <section className="svd-lab vector-lab" aria-labelledby="eigen-merge-title">
       <div className="svd-lab-head">

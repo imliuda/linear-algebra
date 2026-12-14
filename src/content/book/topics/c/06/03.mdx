@@ -41,7 +41,7 @@ $$
 暂把肩角置零，刚才求出的肘角不变。此时指尖向量为
 
 $$
-w=\binom{l_1+l_2\cos q_2}{l_2\sin q_2}.
+w=\begin{bmatrix}l_1+l_2\cos q_2\\l_2\sin q_2\end{bmatrix}.
 $$
 
 它的长度已经是 $r$，现在只需转肩，把 $w$ 转到目标方向。记 $\operatorname{atan2}(y,x)$ 为向量 $(x,y)^T$ 的有向方位角。它同时看两个分量的符号，可以分清象限，也能处理竖直向量。于是
@@ -86,11 +86,11 @@ $$
 现在算本节开头的第一步。用弧度，保留未舍入值参与计算，
 
 $$
-J_0\approx\begin{pmatrix}
+J_0\approx\begin{bmatrix}
 -0.39535&-0.29552\\
 1.95034&0.95534
-\end{pmatrix},\qquad
-e_0\approx\binom{-0.95034}{0.60465}.
+\end{bmatrix},\qquad
+e_0\approx\begin{bmatrix}-0.95034\\0.60465\end{bmatrix}.
 $$
 
 两列都朝左上方，主要贡献都在竖直方向。要拼出这么多向左的位移，又不让竖直分量过大，两列就得先取很大的倍数再互相抵消。解得

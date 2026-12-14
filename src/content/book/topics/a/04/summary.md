@@ -24,7 +24,7 @@ order: 99
 把这些数排进矩阵，沿两个互相垂直的方向读它，
 
 $$
-C=\frac13\begin{pmatrix}10&8\\8&10\end{pmatrix},
+C=\frac13\begin{bmatrix}10&8\\8&10\end{bmatrix},
 \qquad
 \begin{array}{c|c}
 \text{单位方向}&\text{样本方差}\\\hline

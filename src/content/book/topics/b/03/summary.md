@@ -53,7 +53,7 @@ order: 99
 <details data-pagefind-ignore>
 <summary>2. 两个特征值都是 $1$，能不能保证所有轨迹有界？</summary>
 
-还要看若尔当块。单位阵保持每个初值。上三角剪切矩阵 $\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$ 从 $(0,1)^T$ 出发却走到 $(k,1)^T$。
+还要看若尔当块。单位阵保持每个初值。上三角剪切矩阵 $\left[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right]$ 从 $(0,1)^T$ 出发却走到 $(k,1)^T$。
 </details>
 
 <details data-pagefind-ignore>

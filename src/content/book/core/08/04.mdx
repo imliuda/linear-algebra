@@ -54,7 +54,7 @@ $$
 \langle x,y\rangle=\sum_i\sum_j c_i d_j\langle b_i,b_j\rangle.
 $$
 
-与具体向量无关的数只有 $\langle b_i,b_j\rangle$。把它们排成矩阵，定义这组基的**格拉姆矩阵**（Gram matrix）为 $G=(\langle b_i,b_j\rangle)_{ij}$。上面的双重求和就是一次矩阵乘法，
+与具体向量无关的数只有 $\langle b_i,b_j\rangle$。把它们排成矩阵，定义这组基的**格拉姆矩阵**（Gram matrix）为 $G=[\langle b_i,b_j\rangle]_{ij}$。上面的双重求和就是一次矩阵乘法，
 
 $$
 \boxed{\langle x,y\rangle=c^TGd,\qquad \|x\|^2=c^TGc.}
@@ -63,7 +63,7 @@ $$
 对角元记录每个基向量的长度平方，非对角元记录两两之间的内积。实验里的两根轴给出
 
 $$
-G=\begin{pmatrix}1&k\\ k&1+k^2\end{pmatrix},\qquad
+G=\begin{bmatrix}1&k\\ k&1+k^2\end{bmatrix},\qquad
 \|s b_1+t b_2\|^2=s^2+2kst+(1+k^2)t^2.
 $$
 
@@ -104,7 +104,7 @@ $$
 换句话说，**格拉姆行列式给出体积的平方**。取第七章的两条边 $u=(2,1)^T$、$v=(1,3)^T$，
 
 $$
-G=\begin{pmatrix}5&5\\5&10\end{pmatrix},
+G=\begin{bmatrix}5&5\\5&10\end{bmatrix},
 \qquad \det G=50-25=25.
 $$
 
@@ -113,7 +113,7 @@ $$
 若两条边都非零，先把它们除以自己的长度。单位向量组成的格拉姆矩阵给出
 
 $$
-\det\begin{pmatrix}1&\cos\theta\\\cos\theta&1\end{pmatrix}
+\det\begin{bmatrix}1&\cos\theta\\\cos\theta&1\end{bmatrix}
 =1-\cos^2\theta=\sin^2\theta.
 $$
 
@@ -175,6 +175,8 @@ $$
 
 ## 8.4.5 伴随映射与两端的内积（选读）
 
+<span id="adjoint-map"></span>
+
 第二章用转置把输出端的线性读数带回输入端。标准点积下，$(Ax)^Ty=x^T(A^Ty)$。若输入与输出分别用内积矩阵 $G,H$，想把输出端用 $y$ 量出的数原样带回去，需要找到一个向量 $A^*y$，使得对每个 $x$ 都有
 
 $$
@@ -187,7 +189,7 @@ $$
 \boxed{A^*=G^{-1}A^TH.}
 $$
 
-取 $A=\begin{pmatrix}1&1\end{pmatrix}$、$G=\operatorname{diag}(1,4)$、$H=(1)$。输出只有一个数 $x_1+x_2$。要在输入端读回它，使用的向量应为
+取 $A=\begin{bmatrix}1&1\end{bmatrix}$、$G=\operatorname{diag}(1,4)$、$H=(1)$。输出只有一个数 $x_1+x_2$。要在输入端读回它，使用的向量应为
 
 $$
 A^*1=(1,1/4)^T,\qquad

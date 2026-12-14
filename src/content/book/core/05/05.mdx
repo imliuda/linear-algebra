@@ -21,7 +21,7 @@ import { ChangeBasisLab } from '../../../../components/labs/CoordinateLabs.tsx';
 上一节把 $\mathcal B$ 坐标 $(3,5)^T$ 换成了 $\mathcal C$ 坐标 $(13/2,3/2)^T$。两端描述的都是位移 $(8,3)^T$。现在在两次坐标换算中间加入一个真正改变向量的动作，将水平分量加倍，竖直分量保留。这个变换在标准基下的矩阵为
 
 $$
-A=\begin{pmatrix}2&0\\0&1\end{pmatrix}.
+A=\begin{bmatrix}2&0\\0&1\end{bmatrix}.
 $$
 
 先保留上一节的答案，在旁边再写一列。横向加倍，能不能直接把上一节答案中的第一项加倍？把你猜的坐标按 $\mathcal C$ 还原，检查终点的水平分量是否真是 16。
@@ -69,17 +69,17 @@ $$
 仍然用水平分量加倍的变换。这一次输入基改成 $(1,1)^T,(0,1)^T$，输出基改成 $(1,0)^T,(1,1)^T$。两端原先都用标准基，于是
 
 $$
-P=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
-Q=\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+P=\begin{bmatrix}1&0\\1&1\end{bmatrix},\qquad
+Q=\begin{bmatrix}1&1\\0&1\end{bmatrix}.
 $$
 
 我们可以用两种办法求 $A'$。第一种是直接相乘，
 
 $$
-A'=\begin{pmatrix}1&-1\\0&1\end{pmatrix}
-\begin{pmatrix}2&0\\0&1\end{pmatrix}
-\begin{pmatrix}1&0\\1&1\end{pmatrix}
-=\begin{pmatrix}1&-1\\1&1\end{pmatrix}.
+A'=\begin{bmatrix}1&-1\\0&1\end{bmatrix}
+\begin{bmatrix}2&0\\0&1\end{bmatrix}
+\begin{bmatrix}1&0\\1&1\end{bmatrix}
+=\begin{bmatrix}1&-1\\1&1\end{bmatrix}.
 $$
 
 第二种办法是逐列看新输入基向量的像。第一支 $(1,1)^T$ 被送到 $(2,1)^T$，它恰好是两支新输出基向量之和，所以第一列为 $(1,1)^T$。第二支 $(0,1)^T$ 保持不动，按新输出基写成 $-(1,0)^T+(1,1)^T$，因此第二列为 $(-1,1)^T$。两种计算完全一致。
@@ -121,7 +121,7 @@ $$
 考虑把平面沿直线 $y=x$ 翻折的变换。标准坐标下只需交换两个分量，矩阵为
 
 $$
-A=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+A=\begin{bmatrix}0&1\\1&0\end{bmatrix}.
 $$
 
 若要找出哪些向量原样保留，哪些向量恰好变成自己的相反向量，把基向量沿折痕和垂直于折痕的方向来选，图形会给出更直接的答案。
@@ -129,15 +129,32 @@ $$
 令 $u=(1,1)^T$、$v=(1,-1)^T$。沿折痕的 $u$ 固定不动，垂直于折痕的 $v$ 则变为 $-v$。在有序基 $\mathcal D=(u,v)$ 下，两个像的坐标给出
 
 $$
-P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
-A'=P^{-1}AP=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+P=\begin{bmatrix}1&1\\1&-1\end{bmatrix},\qquad
+A'=P^{-1}AP=\begin{bmatrix}1&0\\0&-1\end{bmatrix}.
 $$
 
 例如 $(4,2)^T=3u+v$，翻折以后得到 $3u-v=(2,4)^T$。更一般地，$mu+dv$ 变为 $mu-dv$。要保持不动，必须 $d=0$。要变成自己的相反向量，必须 $m=0$。零向量同时满足两个条件。
 
+两张矩阵的四个位置全变了，却有一个数没变。把各自的主对角线加起来，都是零。这只是翻折的巧合吗？
+
+回到[第二章的迹](/book/core/03/05/)。对同阶方阵 $X,Y$，$\operatorname{tr}(XY)=\sum_{i,j}X_{ij}Y_{ji}=\operatorname{tr}(YX)$。要让换基中的 $P$ 和 $P^{-1}$ 碰到一起，可以把哪两块当成 $X,Y$？
+
+<details data-pagefind-ignore>
+<summary>把三个因子分成两块</summary>
+
+取 $X=P^{-1}A,\ Y=P$，交换两块得到
+$$
+\operatorname{tr}(P^{-1}AP)=\operatorname{tr}(PP^{-1}A)=\operatorname{tr}A.
+$$
+整个过程中只移动了一块，不能由此推断任意交换三个因子的次序也保迹。
+
+</details>
+
+**相似矩阵的迹相同。** 这给了我们一个省事的否决办法。若两张表的迹不同，就不必再寻找使它们相似的基。反过来，零矩阵和刚才的翻折矩阵都具有零迹，零矩阵无论怎样换基仍是零矩阵，二者不相似。
+
 <div data-practice="exit">
 
-**独立练习 · 交换两格，换一种记法**　左右两格互换。在平均值和半差组成的坐标里，先凭含义写出这个动作的矩阵，再用 $(8,4)$ 核验。若只把输入改记成平均与半差，输出仍要求左右亮度，这个矩阵还适用吗？
+**独立练习 · 亮度记录的两端**　交换左右两格。输入写成平均值 $m$ 和半差 $d$，输出要交给两台设备。甲收平均值和半差，乙收左右亮度。为它们分别写出矩阵，用原亮度 $(8,4)$ 核验。可以只凭两张矩阵的迹不同就断定其中一台算错了吗？
 
 <details data-pagefind-ignore>
 <summary>一点提示</summary>
@@ -149,7 +166,7 @@ $$
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-平均值不动，半差反号，故两端都用新坐标时矩阵为 $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$。$(6,2)$ 变成 $(6,-2)$，还原为 $(4,8)$。若输出直接要两格亮度，就应把 $(m,d)$ 送到 $(m-d,m+d)$。此时只有输入换了基，不能照搬刚才的对角矩阵。
+平均值不动，半差反号，故两端都用新坐标时矩阵为 $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$。$(6,2)$ 变成 $(6,-2)$，还原为 $(4,8)$。若输出直接要两格亮度，就应把 $(m,d)$ 送到 $(m-d,m+d)$。此时只有输入换了基，不能照搬刚才的对角矩阵。 乙的矩阵为 $\begin{bmatrix}1&-1\\1&1\end{bmatrix}$，迹为 $2$，甲的迹为 $0$。乙的输入与输出使用两套坐标，不能套用相似不变性。
 
 </details>
 

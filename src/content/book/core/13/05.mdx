@@ -25,9 +25,9 @@ import { EliminationLab } from '../../../../components/labs/EliminationLab';
 先取一组方便心算的方程，
 
 $$
-\begin{pmatrix}2&1\\4&3\end{pmatrix}
-\begin{pmatrix}x_1\\x_2\end{pmatrix}
-=\begin{pmatrix}3\\7\end{pmatrix}.
+\begin{bmatrix}2&1\\4&3\end{bmatrix}
+\begin{bmatrix}x_1\\x_2\end{bmatrix}
+=\begin{bmatrix}3\\7\end{bmatrix}.
 $$
 
 图中用第二行减去第一行的 $m$ 倍。当 $m$ 从 $0$ 变成 $2$，观察交点和第二条直线。再试 $m=3$，看看这次消掉的是哪个未知量。
@@ -45,16 +45,16 @@ $$
 把这一操作写成初等矩阵，令 $A$ 为原系数矩阵，
 
 $$
-E=\begin{pmatrix}1&0\\-2&1\end{pmatrix},
+E=\begin{bmatrix}1&0\\-2&1\end{bmatrix},
 \qquad
-EA=\underbrace{\begin{pmatrix}2&1\\0&1\end{pmatrix}}_U.
+EA=\underbrace{\begin{bmatrix}2&1\\0&1\end{bmatrix}}_U.
 $$
 
 把消元动作反过来，就能由最后的上三角矩阵还原 $A$，
 
 $$
-A=\underbrace{\begin{pmatrix}1&0\\2&1\end{pmatrix}}_{L=E^{-1}}
-\underbrace{\begin{pmatrix}2&1\\0&1\end{pmatrix}}_U=LU.
+A=\underbrace{\begin{bmatrix}1&0\\2&1\end{bmatrix}}_{L=E^{-1}}
+\underbrace{\begin{bmatrix}2&1\\0&1\end{bmatrix}}_U=LU.
 $$
 
 这里最容易写反的是那个符号。消元时减去两倍，所以 $E$ 中写 $-2$。还原时加回两倍，所以 $L$ 中存 $2$。
@@ -94,8 +94,8 @@ $$
 
 $$
 \epsilon=10^{-18},\qquad
-A=\begin{pmatrix}\epsilon&1\\1&1\end{pmatrix},
-\qquad b=\begin{pmatrix}1\\2\end{pmatrix}.
+A=\begin{bmatrix}\epsilon&1\\1&1\end{bmatrix},
+\qquad b=\begin{bmatrix}1\\2\end{bmatrix}.
 $$
 
 先在纸上求解。第二行减第一行，得到 $(1-\epsilon)x_1=1$，故
@@ -127,10 +127,10 @@ $$
 把原来的第二行移到最上方。现在第一列的消元乘数为 $\epsilon$，变换后的增广矩阵为
 
 $$
-\left(\begin{array}{cc|c}
+\left[\begin{array}{cc|c}
 1&1&2\\
 0&1-\epsilon&1-2\epsilon
-\end{array}\right).
+\end{array}\right].
 $$
 
 两个接近 $1$ 的数仍会舍入到 $1$。不同的是，这次回代用 $x_1=2-x_2$，再也不需用 $\epsilon$ 去除刚才的小差。所得 $(1,1)^T$ 代回原方程，在精确算术下只有第一行差了 $\epsilon$。
@@ -148,15 +148,15 @@ $$
 例如
 
 $$
-A=\begin{pmatrix}4&2&0\\2&1&1\\1&2&2\end{pmatrix}.
+A=\begin{bmatrix}4&2&0\\2&1&1\\1&2&2\end{bmatrix}.
 $$
 
-第一轮乘数为 $1/2,1/4$，消元后第二、三行是 $(0,0,1)$ 和 $(0,3/2,2)$。下一步必须交换这两行。令 $P$ 对调第二、三行，就有
+第一轮乘数为 $1/2,1/4$，消元后第二、三行是 $\begin{bmatrix}0&0&1\end{bmatrix}$ 和 $\begin{bmatrix}0&3/2&2\end{bmatrix}$。下一步必须交换这两行。令 $P$ 对调第二、三行，就有
 
 $$
-L=\begin{pmatrix}1&0&0\\1/4&1&0\\1/2&0&1\end{pmatrix},
+L=\begin{bmatrix}1&0&0\\1/4&1&0\\1/2&0&1\end{bmatrix},
 \qquad
-U=\begin{pmatrix}4&2&0\\0&3/2&2\\0&0&1\end{pmatrix}.
+U=\begin{bmatrix}4&2&0\\0&3/2&2\\0&0&1\end{bmatrix}.
 $$
 
 试乘 $LU$ 的第一列，它是 $(4,1,2)^T$，正好对应 $PA$ 的第一列。若把 $1/2,1/4$ 留在旧位置，即使最后的三角形状完全正确，也还原不出换过行的方程。

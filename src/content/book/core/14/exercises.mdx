@@ -27,7 +27,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 
 <Fragment slot="answer">
 $$
-A=\begin{pmatrix}1&0\\1/2&\sqrt3/2\\0&1\end{pmatrix}.
+A=\begin{bmatrix}1&0\\1/2&\sqrt3/2\\0&1\end{bmatrix}.
 $$
 三行两列，系统超定。第一、三行独立，秩为 $2$，左核维数为 $1$。仅有一条独立核对式，理想读数满足 $s_1-2s_2+\sqrt3s_3=0$。
 </Fragment>
@@ -39,8 +39,8 @@ $$
 <Fragment slot="answer">
 水平、竖直两行各贡献一个坐标投影，合起来为 $I$。斜向贡献 $pp^T$。右边由三行转置后分别乘对应读数相加得到。因此
 $$
-\begin{pmatrix}5/4&\sqrt3/4\\\sqrt3/4&7/4\end{pmatrix}\hat u
-=\begin{pmatrix}y_1+y_2/2\\ y_3+\sqrt3\,y_2/2\end{pmatrix}.
+\begin{bmatrix}5/4&\sqrt3/4\\\sqrt3/4&7/4\end{bmatrix}\hat u
+=\begin{bmatrix}y_1+y_2/2\\ y_3+\sqrt3\,y_2/2\end{bmatrix}.
 $$
 </Fragment>
 </Exercise>
@@ -54,8 +54,8 @@ $$
 <Fragment slot="answer">
 斜探头比预测的 $2+\sqrt3$ 读得小，应沿 $-p$ 方向移动。相减得 $(I+pp^T)(\hat u-b)=(y_2-p^Tb)p$。沿 $p$ 的倍率为 $2$，垂直方向的倍率为 $1$，故修正量是 $(y_2-p^Tb)p/2$。代入得
 $$
-\hat u=\begin{pmatrix}35/8-\sqrt3/4\\5/4+3\sqrt3/8\end{pmatrix}
-\approx\begin{pmatrix}3.942\\1.900\end{pmatrix}\ \mathrm{mm}.
+\hat u=\begin{bmatrix}35/8-\sqrt3/4\\5/4+3\sqrt3/8\end{bmatrix}
+\approx\begin{bmatrix}3.942\\1.900\end{bmatrix}\ \mathrm{mm}.
 $$
 </Fragment>
 </Exercise>

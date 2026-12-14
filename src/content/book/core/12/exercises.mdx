@@ -29,10 +29,10 @@ $A$ 的列表长 $2$，两个都正，核为零维，左核一维。$A^T$ 的列
 </Exercise>
 
 <Exercise number="12.2" type="计算" difficulty={1}>
-设 $A=\begin{pmatrix}2&2\\1&-1\end{pmatrix}$，求 $A^TA$、奇异值、左右奇异向量和秩。若在输出端接上逆时针直角旋转，写出新矩阵的一组左奇异向量。
+设 $A=\begin{bmatrix}2&2\\1&-1\end{bmatrix}$，求 $A^TA$、奇异值、左右奇异向量和秩。若在输出端接上逆时针直角旋转，写出新矩阵的一组左奇异向量。
 
 <Fragment slot="answer">
-$A^TA=\begin{pmatrix}5&3\\3&5\end{pmatrix}$，特征值为 $8,2$，故奇异值为 $2\sqrt2,\sqrt2$，秩为 $2$。取 $v_1=(1,1)^T/\sqrt2$、$v_2=(1,-1)^T/\sqrt2$，分别计算 $Av_i/\sigma_i$ 得 $u_1=e_1,u_2=e_2$。旋转后保留这对输入轴，把输出轴换成 $e_2,-e_1$ 即可。
+$A^TA=\begin{bmatrix}5&3\\3&5\end{bmatrix}$，特征值为 $8,2$，故奇异值为 $2\sqrt2,\sqrt2$，秩为 $2$。取 $v_1=(1,1)^T/\sqrt2$、$v_2=(1,-1)^T/\sqrt2$，分别计算 $Av_i/\sigma_i$ 得 $u_1=e_1,u_2=e_2$。旋转后保留这对输入轴，把输出轴换成 $e_2,-e_1$ 即可。
 </Fragment>
 </Exercise>
 
@@ -41,9 +41,9 @@ $A^TA=\begin{pmatrix}5&3\\3&5\end{pmatrix}$，特征值为 $8,2$，故奇异值�
 
 <Fragment slot="answer">
 $$
-A_1=\sigma_1u_1v_1^T=\begin{pmatrix}2&2\\0&0\end{pmatrix},
+A_1=\sigma_1u_1v_1^T=\begin{bmatrix}2&2\\0&0\end{bmatrix},
 \qquad
-A-A_1=\begin{pmatrix}0&0\\1&-1\end{pmatrix}.
+A-A_1=\begin{bmatrix}0&0\\1&-1\end{bmatrix}.
 $$
 
 剩下一个正奇异值 $\sqrt2$，所以谱范数和弗罗贝尼乌斯范数都是 $\sqrt2$。输入 $(3,1)^T$ 时输出相差 $(0,2)^T$，长度 $2>\sqrt2$。谱范数对单位输入取最大值，这支输入的长度为 $\sqrt{10}$。
@@ -103,10 +103,10 @@ print(np.linalg.norm(A - U @ np.diag(s) @ Vt, 'fro'))
 </Exercise>
 
 <Exercise number="12.7" type="计算" difficulty={2}>
-设 $A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$。求伪逆 $A^+$，先对 $b=(2,2)^T$ 求最小范数解，再把目标改成 $(3,1)^T$。两次的最短输入相同吗？误差平方和呢？
+设 $A=\begin{bmatrix}1&1\\1&1\end{bmatrix}$。求伪逆 $A^+$，先对 $b=(2,2)^T$ 求最小范数解，再把目标改成 $(3,1)^T$。两次的最短输入相同吗？误差平方和呢？
 
 <Fragment slot="answer">
-秩为 $1$，$\sigma_1=2$，可取 $u_1=v_1=(1,1)^T/\sqrt2$，于是 $A^+=v_1u_1^T/2=\tfrac14\begin{pmatrix}1&1\\1&1\end{pmatrix}$。两份目标都给出最短输入 $(1,1)^T$，预测均为 $(2,2)^T$。所有同样接近的输入可写成 $(1+h,1-h)^T$，长度平方 $2+2h^2$ 在 $h=0$ 最小。第一份误差平方和为 $0$，第二份为 $2$。两份目标之差恰落在左核中。
+秩为 $1$，$\sigma_1=2$，可取 $u_1=v_1=(1,1)^T/\sqrt2$，于是 $A^+=v_1u_1^T/2=\tfrac14\begin{bmatrix}1&1\\1&1\end{bmatrix}$。两份目标都给出最短输入 $(1,1)^T$，预测均为 $(2,2)^T$。所有同样接近的输入可写成 $(1+h,1-h)^T$，长度平方 $2+2h^2$ 在 $h=0$ 最小。第一份误差平方和为 $0$，第二份为 $2$。两份目标之差恰落在左核中。
 </Fragment>
 </Exercise>
 
@@ -119,8 +119,8 @@ print(np.linalg.norm(A - U @ np.diag(s) @ Vt, 'fro'))
 均值是 $(10,0)$，故
 
 $$
-X=\begin{pmatrix}-2&-1\\0&0\\2&1\end{pmatrix},\qquad
-C=\frac12X^TX=\begin{pmatrix}4&2\\2&1\end{pmatrix}.
+X=\begin{bmatrix}-2&-1\\0&0\\2&1\end{bmatrix},\qquad
+C=\frac12X^TX=\begin{bmatrix}4&2\\2&1\end{bmatrix}.
 $$
 
 $C$ 的特征值是 $5,0$。第一主成分方向取 $w=(2,1)^T/\sqrt5$，方差为 $5$。最后一项的投影坐标为 $\sqrt5$，乘回 $w$ 得 $(2,1)^T$，再加回均值才是 $(12,1)^T$。三个中心化样本共线，所以这次没有重构损失。
@@ -153,7 +153,7 @@ $C$ 的特征值是 $5,0$。第一主成分方向取 $w=(2,1)^T/\sqrt5$，方差
 一个仪表只报告两项，$a+c$ 与 $b$。工程师算出两个奇异值都是正数，便断定能够从任何读数唯一恢复三个输入。用读数 $(6,4)$ 检查他的结论。若仪表软件报告的是最小范数解，它会显示哪三个数？
 
 <Fragment slot="answer">
-仪表矩阵的两行是 $(1,0,1)$、$(0,1,0)$，互相垂直，长度为 $\sqrt2,1$。这正是它的两个奇异值。任意读数确实都能得到，但 $(6,4)$ 对应整条直线 $(3+t,4,3-t)$。沿 $(1,0,-1)$ 的变化在读数里完全消失。输入长度平方为 $34+2t^2$，最短输入是 $(3,4,3)$。两行独立保证每种读数都有来源。三列只有秩 2，则每种读数都有一维的选解余地。
+仪表矩阵的两行是 $\begin{bmatrix}1&0&1\end{bmatrix}$、$\begin{bmatrix}0&1&0\end{bmatrix}$，互相垂直，长度为 $\sqrt2,1$。这正是它的两个奇异值。任意读数确实都能得到，但 $(6,4)$ 对应整条直线 $(3+t,4,3-t)$。沿 $(1,0,-1)$ 的变化在读数里完全消失。输入长度平方为 $34+2t^2$，最短输入是 $(3,4,3)$。两行独立保证每种读数都有来源。三列只有秩 2，则每种读数都有一维的选解余地。
 </Fragment>
 </Exercise>
 

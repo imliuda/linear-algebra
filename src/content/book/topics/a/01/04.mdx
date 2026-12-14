@@ -31,10 +31,10 @@ import { ProbeQRLab } from '../../../../../components/labs/ProbeQRLab';
 由于 $(a+b)^2+(b-a)^2=2(a^2+b^2)$，应把两行都除以 $\sqrt2$。记
 
 $$
-G=\frac1{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix},
+G=\frac1{\sqrt2}\begin{bmatrix}1&1\\-1&1\end{bmatrix},
 \qquad
-G\left(\begin{array}{c|c}1&3\\1&5\end{array}\right)
-=\left(\begin{array}{c|c}\sqrt2&4\sqrt2\\0&\sqrt2\end{array}\right).
+G\left[\begin{array}{c|c}1&3\\1&5\end{array}\right]
+=\left[\begin{array}{c|c}\sqrt2&4\sqrt2\\0&\sqrt2\end{array}\right].
 $$
 
 第一行能由 $x=4$ 精确满足。第二行左边恒为零，右边 $\sqrt2$ 就是不可消掉的残差长度。这正好等于在原问题里算出的 $\sqrt{(-1)^2+1^2}$。
@@ -47,12 +47,12 @@ $$
 
 $$
 Q^T[\,M\mid y'\,]=
-\left(\begin{array}{ccc|c}
+\left[\begin{array}{ccc|c}
 2&1&1&5\\
 0&2&1&1\\
 0&0&2&2\\
 0&0&0&2
-\end{array}\right).
+\end{array}\right].
 $$
 
 前三行左边恰是上一节的 $C^T$。第四行右边那个 $2$，是原来四项残差 $(1,-1,-1,1)$ 在新坐标中仅剩的非零分量。现在终于可以把同一张表交给负责求解和负责核对的两个人。
@@ -64,8 +64,8 @@ $$
 一般地，给定不全为零的 $a,b$，取 $\rho=\sqrt{a^2+b^2}$，$c=a/\rho$，$s=b/\rho$。**吉文斯旋转**使用
 
 $$
-G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},\qquad
-G\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}\rho\\0\end{pmatrix}.
+G=\begin{bmatrix}c&s\\-s&c\end{bmatrix},\qquad
+G\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}\rho\\0\end{bmatrix}.
 $$
 
 若两项全零，可跳过这一步。程序中可用按比例缩放的长度计算避免直接平方造成溢出。将这个二阶变换嵌到第 $i,j$ 个坐标，左乘一次就只需更新两行。选好次序，还能保住先前消出的零。
@@ -73,9 +73,9 @@ $$
 例如刚才两份读数 $3,5$ 已经求完，现在第三份同精度的读数 $1$ 才送来。旧的零系数行不影响新估计，可以先放在一旁，记住它的残差平方是 $2$。把新数据接到旧三角方程下方。取 $c=\sqrt{2/3},s=1/\sqrt3$，
 
 $$
-\left(\begin{array}{c|c}\sqrt2&4\sqrt2\\1&1\end{array}\right)
+\left[\begin{array}{c|c}\sqrt2&4\sqrt2\\1&1\end{array}\right]
 \longrightarrow
-\left(\begin{array}{c|c}\sqrt3&3\sqrt3\\0&-\sqrt6\end{array}\right).
+\left[\begin{array}{c|c}\sqrt3&3\sqrt3\\0&-\sqrt6\end{array}\right].
 $$
 
 新的估计为 $3$，新增残差平方 $6$，总计 $8$。代回原记录，$0^2+2^2+(-2)^2=8$。这次只保存旧答案 $4$ 就不够了，还得知道支撑这个答案的系数 $\sqrt2$ 和原先的拟合误差。
@@ -104,9 +104,9 @@ $$
 对 $(3,4)^T$，这次选 $z=(-5,0)^T$，$v=(8,4)^T$。把另一个待处理的列也写进来，
 
 $$
-H=\frac15\begin{pmatrix}-3&-4\\-4&3\end{pmatrix},\qquad
-H\begin{pmatrix}3&4\\4&3\end{pmatrix}
-=\begin{pmatrix}-5&-24/5\\0&-7/5\end{pmatrix}.
+H=\frac15\begin{bmatrix}-3&-4\\-4&3\end{bmatrix},\qquad
+H\begin{bmatrix}3&4\\4&3\end{bmatrix}
+=\begin{bmatrix}-5&-24/5\\0&-7/5\end{bmatrix}.
 $$
 
 所求消元已经完成。若要求正对角，把右边两行变号，恢复原矩阵时也把对应的两根基向量变号。吉文斯旋转适合处理局部出现的非零项，豪斯霍尔德反射常用于成片的稠密数据。实际操作只需存下 $v$ 和比例系数，每次计算 $Hw=w-2v(v^Tw)/(v^Tv)$，无需存整张反射矩阵。
@@ -116,9 +116,9 @@ $$
 对 $m\times n$ 实矩阵 $M$，先设 $m\ge n$ 且列满秩。第一步把第一列送到第一根坐标轴。第二步只对第二列从第 $2$ 行起的部分做反射，第一列在这里已经全为零，怎样转都不会破坏它。逐步缩短活动的列段，便得到
 
 $$
-Q^TM=\begin{pmatrix}R\\0\end{pmatrix},
+Q^TM=\begin{bmatrix}R\\0\end{bmatrix},
 \qquad
-Q^Ty=\begin{pmatrix}c\\d\end{pmatrix}.
+Q^Ty=\begin{bmatrix}c\\d\end{bmatrix}.
 $$
 
 若依次施加 $H_1,\ldots,H_k$，则 $Q^T=H_k\cdots H_1$，$Q=H_1\cdots H_k$。若改用旋转，取逆时还要将每个旋转转置。两种做法都给出正交方阵 $Q$。把它按列分成 $Q=[Q_1\ Q_2]$，前 $n$ 列给出薄分解 $M=Q_1R$，其余列构成 $\ker M^T$ 的标准正交基。

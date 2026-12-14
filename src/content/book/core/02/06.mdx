@@ -45,7 +45,7 @@ $$
 
 $$
 G\mathbf v=\mathbf i,\qquad
-G=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\,\mathrm{mS}.
+G=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\,\mathrm{mS}.
 $$
 
 这里 $\mathrm{mS}$ 是毫西门子，即电流用毫安、电压用伏时电导的单位。下面的矩阵运算只写这些单位下的数值。
@@ -103,9 +103,9 @@ $$
 两侧各注入 1 毫安时，这一行要求 $0=2$，所以在这个模型中没有稳态解。改选“左进 1，右出 1”，这一次得到 $0=0$，第一行还要求 $v_1-v_2=1$。全部解是
 
 $$
-\begin{pmatrix}v_1\\v_2\end{pmatrix}
-=\begin{pmatrix}1\\0\end{pmatrix}
-+t\begin{pmatrix}1\\1\end{pmatrix},\qquad t\in\mathbb R.
+\begin{bmatrix}v_1\\v_2\end{bmatrix}
+=\begin{bmatrix}1\\0\end{bmatrix}
++t\begin{bmatrix}1\\1\end{bmatrix},\qquad t\in\mathbb R.
 $$
 
 无论给两端电压同时加上多少，中间电阻的电压差仍是 1 伏。电流只能确定它们的差。若还想分别报告两个电位，需要选一个参考电位。
@@ -115,7 +115,7 @@ $$
 只看数值，接地时的 $G$ 恰好是[第二章的绘图仪](/book/core/03/06/)取 $t=-1$ 时的矩阵。去掉两条接地支路以后，系数矩阵变为
 
 $$
-\begin{pmatrix}1&-1\\-1&1\end{pmatrix}=\tfrac12 A(-2).
+\begin{bmatrix}1&-1\\-1&1\end{bmatrix}=\tfrac12 A(-2).
 $$
 
 在绘图仪的图里，平面被压到一条直线上。现在我们可以给这两条特殊的方向分别赋予电路含义。

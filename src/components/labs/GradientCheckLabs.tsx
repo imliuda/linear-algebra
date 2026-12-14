@@ -64,8 +64,8 @@ export function DirectionCheckLab() {
       <p>只改第一层，按 W₁ + tD 重新计算网络损失。先选梯度表和要测的方向，再对比三种斜率。</p></div>
     <div className="svd-lab-grid gradient-check-grid"><div>
       <table className="calc-table"><caption>矩阵的两行依次列出</caption><thead><tr><th>矩阵</th><th>第一行</th><th>第二行</th></tr></thead>
-        <tbody><tr><th>候选梯度</th><td>{gradients[candidate].slice(0,2).join('，')}</td><td>{gradients[candidate].slice(2).join('，')}</td></tr>
-        <tr><th>方向 D</th><td>{[a,b].join('，')}</td><td>{[c,d].join('，')}</td></tr></tbody></table>
+        <tbody><tr><th>候选梯度</th><td>[{gradients[candidate].slice(0,2).join('　')}]</td><td>[{gradients[candidate].slice(2).join('　')}]</td></tr>
+        <tr><th>方向 D</th><td>[{fmt(a)}　{fmt(b)}]</td><td>[{fmt(c)}　{fmt(d)}]</td></tr></tbody></table>
       <table className="calc-table"><caption>同一网络的三次实际损失</caption><thead><tr><th>步长</th><th>−t</th><th>0</th><th>+t</th></tr></thead>
         <tbody><tr><th>损失</th><td>{fmt(loss(-step))}</td><td>{fmt(loss(0))}</td><td>{fmt(loss(step))}</td></tr></tbody></table>
     </div><div className="svd-panel">

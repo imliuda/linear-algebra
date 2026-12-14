@@ -26,7 +26,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 三次同步读数为 $(2,4),(4,6),(6,8)$。把每次观测写成一行，计算均值、中心化数据表和样本协方差矩阵。若只把第二列倒序，矩阵的哪些位置改变？
 
 <Fragment slot="answer">
-均值为 $(4,6)^T$。中心化后 $X=\begin{pmatrix}-2&-2\\0&0\\2&2\end{pmatrix}$，$C=X^TX/2=\begin{pmatrix}4&4\\4&4\end{pmatrix}$。倒序后第二列偏差恰好反号，两个非对角元变为 $-4$，对角元不变。
+均值为 $(4,6)^T$。中心化后 $X=\begin{bmatrix}-2&-2\\0&0\\2&2\end{bmatrix}$，$C=X^TX/2=\begin{bmatrix}4&4\\4&4\end{bmatrix}$。倒序后第二列偏差恰好反号，两个非对角元变为 $-4$，对角元不变。
 </Fragment>
 </Exercise>
 

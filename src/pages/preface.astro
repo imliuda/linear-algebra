@@ -28,7 +28,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
 <BookLayout entry={entry} prev={{route:'/',title:'全书首页'}} next={{route:first.route, title:'第一章 · '+first.title}}>
   <div class="preface">
     <p class="first-question">两张不同的照片，经过同样的处理，会变得一模一样吗？</p>
-    <p class="guide">从一张只有两格的照片开始。每次先猜一猜，再动手试。想知道背后的道理，可以展开选读，或沿着问题下方的链接进入正文。</p>
+    <p class="guide">先用一张两格照片试试。纸上留两栏，一栏写“我能预报什么”，另一栏写“我还得知道什么”。读完前两幕，再回来看哪句话需要补一个条件。每个问题下面都有通往正文的入口。</p>
     <nav class="act-path" aria-label="前言的四幕" data-pagefind-ignore>
       {acts.map((act,i)=><a href={'#'+preface.sections.find(t=>t.act===act)!.id}>
         <span>{act.label}</span>{act.short}
@@ -38,7 +38,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
     <Question id="photo">
       <p>左格有多亮，就往右走几步。右格有多亮，就往上走几步。0 是黑，5 是白。先拖动亮度滑块，再试试直接拖动图上的绿点。</p>
       <PhotoPoint client:load />
-      <p>纸上的一个点，记下了<strong>整张照片</strong>。两个数从原点指向这个点，也就给出了一支箭头。照片、点和箭头，讲的是同一件事。</p>
+      <p>纸上的一个点，记下了<strong>整张照片</strong>。从原点指向它，就画出了一支箭头。照片的每格亮度都在 0 和 5 之间，只有那个小方框里的点才对应合法照片。等会儿计算时，我们还会用到方框外的箭头。</p>
       <details><summary>如果一张照片有一百万个像素呢？</summary>
         <p>约好从左到右、从上到下的顺序，每个像素记一个数，就得到一百万个坐标。画不出那么多根轴，仍然可以逐格比较两张照片。用同样的想法，还可以把一天中 24 个整点的气温当成一个有 24 个坐标的点。</p>
         <p>这些有顺序的数可以逐项相加、一起缩放。这样的数列是<strong>向量</strong>的一个例子。</p>
@@ -67,14 +67,17 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
     </Question>
 
     <Question id="transform">
-      <p>如果要处理一百万张照片，也得一张张试过去吗？先把两张底图交给一台绘图仪。它把处理结果画在纸上，读数可以超过 5。下面是仅有的两张试画单。</p>
+      <p>一台绘图仪接收两格亮度，画出的读数可以超过 5。今天只能免费试两次，明天才知道要画哪一张照片。你会留下哪两张试画单？</p>
       <TwoTrials client:visible />
       <p>把第一支箭头取三份、第二支取两份，拼起来是 (8, 7)。这个预测有个前提。机器必须保证，<strong>先拼再处理，和先处理再照原样拼，结果相同。</strong></p>
-      <p>这就是<strong>线性</strong>的关键。只要机器遵守这个约定，试过两张底图，就能预测用它们拼出的所有照片。</p>
+      <p>这就是<strong>线性</strong>的关键。有了这条约定，凡是能用两张底图拼出的照片，都能照着同一份配方预报结果。</p>
+      <details><summary>我选的两张也够用吗？</summary>
+        <p>假设机器对纸上的箭头遵守上面的规则，允许相减。若选 (1, 0) 和 (1, 1)，把第二次的结果减去第一次，就能知道 (0, 1) 的去向。若选 (1, 1) 和 (2, 2)，第二次只会把第一次的结果加倍。你选的两张能分别拼出横步和竖步吗？</p>
+      </details>
       <details id="grid"><summary>试一试 · 只移动两支箭头，整张纸会怎样变？</summary>
         <p>在平面上，任意一支箭头都可以用横步和竖步拼成。记录这两步各自的新去向，只要四个数。把两支输出箭头的坐标各写成一列，并排放好，就得到了描述这次变换的<strong>矩阵</strong>。</p>
         <CoverGrid client:visible />
-        <p>如果两次都试横步呢？即使知道向右一步和向右两步的结果，仍然不知道向上一步会怎样。选择合适的底图，和机器遵守约定一样重要。</p>
+        <p>如果机器只在两格同时亮时多画一点，刚才的试画单能揭穿它吗？把你还想做的一次试验留给<a href="/book/core/03/">第二章</a>。</p>
       </details>
     </Question>
 
@@ -157,7 +160,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
 
     <section id="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">从两格照片到一幅山水</h2>
-      <p>你已经用同一套想法做了五件事。用数字<strong>表示</strong>照片，把底图<strong>组合</strong>起来，观察照片怎样<strong>变换</strong>，从结果<strong>反推</strong>原图，再把复杂图像<strong>分解</strong>成简单的层。</p>
+      <p>把手边的两栏补完。能从两张底图预报其他结果，需要知道什么？若想从结果反推原图，还要多检查什么？各给一个会让预报或反推失败的例子，再回看下面四幕。</p>
       <nav class="idea-map" aria-label="按四幕回看实验">
         {acts.map(act=><div>
           <h3>{act.title}</h3>
@@ -166,8 +169,8 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
             <a href={'#'+t.id}><span>{t.number}</span>{t.title}</a>)}
         </div>)}
       </nav>
-      <p>把照片换成两段声音、两天的车流记录或两股力，我们依然可以问同样的问题。它们怎样相加、怎样缩放？经过一次变化，这些组合关系还在吗？</p>
-      <p><strong>线性代数研究可以相加和缩放的对象，以及保留这种组合关系的变换。</strong>有了这套语言，我们在一张照片里发现的规律，就有机会用到看起来很不一样的问题上。</p>
+      <p>给照片编号、用底图组合、让机器变换、从结果反推、把整幅图像分解成层，五件事都用到了加法和缩放。把照片换成两天的车流记录或两股力，仍然可以追问，经过一次变化，原来的组合关系还在吗？</p>
+      <p><strong>线性代数研究可以相加和缩放的对象，以及保留这种组合关系的变换。</strong>有了组合规则，少数基本成分的去向就可能决定整个变换。可即使准确知道每张照片会变成什么，也可能找不回原图。哪几种成分足够描述一切，哪些差别又会在变换中消失？这两个问题会一路跟着我们。</p>
     </section>
     <aside aria-label="选读实验" data-pagefind-ignore>
       <details class="more"><summary>还有兴趣？试试旋转、测量和三个专题中的实验</summary>

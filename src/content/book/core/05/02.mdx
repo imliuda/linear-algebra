@@ -43,26 +43,26 @@ import { FrameRotationLab } from '../../../../components/labs/CoordinateLabs.tsx
 把刚才的直角旋转写成矩阵。记标准基为 $\mathcal E=(e_1,e_2)$。旋转把 $e_1$ 送到 $e_2$，把 $e_2$ 送到 $-e_1$。按第二章的列向量规则，旋转矩阵就是
 
 $$
-R=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\qquad
-R\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}-y\\x\end{pmatrix}.
+R=\begin{bmatrix}0&-1\\1&0\end{bmatrix},\qquad
+R\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}-y\\x\end{bmatrix}.
 $$
 
 这条式子既可用来旋转向量，也能告诉我们转过的两根轴分别指向哪里。设 $\mathcal B=(e_2,-e_1)$ 是旋转后的坐标轴。若某个向量在 $\mathcal B$ 下的坐标是 $(a,b)^T$，把它按新轴合成，原来地面上的坐标就是
 
 $$
-a\begin{pmatrix}0\\1\end{pmatrix}
-+b\begin{pmatrix}-1\\0\end{pmatrix}
-=\begin{pmatrix}-b\\a\end{pmatrix}
-=R\begin{pmatrix}a\\b\end{pmatrix}.
+a\begin{bmatrix}0\\1\end{bmatrix}
++b\begin{bmatrix}-1\\0\end{bmatrix}
+=\begin{bmatrix}-b\\a\end{bmatrix}
+=R\begin{bmatrix}a\\b\end{bmatrix}.
 $$
 
 可是，刚才只转坐标轴时，已知的是地面上的 $(x,y)^T$，要求的是 $(a,b)^T$。所以我们要反过来解 $x=-b,\ y=a$。结果为
 
 $$
-\begin{pmatrix}a\\b\end{pmatrix}
-=\begin{pmatrix}y\\-x\end{pmatrix}
-=\underbrace{\begin{pmatrix}0&1\\-1&0\end{pmatrix}}_{S}
-\begin{pmatrix}x\\y\end{pmatrix}.
+\begin{bmatrix}a\\b\end{bmatrix}
+=\begin{bmatrix}y\\-x\end{bmatrix}
+=\underbrace{\begin{bmatrix}0&1\\-1&0\end{bmatrix}}_{S}
+\begin{bmatrix}x\\y\end{bmatrix}.
 $$
 
 $S$ 恰好是顺时针旋转九十度的矩阵。坐标轴往逆时针转，保持不动的向量相对于它们就往顺时针转。这里相反的是**相对旋转的方向**。九十度这个例子中两个结果恰好互为相反向量，换成其他角度通常没有这种关系。
@@ -76,8 +76,8 @@ $S$ 恰好是顺时针旋转九十度的矩阵。坐标轴往逆时针转，保�
 任意输入都可以这样往返。把两次换算连起来，
 
 $$
-SR\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}a\\b\end{pmatrix},\qquad
-RS\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix}.
+SR\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}a\\b\end{bmatrix},\qquad
+RS\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}x\\y\end{bmatrix}.
 $$
 
 请注意，单看矩阵 $R$ 的四个数，无法区分它是在旋转箭头，还是在把相机读数换成工作台读数。要弄清这次计算的意义，需要同时知道输入和输出各采用什么基，以及描述的是不是同一个向量。

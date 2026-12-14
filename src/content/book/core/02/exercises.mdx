@@ -55,7 +55,7 @@ $$
 \left[\begin{array}{cc|c}1&2&4\\3&-1&1\end{array}\right].
 $$
 
-在单位矩阵上做 $R_2\leftarrow R_2-3R_1$，得到 $E=\begin{pmatrix}1&0\\-3&1\end{pmatrix}$。用 $E$ 左乘上面的增广矩阵，得到
+在单位矩阵上做 $R_2\leftarrow R_2-3R_1$，得到 $E=\begin{bmatrix}1&0\\-3&1\end{bmatrix}$。用 $E$ 左乘上面的增广矩阵，得到
 
 $$
 \left[\begin{array}{cc|c}1&2&4\\0&-7&-11\end{array}\right],
@@ -117,10 +117,10 @@ $$
 电路方程 $G\mathbf v=\mathbf i$，其中
 
 $$
-G=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}\,\mathrm{mS}.
+G=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\,\mathrm{mS}.
 $$
 
-记录的注入电流为 $\mathbf i=(2,-1)$ 毫安。负号表示电流从第二个节点流出。两份电压读数分别是 $(1,0)$ 伏和 $(0,1)$ 伏。有人把两条节点方程相加，只核对了 $v_1+v_2=1$，认为两份都可能正确。你怎样用原始记录找出正确的一份？
+记录的注入电流为 $\mathbf i=(2,-1)^T$ 毫安。负号表示电流从第二个节点流出。两份电压读数分别是 $(1,0)^T$ 伏和 $(0,1)^T$ 伏。有人把两条节点方程相加，只核对了 $v_1+v_2=1$，认为两份都可能正确。你怎样用原始记录找出正确的一份？
 
 <Fragment slot="answer">
 第一条节点方程要求 $2v_1-v_2=2$。两份读数代入，分别得到 $2$ 和 $-1$，所以只有 $(1,0)$ 通过这一关。再代入第二条，$-v_1+2v_2=-1$ 也成立。交换两个节点会把两处的电流对调，总电流却相同，因此只查总量发现不了这次错误。
@@ -214,10 +214,10 @@ $$
 主元在第一、三列。令 $y=s,w=t$，就有 $x=3-2s+t$、$z=2-t$。因此
 
 $$
-\begin{pmatrix}x\\y\\z\\w\end{pmatrix}
-=\begin{pmatrix}3\\0\\2\\0\end{pmatrix}
-+s\begin{pmatrix}-2\\1\\0\\0\end{pmatrix}
-+t\begin{pmatrix}1\\0\\-1\\1\end{pmatrix}.
+\begin{bmatrix}x\\y\\z\\w\end{bmatrix}
+=\begin{bmatrix}3\\0\\2\\0\end{bmatrix}
++s\begin{bmatrix}-2\\1\\0\\0\end{bmatrix}
++t\begin{bmatrix}1\\0\\-1\\1\end{bmatrix}.
 $$
 
 只取 $s=t$ 就漏掉了所有 $y\ne w$ 的解，例如 $(1,1,2,0)$。把右端全换成零，同样回代得到 $(-2s+t,s,-t,t)$。任意齐次解的第二、四项恰好给出 $s,t$，所以这两个方向张成整个核，并且表示唯一。原来的解集是把这个二维平面平移到特解处得到的。

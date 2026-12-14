@@ -35,7 +35,7 @@ $$
 把这一串系数竖着排起来，得到**梯度**
 
 $$
-\nabla f(a)=\begin{pmatrix}\partial_1 f(a)\\ \vdots\\\partial_n f(a)\end{pmatrix},
+\nabla f(a)=\begin{bmatrix}\partial_1 f(a)\\ \vdots\\\partial_n f(a)\end{bmatrix},
 \qquad Df(a)[u]=\nabla f(a)^Tu.
 $$
 
@@ -77,7 +77,7 @@ $$
 取 $f(x,y)=x^2+3xy$，起点 $(1,2)$，函数值为 7。分别固定 $y$ 和 $x$ 作一元求导，
 
 $$
-f_x=2x+3y,\quad f_y=3x,\qquad \nabla f(1,2)=\binom83.
+f_x=2x+3y,\quad f_y=3x,\qquad \nabla f(1,2)=\begin{bmatrix}8\\3\end{bmatrix}.
 $$
 
 沿 $x$ 轴走，斜率是 8。沿对角线走，斜率是 $11/\sqrt2\approx7.78$。虽然第二个偏导也是正的，为了走出同样长的一步，横向让出的收益比纵向补回的多。最速上升方向为 $(8,3)^T/\sqrt{73}$，斜率为 $\sqrt{73}$。

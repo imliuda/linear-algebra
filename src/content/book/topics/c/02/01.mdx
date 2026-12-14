@@ -33,8 +33,8 @@ $$
 
 $$
 \Delta P=
-\begin{pmatrix}4&0\\3&2\end{pmatrix}\binom hk
-+\binom{h^2}{hk}.
+\begin{bmatrix}4&0\\3&2\end{bmatrix}\begin{bmatrix}h\\k\end{bmatrix}
++\begin{bmatrix}h^2\\hk\end{bmatrix}.
 $$
 
 第一列记下同一处尺寸 $x$ 如何影响两块板，第二列的零则说明加宽长板不会改变方板。若两项都增加 $0.01$ 米，矩阵预报多用 $0.04$ 和 $0.05$ 平方米，余下两个角各占 $0.0001$ 平方米。
@@ -52,14 +52,14 @@ $$
 
 $$
 J_F(a)=
-\begin{pmatrix}
+\begin{bmatrix}
 \partial_1 F_1(a)&\cdots&\partial_n F_1(a)\\
 \vdots&&\vdots\\
 \partial_1 F_m(a)&\cdots&\partial_n F_m(a)
-\end{pmatrix}
-=\begin{pmatrix}
+\end{bmatrix}
+=\begin{bmatrix}
 \nabla F_1(a)^T\\ \vdots\\ \nabla F_m(a)^T
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 因此它有 $m$ 行、$n$ 列。**竖着读一列，跟踪一个输入影响了哪些输出。横着读一行，找出一个输出受哪些输入影响。** 只有一个输出时，这一行就是上一章的梯度转置。
@@ -71,14 +71,14 @@ $$
 车间要给第一批料加一条宽 1 米、长 $y$ 米的附板。第二批仍只裁原来的长板。用米和平方米作单位，两项读数变为
 
 $$
-F(x,y)=\binom{x^2+y}{xy}.
+F(x,y)=\begin{bmatrix}x^2+y\\xy\end{bmatrix}.
 $$
 
 只改 $x$，附板不动。只改 $y$，第一项用料也会增加，变化率为 1。因此在原来的矩阵中，只需把第一行第二列的 0 改成 1。保留任意起点和当前起点两张表，
 
 $$
-J_F(x,y)=\begin{pmatrix}2x&1\\y&x\end{pmatrix},\qquad
-J_F(2,3)=\begin{pmatrix}4&1\\3&2\end{pmatrix}.
+J_F(x,y)=\begin{bmatrix}2x&1\\y&x\end{bmatrix},\qquad
+J_F(2,3)=\begin{bmatrix}4&1\\3&2\end{bmatrix}.
 $$
 
 为了核对，取 $(h,k)=(0.1,0.2)$。只看一阶，两个读数会增加 $(0.6,0.7)$。把新尺寸代入，读数从 $(7,6)$ 变到 $(7.61,6.72)$。多出来的 $(0.01,0.02)$ 正是原来的 $(h^2,hk)$。新加的那条用料本身关于 $y$ 线性，没有添新的余项。
@@ -88,8 +88,8 @@ $$
 有了这张表，就能把[第三章的方程组](/book/core/02/)拿回来用。假设第一批材料已经订好，想让它的用量尽量不动，让第二批多一点。先只管一阶，令第一行 $4h+k=0$，于是 $k=-4h$。第二行随之变成 $3h+2k=-5h$。因此可以取
 
 $$
-\binom hk=t\binom{-1}4,\qquad
-J_F(2,3)\binom{-1}4=\binom05.
+\begin{bmatrix}h\\k\end{bmatrix}=t\begin{bmatrix}-1\\4\end{bmatrix},\qquad
+J_F(2,3)\begin{bmatrix}-1\\4\end{bmatrix}=\begin{bmatrix}0\\5\end{bmatrix}.
 $$
 
 一个容易漏掉的事实是第一批用量仍会增加 $t^2$。若第一批用量必须**精确不变**，先定 $x'=2-t$，再直接解 $(x')^2+y'=7$，得到 $y'=3+4t-t^2$。刚才算出的方向恰是这条等值曲线的切向。再把 $y$ 减掉 $t^2$，才从切线上回到曲线上。
@@ -116,7 +116,7 @@ $$
 起点换到 $(1,2)$ 后，矩阵变成
 
 $$
-J_F(1,2)=\begin{pmatrix}2&1\\2&1\end{pmatrix}.
+J_F(1,2)=\begin{bmatrix}2&1\\2&1\end{bmatrix}.
 $$
 
 两行相同，任何输入速度都会让两项读数以相同的速率变化。所有可能的输出速度组成列空间 $\operatorname{span}\{(1,1)^T\}$，原来希望的 $(0,5)^T$ 已经不在其中。反过来，有些非零的输入速度会让两个一阶读数同时为零。它们构成核 $\operatorname{span}\{(1,-2)^T\}$。
@@ -124,7 +124,7 @@ $$
 沿核中的方向走有限一步，代回原式却得到
 
 $$
-F(1+t,2-2t)-F(1,2)=\binom{t^2}{-2t^2}.
+F(1+t,2-2t)-F(1,2)=\begin{bmatrix}t^2\\-2t^2\end{bmatrix}.
 $$
 
 $t$ 从 $0.1$ 减到 $0.05$，两个增量都只剩四分之一。更有意思的是，沿这个方向走 $t$ 或 $-t$，得到的**两项实际读数完全一样**。不论把起点附近的范围缩得多小，都能找到两组不同的尺寸给出同一份读数。因此本例在这里连局部的一一对应也失去了。这个判断用到了精确式。
@@ -136,11 +136,11 @@ $t$ 从 $0.1$ 减到 $0.05$，两个增量都只剩四分之一。更有意思�
 看一个几何上更直观的例子。用半径 $r$ 和弧度 $\theta$ 确定平面上的点，
 
 $$
-Q(r,\theta)=\binom{r\cos\theta}{r\sin\theta},\qquad
-J_Q=\begin{pmatrix}
+Q(r,\theta)=\begin{bmatrix}r\cos\theta\\r\sin\theta\end{bmatrix},\qquad
+J_Q=\begin{bmatrix}
 \cos\theta&-r\sin\theta\\
 \sin\theta&r\cos\theta
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 第一列沿半径方向，长为 1。第二列沿圆周切向，长为 $r$。当 $r\gt0$ 时，两列正交，行列式为 $r$，在局部可以从点的位置恢复半径与角度。但 $\theta$ 和 $\theta+2\pi$ 给出同一点，不能把局部结论直接推广到所有角度。

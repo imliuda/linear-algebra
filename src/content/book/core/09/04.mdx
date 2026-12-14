@@ -58,9 +58,9 @@ $$
 照前两条求得 $x=2,y=1$，第三条左边却只有 4。若三次观测同等重要，先检验这份候选答案。记
 
 $$
-A=\begin{pmatrix}1&1\\2&1\\1&2\end{pmatrix},
-\quad b=\begin{pmatrix}3\\5\\5\end{pmatrix},
-\quad z=\begin{pmatrix}x\\y\end{pmatrix}.
+A=\begin{bmatrix}1&1\\2&1\\1&2\end{bmatrix},
+\quad b=\begin{bmatrix}3\\5\\5\end{bmatrix},
+\quad z=\begin{bmatrix}x\\y\end{bmatrix}.
 $$
 
 取 $z=(2,1)^T$，残差为 $(0,0,1)^T$。它跟两列的内积分别是 1 和 2。即使前两项已经拟合得分毫不差，沿着任意一列仍有改善总误差的余地。
@@ -68,9 +68,9 @@ $$
 现在直接让这两个内积为零。两列各自的长度平方都是 6，列与列的内积为 5，两列与 $b$ 的内积都是 18。故正规方程为
 
 $$
-\begin{pmatrix}6&5\\5&6\end{pmatrix}
-\begin{pmatrix}x\\y\end{pmatrix}
-=\begin{pmatrix}18\\18\end{pmatrix}.
+\begin{bmatrix}6&5\\5&6\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+=\begin{bmatrix}18\\18\end{bmatrix}.
 $$
 
 两式相减得 $x=y$，再代回得到 $x=y=18/11$。算出预测和残差，
@@ -106,9 +106,9 @@ $$
 把乙的正规方程写出来，
 
 $$
-\begin{pmatrix}1&1\\1&1\end{pmatrix}
-\begin{pmatrix}x\\y\end{pmatrix}
-=\begin{pmatrix}3\\3\end{pmatrix}.
+\begin{bmatrix}1&1\\1&1\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+=\begin{bmatrix}3\\3\end{bmatrix}.
 $$
 
 两行都在说 $x+y=3$。系数矩阵不可逆，方程仍然正确，所有解都找得出来。若还要求其中最短的输入，可以从第八章的行空间分解入手。[第十二章](/book/core/12/05/#two-machines)会把这个选择写成统一的矩阵运算。

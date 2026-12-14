@@ -26,9 +26,9 @@ import { StretchTurnLab } from '../../../../../components/labs/StretchTurnLab';
 在一台有三个待估参数的试验台上，前一班留下了下面的方程。昨天的右端是 $b$，今天的右端换成了 $b'$。
 
 $$
-A=\begin{pmatrix}4&2&2\\2&5&3\\2&3&6\end{pmatrix},
-\quad b=\begin{pmatrix}8\\10\\11\end{pmatrix},
-\quad b'=\begin{pmatrix}10\\7\\10\end{pmatrix}.
+A=\begin{bmatrix}4&2&2\\2&5&3\\2&3&6\end{bmatrix},
+\quad b=\begin{bmatrix}8\\10\\11\end{bmatrix},
+\quad b'=\begin{bmatrix}10\\7\\10\end{bmatrix}.
 $$
 
 第一张纸记着昨天的解 $(1,1,1)^T$。第二张纸只写了两句话。
@@ -38,7 +38,7 @@ $$
 把第二张纸上的操作用在今天的右端。第一步得到 $(10,2,5)^T$，第二步得到 $(10,2,4)^T$。如果再给你消元后留下的系数，
 
 $$
-\begin{pmatrix}4&2&2\\0&4&2\\0&0&4\end{pmatrix},
+\begin{bmatrix}4&2&2\\0&4&2\\0&0&4\end{bmatrix},
 $$
 
 从最后一行往上读，立刻得到今天的解 $(2,0,1)^T$。原矩阵第一列的两倍加第三列，确实就是今天的右端。

@@ -75,7 +75,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 ## 给局部求解器出几道反例
 
 <Exercise number="C6.7" type="计算" difficulty={1}>
-取伸直时的 $J=\begin{pmatrix}0&0\\2&1\end{pmatrix}$。要使指尖向上每秒走一格，求全部关节速度和其中长度最小的一组。
+取伸直时的 $J=\begin{bmatrix}0&0\\2&1\end{bmatrix}$。要使指尖向上每秒走一格，求全部关节速度和其中长度最小的一组。
 
 <Fragment slot="answer">
 方程为 $2a+b=1$，解为 $(a,1-2a)^T$。长度平方为 $5(a-2/5)^2+1/5$，在 $(2/5,1/5)^T$ 处最小。这组速度垂直于核中的 $(1,-2)^T$。
@@ -86,7 +86,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 仍用第 7 题的 $J$。阻尼取 $\lambda=1$，分别要求向右和向上每秒走一格。比较两个阻尼解。
 
 <Fragment slot="answer">
-正规矩阵为 $\begin{pmatrix}5&2\\2&2\end{pmatrix}$。向右时 $J^Te=0$，唯一解为零。向上时右端为 $(2,1)^T$，解为 $(1/3,1/6)^T$，给出每秒 $5/6$ 格的竖直速度。
+正规矩阵为 $\begin{bmatrix}5&2\\2&2\end{bmatrix}$。向右时 $J^Te=0$，唯一解为零。向上时右端为 $(2,1)^T$，解为 $(1/3,1/6)^T$，给出每秒 $5/6$ 格的竖直速度。
 </Fragment>
 </Exercise>
 
@@ -102,7 +102,7 @@ import Exercise from '../../../../../components/ui/Exercise.astro';
 肘下姿态 $(0^\circ,90^\circ)$ 的可操作度是一。它的速度椭圆是单位圆吗？计算两个半轴长度的平方。
 
 <Fragment slot="answer">
-$JJ^T=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$。特征方程为 $z^2-3z+1=0$，故两半轴的长度平方是 $(3+\sqrt5)/2$ 和 $(3-\sqrt5)/2$。两者不等，椭圆面积与单位圆相同，形状不同。
+$JJ^T=\begin{bmatrix}2&-1\\-1&1\end{bmatrix}$。特征方程为 $z^2-3z+1=0$，故两半轴的长度平方是 $(3+\sqrt5)/2$ 和 $(3-\sqrt5)/2$。两者不等，椭圆面积与单位圆相同，形状不同。
 </Fragment>
 </Exercise>
 
@@ -162,7 +162,7 @@ $JJ^T=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$。特征方程为 $z^2-3z+1=0$，�
 滑轨只允许相机沿自身正负 $x$ 方向运动。取 $Z=500$，当前像素误差按“当前减目标”记为 $(8,-3)^T$。用增益 $k=1$ 每秒，求相机速度与像素误差变化率。
 
 <Fragment slot="answer">
-列向量为 $L=(-1,0)^T$，伪逆是 $(-1,0)$。按 $-kL^+e$ 得相机向右每秒 8 毫米，误差变化率为 $(-8,0)^T$ 像素每秒。竖直误差处在可达列空间的正交补里，沿滑轨运动时保持不变。
+列向量为 $L=(-1,0)^T$，伪逆是 $\begin{bmatrix}-1&0\end{bmatrix}$。按 $-kL^+e$ 得相机向右每秒 8 毫米，误差变化率为 $(-8,0)^T$ 像素每秒。竖直误差处在可达列空间的正交补里，沿滑轨运动时保持不变。
 </Fragment>
 </Exercise>
 
@@ -213,7 +213,7 @@ $JJ^T=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$。特征方程为 $z^2-3z+1=0$，�
 </Exercise>
 
 <Exercise number="C6.22" type="综合" difficulty={3}>
-第一帧中 $L_q=\begin{pmatrix}100&100\\0&-100\end{pmatrix}$。目标像素相对当前应向右移动 100，纵向不变。解一次线性方程，求它建议的角增量。把结果直接加到初始姿态，用真实投影验证是否对准，并说明若只想预报此刻速度，结论有何不同。
+第一帧中 $L_q=\begin{bmatrix}100&100\\0&-100\end{bmatrix}$。目标像素相对当前应向右移动 100，纵向不变。解一次线性方程，求它建议的角增量。把结果直接加到初始姿态，用真实投影验证是否对准，并说明若只想预报此刻速度，结论有何不同。
 
 <Fragment slot="hint">
 线性方程的第二行先确定肘角增量。保持肘角为直角，用新末端位置和新末端朝向将同一个桌面点换到末端系。

@@ -23,7 +23,7 @@ import { DetParameterLab } from '../../../../components/labs/GeometryLabs.tsx';
 第六章研究过
 
 $$
-A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}.
+A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}.
 $$
 
 我们已经知道它在 $t=2$ 和 $t=-2$ 时降秩。现在试着在动手画图以前，预测它在这两处前后怎样改变面积和定向。
@@ -37,7 +37,7 @@ $$
 两端同时换基后，矩阵成为分块对角形，每一块只有一个数，
 
 $$
-P^{-1}A(t)P=\begin{pmatrix}2+t&0\\0&2-t\end{pmatrix}.
+P^{-1}A(t)P=\begin{bmatrix}2+t&0\\0&2-t\end{bmatrix}.
 $$
 
 由相似保持行列式，再取两个对角块的乘积，得到
@@ -78,7 +78,7 @@ $$
 
 $$
 A(t)\longrightarrow
-\begin{pmatrix}2&t\\0&2-t^2/2\end{pmatrix}.
+\begin{bmatrix}2&t\\0&2-t^2/2\end{bmatrix}.
 $$
 
 这一步保持行列式。新方格的第一条边水平，底长是 2，第二条边的有向高度是 $2-t^2/2$。原方格第一条边一般是斜的，不能直接把 2 当作它的边长。我们量的是消元后与它等面积的方格。
@@ -109,7 +109,7 @@ $$
 还有一种更容易忽略的差别。章首的剪切取
 
 $$
-S=\begin{pmatrix}1&10\\0&1\end{pmatrix},
+S=\begin{bmatrix}1&10\\0&1\end{bmatrix},
 \qquad S(x,y)^T=(x+10y,y)^T.
 $$
 

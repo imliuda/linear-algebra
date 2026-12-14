@@ -35,7 +35,7 @@ $$
 用列向量迭代时要给它一个次序。**向量化** $\operatorname{vec}(X)$ 依次把各列从上往下接起来。若 $X$ 有 $m$ 行，第 $(i,j)$ 格的编号为 $i+(j-1)m$，从 $1$ 开始。这就是章首一直采用的编号。例如
 
 $$
-X=\begin{pmatrix}1&2\\3&4\end{pmatrix}
+X=\begin{bmatrix}1&2\\3&4\end{bmatrix}
 \quad\Longrightarrow\quad
 \operatorname{vec}(X)=(1,3,2,4)^T.
 $$
@@ -47,16 +47,16 @@ $$
 把 $X$ 的两列记为 $u,v$，先选一个故意不对称的矩阵 $B$，免得把转置写错了也看不出来。若
 
 $$
-B=\begin{pmatrix}1&2\\0&1\end{pmatrix},
+B=\begin{bmatrix}1&2\\0&1\end{bmatrix},
 \qquad XB=[\,u\ \ 2u+v\,],
 $$
 
 再从左边乘任意尺寸相容的 $H$，两列就变成 $Hu,2Hu+Hv$。把它们上下叠起来，
 
 $$
-\begin{pmatrix}Hu\\2Hu+Hv\end{pmatrix}
-=\begin{pmatrix}H&0\\2H&H\end{pmatrix}
-\begin{pmatrix}u\\v\end{pmatrix}.
+\begin{bmatrix}Hu\\2Hu+Hv\end{bmatrix}
+=\begin{bmatrix}H&0\\2H&H\end{bmatrix}
+\begin{bmatrix}u\\v\end{bmatrix}.
 $$
 
 原来在 $B$ 右上角的 $2$ 跑到了块矩阵的左下角。它表示第一列对第二个输出块的贡献。每一块又都是同一个 $H$ 的倍数。
@@ -64,11 +64,11 @@ $$
 **克罗内克积** $C\otimes H$ 就是把 $C$ 的每个元素 $c_{ij}$ 换成块 $c_{ij}H$。若两个因子的尺寸为 $a\times b$ 和 $p\times q$，结果为 $ap\times bq$。例如
 
 $$
-\begin{pmatrix}1&2\\0&1\end{pmatrix}
-\otimes\begin{pmatrix}1&0\\0&-1\end{pmatrix}
-=\begin{pmatrix}
+\begin{bmatrix}1&2\\0&1\end{bmatrix}
+\otimes\begin{bmatrix}1&0\\0&-1\end{bmatrix}
+=\begin{bmatrix}
 1&0&2&0\\0&-1&0&-2\\0&0&1&0\\0&0&0&-1
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 刚才出现的块矩阵正是 $B^T\otimes H$。一般地，设 $X$ 的第 $i$ 列为 $x_i$，则 $HXB$ 的第 $j$ 列是 $\sum_i b_{ij}Hx_i$。因此输出块 $j$、输入块 $i$ 之间的系数块为 $b_{ij}H$，这就证明了
@@ -95,17 +95,17 @@ $$
 用两行三列内点作一次校验。按列写下编号，只把 $3$ 号点设为 $1$，
 
 $$
-\begin{pmatrix}1&3&5\\2&4&6\end{pmatrix},
-\qquad X=\begin{pmatrix}0&1&0\\0&0&0\end{pmatrix}.
+\begin{bmatrix}1&3&5\\2&4&6\end{bmatrix},
+\qquad X=\begin{bmatrix}0&1&0\\0&0&0\end{bmatrix}.
 $$
 
 $3$ 号点位于上排中间，内点邻居是 $1,4,5$。算一次两方向的差分，
 
 $$
 D_2X+XD_3
-=\begin{pmatrix}0&2&0\\0&-1&0\end{pmatrix}
-+\begin{pmatrix}-1&2&-1\\0&0&0\end{pmatrix}
-=\begin{pmatrix}-1&4&-1\\0&-1&0\end{pmatrix}.
+=\begin{bmatrix}0&2&0\\0&-1&0\end{bmatrix}
++\begin{bmatrix}-1&2&-1\\0&0&0\end{bmatrix}
+=\begin{bmatrix}-1&4&-1\\0&-1&0\end{bmatrix}.
 $$
 
 所以 $Ae_3=(-1,0,4,-1,-1,0)^T$。若程序在 $2$ 号点也报了 $-1$，它很可能把编号连续当作竖向相邻。$2$ 号点已到上一列底部，$3$ 号点却在下一列顶部。

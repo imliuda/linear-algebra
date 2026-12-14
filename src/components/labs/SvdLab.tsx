@@ -125,8 +125,7 @@ export default function SvdLab() {
         </div>
 
         <div className="svd-panel">
-          <div className="svd-matrix" aria-label="矩阵 A 的四个元素">
-            <span className="svd-bracket">(</span>
+          <div className="svd-matrix" role="group" aria-label="矩阵 A 的四个元素">
             <div className="svd-cells">
               {[0, 1].map((i) => (
                 <div className="svd-row" key={i}>
@@ -146,7 +145,6 @@ export default function SvdLab() {
                 </div>
               ))}
             </div>
-            <span className="svd-bracket">)</span>
           </div>
 
           <div className="svd-presets" aria-label="预设矩阵">

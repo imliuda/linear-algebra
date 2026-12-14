@@ -56,15 +56,15 @@ $T:\mathbb R^2\to\mathbb R^2$ 的规则为 $T(x,y)=(x-y,0)$。求核与像，判
 矩阵按列排：
 
 $$
-A=\begin{pmatrix}1&-1\\2&3\end{pmatrix}.
+A=\begin{bmatrix}1&-1\\2&3\end{bmatrix}.
 $$
 
 $T(2,1)=2(1,2)+(-1,3)=(1,7)$。新基的两个像分别是 $(0,5)$ 和 $(1,2)$。输入满足 $(2,1)=(1,1)+(1,0)$，所以新坐标是 $(1,1)^T$。以这两个像为列，得到
 
 $$
-\begin{pmatrix}0&1\\5&2\end{pmatrix}
-\begin{pmatrix}1\\1\end{pmatrix}
-=\begin{pmatrix}1\\7\end{pmatrix}.
+\begin{bmatrix}0&1\\5&2\end{bmatrix}
+\begin{bmatrix}1\\1\end{bmatrix}
+=\begin{bmatrix}1\\7\end{bmatrix}.
 $$
 
 改变了输入坐标，矩阵的列也跟着改变，实际的输出保持不变。
@@ -73,9 +73,9 @@ $$
 
 <Exercise number="2.4" type="计算" difficulty={2}>
 $$
-A=\begin{pmatrix}1&2\\0&1\\2&-1\end{pmatrix},
+A=\begin{bmatrix}1&2\\0&1\\2&-1\end{bmatrix},
 \qquad
-\mathbf x=\begin{pmatrix}3\\2\end{pmatrix}.
+\mathbf x=\begin{bmatrix}3\\2\end{bmatrix}.
 $$
 
 求 $A\mathbf x$。现在有人把三项输出各增加 1，得到一组新数据。它还能由这个矩阵产生吗？请用列组合或分量计算说明理由。
@@ -89,18 +89,18 @@ $$
 
 <Exercise number="2.5" type="计算" difficulty={2}>
 $$
-A=\begin{pmatrix}1&2\\3&4\end{pmatrix},
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},
 \qquad
-B=\begin{pmatrix}2&-1\\1&3\end{pmatrix}.
+B=\begin{bmatrix}2&-1\\1&3\end{bmatrix}.
 $$
 
 先选一支标准基向量，检验交换顺序是否影响结果。再算出 $AB$ 和 $BA$。只看这两个乘积的迹，能判断它们是否相等吗？
 
 <Fragment slot="answer">
 $$
-AB=\begin{pmatrix}4&5\\10&9\end{pmatrix},
+AB=\begin{bmatrix}4&5\\10&9\end{bmatrix},
 \qquad
-BA=\begin{pmatrix}-1&0\\10&14\end{pmatrix}.
+BA=\begin{bmatrix}-1&0\\10&14\end{bmatrix}.
 $$
 第一列显示 $ABe_1=(4,10)^T$ 而 $BAe_1=(-1,10)^T$，只试这一支就能看出不同。两个迹却都是 13。迹只记录对角线的和，无法据此认定两个矩阵相等。
 </Fragment>
@@ -121,7 +121,7 @@ $$
 
 <Fragment slot="answer">
 $$
-uv^T=\begin{pmatrix}3&4\\6&8\end{pmatrix}.
+uv^T=\begin{bmatrix}3&4\\6&8\end{bmatrix}.
 $$
 两列分别为 $3u,4u$，所以共线。$v^Tu$ 是 $1\times1$ 矩阵，唯一的元素为 $3\cdot1+4\cdot2=11$，恰好也是 $uv^T$ 的迹。
 </Fragment>
@@ -135,13 +135,13 @@ $$
 </Fragment>
 
 <Fragment slot="answer">
-两行依次是 $(0,1)$ 和 $(1,-1)$。原读数为 $(2,1)$，新读数为 $(2,2)$，只有差值增加了 $1$。向右走一步的变化量也可以直接从矩阵的第一列 $(0,1)^T$ 读出。输入权重为
+两行依次是 $\begin{bmatrix}0&1\end{bmatrix}$ 和 $\begin{bmatrix}1&-1\end{bmatrix}$。原读数为 $(2,1)$，新读数为 $(2,2)$，只有差值增加了 $1$。向右走一步的变化量也可以直接从矩阵的第一列 $(0,1)^T$ 读出。输入权重为
 
 $$
-M^T\begin{pmatrix}2\\3\end{pmatrix}
-=\begin{pmatrix}0&1\\1&-1\end{pmatrix}
-\begin{pmatrix}2\\3\end{pmatrix}
-=\begin{pmatrix}3\\-1\end{pmatrix}.
+M^T\begin{bmatrix}2\\3\end{bmatrix}
+=\begin{bmatrix}0&1\\1&-1\end{bmatrix}
+\begin{bmatrix}2\\3\end{bmatrix}
+=\begin{bmatrix}3\\-1\end{bmatrix}.
 $$
 
 所以向右一步增加 3 分。用原读数核对，只有第二项增加了 1，每单位计 3 分，结果相同。
@@ -151,10 +151,10 @@ $$
 ## 从输出反推输入
 
 <Exercise number="2.9" type="概念" difficulty={1}>
-$A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}$。$t=2$ 时，核和像分别是什么？若 $t$ 改为 $-2$，哪一条直线留了下来？
+$A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}$。$t=2$ 时，核和像分别是什么？若 $t$ 改为 $-2$，哪一条直线留了下来？
 
 <Fragment slot="answer">
-$A(2)=\begin{pmatrix}2&2\\2&2\end{pmatrix}$。它把 $(x,y)^T$ 送到 $2(x+y)(1,1)^T$，核是 $(1,-1)^T$ 张成的直线，像是 $(1,1)^T$ 张成的直线。当 $t=-2$ 时输出为 $2(x-y)(1,-1)^T$，核和像所对应的两条直线交换了角色。
+$A(2)=\begin{bmatrix}2&2\\2&2\end{bmatrix}$。它把 $(x,y)^T$ 送到 $2(x+y)(1,1)^T$，核是 $(1,-1)^T$ 张成的直线，像是 $(1,1)^T$ 张成的直线。当 $t=-2$ 时输出为 $2(x-y)(1,-1)^T$，核和像所对应的两条直线交换了角色。
 </Fragment>
 </Exercise>
 

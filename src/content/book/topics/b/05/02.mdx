@@ -36,7 +36,7 @@ import { SupplyLayersLab } from '../../../../../components/labs/ProductionLabs';
 假定每单位用料固定，没有替代品。把两份单位领料单排成列，得到**技术系数矩阵**
 
 $$
-A=\begin{pmatrix}0.2&0.3\\0.1&0.4\end{pmatrix}.
+A=\begin{bmatrix}0.2&0.3\\0.1&0.4\end{bmatrix}.
 $$
 
 记住列的含义就不会除错。$A_{ij}$ 是生产一单位产品 $j$ 所消耗的产品 $i$。产量向量 $x$ 的两个分量给出两列各用几次，因而 $Ax$ 是内部总领料。若期末库存与期初相同，留给客户的最终产品 $d$ 满足
@@ -84,9 +84,9 @@ $$
 本例每行和都是 $0.5$，既给出特征值 $0.5$，又由最大绝对行和给出谱半径的上界 $0.5$。于是级数收敛。直接求逆，
 
 $$
-I-A=\begin{pmatrix}0.8&-0.3\\-0.1&0.6\end{pmatrix},
-\qquad L=\frac1{0.45}\begin{pmatrix}0.6&0.3\\0.1&0.8\end{pmatrix}
-=\begin{pmatrix}4/3&2/3\\2/9&16/9\end{pmatrix}.
+I-A=\begin{bmatrix}0.8&-0.3\\-0.1&0.6\end{bmatrix},
+\qquad L=\frac1{0.45}\begin{bmatrix}0.6&0.3\\0.1&0.8\end{bmatrix}
+=\begin{bmatrix}4/3&2/3\\2/9&16/9\end{bmatrix}.
 $$
 
 第 $j$ 列是为客户多交一单位产品 $j$ 而要追加的全部产出。比如第二列里乙的 $16/9$ 包括交给客户的 1，内部用掉 $7/9$。若只统计直接、间接的中间消耗，要读 $L-I$。可以对照[投入产出总需求表的行列含义](https://www.bea.gov/help/faq/32)。
@@ -94,8 +94,8 @@ $$
 现在不必从头算换货订单。把六箱中一单位甲换成一单位乙，相当于减去第一列、加上第二列。
 
 $$
-L\binom57=\binom{12}{12}+L\binom{-1}{1}
-=\binom{12-2/3}{12+14/9}=\binom{34/3}{122/9}.
+L\begin{bmatrix}5\\7\end{bmatrix}=\begin{bmatrix}12\\12\end{bmatrix}+L\begin{bmatrix}-1\\1\end{bmatrix}
+=\begin{bmatrix}12-2/3\\12+14/9\end{bmatrix}=\begin{bmatrix}34/3\\122/9\end{bmatrix}.
 $$
 
 箱数没变，乙厂却超过了 12 单位的上限。把一张订单压缩成一个箱数，只有在配货比例固定时才够用。

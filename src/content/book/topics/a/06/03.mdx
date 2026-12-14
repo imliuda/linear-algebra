@@ -38,15 +38,15 @@ import { BikeWeekLab } from '../../../../../components/labs/BikeWeekLab';
 先用一个小表练习。两行分别代表一种工作日和一种周末，两列代表上午与傍晚。取
 
 $$
-B=\begin{pmatrix}4&3\\3&4\end{pmatrix}.
+B=\begin{bmatrix}4&3\\3&4\end{bmatrix}.
 $$
 
 把四格都写成 $3.5$，再补上正负交错的半格，就精确还原了它。若记 $q=(1,1)^T/\sqrt2$、$p=(1,-1)^T/\sqrt2$，这两步正好组成奇异值分解，
 
 $$
 B=7qq^T+pp^T
-=\begin{pmatrix}3.5&3.5\\3.5&3.5\end{pmatrix}
-+\begin{pmatrix}0.5&-0.5\\-0.5&0.5\end{pmatrix}.
+=\begin{bmatrix}3.5&3.5\\3.5&3.5\end{bmatrix}
++\begin{bmatrix}0.5&-0.5\\-0.5&0.5\end{bmatrix}.
 $$
 
 第一项保留了 $49/(49+1)=98\%$ 的平方能量，舍去第二项的弗罗贝尼乌斯误差为 $1$。可是如果要判断哪一天上午更忙，决定答案的恰好是那几处正负号。

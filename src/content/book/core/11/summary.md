@@ -21,7 +21,7 @@ order: 99
 
 $$
 b=\frac{f(1,1)-5}{2},\qquad
-f(w)=w^T\begin{pmatrix}4&b\\b&1\end{pmatrix}w
+f(w)=w^T\begin{bmatrix}4&b\\b&1\end{bmatrix}w
 =(y+bx)^2+(4-b^2)x^2.
 $$
 
@@ -112,7 +112,7 @@ $t=2$ 时两根为 $4,0$，所有得零分的向量都在核中。$t=3$ 时两�
 
 $$
 \|Mw\|^2=x^2+y^2+(x+y)^2
-=w^T\begin{pmatrix}2&1\\1&2\end{pmatrix}w.
+=w^T\begin{bmatrix}2&1\\1&2\end{bmatrix}w.
 $$
 
 中间的矩阵恰好是[第十章的 $A(1)$](/book/core/10/06/)。这是因为屏幕两列 $(1,0,1)^T,(0,1,1)^T$ 的长度平方都是 $2$，两列内积为 $1$。按列计算的格拉姆矩阵 $M^TM$，与直接把读数平方相加得到的评分矩阵完全相同。

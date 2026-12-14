@@ -23,8 +23,8 @@ import { DetLab } from '../../../../components/labs/GeometryLabs.tsx';
 把单位方格放进线性变换 $A$，先追踪从同一个角出发的两条边。它们的终点分别变成
 
 $$
-u=Ae_1=\begin{pmatrix}a\\c\end{pmatrix},\qquad
-v=Ae_2=\begin{pmatrix}b\\d\end{pmatrix}.
+u=Ae_1=\begin{bmatrix}a\\c\end{bmatrix},\qquad
+v=Ae_2=\begin{bmatrix}b\\d\end{bmatrix}.
 $$
 
 还有一个角原来是 $e_1+e_2$，现在必定落在 $u+v$，因为 $A$ 保持加法。整个方格里的点也都能追踪。原来的 $se_1+te_2$ 变成 $su+tv$，其中 $0\le s,t\le1$。这正好填满以 $u,v$ 为邻边的平行四边形。
@@ -64,7 +64,7 @@ $$
 对一般的 $u=(a,c)^T$、$v=(b,d)^T$，只要 $a\ne0$，都可以这样消去 $b$，
 
 $$
-v-\frac ba u=\begin{pmatrix}0\\d-bc/a\end{pmatrix}.
+v-\frac ba u=\begin{bmatrix}0\\d-bc/a\end{bmatrix}.
 $$
 
 第一条边的水平跨度为 $a$，第二条边的竖直跨度为 $d-bc/a$，两者都保留正负号。若这两个数同号，从第一条边转向第二条边是逆时针，异号则是顺时针。于是
@@ -78,7 +78,7 @@ $$
 综上，对所有实二阶方阵都有
 
 $$
-\boxed{\det\begin{pmatrix}a&b\\c&d\end{pmatrix}
+\boxed{\det\begin{bmatrix}a&b\\c&d\end{bmatrix}
 =D(u,v)=ad-bc.}
 $$
 
@@ -105,7 +105,7 @@ $$
 现在看一张栅格地图。规定向东、向北为正。列号增加 1，地面向东走 $0.50$ 米。行号增加 1，向东走 $0.20$ 米、向南走 $0.40$ 米。从格数换到米的矩阵为
 
 $$
-A=\begin{pmatrix}0.50&0.20\\0&-0.40\end{pmatrix},
+A=\begin{bmatrix}0.50&0.20\\0&-0.40\end{bmatrix},
 \qquad \det A=-0.20.
 $$
 

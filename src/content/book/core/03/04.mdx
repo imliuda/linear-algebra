@@ -29,11 +29,11 @@ import { ComposeLab, CellLab } from '../../../../components/labs/LinearMapLabs.t
 记横向拉伸的矩阵为 $B$，旋转的矩阵为 $A$。根据两支标准基向量在各自变换下的去向，写出
 
 $$
-B=\begin{pmatrix}2&0\\0&1\end{pmatrix},\qquad
-A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+B=\begin{bmatrix}2&0\\0&1\end{bmatrix},\qquad
+A=\begin{bmatrix}0&-1\\1&0\end{bmatrix}.
 $$
 
-对输入 $x$，先得到 $Bx$，再得到 $A(Bx)$。由于两个变换都保留线性组合，复合也保留。例如
+这里用 $x$ 表示整个输入列，分量另记为 $x_1,x_2$。后文在没有同名分量时常省去向量的粗体。对这个输入，先得到 $Bx$，再得到 $A(Bx)$。由于两个变换都保留线性组合，复合也保留。例如
 
 $$
 A\big(B(su+tv)\big)=A(sBu+tBv)=sA(Bu)+tA(Bv).
@@ -55,7 +55,7 @@ $$
 最后一栏按顺序给出乘积的两列，故
 
 $$
-AB=\begin{pmatrix}0&-1\\2&0\end{pmatrix}.
+AB=\begin{bmatrix}0&-1\\2&0\end{bmatrix}.
 $$
 
 试着把顺序交换一下。对 $e_1$，先旋转会把它送到竖直方向，此后的水平拉伸还能改变它的长度吗？在图中输入 $(1,0)$，再切换两种次序。
@@ -65,7 +65,7 @@ $$
 先转再拉时，$e_1$ 最终停在 $(0,1)^T$。同理，$e_2$ 先转到 $(-1,0)^T$，再被拉到 $(-2,0)^T$。于是
 
 $$
-BA=\begin{pmatrix}0&-2\\1&0\end{pmatrix}.
+BA=\begin{bmatrix}0&-2\\1&0\end{bmatrix}.
 $$
 
 两个结果不同。矩阵乘法**一般不满足交换律**。这里用一支箭头就能看出差异，而要证明两个线性变换相同，验证一整组基的像相同就足够了。
@@ -92,7 +92,7 @@ $$
 
 $$
 (AB)e_j=A(Be_j)=Ab_j,\qquad
-AB=\begin{pmatrix}Ab_1&\cdots&Ab_n\end{pmatrix}.
+AB=\begin{bmatrix}Ab_1&\cdots&Ab_n\end{bmatrix}.
 $$
 
 **右边矩阵的每一列，都要经历一次左边矩阵所代表的变换。** 如果只需要乘积的某一列，就只算这一次矩阵乘向量。
@@ -109,16 +109,16 @@ $$
 取下面两个矩阵，先求 $AB$ 的第二列。
 
 $$
-A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
-B=\begin{pmatrix}2&-1\\1&3\end{pmatrix}.
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+B=\begin{bmatrix}2&-1\\1&3\end{bmatrix}.
 $$
 
 把 $B$ 的第二列交给 $A$，得到
 
 $$
-A\begin{pmatrix}-1\\3\end{pmatrix}
-=\begin{pmatrix}1(-1)+2\cdot3\\3(-1)+4\cdot3\end{pmatrix}
-=\begin{pmatrix}5\\9\end{pmatrix}.
+A\begin{bmatrix}-1\\3\end{bmatrix}
+=\begin{bmatrix}1(-1)+2\cdot3\\3(-1)+4\cdot3\end{bmatrix}
+=\begin{bmatrix}5\\9\end{bmatrix}.
 $$
 
 现在只看第二个数 9。我们之所以取 $B$ 的第二列，是因为在追踪第二支输入基向量。之所以取 $A$ 的第二行，是因为要读出最终输出的第二个分量。这两个编号各有来历。
@@ -126,17 +126,17 @@ $$
 一般地，要算 $AB$ 的第 $i$ 行、第 $j$ 列，就取 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列，对应相乘再相加。如果中间有 $p$ 个分量，这条**行乘列**规则写成
 
 $$
-(AB)_{ij}=\sum_{k=1}^p A_{ik}B_{kj}.
+(AB)_{ij}=\sum_{k=1}^p a_{ik}b_{kj}.
 $$
 
-下标 $k$ 依次经过所有中间分量。试着在下图选中 $C_{21}$，先说出该用哪一行、哪一列，再看图中标出的数字。
+下标 $k$ 依次经过所有中间分量。令 $C=AB$。试着在下图选中 $C_{21}$，也就是 $c_{21}$，先说出该用哪一行、哪一列，再看图中标出的数字。
 
 <CellLab client:visible />
 
 第一列的第二项为 $3\cdot2+4\cdot1=10$。补齐另一项，整个乘积就是
 
 $$
-AB=\begin{pmatrix}4&5\\10&9\end{pmatrix}.
+AB=\begin{bmatrix}4&5\\10&9\end{bmatrix}.
 $$
 
 从复合到列，再到行乘列，是同一次计算的三个层次。理解复合便能确定顺序，追踪一列就能找出一个基向量的去向，定位到一行则只计算其中一个分量。
@@ -164,8 +164,8 @@ $$
 我们已经见过分块的一个例子。把 $A$ 的两列各看成一块，输入分成两项，就有
 
 $$
-\begin{pmatrix}a_1&a_2\end{pmatrix}
-\begin{pmatrix}x_1\\x_2\end{pmatrix}
+\begin{bmatrix}a_1&a_2\end{bmatrix}
+\begin{bmatrix}x_1\\x_2\end{bmatrix}
 =a_1x_1+a_2x_2.
 $$
 
@@ -174,8 +174,8 @@ $$
 把输出也分成两组，对每组都使用上面的算法，就得到了分块乘法。记 $C=AB$，把三个矩阵都按两行两列的块排列。这里 $A_{11}$ 等记号代表整块。
 
 $$
-A=\begin{pmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{pmatrix},
-\qquad B=\begin{pmatrix}B_{11}&B_{12}\\B_{21}&B_{22}\end{pmatrix}.
+A=\begin{bmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{bmatrix},
+\qquad B=\begin{bmatrix}B_{11}&B_{12}\\B_{21}&B_{22}\end{bmatrix}.
 $$
 
 $$

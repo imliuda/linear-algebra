@@ -29,11 +29,11 @@ import { ReadingConsistencyLab } from '../../../../components/labs/RankLabs.tsx'
 把这两道题接起来，数字相同的两个向量就会同时登场。沿用本章的 $p=x+z,\ q=y+z$，把 $p,q$ 交给三格屏幕，再加一格显示 $2p-q$。从现在起，本节用 $A$ 表示这个有四项输出的新矩阵，
 
 $$
-\begin{pmatrix}x\\y\\z\end{pmatrix}
-\longmapsto\begin{pmatrix}p\\q\end{pmatrix}
-\longmapsto\begin{pmatrix}p\\q\\p+q\\2p-q\end{pmatrix},
+\begin{bmatrix}x\\y\\z\end{bmatrix}
+\longmapsto\begin{bmatrix}p\\q\end{bmatrix}
+\longmapsto\begin{bmatrix}p\\q\\p+q\\2p-q\end{bmatrix},
 \qquad
-A=\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\\2&-1&1\end{pmatrix}.
+A=\begin{bmatrix}1&0&1\\0&1&1\\1&1&2\\2&-1&1\end{bmatrix}.
 $$
 
 原先的改动仍是三个数，把它**加到输入上**，第一步的结果就没有变化。原先的核对规则则要添一个零，写成 $(-1,-1,1,0)$，用它**乘四项输出再求和**。第四项没有参加这次核对。
@@ -121,6 +121,15 @@ $$
 3. $l$ 是 $A$ 各行的线性组合，即 $l^T\in\operatorname{Row}A$。
 
 若第一条成立，比较 $u$ 与 $u+h$ 就得到第二条。若第二条成立，在 $A$ 下方添上 $l$，核不变，列数也不变，秩－零度定理说明秩不变。行空间没有增加维数，新行便是原有各行的组合。最后，若 $l=d^TA$，则 $lu=d^T(Au)$，这就回到了第一条。
+
+现在试着给[第四章那份缺页的测量表](/book/core/04/06/)补上一个通用的判别办法。读数仍是 $p(-1),p(1)$，这次允许它们任意变化。有人只要 $\alpha a+\beta b+\gamma c$。他该把什么条件写进订购单，才能保证两次测量够用？
+
+<details data-pagefind-ignore>
+<summary>用一条看不见的曲线和一份可执行的算法核对</summary>
+
+加上 $t^2-1$ 不改读数，索要的量却增加 $\gamma-\alpha$。所以必须有 $\gamma=\alpha$。此时把两次读数的平均乘 $\alpha$，再加上后一次减前一次的半差乘 $\beta$，恰好得到 $\alpha(a+c)+\beta b$。这就证明了条件也充分。
+
+</details>
 
 ## 6.4.4 左零空间与全部相容条件
 

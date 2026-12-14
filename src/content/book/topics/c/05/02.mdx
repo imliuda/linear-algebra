@@ -49,10 +49,10 @@ $$
 
 $$
 T_{bc}=T_{be}T_{ec}
-=\begin{pmatrix}
+=\begin{bmatrix}
 R_{be}R_{ec}&R_{be}t_{ec}+t_{be}\\
 0&1
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 下标从右往左接起来是 $c\to e\to b$。第四列的上三项就是刚才专门去找的光心。若忘记让 $R_{be}$ 作用在 $t_{ec}$ 上，光心就会被报成 $(130,30,0)^T$。检查一串变换时，先代入最内层的原点，常常比代入一般的点更快看出错误。
@@ -62,7 +62,7 @@ $$
 从 $p'=Rp+t$ 解回 $p=R^Tp'-R^Tt$。因此
 
 $$
-T^{-1}=\begin{pmatrix}R^T&-R^Tt\\0&1\end{pmatrix}.
+T^{-1}=\begin{bmatrix}R^T&-R^Tt\\0&1\end{bmatrix}.
 $$
 
 为什么平移列要多乘一个 $R^T$？逆变换的第四列要写的是基座原点在相机里的位置。$-t$ 先给出从光心走回基座原点的位移，仍沿基座的轴量。$R^T$ 才把这段路换到相机的轴上。
@@ -79,7 +79,7 @@ $$
 
 $$
 SE(3)=\left\{
-\begin{pmatrix}R&t\\0&1\end{pmatrix}
+\begin{bmatrix}R&t\\0&1\end{bmatrix}
 :\ R\in SO(3),\ t\in\mathbb R^3\right\}.
 $$
 

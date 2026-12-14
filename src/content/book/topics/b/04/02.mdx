@@ -23,7 +23,7 @@ import { ConjugateLab } from '../../../../../components/labs/ConjugateLab';
 想象只有两次测量。第一时刻箭头指向正右方，第二时刻转到正上方。用上一节的记法，这份记录就是
 
 $$
-u=\begin{pmatrix}1\\ i\end{pmatrix}.
+u=\begin{bmatrix}1\\ i\end{bmatrix}.
 $$
 
 这里 $u$ 属于 $\mathbb C^2$，两项各是一个复数。若拿 $u$ 自己作模板，去量一份完全一样的记录 $x=u$，沿着 $u$ 的系数理应为一。试按第八章的投影公式单独算分母。向量明明有两项非零，照用转置却会得到
@@ -82,9 +82,9 @@ $$
 把开头的两个正交模板分别除以长度 $\sqrt2$，
 
 $$
-q_+=\frac1{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix},
+q_+=\frac1{\sqrt2}\begin{bmatrix}1\\i\end{bmatrix},
 \qquad
-q_-=\frac1{\sqrt2}\begin{pmatrix}1\\-i\end{pmatrix}.
+q_-=\frac1{\sqrt2}\begin{bmatrix}1\\-i\end{bmatrix}.
 $$
 
 它们在 $\mathbb C^2$ 中组成一组标准正交基。给定 $x=(1,0)^T$，两个坐标都是 $1/\sqrt2$。把两列乘回各自的坐标再相加，上面两项合成一，下面两项恰好抵消。实数记录可以这样由一对共轭的复向量拼出来。
@@ -98,7 +98,7 @@ $$
 
 换到这组坐标既保留内积，也保留长度。若 $Qv=\lambda v$ 且 $v\ne0$，由 $\|Qv\|=|\lambda|\|v\|=\|v\|$，得 $|\lambda|=1$。
 
-例如 $\frac1{\sqrt2}\left(\begin{smallmatrix}1&i\\i&1\end{smallmatrix}\right)$ 的第二列是 $iq_-$，只比刚才的基多转了一个直角。单位复数改变一列的相位，不会破坏正交归一性。为了还原同一个 $x$，相应坐标要乘回 $-i$。
+例如 $\frac1{\sqrt2}\left[\begin{smallmatrix}1&i\\i&1\end{smallmatrix}\right]$ 的第二列是 $iq_-$，只比刚才的基多转了一个直角。单位复数改变一列的相位，不会破坏正交归一性。为了还原同一个 $x$，相应坐标要乘回 $-i$。
 
 <div data-practice="exit">
 
@@ -141,7 +141,7 @@ $$
 拿一个有非实元素的例子把两条性质合起来用，
 
 $$
-A=\begin{pmatrix}2&1+i\\1-i&3\end{pmatrix},\qquad
+A=\begin{bmatrix}2&1+i\\1-i&3\end{bmatrix},\qquad
 \det(A-\lambda I)=(2-\lambda)(3-\lambda)-2=(\lambda-1)(\lambda-4).
 $$
 

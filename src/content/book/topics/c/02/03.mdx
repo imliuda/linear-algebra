@@ -25,12 +25,12 @@ import { SharedMeasureLab } from '../../../../../components/labs/SharedMeasureLa
 沿用章首面积 $P(x,y)=(x^2,xy)^T$。方板每平方米 1 元，长板每平方米 2 元，计价函数为 $C(p,q)=p+2q$。先不乘矩阵。若只加宽长板，方板费用不该动，长板每加宽一米多用两平方米，合四元。用这个数检查乘法次序。在 $(2,3)$ 处，把尺寸改动送到用料端，再送到计价端，
 
 $$
-\binom hk
+\begin{bmatrix}h\\k\end{bmatrix}
 \ \longmapsto\
-\begin{pmatrix}4&0\\3&2\end{pmatrix}\binom hk
+\begin{bmatrix}4&0\\3&2\end{bmatrix}\begin{bmatrix}h\\k\end{bmatrix}
 \ \longmapsto\
-\begin{pmatrix}1&2\end{pmatrix}
-\begin{pmatrix}4&0\\3&2\end{pmatrix}\binom hk.
+\begin{bmatrix}1&2\end{bmatrix}
+\begin{bmatrix}4&0\\3&2\end{bmatrix}\begin{bmatrix}h\\k\end{bmatrix}.
 $$
 
 最后两张表相乘，得到 $(10,4)$。这正是总价对两项尺寸的变化率。这里计价函数是线性的，所以无论面积是多少，最后一张表始终相同。非线性的一步却需要先知道它收到了什么。
@@ -74,7 +74,7 @@ $$
 
 $$
 \frac{dP_0}{dx}=
-\begin{pmatrix}4&6\end{pmatrix}\binom11=10.
+\begin{bmatrix}4&6\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=10.
 $$
 
 两张图纸当前报出的总价一模一样，允许的改法却不同。先在图里分别只改方板、只改长板，再让两处同向联动。如果一块加长、另一块同时变矮，哪条箭头上的数应当变号？先猜价格升降，再切换到反向联动。
@@ -90,8 +90,8 @@ $$
 先对两个输入取和与差，再用这两个结果作平方与乘积，
 
 $$
-g(x,y)=\binom{x+y}{x-y},\qquad
-f(u,v)=\binom{u^2}{uv}.
+g(x,y)=\begin{bmatrix}x+y\\x-y\end{bmatrix},\qquad
+f(u,v)=\begin{bmatrix}u^2\\uv\end{bmatrix}.
 $$
 
 在 $(1,2)$ 处，中间值是 $(3,-1)$。只让 $x$ 增加 $h$，两个中间量都增加 $h$。第一项输出的增量为 $6h+h^2$，第二项为 $(3+h)(-1+h)+3=2h+h^2$。所以最终矩阵的第一列必须是 $(6,2)^T$。
@@ -100,9 +100,9 @@ $$
 
 $$
 J_f(3,-1)J_g(1,2)=
-\begin{pmatrix}6&0\\-1&3\end{pmatrix}
-\begin{pmatrix}1&1\\1&-1\end{pmatrix}
-=\begin{pmatrix}6&6\\2&-4\end{pmatrix}.
+\begin{bmatrix}6&0\\-1&3\end{bmatrix}
+\begin{bmatrix}1&1\\1&-1\end{bmatrix}
+=\begin{bmatrix}6&6\\2&-4\end{bmatrix}.
 $$
 
 第一列符合预期。若颠倒顺序，第一列会变成 $(5,7)^T$。第二列也能独立核对，直接展开合成式，两个输出为 $(x+y)^2$ 和 $x^2-y^2$，它们对 $y$ 的偏导分别为 $2(x+y)$ 和 $-2y$，在此正好是 6 和 $-4$。

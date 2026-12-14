@@ -201,7 +201,7 @@ export function ColumnsLab() {
               <tr className="sum"><td>输出</td><td>{fmt(out[0])}</td><td>{fmt(out[1])}</td><td>{fmt(out[2])}</td></tr>
             </tbody>
           </table>
-          <p className="svd-note">A 的第 1 列是 (1,0,2)，第 2 列是 (2,1,−1)；A(x,y)=x c₁+y c₂。</p>
+          <p className="svd-note">A 的两列是 c₁ = (1, 0, 2)ᵀ 和 c₂ = (2, 1, −1)ᵀ。输出 A(x, y)ᵀ = x c₁ + y c₂。</p>
         </div>
       </div>
     </section>
@@ -307,15 +307,15 @@ export function CellLab() {
         <div className="svd-panel">
           <div className="vector-presets">
             {[0, 1].map((i) => [0, 1].map((j) => (
-              <button key={`${i}${j}`} type="button" aria-pressed={row === i && col === j} className={row === i && col === j ? 'active' : ''} onClick={() => { setRow(i); setCol(j); }}>
-                C{i + 1}{j + 1}
+              <button key={`${i}${j}`} type="button" aria-label={`C${i + 1}${j + 1}`} aria-pressed={row === i && col === j} className={row === i && col === j ? 'active' : ''} onClick={() => { setRow(i); setCol(j); }}>
+                C<sub>{i + 1}{j + 1}</sub>
               </button>
             )))}
           </div>
           <div className="cell-calc" aria-live="polite">
-            <div>A 第 {row + 1} 行：({fmt(aRow[0])}, {fmt(aRow[1])})</div>
-            <div>B 第 {col + 1} 列：({fmt(bCol[0])}, {fmt(bCol[1])})</div>
-            <div className="cell-result">C{row + 1}{col + 1} = {fmt(aRow[0])}×{fmt(bCol[0])} + {fmt(aRow[1])}×{fmt(bCol[1])} = {fmt(value)}</div>
+            <div>A 第 {row + 1} 行 [{fmt(aRow[0])}　{fmt(aRow[1])}]</div>
+            <div>B 第 {col + 1} 列 ({fmt(bCol[0])}, {fmt(bCol[1])})ᵀ</div>
+            <div className="cell-result">C<sub>{row + 1}{col + 1}</sub> = {fmt(aRow[0])}×{fmt(bCol[0])} + {fmt(aRow[1])}×{fmt(bCol[1])} = {fmt(value)}</div>
           </div>
         </div>
       </div>

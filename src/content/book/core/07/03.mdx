@@ -23,11 +23,11 @@ import { CofactorLab } from '../../../../components/labs/CofactorLab';
 三阶行列式的六项可以从头到尾列出来。不过，既然已经会算二阶，最好让六项中的一部分自己组成二阶行列式。先取
 
 $$
-A=\begin{pmatrix}
+A=\begin{bmatrix}
 a&b&c\\
 d&e&f\\
 g&h&i
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 先遮住第一行中 $a,c$ 两个位置，只考虑圈到 $b$ 的选法。第二、三行还能圈哪些格？把得到的两个乘积写在旁边，等会儿检查哪一个带负号。
@@ -70,11 +70,11 @@ $$
 看看这个矩阵，先选一条你愿意用来展开的行或列。
 
 $$
-B=\begin{pmatrix}
+B=\begin{bmatrix}
 2&1&3\\
 0&0&4\\
 1&2&1
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 第二行只有一个非零元素 4。在下面的矩阵中选中它，先看删去所在行列后留下的四个数，再看位置带来的符号。接着换成第一行的 1，试着预测该项的正负，最后切换到沿所在列展开。
@@ -100,7 +100,7 @@ $$
 先用消元核对刚才的 $B$。把第三行减去第一行的一半，得到
 
 $$
-\begin{pmatrix}2&1&3\\0&0&4\\0&3/2&-1/2\end{pmatrix}.
+\begin{bmatrix}2&1&3\\0&0&4\\0&3/2&-1/2\end{bmatrix}.
 $$
 
 第二列的主元在下面。交换末两行后，对角积为 $2\cdot(3/2)\cdot4=12$。消元中的加减没有改变行列式，换行变了一次号，所以 $\det B=-12$。
@@ -108,11 +108,11 @@ $$
 若全程只用行加法与换行，换了 $s$ 次，原行列式就等于 $(-1)^s$ 乘最后的对角积。比如
 
 $$
-\begin{pmatrix}1&2&3\\2&5&8\\1&0&1\end{pmatrix}
+\begin{bmatrix}1&2&3\\2&5&8\\1&0&1\end{bmatrix}
 \longrightarrow
-\begin{pmatrix}1&2&3\\0&1&2\\0&-2&-2\end{pmatrix}
+\begin{bmatrix}1&2&3\\0&1&2\\0&-2&-2\end{bmatrix}
 \longrightarrow
-\begin{pmatrix}1&2&3\\0&1&2\\0&0&2\end{pmatrix}.
+\begin{bmatrix}1&2&3\\0&1&2\\0&0&2\end{bmatrix}.
 $$
 
 前一步从第二、三行分别减去第一行的两倍和一倍，后一步给第三行加上第二行的两倍。没换行，行列式就是 2。
@@ -122,17 +122,17 @@ $$
 第三章常常把一个主元除成 1。解方程时，这不改变解集。算行列式时，每次缩放都得记下来。看一次同时有换行和缩放的计算，
 
 $$
-M=\begin{pmatrix}0&2&1\\2&4&0\\0&1&3\end{pmatrix}.
+M=\begin{bmatrix}0&2&1\\2&4&0\\0&1&3\end{bmatrix}.
 $$
 
 交换前两行，再把新的第一行除以 2，最后用第三行减去第二行的一半，
 
 $$
-\begin{pmatrix}2&4&0\\0&2&1\\0&1&3\end{pmatrix}
+\begin{bmatrix}2&4&0\\0&2&1\\0&1&3\end{bmatrix}
 \longrightarrow
-\begin{pmatrix}1&2&0\\0&2&1\\0&1&3\end{pmatrix}
+\begin{bmatrix}1&2&0\\0&2&1\\0&1&3\end{bmatrix}
 \longrightarrow
-U=\begin{pmatrix}1&2&0\\0&2&1\\0&0&5/2\end{pmatrix}.
+U=\begin{bmatrix}1&2&0\\0&2&1\\0&0&5/2\end{bmatrix}.
 $$
 
 最后的对角积是 5。若分不清这里该乘 2 还是除以 2，就按操作顺序先写新值与旧值的关系，
@@ -146,7 +146,7 @@ $$
 实际选择方法时，先看有没有零特别多的行或列。若有，可以直接展开。若矩阵稠密，通常先消元。也可以只消掉几个元素，余下的部分再展开。含参数时尤其要留意，若准备除以含参数的式子，得先单独处理它等于零的情形。
 
 <details data-pagefind-ignore>
-<summary>若矩阵已经很接近三角形，能直接取对角积吗？试算 $\begin{pmatrix}1&100\\0.01&1\end{pmatrix}$。</summary>
+<summary>若矩阵已经很接近三角形，能直接取对角积吗？试算 $\begin{bmatrix}1&100\\0.01&1\end{bmatrix}$。</summary>
 
 消去左下角的 $0.01$，右下角随之变成 $1-0.01\cdot100=0$。原矩阵的行列式是 0，直接取对角积却会得到 1。舍去一个数之前，还要考虑它会和什么数相乘。
 

@@ -61,10 +61,10 @@ $dL=\operatorname{tr}(A^TdX\,B)=\operatorname{tr}(BA^TdX)$。故 $G=(BA^T)^T=AB^
 </Exercise>
 
 <Exercise number="C1.5" type="计算" difficulty={2}>
-设 $A$ 可逆，$L=\operatorname{tr}(A^{-1})$。求梯度。若 $A=\left(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right)$，沿 $E_{12}$ 和 $E_{21}$ 的斜率各是多少？
+设 $A$ 可逆，$L=\operatorname{tr}(A^{-1})$。求梯度。若 $A=\left[\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right]$，沿 $E_{12}$ 和 $E_{21}$ 的斜率各是多少？
 
 <Fragment slot="answer">
-$dL=-\operatorname{tr}(A^{-1}dA\,A^{-1})=-\operatorname{tr}(A^{-2}dA)$，所以梯度为 $-(A^{-2})^T$。本例 $A^{-1}=\left(\begin{smallmatrix}1/2&-1/2\\0&1\end{smallmatrix}\right)$，两条斜率依次为 0 和 $3/4$。
+$dL=-\operatorname{tr}(A^{-1}dA\,A^{-1})=-\operatorname{tr}(A^{-2}dA)$，所以梯度为 $-(A^{-2})^T$。本例 $A^{-1}=\left[\begin{smallmatrix}1/2&-1/2\\0&1\end{smallmatrix}\right]$，两条斜率依次为 0 和 $3/4$。
 </Fragment>
 </Exercise>
 
@@ -85,10 +85,10 @@ $de=-X\,dw$，故 $\nabla_w L=-X^Te$，令它为零得 $X^TXw=X^Ty$。若 $w_*$ 
 </Exercise>
 
 <Exercise number="C1.8" type="计算" difficulty={2}>
-按 C1.6 的平方损失，取 $x=(2,1)^T$，$W_1=I$，$W_2=\begin{pmatrix}1&0\\0&2\end{pmatrix}$，$y=(1,1)^T$，求 $G_2$ 和 $G_1$。
+按 C1.6 的平方损失，取 $x=(2,1)^T$，$W_1=I$，$W_2=\begin{bmatrix}1&0\\0&2\end{bmatrix}$，$y=(1,1)^T$，求 $G_2$ 和 $G_1$。
 
 <Fragment slot="answer">
-$z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1\end{pmatrix}$。$G_1=W_2^Trx^T=\begin{pmatrix}1&0\\0&2\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}(2,1)=\begin{pmatrix}1\\2\end{pmatrix}(2,1)=\begin{pmatrix}2&1\\4&2\end{pmatrix}$。
+$z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{bmatrix}2&1\\2&1\end{bmatrix}$。$G_1=W_2^Trx^T=\begin{bmatrix}1&0\\0&2\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}(2,1)=\begin{bmatrix}1\\2\end{bmatrix}(2,1)=\begin{bmatrix}2&1\\4&2\end{bmatrix}$。
 </Fragment>
 </Exercise>
 
@@ -103,10 +103,10 @@ $z=(2,1)^T$，$\hat y=(2,2)^T$，$r=(1,1)^T$。$G_2=rz^T=\begin{pmatrix}2&1\\2&1
 ## 联动、辨识与成本
 
 <Exercise number="C1.10" type="应用" difficulty={2}>
-设 $A(s)=\left(\begin{smallmatrix}2&s\\s&3\end{smallmatrix}\right)$。在 $s=1$ 时，若只从矩阵梯度表里取一格来预测 $\log\det A(s)$ 的变化，会错多少？请另用标量函数检查。
+设 $A(s)=\left[\begin{smallmatrix}2&s\\s&3\end{smallmatrix}\right]$。在 $s=1$ 时，若只从矩阵梯度表里取一格来预测 $\log\det A(s)$ 的变化，会错多少？请另用标量函数检查。
 
 <Fragment slot="answer">
-此时 $\det A=5>0$，矩阵梯度 $A^{-T}=\tfrac15\left(\begin{smallmatrix}3&-1\\-1&2\end{smallmatrix}\right)$。调 $s$ 会同时改两格，关于 $s$ 的斜率为 $-1/5-1/5=-2/5$。只读一格会低估变化幅度一半。直接对 $\log(6-s^2)$ 求导，在 1 也得到 $-2/5$。
+此时 $\det A=5>0$，矩阵梯度 $A^{-T}=\tfrac15\left[\begin{smallmatrix}3&-1\\-1&2\end{smallmatrix}\right]$。调 $s$ 会同时改两格，关于 $s$ 的斜率为 $-1/5-1/5=-2/5$。只读一格会低估变化幅度一半。直接对 $\log(6-s^2)$ 求导，在 1 也得到 $-2/5$。
 </Fragment>
 </Exercise>
 

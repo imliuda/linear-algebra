@@ -36,7 +36,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 </Exercise>
 
 <Exercise number="13.2" type="计算" difficulty={1}>
-取 $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$，求诱导 $1$ 范数、诱导 $\infty$ 范数，给出分别取到上界的输入。再比较谱范数与弗罗贝尼乌斯范数，说明二者为何接近却不相等。
+取 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$，求诱导 $1$ 范数、诱导 $\infty$ 范数，给出分别取到上界的输入。再比较谱范数与弗罗贝尼乌斯范数，说明二者为何接近却不相等。
 
 <Fragment slot="answer">
 两列绝对值之和为 $4,6$，所以 $\|A\|_1=6$，取 $x=(0,1)^T$ 达到。两行绝对值之和为 $3,7$，所以 $\|A\|_\infty=7$，取 $x=(1,1)^T$ 达到。这两个输入按各自的范数都长 $1$。
@@ -46,7 +46,7 @@ $A^TA$ 的迹为 $30$、行列式为 $4$，两根是 $15\pm\sqrt{221}$。谱范�
 </Exercise>
 
 <Exercise number="13.3" type="计算" difficulty={2}>
-已知 $A=\begin{pmatrix}1&1\\1&1.0001\end{pmatrix}$，$b=(2,2.0001)^T$。先只将右端第二项增加 $0.0001$，再从原记录出发把两项都增加 $0.0001$。分别求新解与二范数下的实际相对放大倍数。比较两次结果与 $\kappa_2(A)$。
+已知 $A=\begin{bmatrix}1&1\\1&1.0001\end{bmatrix}$，$b=(2,2.0001)^T$。先只将右端第二项增加 $0.0001$，再从原记录出发把两项都增加 $0.0001$。分别求新解与二范数下的实际相对放大倍数。比较两次结果与 $\kappa_2(A)$。
 
 <Fragment slot="answer">
 基准解为 $(1,1)^T$。第一次相减有 $0.0001x_2=0.0002$，解变为 $(0,2)^T$，相对解误差为 $1$，实际放大倍数为 $\|b\|_2/0.0001\approx2.83\times10^4$。
@@ -72,16 +72,16 @@ $A^TA$ 的迹为 $30$、行列式为 $4$，两根是 $15\pm\sqrt{221}$。谱范�
 ## 保留计算过程并检验结果
 
 <Exercise number="13.5" type="计算" difficulty={1}>
-取 $A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$，先不换行写出 $A=LU$，用它解 $Ax=(4,10)^T$。若按部分主元法改为先交换两行，重新写出 $P,L,U$，核对同一解。
+取 $A=\begin{bmatrix}2&1\\4&3\end{bmatrix}$，先不换行写出 $A=LU$，用它解 $Ax=(4,10)^T$。若按部分主元法改为先交换两行，重新写出 $P,L,U$，核对同一解。
 
 <Fragment slot="answer">
-原顺序下 $L=\begin{pmatrix}1&0\\2&1\end{pmatrix}$，$U=\begin{pmatrix}2&1\\0&1\end{pmatrix}$。前代得 $z=(4,2)^T$，回代得 $x=(1,2)^T$。
+原顺序下 $L=\begin{bmatrix}1&0\\2&1\end{bmatrix}$，$U=\begin{bmatrix}2&1\\0&1\end{bmatrix}$。前代得 $z=(4,2)^T$，回代得 $x=(1,2)^T$。
 
-取 $P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$，则
+取 $P=\begin{bmatrix}0&1\\1&0\end{bmatrix}$，则
 
 $$
-PA=\underbrace{\begin{pmatrix}1&0\\1/2&1\end{pmatrix}}_L
-\underbrace{\begin{pmatrix}4&3\\0&-1/2\end{pmatrix}}_U.
+PA=\underbrace{\begin{bmatrix}1&0\\1/2&1\end{bmatrix}}_L
+\underbrace{\begin{bmatrix}4&3\\0&-1/2\end{bmatrix}}_U.
 $$
 
 右端也要换成 $(10,4)^T$。前代得 $(10,-1)^T$，回代仍为 $(1,2)^T$。
@@ -89,7 +89,7 @@ $$
 </Exercise>
 
 <Exercise number="13.6" type="辨析" difficulty={2}>
-对 $A=\begin{pmatrix}10^{-18}&1\\1&1\end{pmatrix}$、$b=(1,2)^T$，两个程序分别交出 $(0,1)^T$ 与 $(1,1)^T$。按精确算术算出两份残差，以及只允许右端变化时的相对后向误差，使用 $\infty$ 范数。结合消元顺序解释差别。
+对 $A=\begin{bmatrix}10^{-18}&1\\1&1\end{bmatrix}$、$b=(1,2)^T$，两个程序分别交出 $(0,1)^T$ 与 $(1,1)^T$。按精确算术算出两份残差，以及只允许右端变化时的相对后向误差，使用 $\infty$ 范数。结合消元顺序解释差别。
 
 <Fragment slot="answer">
 第一份残差为 $(0,1)^T$，相对后向误差为 $1/2$。第二份残差为 $(-10^{-18},0)^T$，相对后向误差为 $5\times10^{-19}$。若直接用双精度代回，第二份的第一项残差还可能被舍入掩盖。
@@ -191,14 +191,14 @@ $$
 </Exercise>
 
 <Exercise number="13.14" type="计算" difficulty={2}>
-对 $A=\begin{pmatrix}4&2&0\\2&1&1\\1&2&2\end{pmatrix}$、$b=(6,4,5)^T$ 作部分主元 LU 分解并求解。若第二步交换时忘了同步交换 $L$ 中的旧倍数，检查乘积的哪一列就能发现错误？
+对 $A=\begin{bmatrix}4&2&0\\2&1&1\\1&2&2\end{bmatrix}$、$b=(6,4,5)^T$ 作部分主元 LU 分解并求解。若第二步交换时忘了同步交换 $L$ 中的旧倍数，检查乘积的哪一列就能发现错误？
 
 <Fragment slot="answer">
 第一列的乘数为 $1/2,1/4$，下一步交换第二、三行，因此
 
 $$
-L=\begin{pmatrix}1&0&0\\1/4&1&0\\1/2&0&1\end{pmatrix},
-\quad U=\begin{pmatrix}4&2&0\\0&3/2&2\\0&0&1\end{pmatrix},
+L=\begin{bmatrix}1&0&0\\1/4&1&0\\1/2&0&1\end{bmatrix},
+\quad U=\begin{bmatrix}4&2&0\\0&3/2&2\\0&0&1\end{bmatrix},
 \quad Pb=(6,5,4)^T.
 $$
 

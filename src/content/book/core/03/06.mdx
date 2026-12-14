@@ -23,7 +23,7 @@ import { MapInvestigation } from '../../../../components/labs/MapInvestigation';
 保留两个 2，让两处的 1 一起变化，用实数 $t$ 表示它们的新值，得到一族矩阵
 
 $$
-A(t)=\begin{pmatrix}2&t\\t&2\end{pmatrix}.
+A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}.
 $$
 
 这里 $t$ 是选定变换的参数。每固定一个 $t$，就得到一个从平面到平面的线性映射。变化的输入仍然是向量 $(x,y)^T$。
@@ -33,9 +33,9 @@ $$
 矩阵的两列分别是 $c_1=(2,t)^T$、$c_2=(t,2)^T$。记输出为 $(p,q)^T$，则
 
 $$
-\begin{pmatrix}p\\q\end{pmatrix}
+\begin{bmatrix}p\\q\end{bmatrix}
 =xc_1+yc_2
-=\begin{pmatrix}2x+ty\\tx+2y\end{pmatrix}.
+=\begin{bmatrix}2x+ty\\tx+2y\end{bmatrix}.
 $$
 
 当 $t=1$ 时，我们回到了章首的规则。例如输入 $(3,1)^T$，输出便是 $3(2,1)^T+(1,2)^T=(7,5)^T$。此时两列不共线，它们构成平面的一组基。由第一章的结论，每个平面向量都能唯一地表示为这两列的组合。
@@ -63,7 +63,7 @@ p-q&=(2x+ty)-(tx+2y)=(2-t)(x-y).
 \end{aligned}
 $$
 
-原来的每个输出都混合了 $x,y$。换成这两个读数以后，和只受和的影响，差也只受差的影响。用上一节的语言，我们在 $A(t)$ 的左边乘上了读出和与差的矩阵 $\begin{pmatrix}1&1\\1&-1\end{pmatrix}$。
+原来的每个输出都混合了 $x,y$。换成这两个读数以后，和只受和的影响，差也只受差的影响。用上一节的语言，我们在 $A(t)$ 的左边乘上了读出和与差的矩阵 $\begin{bmatrix}1&1\\1&-1\end{bmatrix}$。
 
 这两项测量合在一起没有损失信息。若记 $s=x+y$，$d=x-y$，就能还原
 
@@ -103,7 +103,7 @@ $$
 这两个方向很特别。无论如何调整 $t$，沿着其中一条直线出发，结果都留在这条直线上。倍率为负时方向反转，倍率为零时整条线压到原点。而任意平面向量都可以写成
 
 $$
-\begin{pmatrix}x\\y\end{pmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
 =\frac{x+y}{2}u+\frac{x-y}{2}v.
 $$
 
@@ -112,9 +112,9 @@ $$
 例如，连续做两次 $A(1)$，按矩阵乘法得到
 
 $$
-A(1)^2=\begin{pmatrix}2&1\\1&2\end{pmatrix}
-\begin{pmatrix}2&1\\1&2\end{pmatrix}
-=\begin{pmatrix}5&4\\4&5\end{pmatrix}.
+A(1)^2=\begin{bmatrix}2&1\\1&2\end{bmatrix}
+\begin{bmatrix}2&1\\1&2\end{bmatrix}
+=\begin{bmatrix}5&4\\4&5\end{bmatrix}.
 $$
 
 沿 $u$ 的倍率是 $3\cdot3=9$，沿 $v$ 的倍率是 $1\cdot1=1$。用结果矩阵分别乘 $u$ 和 $v$，恰好得到 $9u$ 和 $v$。因为它们是一组基，核对完这两支向量就等于核对了整个乘积。

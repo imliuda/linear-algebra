@@ -109,16 +109,16 @@ $$
 第一个点要求 $c=1$，第二个点要求 $w=1$，照此推算第三点应是 3，实测却是 2。把三个预测一起写出来，
 
 $$
-\begin{pmatrix}c\\w+c\\2w+c\end{pmatrix}
-=w\begin{pmatrix}0\\1\\2\end{pmatrix}
-+c\begin{pmatrix}1\\1\\1\end{pmatrix}
+\begin{bmatrix}c\\w+c\\2w+c\end{bmatrix}
+=w\begin{bmatrix}0\\1\\2\end{bmatrix}
++c\begin{bmatrix}1\\1\\1\end{bmatrix}
 =X\beta,
 $$
 
 $$
-X=\begin{pmatrix}0&1\\1&1\\2&1\end{pmatrix},\quad
-\beta=\begin{pmatrix}w\\c\end{pmatrix},\quad
-y=\begin{pmatrix}1\\2\\2\end{pmatrix}.
+X=\begin{bmatrix}0&1\\1&1\\2&1\end{bmatrix},\quad
+\beta=\begin{bmatrix}w\\c\end{bmatrix},\quad
+y=\begin{bmatrix}1\\2\\2\end{bmatrix}.
 $$
 
 $X$ 称为**设计矩阵**。每一行对应一次观测，每一列对应一个参数改变一单位对全部预测的影响。这里第二列全是 1，因为提高截距会让三个预测一起升高。删去它，就强制直线经过原点。
@@ -128,9 +128,9 @@ $X$ 称为**设计矩阵**。每一行对应一次观测，每一列对应一个
 取同权重，写出正规方程，
 
 $$
-\begin{pmatrix}5&3\\3&3\end{pmatrix}
-\begin{pmatrix}w\\c\end{pmatrix}
-=\begin{pmatrix}6\\5\end{pmatrix}.
+\begin{bmatrix}5&3\\3&3\end{bmatrix}
+\begin{bmatrix}w\\c\end{bmatrix}
+=\begin{bmatrix}6\\5\end{bmatrix}.
 $$
 
 第二行给出 $w+c=5/3$，代入第一行得到 $2w+5=6$。于是 $\hat w=1/2,\hat c=7/6$。预测和残差分别为
@@ -184,8 +184,8 @@ $$
 
 $$
 \left\|
-\begin{pmatrix}y\\0\end{pmatrix}
--\begin{pmatrix}X\\\sqrt\lambda I\end{pmatrix}\beta
+\begin{bmatrix}y\\0\end{bmatrix}
+-\begin{bmatrix}X\\\sqrt\lambda I\end{bmatrix}\beta
 \right\|^2
 =\|y-X\beta\|^2+\lambda\|\beta\|^2.
 $$

@@ -68,9 +68,9 @@ $$
 把两杯果汁的那笔始终写在第一行。依次记下果汁在两笔交易中的杯数，得到列向量 $(2,1)^T$。同样，牛奶的数量列为 $(1,1)^T$。两笔总额可以按商品分开计算，
 
 $$
-x\begin{pmatrix}2\\1\end{pmatrix}
-+y\begin{pmatrix}1\\1\end{pmatrix}
-=\begin{pmatrix}8\\5\end{pmatrix}.
+x\begin{bmatrix}2\\1\end{bmatrix}
++y\begin{bmatrix}1\\1\end{bmatrix}
+=\begin{bmatrix}8\\5\end{bmatrix}.
 $$
 
 这就解释了图里的联动。只把果汁提价 1 元，右图的点就移动一个 $(2,1)^T$。再把牛奶降价 1 元，又移动一个 $-(1,1)^T$。两次合起来，右图的总位移正好是 $(1,0)^T$。
@@ -82,9 +82,9 @@ $$
 把数量列并排写好，设
 
 $$
-A=\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad
-\mathbf x=\begin{pmatrix}x\\y\end{pmatrix},\qquad
-\mathbf b=\begin{pmatrix}8\\5\end{pmatrix}.
+A=\begin{bmatrix}2&1\\1&1\end{bmatrix},\qquad
+\mathbf x=\begin{bmatrix}x\\y\end{bmatrix},\qquad
+\mathbf b=\begin{bmatrix}8\\5\end{bmatrix}.
 $$
 
 于是两条方程合起来只需写成 $A\mathbf x=\mathbf b$。两图之间的对应，正是[上一章的线性映射](/book/core/03/03/)。给定单价，乘以 $A$ 就得到总额。反过来解方程组，就是寻找目标 $\mathbf b$ 的全部原像。

@@ -42,7 +42,7 @@ $$
 再找系数 $s,t$，使 $sc_1+tc_2=(8,3)^T$。比较两个分量，得到 $s+t=8$、$2t=3$，所以
 
 $$
-[v]_{\mathcal C}=\begin{pmatrix}13/2\\3/2\end{pmatrix}.
+[v]_{\mathcal C}=\begin{bmatrix}13/2\\3/2\end{bmatrix}.
 $$
 
 原来的 $3,5$ 和现在的 $13/2,3/2$ 都以同一个终点为依据。这个共同的终点就是推导换基公式的关键。
@@ -53,7 +53,7 @@ $$
 
 $$
 P_{\mathcal B}=
-\begin{pmatrix}[b_1]_{\mathcal E}&\cdots&[b_n]_{\mathcal E}\end{pmatrix}.
+\begin{bmatrix}[b_1]_{\mathcal E}&\cdots&[b_n]_{\mathcal E}\end{bmatrix}.
 $$
 
 矩阵乘向量就是列组合。因此，若 $v=\sum_j x_jb_j$，便有
@@ -98,15 +98,15 @@ $$
 回到本节第一段位移。按公式计算，
 
 $$
-P_{\mathcal B}=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad
-P_{\mathcal C}=\begin{pmatrix}1&1\\0&2\end{pmatrix},
+P_{\mathcal B}=\begin{bmatrix}1&1\\1&0\end{bmatrix},\qquad
+P_{\mathcal C}=\begin{bmatrix}1&1\\0&2\end{bmatrix},
 $$
 
 $$
 P_{\mathcal C\leftarrow\mathcal B}
-=\begin{pmatrix}1&-1/2\\0&1/2\end{pmatrix}
- \begin{pmatrix}1&1\\1&0\end{pmatrix}
-=\begin{pmatrix}1/2&1\\1/2&0\end{pmatrix}.
+=\begin{bmatrix}1&-1/2\\0&1/2\end{bmatrix}
+ \begin{bmatrix}1&1\\1&0\end{bmatrix}
+=\begin{bmatrix}1/2&1\\1/2&0\end{bmatrix}.
 $$
 
 把 $(3,5)^T$ 乘进去，确实得到 $(13/2,3/2)^T$。
@@ -128,11 +128,11 @@ $$
 
 $$
 P_{\mathcal L\leftarrow\mathcal H}
-=\begin{pmatrix}
+=\begin{bmatrix}
 1&-1&1\\
 1&0&0\\
 1&1&1
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 把 $(2,3,-1)^T$ 送进去，得到 $(-2,2,4)^T$。反向矩阵的三列就是[三个插值基函数](/book/core/04/04/)在幂基下的坐标。这个例子里，乘一次换基矩阵是在测量函数值，乘它的逆是在做插值。
@@ -145,9 +145,9 @@ $$
 
 $$
 [v]_{\mathcal B}
-=\begin{pmatrix}0&1\\1&-1\end{pmatrix}
- \begin{pmatrix}x\\y\end{pmatrix}
-=\begin{pmatrix}y\\x-y\end{pmatrix}.
+=\begin{bmatrix}0&1\\1&-1\end{bmatrix}
+ \begin{bmatrix}x\\y\end{bmatrix}
+=\begin{bmatrix}y\\x-y\end{bmatrix}.
 $$
 
 第一行给出一个线性函数 $\varphi_1(v)=y$，读出斜步的系数。第二行给出 $\varphi_2(v)=x-y$，读出横步的系数。

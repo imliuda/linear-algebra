@@ -59,7 +59,7 @@ $A_1=\operatorname{diag}(6,0)$，误差为 $\operatorname{diag}(0,2)$，两个�
 ## 从补全评分到改动权重
 
 <Exercise number="A3.5" type="计算" difficulty={1}>
-给定 $R=\begin{pmatrix}5&x\\2&2\end{pmatrix}$，假设它的秩至多为一。求 $x$，再写出两组不同的因子 $P,Q$ 使 $R=PQ^T$。
+给定 $R=\begin{bmatrix}5&x\\2&2\end{bmatrix}$，假设它的秩至多为一。求 $x$，再写出两组不同的因子 $P,Q$ 使 $R=PQ^T$。
 
 <Fragment slot="answer">
 由 $5\times2-2x=0$ 得 $x=5$。可取 $P=(5,2)^T,Q=(1,1)^T$，也可取 $P=(10,4)^T,Q=(1/2,1/2)^T$。完整预测相同，但因子不唯一。
@@ -109,7 +109,7 @@ $A_1=\operatorname{diag}(6,0)$，误差为 $\operatorname{diag}(0,2)$，两个�
 标准基的两个输出改动就是改动矩阵的两列。先看它们能否共用一根输出方向。
 </Fragment>
 <Fragment slot="answer">
-可取 $B=(2,1)^T,A=(1,-2)$，对 $(1,1)^T$ 的改动为 $(-2,-1)^T$。改条件后两列不成比例，最小秩从一变成二。
+可取 $B=(2,1)^T,A=\begin{bmatrix}1&-2\end{bmatrix}$，对 $(1,1)^T$ 的改动为 $(-2,-1)^T$。改条件后两列不成比例，最小秩从一变成二。
 </Fragment>
 </Exercise>
 
@@ -149,18 +149,18 @@ $A_1=\operatorname{diag}(6,0)$，误差为 $\operatorname{diag}(0,2)$，两个�
 把第三个输入按前两个展开，检查输出是否遵守同一条线性关系。
 </Fragment>
 <Fragment slot="answer">
-$x_3=2x_1-x_2$，故必须有 $y_3=2y_1-y_2=(3,6)^T$。原要求破坏了输入已有的关系，任何线性改动都做不到。改为 $(3,6)^T$ 后可取 $B=(1,2)^T,A=(1,-1)$，缩放为 $1$。
+$x_3=2x_1-x_2$，故必须有 $y_3=2y_1-y_2=(3,6)^T$。原要求破坏了输入已有的关系，任何线性改动都做不到。改为 $(3,6)^T$ 后可取 $B=(1,2)^T,A=\begin{bmatrix}1&-1\end{bmatrix}$，缩放为 $1$。
 </Fragment>
 </Exercise>
 
 <Exercise number="A3.15" type="证明" difficulty={3}>
-取 $A=(1,1)$、$B=(0,0)^T$，缩放为 $1$。训练样本只有 $x=(1,-1)^T$，目标是让 $BAx$ 接近非零向量 $v$，损失为 $\|BAx-v\|_2^2$。这里 $A$ 已非零，为什么单独动任一因子，第一步仍无法降低损失？给出另一种保持零初始改动的初始化和有效试探方向。
+取 $A=\begin{bmatrix}1&1\end{bmatrix}$、$B=(0,0)^T$，缩放为 $1$。训练样本只有 $x=(1,-1)^T$，目标是让 $BAx$ 接近非零向量 $v$，损失为 $\|BAx-v\|_2^2$。这里 $A$ 已非零，为什么单独动任一因子，第一步仍无法降低损失？给出另一种保持零初始改动的初始化和有效试探方向。
 
 <Fragment slot="hint">
 检查输入是否落在 $A$ 的核里。试让 $A$ 改读差值，再令 $B$ 朝目标移动一小步。
 </Fragment>
 <Fragment slot="answer">
-固定 $B=0$ 时改变 $A$，输出始终为零。固定当前 $A$ 时也有 $Ax=0$，改变 $B$ 仍无效。改取 $A=(1,-1)$、$B=0$，起点 $BA$ 仍为零。让 $B=tv$，便有 $BAx=2tv$，损失为 $(1-2t)^2\|v\|_2^2$，小的正步长可使其降低。
+固定 $B=0$ 时改变 $A$，输出始终为零。固定当前 $A$ 时也有 $Ax=0$，改变 $B$ 仍无效。改取 $A=\begin{bmatrix}1&-1\end{bmatrix}$、$B=0$，起点 $BA$ 仍为零。让 $B=tv$，便有 $BAx=2tv$，损失为 $(1-2t)^2\|v\|_2^2$，小的正步长可使其降低。
 </Fragment>
 </Exercise>
 

@@ -72,7 +72,7 @@ export function InducedNormLab() {
             {matrices.map(({name},j)=><button type="button" key={name} aria-pressed={index===j}
               className={index===j?'active':''} onClick={()=>setIndex(j)}>{name}</button>)}
           </div>
-          <p className="svd-note">矩阵的两行是 {pair(a,b)} 和 {pair(c,d)}。</p>
+          <p className="svd-note">矩阵的两行是 [{fmt(a)}　{fmt(b)}] 和 [{fmt(c)}　{fmt(d)}]。</p>
           <div className="vector-presets" role="group" aria-label="选择范数">
             {norms.map(n=><button type="button" key={n} aria-pressed={p===n} className={p===n?'active':''}
               onClick={()=>setP(n)}>{n} 范数</button>)}

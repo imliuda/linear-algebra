@@ -89,9 +89,9 @@ $$
 
 ## B3.3.3 守恒量对平衡方程的限制
 
-再取上一节的回流矩阵 $C=\left(\begin{smallmatrix}0.8&0.3\\0.2&0.7\end{smallmatrix}\right)$。它有特征值 $1$，$I-C$ 不可逆。此时解平衡方程，要用[线性方程的相容性](/book/core/02/)。
+再取上一节的回流矩阵 $C=\left[\begin{smallmatrix}0.8&0.3\\0.2&0.7\end{smallmatrix}\right]$。它有特征值 $1$，$I-C$ 不可逆。此时解平衡方程，要用[线性方程的相容性](/book/core/02/)。
 
-因为 $(1,1)C=(1,1)$，方程 $(I-C)x^*=b$ 的两行相加，左边一定为零。若每轮再输入 $b=(0.3,0.1)^T$，右边之和是 $0.4$，方程无解。物理上也很清楚，总量每步增加 $0.4$，不可能静止。
+因为 $\begin{bmatrix}1&1\end{bmatrix}C=\begin{bmatrix}1&1\end{bmatrix}$，方程 $(I-C)x^*=b$ 的两行相加，左边一定为零。若每轮再输入 $b=(0.3,0.1)^T$，右边之和是 $0.4$，方程无解。物理上也很清楚，总量每步增加 $0.4$，不可能静止。
 
 若改为净输入 $b=(0.2,-0.2)^T$，一边加一边取，总量不变。代入可见 $(1,0)^T$ 是一个特解，再加上 $\ker(I-C)$，得到全部代数解
 
@@ -163,7 +163,7 @@ $$
 \dot u=-\gamma u,\qquad
 \dot d=\gamma u-\gamma d,\qquad
 F=-\gamma I+\gamma N,
-\quad N=\begin{pmatrix}0&0\\1&0\end{pmatrix}.
+\quad N=\begin{bmatrix}0&0\\1&0\end{bmatrix}.
 $$
 
 又见到 $N^2=0$。因为标量矩阵与 $N$ 可交换，在指数级数里用二项式展开并合并同类项就得到

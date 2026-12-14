@@ -64,12 +64,12 @@ $$
 $$
 \begin{aligned}
 T\xi_R^\wedge&=
-\begin{pmatrix}R\Omega&Rv_R\\0&0\end{pmatrix},\\
+\begin{bmatrix}R\Omega&Rv_R\\0&0\end{bmatrix},\\
 T\xi_R^\wedge T^{-1}&=
-\begin{pmatrix}
+\begin{bmatrix}
 R\Omega R^T&Rv_R-R\Omega R^Tt\\
 0&0
-\end{pmatrix}.
+\end{bmatrix}.
 \end{aligned}
 $$
 
@@ -79,11 +79,11 @@ $$
 
 $$
 \boxed{\operatorname{Ad}_T=
-\begin{pmatrix}
+\begin{bmatrix}
 R&0\\
 [t]_\times R&R
-\end{pmatrix}},\qquad
-\binom{\omega_L}{v_L}=\operatorname{Ad}_T\binom{\omega_R}{v_R}.
+\end{bmatrix}},\qquad
+\begin{bmatrix}\omega_L\\v_L\end{bmatrix}=\operatorname{Ad}_T\begin{bmatrix}\omega_R\\v_R\end{bmatrix}.
 $$
 
 想核对正负号，最短的办法是检查光心本身。把 $p=t$ 送进基座速度场，得到
@@ -128,8 +128,8 @@ $$
 以图中的 $t=(2,0,0)^T$ 为例，绕光心正转九十度。右指令 $\phi_R=(0,0,\pi/2)^T$，$\rho_R=0$。伴随给出左指令 $\rho_L=t\times\phi_L=(0,-\pi,0)^T$。把这个累计量代入上节四分之一圈的 $V$，
 
 $$
-\frac{2}{\pi}\begin{pmatrix}1&-1\\1&1\end{pmatrix}
-\binom{0}{-\pi}=\binom{2}{-2}.
+\frac{2}{\pi}\begin{bmatrix}1&-1\\1&1\end{bmatrix}
+\begin{bmatrix}0\\-\pi\end{bmatrix}=\begin{bmatrix}2\\-2\end{bmatrix}.
 $$
 
 这就找回了第二节中让光心停在原处的补偿量。现在三组不同的数各自有了位置。每秒 1 弧度时的线分量为 $(0,-2)$ 厘米每秒，转完九十度的累计量为 $(0,-\pi)$ 厘米，有限增量的平移列才是 $(2,-2)$ 厘米。
@@ -151,21 +151,21 @@ $$
 拿机身点 $p$ 做一次检验。它在基座里的预测为 $y=Rp+t$。右边的小转动先让 $p$ 增加 $\delta\phi_R\times p$，再加局部小平移，最后乘 $R$。所以右扰动下的预测雅可比为
 
 $$
-J_R=\begin{pmatrix}-R[p]_\times&R\end{pmatrix}.
+J_R=\begin{bmatrix}-R[p]_\times&R\end{bmatrix}.
 $$
 
 左扰动直接作用到已经换算好的 $y$，给出
 
 $$
-J_L=\begin{pmatrix}-[y]_\times&I\end{pmatrix}.
+J_L=\begin{bmatrix}-[y]_\times&I\end{bmatrix}.
 $$
 
 这两个三行六列的矩阵看起来差别很大。右乘伴随试试，
 
 $$
 J_L\operatorname{Ad}_T
-=\begin{pmatrix}(-[y]_\times+[t]_\times)R&R\end{pmatrix}
-=\begin{pmatrix}-R[p]_\times&R\end{pmatrix}.
+=\begin{bmatrix}(-[y]_\times+[t]_\times)R&R\end{bmatrix}
+=\begin{bmatrix}-R[p]_\times&R\end{bmatrix}.
 $$
 
 原点偏移恰好抵消。对任意可微的残差，只要**输出的坐标和计量方式保持不变**，链式法则都给出 $J_R=J_L\operatorname{Ad}_T$。若还改变输出坐标，要对输出的变换另求导。

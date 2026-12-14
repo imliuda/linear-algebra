@@ -61,9 +61,9 @@ $$
 
 $$
 u_2=a_2-\frac1{\sqrt2}q_1
-=\begin{pmatrix}1\\0\end{pmatrix}
--\begin{pmatrix}1/2\\1/2\end{pmatrix}
-=\begin{pmatrix}1/2\\-1/2\end{pmatrix}.
+=\begin{bmatrix}1\\0\end{bmatrix}
+-\begin{bmatrix}1/2\\1/2\end{bmatrix}
+=\begin{bmatrix}1/2\\-1/2\end{bmatrix}.
 $$
 
 长度是 $1/\sqrt2$，再除以它，便得到 $q_2=(1,-1)^T/\sqrt2$。两步合起来，恰好选出了第五章反复用过的和、差两个方向。它们现在都缩到了单位长度。
@@ -136,7 +136,7 @@ $$
 \operatorname{vol}_k=\sqrt{\det(B^TB)}.
 $$
 
-例如在三维空间里取 $(1,1,0)^T$、$(1,1,1)^T$。第二支比第一支多出的那段 $(0,0,1)^T$ 垂直于第一支。底长 $\sqrt2$，高为 1，面积为 $\sqrt2$。两两取内积又得到 $G=\begin{pmatrix}2&2\\2&3\end{pmatrix}$，其行列式为 $6-4=2$，正好是面积平方。[第 9.3 节](/book/core/09/03/)会在这张平面上继续计算。
+例如在三维空间里取 $(1,1,0)^T$、$(1,1,1)^T$。第二支比第一支多出的那段 $(0,0,1)^T$ 垂直于第一支。底长 $\sqrt2$，高为 1，面积为 $\sqrt2$。两两取内积又得到 $G=\begin{bmatrix}2&2\\2&3\end{bmatrix}$，其行列式为 $6-4=2$，正好是面积平方。[第 9.3 节](/book/core/09/03/)会在这张平面上继续计算。
 
 ## 8.5.5 正交矩阵与保持长度的变换
 
@@ -144,13 +144,13 @@ $$
 
 $$
 Q=[q_1\ q_2]=\frac1{\sqrt2}
-\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
 $$
 
 用它读出甲的误差 $e=(3,-4)^T$ 的坐标，
 
 $$
-Q^Te=\begin{pmatrix}-1/\sqrt2\\7/\sqrt2\end{pmatrix},
+Q^Te=\begin{bmatrix}-1/\sqrt2\\7/\sqrt2\end{bmatrix},
 \qquad
 \left(-\frac1{\sqrt2}\right)^2+\left(\frac7{\sqrt2}\right)^2=25.
 $$
@@ -176,12 +176,12 @@ $$
 平面上看得尤其清楚。若正交矩阵的第一列是 $(\cos\theta,\sin\theta)^T$，与它垂直的单位向量只有两种选法。分别用作第二列，得到
 
 $$
-R_\theta=\begin{pmatrix}
+R_\theta=\begin{bmatrix}
 \cos\theta&-\sin\theta\\ \sin\theta&\cos\theta
-\end{pmatrix},\qquad
-F_\theta=\begin{pmatrix}
+\end{bmatrix},\qquad
+F_\theta=\begin{bmatrix}
 \cos\theta&\sin\theta\\ \sin\theta&-\cos\theta
-\end{pmatrix}.
+\end{bmatrix}.
 $$
 
 $R_\theta$ 把方向角 $\varphi$ 变成 $\varphi+\theta$，是绕原点的旋转，行列式为 1。$F_\theta$ 把它变成 $\theta-\varphi$，相当于绕方向角为 $\theta/2$ 的直线反射，行列式为 $-1$。取 $\theta=0$，后者就是把纵坐标取反。上面的 $Q$ 则是 $F_{\pi/4}$，作为主动变换，它把平面沿 $22.5^\circ$ 方向的直线翻折。

@@ -22,7 +22,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 ## 从特征空间到换基
 
 <Exercise number="10.1" type="计算" difficulty={1}>
-求 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$ 的特征值与全部特征向量。把每一组解画成直线时，图上哪一个点要特别标明？
+求 $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的特征值与全部特征向量。把每一组解画成直线时，图上哪一个点要特别标明？
 
 <Fragment slot="answer">
 迹为 $7$，行列式为 $10$，故 $p_A(t)=t^2-7t+10=(t-5)(t-2)$。解 $(A-5I)v=0$ 得 $x=y$，解 $(A-2I)v=0$ 得 $2x+y=0$。全部特征向量分别为 $(1,1)$ 与 $(1,-2)$ 的非零倍数。原点属于两个特征空间，但必须从特征向量中排除。
@@ -30,7 +30,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 </Exercise>
 
 <Exercise number="10.2" type="概念" difficulty={1}>
-矩阵 $A=\begin{pmatrix}2&1&0\\0&2&1\\0&0&3\end{pmatrix}$ 的每个根各能提供几个独立方向？若把第一行第二列的 $1$ 改成零，重数和对角化的结论有哪些变化？
+矩阵 $A=\begin{bmatrix}2&1&0\\0&2&1\\0&0&3\end{bmatrix}$ 的每个根各能提供几个独立方向？若把第一行第二列的 $1$ 改成零，重数和对角化的结论有哪些变化？
 
 <Fragment slot="answer">
 两次的特征多项式均为 $(t-2)^2(t-3)$。原来 $(A-2I)v=0$ 要求 $v_2=v_3=0$，$E_2$ 只有一维。$E_3$ 由 $(1,1,1)$ 张成，只有两支独立特征向量可选，无法对角化。
@@ -40,22 +40,22 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 </Exercise>
 
 <Exercise number="10.3" type="计算" difficulty={1}>
-对第 10.1 题的 $A$，有人交来 $P=\begin{pmatrix}1&1\\1&-2\end{pmatrix}$ 和 $D=\operatorname{diag}(2,5)$。不用求逆，指出配对错误并修正。再求 $(1,0)$ 在这组基下的坐标。
+对第 10.1 题的 $A$，有人交来 $P=\begin{bmatrix}1&1\\1&-2\end{bmatrix}$ 和 $D=\operatorname{diag}(2,5)$。不用求逆，指出配对错误并修正。再求 $(1,0)$ 在这组基下的坐标。
 
 <Fragment slot="answer">
-$AP$ 的第一列为 $(5,5)^T$，原来的 $PD$ 第一列为 $(2,2)^T$。保留 $P$，把 $D$ 改为 $\operatorname{diag}(5,2)$，两边都变为 $\begin{pmatrix}5&2\\5&-4\end{pmatrix}$。又 $\det P=-3\ne0$，所以 $P^{-1}AP=D$。解 $c+d=1,c-2d=0$ 得新坐标 $(2/3,1/3)$。
+$AP$ 的第一列为 $(5,5)^T$，原来的 $PD$ 第一列为 $(2,2)^T$。保留 $P$，把 $D$ 改为 $\operatorname{diag}(5,2)$，两边都变为 $\begin{bmatrix}5&2\\5&-4\end{bmatrix}$。又 $\det P=-3\ne0$，所以 $P^{-1}AP=D$。解 $c+d=1,c-2d=0$ 得新坐标 $(2/3,1/3)$。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.4" type="计算" difficulty={1}>
-用对角化求 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ 的 $A^5$。用它作用在 $(1,-1)$ 上的结果检查两列之差。
+用对角化求 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ 的 $A^5$。用它作用在 $(1,-1)$ 上的结果检查两列之差。
 
 <Fragment slot="answer">
-取 $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$，则 $P^{-1}=P/2$，$D=\operatorname{diag}(3,1)$。于是
+取 $P=\begin{bmatrix}1&1\\1&-1\end{bmatrix}$，则 $P^{-1}=P/2$，$D=\operatorname{diag}(3,1)$。于是
 
 $$
 A^5=P\operatorname{diag}(243,1)P^{-1}
-=\begin{pmatrix}122&121\\121&122\end{pmatrix}.
+=\begin{bmatrix}122&121\\121&122\end{bmatrix}.
 $$
 
 两列之差为 $(1,-1)^T$，符合倍率 $1$ 的五次方。
@@ -65,13 +65,13 @@ $$
 ## 一次变换与反复更新
 
 <Exercise number="10.5" type="计算" difficulty={1}>
-设 $J=\begin{pmatrix}3&1\\0&3\end{pmatrix}$。说明它为什么不能对角化。再从 $(0,1)$ 出发，分别算出第一步和最后一步加入横坐标的量，在第 $k$ 步各贡献多少，据此写出 $J^k$。
+设 $J=\begin{bmatrix}3&1\\0&3\end{bmatrix}$。说明它为什么不能对角化。再从 $(0,1)$ 出发，分别算出第一步和最后一步加入横坐标的量，在第 $k$ 步各贡献多少，据此写出 $J^k$。
 
 <Fragment slot="answer">
 $p_J(t)=(t-3)^2$，而 $(J-3I)(x,y)^T=(y,0)^T$，只留下水平直线。第一步加进来的 $1$ 经 $k-1$ 次放大后为 $3^{k-1}$，最后一步直接加入的高度也是 $3^{k-1}$。第 $j$ 步的贡献同样为 $3^{j-1}3^{k-j}$。再算 $J^ke_1=3^ke_1$，得到
 
 $$
-J^k=\begin{pmatrix}3^k&k\,3^{k-1}\\0&3^k\end{pmatrix},\qquad k\ge1.
+J^k=\begin{bmatrix}3^k&k\,3^{k-1}\\0&3^k\end{bmatrix},\qquad k\ge1.
 $$
 </Fragment>
 </Exercise>
@@ -88,12 +88,12 @@ $p_A(t)=t^2-4t+3$，所以 $A^2=4A-3I$。再乘 $A$ 得 $A^3=4A^2-3A=13A-12I$。
 沿用斐波那契递推 $a_{k+2}=a_{k+1}+a_k$，改取 $a_0=1,a_1=r$。写出状态矩阵与特征值。选一个实数 $r$，使数列趋于零。为什么原来的 $F_0=0,F_1=1$ 会增长？
 
 <Fragment slot="answer">
-状态 $(a_{k+1},a_k)^T$ 按 $\begin{pmatrix}1&1\\1&0\end{pmatrix}$ 更新，根为 $\lambda_\pm=(1\pm\sqrt5)/2$。取 $r=\lambda_-$，初值 $(r,1)$ 已在衰减方向，故 $a_k=\lambda_-^k\to0$。其他 $r$ 都会使增长方向的系数 $(r-\lambda_-)/\sqrt5$ 非零。原数列的初始状态是 $(1,0)$，增长方向的系数为 $1/\sqrt5$，故 $F_{k+1}/F_k\to\lambda_+$。
+状态 $(a_{k+1},a_k)^T$ 按 $\begin{bmatrix}1&1\\1&0\end{bmatrix}$ 更新，根为 $\lambda_\pm=(1\pm\sqrt5)/2$。取 $r=\lambda_-$，初值 $(r,1)$ 已在衰减方向，故 $a_k=\lambda_-^k\to0$。其他 $r$ 都会使增长方向的系数 $(r-\lambda_-)/\sqrt5$ 非零。原数列的初始状态是 $(1,0)$，增长方向的系数为 $1/\sqrt5$，故 $F_{k+1}/F_k\to\lambda_+$。
 </Fragment>
 </Exercise>
 
 <Exercise number="10.8" type="应用" difficulty={2}>
-列随机矩阵 $P=\begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}$ 从 $p_0=(0,1)^T$ 开始更新。求平稳分布与第 $k$ 步第一项的精确值。迭代多少次后第一项与极限的差首次小于 $0.1$？
+列随机矩阵 $P=\begin{bmatrix}0.9&0.2\\0.1&0.8\end{bmatrix}$ 从 $p_0=(0,1)^T$ 开始更新。求平稳分布与第 $k$ 步第一项的精确值。迭代多少次后第一项与极限的差首次小于 $0.1$？
 
 <Fragment slot="answer">
 解 $P\pi=\pi$ 与 $\pi_1+\pi_2=1$ 得 $\pi=(2/3,1/3)^T$。$p_0-\pi=(-2/3,2/3)^T$ 对应倍率 $0.7$，故第一项为 $(2/3)(1-0.7^k)$。绝对误差依次递减，第五步约 $0.1120$，第六步约 $0.0784$，所以要六次。
@@ -115,7 +115,7 @@ $(1,3)$ 的两个坐标分别要求倍率 $1/3$ 与 $3$，无法共用同一个�
 按甲、乙排序，$P$ 的两列是 $(0,1)^T$ 和 $(1/2,1/2)^T$。加入跳转后，
 
 $$
-G=\begin{pmatrix}1/4&1/2\\3/4&1/2\end{pmatrix}.
+G=\begin{bmatrix}1/4&1/2\\3/4&1/2\end{bmatrix}.
 $$
 
 甲的平稳份额 $s=s/4+(1-s)/2$，解得 $s=2/5$，乙占 $3/5$。因 $G(1,-1)^T=-(1,-1)^T/4$，误差交替变号，绝对值每步缩为四分之一，比通用上界 $1/2$ 更小。若保留零列，混合后乙列之和只有 $1/2$，从乙出发第一步就少了一半总概率。
@@ -142,7 +142,7 @@ $u=z_0+z_1=(3,2)$，其像为 $z_1+z_2=(6,4)=2u$。$v=2z_0-z_1=(3,-2)$，其像�
 先试剪切，再试翻转。若两个根都是 $1$，考虑特征空间维数的两种可能。
 </Fragment>
 <Fragment slot="answer">
-取 $I$ 与 $S=\begin{pmatrix}1&1\\0&1\end{pmatrix}$。输入 $e_2$，第一百步分别是 $(0,1)$ 和 $(100,1)$。$\operatorname{diag}(1,-1)$ 使所有输入有界，$e_2$ 来回翻转。最后一种表现无法沿用两个 $1$。若有特征基，矩阵就是 $I$。若没有，令 $N=A-I$，由特征多项式知 $N^2=0$ 且 $N\ne0$，故 $A^kx=x+kNx$ 对某个输入无界。
+取 $I$ 与 $S=\begin{bmatrix}1&1\\0&1\end{bmatrix}$。输入 $e_2$，第一百步分别是 $(0,1)$ 和 $(100,1)$。$\operatorname{diag}(1,-1)$ 使所有输入有界，$e_2$ 来回翻转。最后一种表现无法沿用两个 $1$。若有特征基，矩阵就是 $I$。若没有，令 $N=A-I$，由特征多项式知 $N^2=0$ 且 $N\ne0$，故 $A^kx=x+kNx$ 对某个输入无界。
 </Fragment>
 </Exercise>
 
@@ -150,7 +150,7 @@ $u=z_0+z_1=(3,2)$，其像为 $z_1+z_2=(6,4)=2u$。$v=2z_0-z_1=(3,-2)$，其像�
 对任意实方阵 $P$，只知道 $P^2=P$。用 $x=Px+(x-Px)$ 证明 $P$ 可对角化。这个条件还能保证它是正交投影吗？
 
 <Fragment slot="answer">
-$P(Px)=Px$，而 $P(x-Px)=0$，所以两项分别落在像与核中。像与核的交只有零，因为交中的向量同时满足 $Pv=v$ 与 $Pv=0$。在两部分各取一组基就得特征基，其中某个子空间可以只有零向量。例如 $P=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ 满足 $P^2=P$，但核由 $(1,-1)$ 张成，与水平的像不垂直。这是斜投影。
+$P(Px)=Px$，而 $P(x-Px)=0$，所以两项分别落在像与核中。像与核的交只有零，因为交中的向量同时满足 $Pv=v$ 与 $Pv=0$。在两部分各取一组基就得特征基，其中某个子空间可以只有零向量。例如 $P=\begin{bmatrix}1&1\\0&0\end{bmatrix}$ 满足 $P^2=P$，但核由 $(1,-1)$ 张成，与水平的像不垂直。这是斜投影。
 </Fragment>
 </Exercise>
 
@@ -166,7 +166,7 @@ $P(Px)=Px$，而 $P(x-Px)=0$，所以两项分别落在像与核中。像与核�
 </Exercise>
 
 <Exercise number="10.15" type="应用" difficulty={3}>
-对任意实数 $s,t$，先用 $A(s)=\begin{pmatrix}2&s\\s&2\end{pmatrix}$，再用 $A(t)$。找出使每个输入都回到原处的所有参数对。若只用 $(1,1)$ 做实验，会误收哪些参数？
+对任意实数 $s,t$，先用 $A(s)=\begin{bmatrix}2&s\\s&2\end{bmatrix}$，再用 $A(t)$。找出使每个输入都回到原处的所有参数对。若只用 $(1,1)$ 做实验，会误收哪些参数？
 
 <Fragment slot="hint">
 在和方向与差方向上分别写出两次作用的总倍率，再将两个条件相减。

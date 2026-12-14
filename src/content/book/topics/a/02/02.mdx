@@ -27,7 +27,7 @@ import { PlateFillLab } from '../../../../../components/labs/PlateFillLab';
 看 $1$ 号和 $2$ 号之间的边。它给第一条方程贡献 $u_1-u_2$，给第二条贡献 $u_2-u_1$。在这两个编号对应的行和列上，要加一个小方块，
 
 $$
-\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\begin{bmatrix}1&-1\\-1&1\end{bmatrix}.
 $$
 
 若热导为 $g$，这一整块就乘 $g$。遇到已知温度为 $T$ 的边界，只给该内点的对角元加 $g$，给右端加 $gT$。同一个内点参与四条边，它的对角位置自然会被写四次。
@@ -131,7 +131,7 @@ $$
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-两行分别是 $(3,-3)$、$(-3,3)$。给两点相同的温度，两项热流都应为零。再试 $(1,0)$，流出量应为 $3,-3$。
+两行分别是 $\begin{bmatrix}3&-3\end{bmatrix}$、$\begin{bmatrix}-3&3\end{bmatrix}$。给两点相同的温度，两项热流都应为零。再试 $(1,0)$，流出量应为 $3,-3$。
 
 </details>
 

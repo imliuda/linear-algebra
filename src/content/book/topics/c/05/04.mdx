@@ -79,13 +79,13 @@ $$
 现在再看第三节那张速度矩阵。用累计量填入，记
 
 $$
-B=\xi^\wedge=\begin{pmatrix}A&\rho\\0&0\end{pmatrix}.
+B=\xi^\wedge=\begin{bmatrix}A&\rho\\0&0\end{bmatrix}.
 $$
 
 先自己乘一次 $B^2$。右上块只有 $A\rho$。再乘一次就得到 $A^2\rho$。归纳可得，对 $k\ge1$，
 
 $$
-B^k=\begin{pmatrix}A^k&A^{k-1}\rho\\0&0\end{pmatrix}.
+B^k=\begin{bmatrix}A^k&A^{k-1}\rho\\0&0\end{bmatrix}.
 $$
 
 代入 $\exp B=I_4+B+B^2/2!+\cdots$。左上块为 $\exp A$，右上块依次是
@@ -98,7 +98,7 @@ $$
 
 $$
 \boxed{\exp(\xi^\wedge)=
-\begin{pmatrix}\exp([\phi]_\times)&V(\phi)\rho\\0&1\end{pmatrix}}.
+\begin{bmatrix}\exp([\phi]_\times)&V(\phi)\rho\\0&1\end{bmatrix}}.
 $$
 
 从一般起点 $T_0$ 出发，整条路就是 $T(s)=T_0\exp(sB)$。对进度求导得到 $T'(s)=T(s)B$，所以从机体看，$T(s)^{-1}T'(s)$ 始终等于同一张矩阵 $B$。改回以秒计时，还要除以 $\tau$。这说明刚才的指数确实执行了约定的恒定机体速度。
@@ -107,12 +107,12 @@ $$
 
 <div data-practice="exit">
 
-**独立练习 · 走完半圈**　仍走一秒、每秒一厘米，方向改为匀速逆时针转过半圈。只凭弧长和圆心，求终点。
+**独立练习 · 相同的路程和朝向**　仍从原点朝右出发，走一秒，每秒一厘米。甲始终匀速逆时针转过半圈。乙前半秒直行，后半秒才匀速逆时针转过半圈。两支笔最后朝向相同，终点会相同吗？
 
 <details data-pagefind-ignore>
 <summary>核对思路与结果</summary>
 
-半圆弧长为 $\pi r=1$，半径 $1/\pi$。圆心在起点正上方，终点为 $(0,2/\pi)$ 厘米。不能把半径直接当成净位移。
+甲的半圆弧长为 $\pi r=1$，圆心在起点正上方，终点为 $(0,2/\pi)$ 厘米。乙先到 $(1/2,0)$，余下半圆弧长只有 $1/2$，直径为 $1/\pi$，终点为 $(1/2,1/\pi)$ 厘米。总路程和总转角都相同，沿每个方向走了多远却不同。
 
 </details>
 
@@ -142,7 +142,7 @@ $$
 
 $$
 V_\perp=
-\begin{pmatrix}a&-b\\b&a\end{pmatrix},\qquad
+\begin{bmatrix}a&-b\\b&a\end{bmatrix},\qquad
 a=\frac{\sin\theta}{\theta},\quad b=\frac{1-\cos\theta}{\theta}.
 $$
 

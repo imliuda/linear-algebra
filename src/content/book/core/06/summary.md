@@ -50,8 +50,8 @@ $$
 **主元列要回原矩阵取。** 它们给出可能输出的一组基。把这两列和刚才的两个非零行相乘，得到章首矩阵的秩分解，
 
 $$
-A=\begin{pmatrix}1&2\\2&4\\0&1\end{pmatrix}
-\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}.
+A=\begin{bmatrix}1&2\\2&4\\0&1\end{bmatrix}
+\begin{bmatrix}1&0&1\\0&1&1\end{bmatrix}.
 $$
 
 从右到左，先取得 $p,q$，再得到 $(p+2q,2p+4q,q)^T$。对照[第 6.5 节的四项输出](/book/core/06/05/)，右边完全一样，左边却变了。两套装置分不清的输入完全相同，输出需要满足的关系却不同。
@@ -83,9 +83,9 @@ $$
 在[三格屏幕](/book/core/02/summary/#three-screen)上，这三个数给**输出**加权。若屏幕矩阵为 $S$，则
 
 $$
-\begin{pmatrix}-1&-1&1\end{pmatrix}
-\underbrace{\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}}_{S}
-=\begin{pmatrix}0&0\end{pmatrix}.
+\begin{bmatrix}-1&-1&1\end{bmatrix}
+\underbrace{\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}}_{S}
+=\begin{bmatrix}0&0\end{bmatrix}.
 $$
 
 它属于 $\ker S^T$，能揭穿第三格与前两格不符的照片。
@@ -93,9 +93,9 @@ $$
 在[四项记录](/book/core/06/04/)中，这三个数改动的是**输入**。若测量矩阵为 $M$，则
 
 $$
-\underbrace{\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\\2&-1&1\end{pmatrix}}_{M}
-\begin{pmatrix}-1\\-1\\1\end{pmatrix}
-=\begin{pmatrix}0\\0\\0\\0\end{pmatrix}.
+\underbrace{\begin{bmatrix}1&0&1\\0&1&1\\1&1&2\\2&-1&1\end{bmatrix}}_{M}
+\begin{bmatrix}-1\\-1\\1\end{bmatrix}
+=\begin{bmatrix}0\\0\\0\\0\end{bmatrix}.
 $$
 
 它属于 $\ker M$，能造出两组输出完全相同的输入。要在这台装置上再用一次屏幕的核对规则，还要给第四项补一个权重 0。
