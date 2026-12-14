@@ -184,6 +184,24 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 }
 .prose details > summary { cursor: pointer; font-family: var(--font-ui); font-weight: 600; color: var(--green); }
 .prose details[open] > summary { margin-bottom: 0.55rem; }
+.article-body [data-practice] {
+  margin: 1.6rem 0;
+  padding: .2rem 1rem;
+  border-left: 3px solid var(--green);
+  background: color-mix(in srgb, var(--green-soft) 50%, var(--paper));
+}
+.article-body [data-practice] > details {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  padding: .65rem 0;
+}
+.article-body [data-practice] > details > summary { font-size: .92rem; }
+@media print {
+  .article-body [data-practice] { background: transparent; }
+}
 .prose .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; }
 .prose .katex-display > .katex { max-width: none; }
 .prose .eq { margin: 1rem 0; padding: 0.8rem 1rem; text-align: center; background: var(--bg); border-left: 3px solid var(--line-strong); overflow-x: auto; font-size: 1.04rem; }

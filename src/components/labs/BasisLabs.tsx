@@ -27,7 +27,7 @@ export function BasisLab() {
   const range = spans ? '整个平面' : !active.length ? '只有原点' : slant ? '直线 y = x' : up ? '竖直轴' : '水平轴';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="basis-test-title">
     <div className="svd-lab-head">
-      <h3 id="basis-test-title">哪些按钮值得保留？</h3>
+      <h3 id="basis-test-title">给每个墨点一份记录</h3>
       <p>点一次装上，再点一次拿掉。浅绿色标出能到的地方，红圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
     </div>
     <div className="vector-presets">

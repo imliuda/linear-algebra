@@ -215,8 +215,10 @@ export function SpanLab() {
           {guides && <p className="svd-note">沿绿虚线出发，从目标沿橙虚线往回找。两线的交点就是拐弯处。</p>}
           <p className="svd-note feedback" role="status">{hit
               ? '到达！用 '+fmt(s)+' 份斜步和 '+fmt(t)+' 份横步。换一个红圈，试试这套办法还管不管用。'
+              : index === 0 && s === 3 && t === 8 ? '高度合适，横向多了三格。保住已有的高度，只动一个滑块。'
               : heightOK ? '高度对了。现在只改变水平方向，还差几格？'
-              : '先让蓝点和红圈一样高。哪个滑块不影响高度？'}</p>
+              : result[0] === target[0] ? '横坐标对了。继续调高度，看看横坐标能不能保持不变。'
+              : '先试一组数，再看终点与目标在哪个方向还有差距。'}</p>
         </div>
       </div>
     </section>

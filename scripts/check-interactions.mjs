@@ -663,6 +663,22 @@ try {
       tip[0]>=5 && tip[0]<=515 && tip[1]>=5 && tip[1]<=395);
   }
   lab = await openExperiment('/book/core/01/03/', 'span-title');
+  {
+    const practice = page.locator('.article-body [data-practice="exit"]');
+    const hints = practice.locator('details').first();
+    const solution = practice.locator('details').last();
+    check('独立练习先显示题面，提示和答案分别收起', await practice.locator('strong').first().isVisible() &&
+      await practice.locator('details').count() === 2 && await practice.locator('details[open]').count() === 0);
+    await hints.locator('summary').press('Enter');
+    check('用键盘查看提示时保留独立解题机会', await hints.evaluate(d => d.open) && !await solution.evaluate(d => d.open));
+    await solution.locator('summary').press('Space');
+    check('展开核对后可读出公式', await solution.locator('.katex').first().isVisible());
+    await setRange(lab.getByRole('slider').first(), 0);
+    await setRange(lab.getByRole('slider').last(), 8);
+    check('只走八格时，提示检查高度', (await lab.getByRole('status').innerText()).includes('横坐标对了'));
+    await setRange(lab.getByRole('slider').first(), 3);
+    check('多走三格时指出偏差，保留自行修正的机会', (await lab.getByRole('status').innerText()).includes('横向多了三格'));
+  }
   for (const [s,t] of [[3,5],[0,0],[-4,-4],[8,8],[-4,8],[1.5,-2.5]]) {
     await setRange(lab.getByRole('slider').nth(0),s);
     await setRange(lab.getByRole('slider').nth(1),t);
