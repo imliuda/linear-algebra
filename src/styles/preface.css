@@ -107,3 +107,16 @@
   .preface .reverse-lab .mini-photo:first-child .pixel-pair span { aspect-ratio: 2.6; }
   .reverse-lab .photo-row > span:nth-child(2) { display: none; }
 }
+
+.blend .choices:first-child { margin-top: 0; }
+.blend .blend-readout {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: .6rem;
+  border-block: 1px solid var(--line); margin-block: 1rem; padding-block: .8rem;
+}
+.blend-readout span { color: var(--muted); display: block; font: .84rem/1.5 var(--font-ui); }
+.blend-readout strong { color: var(--green); font: 600 1.12rem/1.6 var(--font-mono); }
+.blend .blend-meter { font-size: .92rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .blend .blend-readout { grid-template-columns: 1fr; }
+  .blend-readout > div { display: flex; align-items: center; justify-content: space-between; }
+}

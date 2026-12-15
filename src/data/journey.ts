@@ -125,7 +125,7 @@ export const trails = [
   {
     name: '一台测量仪', question: '想知道哪些未知量能找回来',
     stops: [
-      ['从记录反推', 'core/02'], ['找出看不见的改动', 'core/06/06', 'investigation'], ['核对第四份收成', 'core/09/04', 'harvest-return'],
+      ['从记录反推', 'core/02'], ['找出看不见的改动', 'core/06/06', 'investigation'], ['核对第四份收成', 'core/09/04', 'machine-comparison'],
       ['在所有解中选一个', 'core/12/05'], ['估计误差', 'core/13'], ['决定是否复测', 'core/14/06'],
       ['检查机械臂的盲区', 'topics/c/06/02'],
     ],
@@ -133,9 +133,9 @@ export const trails = [
   {
     name: '一天的车流', question: '想用少量数字还原一条曲线',
     stops: [
-      ['把一天当向量', 'core/04/summary'], ['拆成底数与起伏', 'core/05', 'four-readings'], ['检验拟合', 'core/09/exercises', 'exercise-9.13'],
-      ['保留主要变化', 'core/12/06'], ['用数据选方向', 'topics/a/04'], ['核对早高峰', 'topics/a/06'],
-      ['改用固定频率', 'topics/b/04'],
+      ['把一天当向量', 'core/04/summary', 'day-vector'], ['拆成底数与起伏', 'core/05', 'four-readings'], ['检验拟合', 'core/09/exercises', 'exercise-9.13'],
+      ['保留主要变化', 'core/12/06', 'day-vector'], ['用数据选方向', 'topics/a/04'], ['核对早高峰', 'topics/a/06/04'],
+      ['改用固定频率', 'topics/b/04/03', 'day-vector'],
     ],
   },
 ].map(trail => ({

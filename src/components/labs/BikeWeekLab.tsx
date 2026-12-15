@@ -12,6 +12,10 @@ function reconstruct(day: number, hour: number, rank: number) {
   return data.modes.slice(0, rank).reduce((sum, mode, j) => sum + data.weights[day][j] * mode[hour], 0);
 }
 
+function SourceNote() {
+  return <p className="svd-note">数据来自 H. Fanaee-T 的 <a href="https://doi.org/10.24432/C5W894">Bike Sharing</a>（UCI，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。分时汇总、重构、预报及配套论文见 <a href="/book/topics/a/06/06/#bike-source">A6.6.3</a>。</p>;
+}
+
 export function BikeWeekLab() {
   const [day, setDay] = useState(1);
   const [rank, setRank] = useState(1);
@@ -49,6 +53,7 @@ export function BikeWeekLab() {
       </dl>
       <p className="svd-note" aria-live="polite">{days[day]} {hour} 时，第 {rank} 项贡献 {signed(addition)} 次。保留 {rank} 项时，按奇异值与方向分开计，共需 {32 * rank} 个数。</p>
     </div></div>
+    <SourceNote />
   </section>;
 }
 
@@ -109,6 +114,7 @@ export function ForecastGapLab() {
         </div>
       </div>
     </div>
+    <SourceNote />
   </section>;
 }
 
@@ -172,5 +178,6 @@ export function TuesdayLab() {
       </div>
     </div>
     <p className="svd-note">按日期依次记录的次数为 {evening.join('、')}。</p>
+    <SourceNote />
   </section>;
 }

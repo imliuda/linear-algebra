@@ -65,12 +65,24 @@ export default function SvdLab() {
   const rank = Number(s1 > 0) + Number(s2 > 0);
   const cond = s2 > 0 ? s1 / s2 : Infinity;
 
+  // Keep the uncommitted token separate from the last valid matrix.
+  const [draft, setDraft] = useState<{ index: number; value: string } | null>(null);
+  const [message, setMessage] = useState('');
+  function parse(value: string) {
+    const token = value.trim().replace('−', '-');
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(token)) return null;
+    const n = Number(token);
+    return Number.isFinite(n) && Math.abs(n) <= 3 ? n : null;
+  }
+
   const update = (i: 0 | 1, j: 0 | 1, value: string) => {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return;
+    setDraft({ index: 2 * i + j, value });
+    setMessage('');
+    const n = parse(value);
+    if (n === null) return;
     setA((old) => {
       const next: Matrix = [[old[0][0], old[0][1]], [old[1][0], old[1][1]]];
-      next[i][j] = Math.max(-3, Math.min(3, n));
+      next[i][j] = n;
       return next;
     });
   };
@@ -87,7 +99,7 @@ export default function SvdLab() {
 
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="2×2 矩阵把单位圆映成椭圆的示意图">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'单位圆的像为' + (rank === 0 ? '原点' : rank === 1 ? '线段' : '椭圆')}>
             <defs>
               <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" />
@@ -133,11 +145,15 @@ export default function SvdLab() {
                     <label key={j} className="svd-cell">
                       <span>a{['₁₁', '₁₂', '₂₁', '₂₂'][i * 2 + j]}</span>
                       <input
-                        type="number"
-                        step="0.1"
-                        min="-3"
-                        max="3"
-                        value={A[i][j]}
+                        type="text"
+                        inputMode="decimal"
+                        value={draft?.index === 2 * i + j ? draft.value : String(A[i][j])}
+                        onBlur={e => {
+                          if (parse(e.target.value) === null) {
+                            setMessage('请输入 −3 到 3 之间的数。已恢复上一个有效值。');
+                          }
+                          setDraft(null);
+                        }}
                         onChange={(e) => update(i as 0 | 1, j as 0 | 1, e.target.value)}
                       />
                     </label>
@@ -147,9 +163,10 @@ export default function SvdLab() {
             </div>
           </div>
 
+          <div role="status">{message || (draft && parse(draft.value) === null ? '待输入完整数值，图中保留上次的结果。' : '')}</div>
           <div className="svd-presets" aria-label="预设矩阵">
             {PRESETS.map((p) => (
-              <button key={p.label} type="button" onClick={() => setA(p.matrix)}>{p.label}</button>
+              <button key={p.label} type="button" onClick={() => { setMessage(''); setDraft(null); setA(p.matrix); }}>{p.label}</button>
             ))}
           </div>
 

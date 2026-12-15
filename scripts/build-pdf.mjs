@@ -1,62 +1,102 @@
 #!/usr/bin/env node
-/**
- * Build a printable PDF from the static site.
- * Usage: node scripts/build-pdf.mjs [--limit N] [--out dist/pdf/textbook.pdf]
- * Requires Google Chrome at CHROME_PATH or /usr/bin/google-chrome.
- */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, rgb } from 'pdf-lib';
+import { load } from 'cheerio';
+import { book, browserOptions, cache, pages, prepare, verify } from './offline.mjs';
+import { frontMatter, offlineLink } from './edition.mjs';
 
-const root = process.cwd();
-const args = process.argv.slice(2);
-const limit = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : 0;
-const outArg = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'dist/pdf/textbook.pdf';
-const outFile = path.resolve(root, outArg);
-const book = JSON.parse(fs.readFileSync(path.join(root, 'src/data/book.json'), 'utf8'));
-const urls = [];
-for (const c of book.chapters) {
-  urls.push(c.route);
-  for (const s of c.sections) urls.push(s.route);
-  urls.push(`${c.route}exercises/`, `${c.route}summary/`);
-}
-const picked = limit > 0 ? urls.slice(0, limit) : urls;
-const port = 4400;
-const base = `http://127.0.0.1:${port}`;
-
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port)], {
-  cwd: root, detached: true, stdio: 'ignore',
-});
-const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch {} };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
+const option = (key, fallback) => process.argv.includes(key) ? process.argv[process.argv.indexOf(key)+1] : fallback;
+const limit = Number(option('--limit',0));
+const out = option('--out', limit ? 'dist/pdf/sample.pdf' : 'dist/pdf/textbook.pdf');
+const selected = limit ? pages.slice(0,limit) : pages;
+await prepare(selected);
+if (!limit) verify(selected);
+const entries = frontMatter(selected);
+const css = fs.readFileSync(new URL('print.css',import.meta.url),'utf8');
+const pdf = await PDFDocument.create();
+pdf.setTitle(book.title);
+pdf.setAuthor('《'+book.title+'》作者');
+pdf.setSubject('v'+book.edition+' · CC BY-NC-SA 4.0');
+const numerals = await pdf.embedFont(StandardFonts.Helvetica);
+const base = pathToFileURL(path.resolve(cache)+'/').href;
+const katex = pathToFileURL(path.resolve('node_modules/katex/dist/katex.min.css')).href;
+const browser = await chromium.launch(browserOptions);
+const marks = new Map(), links = [];
+const url = 'https://edition.invalid/';
+const anchor = (id,hash) => encodeURIComponent(id+'#'+hash);
+const name = PDFName.of;
 try {
-  let ready = false;
-  for (let i = 0; i < 80; i += 1) {
-    try { const r = await fetch(base + '/'); if (r.ok) { ready = true; break; } } catch {}
-    await sleep(250);
+  const tab = await browser.newPage({viewport:{width:680,height:970}});
+  await tab.emulateMedia({media:'print'});
+  for (const [index,p] of entries.entries()) {
+    const $=load(p.html,null,false);
+    $('a[href]').each((_,el)=>{
+      const link=offlineLink($(el).attr('href'),entries);
+      if(link.resource) $(el).replaceWith($(el).text()+'（网页版 · '+link.resource+'）');
+      else $(el).attr('href',link.external || url+'go/'+anchor(link.id,link.hash));
+    });
+    // Chrome knows the final page of each heading after pagination. Temporary
+    // markers recover those positions even when a section spans many sheets.
+    $('[id]').each((_,el)=>{
+      const id=$(el).attr('id');
+      const mark=$('<a class="dest">·</a>').attr('href',url+'at/'+anchor(p.id,id));
+      if ($(el).is('span')) $(el).before(mark);
+      else $(el).prepend(mark);
+    });
+    const pagePath=cache+'/print.html';
+    fs.writeFileSync(pagePath,'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><base href="'+base+'"><link rel="stylesheet" href="'+katex+'"><style>'+css+'</style><body>'+$.html()+'</body></html>');
+    const response=await tab.goto(pathToFileURL(path.resolve(pagePath)).href);
+    if (!response?.ok()) throw Error('载入失败 '+p.route);
+    await tab.evaluate(async () => {
+      await document.fonts.ready;
+      for (const img of document.images) await img.decode();
+      for (const el of document.querySelectorAll('.katex-display,table,pre')) {
+        const width=el.clientWidth;
+        if (width && el.scrollWidth>width+1) el.style.zoom=String(.98*width/el.scrollWidth);
+      }
+      for (const el of document.querySelectorAll('.katex:not(.katex-display .katex)')) {
+        const width=el.parentElement.clientWidth;
+        if (width && el.scrollWidth>width) el.style.zoom=String(.96*width/el.scrollWidth);
+      }
+      for (const e of document.querySelectorAll('.solution')) {
+        if (!e.getBoundingClientRect().height || !e.innerText.trim()) throw Error('缺少解析');
+      }
+    });
+    const bytes=await tab.pdf({format:'A4',printBackground:true,margin:{top:'17mm',bottom:'18mm',left:'18mm',right:'18mm'}});
+    const section=await PDFDocument.load(bytes);
+    const sheets=await pdf.copyPages(section,section.getPageIndices());
+    marks.set(anchor(p.id,''),[sheets[0],sheets[0].getHeight()]);
+    for (const sheet of sheets) {
+      pdf.addPage(sheet);
+      const idx=String(pdf.getPageCount());
+      sheet.drawText(idx,{font:numerals,size:9,x:sheet.getWidth()/2-numerals.widthOfTextAtSize(idx,9)/2,y:23,color:rgb(.26,.37,.36)});
+      const annotations=sheet.node.Annots();
+      for(let i=(annotations?.size()||0)-1;i>=0;i--) {
+        const obj=annotations.lookup(i);
+        const uri=obj.lookup(name('A'))?.lookup(name('URI'))?.decodeText();
+        if(!uri?.startsWith(url)) continue;
+        const [op,key]=uri.slice(url.length).split('/');
+        if(op==='at') {
+          marks.set(key,[sheet,Math.min(sheet.getHeight(),obj.lookup(name('Rect')).lookup(3).asNumber()+24)]);
+          annotations.remove(i);
+        } else links.push({obj,key});
+      }
+    }
+    if(index%25===0) console.log('已排版',index+1,entries.length,p.title,pdf.getPageCount());
   }
-  if (!ready) throw new Error('preview server did not start');
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-    args: ['--no-sandbox'],
-  });
-  const page = await browser.newPage();
-  const merged = await PDFDocument.create();
-  for (let i = 0; i < picked.length; i += 1) {
-    await page.goto(base + picked[i], { waitUntil: 'load' });
-    const bytes = await page.pdf({ format: 'A4', printBackground: true, margin: { top: '16mm', bottom: '16mm', left: '14mm', right: '14mm' } });
-    const doc = await PDFDocument.load(bytes);
-    const pages = await merged.copyPages(doc, doc.getPageIndices());
-    pages.forEach((p) => merged.addPage(p));
-    if ((i + 1) % 20 === 0) console.log(`printed ${i + 1}/${picked.length}`);
-  }
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, await merged.save());
-  console.log(`PDF written: ${outFile} (${picked.length} source pages)`);
-  await browser.close();
-} finally {
-  stop();
+} finally { await browser.close(); }
+const missing = new Set();
+for(const {obj,key} of links) {
+  const dest=marks.get(key);
+  if(!dest) {missing.add(decodeURIComponent(key)); continue;}
+  obj.delete(name('A'));
+  obj.set(name('Dest'),pdf.context.obj([dest[0].ref,'XYZ',0,dest[1],null]));
 }
+if(missing.size) throw Error('找不到书内目标 '+[...missing].join(', '));
+if(!limit && links.length<600) throw Error('书内链接数量异常');
+fs.mkdirSync(path.dirname(out),{recursive:true});
+fs.writeFileSync(out,await pdf.save());
+console.log(out,pdf.getPageCount(),'页',links.length,'处内部跳转');

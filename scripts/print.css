@@ -1,0 +1,33 @@
+* { box-sizing: border-box }
+body { margin:0; color:#172c33; font: 11pt/1.8 "Noto Serif CJK SC",serif; overflow-wrap:anywhere }
+h1,h2,h3,h4,summary,.exercise-head,.solution-title { color:#11594d; font-family:"Noto Sans CJK SC",sans-serif; break-after:avoid; line-height:1.45 }
+h1 { font-size:19pt; border-bottom:2px solid; padding-bottom:10pt; margin:0 0 17pt }
+h2 { margin:18pt 0 6pt; font-size:14pt }
+h3,h4 { font-size:12pt }
+p,ul,ol { margin:.5em 0; orphans:2; widows:2 }
+li { margin:.2em 0 }
+a { color:#006459; text-decoration:none }
+.dest { position:absolute; font:2px sans-serif; color:white }
+.cover { padding:10mm 0 6mm; color:#216456; letter-spacing:.06em }
+.cover h1 { font-size:23pt }
+.cover ~ ul { columns:2; padding-left:1.4em; font-size:10pt }
+.exercise { margin-top:11pt; border-top:1px solid #a8c0bd; padding-top:6pt }
+.exercise-head { display:flex; gap:1em; font-size:11pt }
+.pill,figcaption { font:9pt/1.6 "Noto Sans CJK SC"; color:#4a6468 }
+.solution,blockquote,.trail-step { margin:8pt 0; padding:6pt 10pt; border-left:2px solid #9dc7bb; background:#f4f8f7; font-size:10pt; break-inside:avoid }
+.solution-title { display:block }
+.trail-step { display:block; break-before:avoid }
+.trail-step span { margin-right:.6em }
+.act-path a { display:inline-block; margin-right:1em }
+.trail-step a { margin-right:.6em }
+table { width:100%; font-size:9.5pt; border-collapse:collapse; margin:9pt auto }
+th,td { border:1px solid #a9bcb7; text-align:left; padding:3pt 6pt }
+th { background:#e6f2ef }
+tr,figure,.katex-display { break-inside:avoid }
+.katex { font-size:1.06em }
+.katex-display { margin:8pt auto }
+figure { margin:10pt 0; text-align:center }
+img { max-width:100%; max-height:212mm; object-fit:contain }
+pre,code { font:9pt/1.55 "DejaVu Sans Mono",monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+pre { padding:8pt; background:#f2f6f6 !important }
+pre span { color:#203338 !important }

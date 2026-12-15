@@ -142,7 +142,7 @@ $$
 =\operatorname{sinc}(f_st-n).
 $$
 
-这里借用的完备性是连续傅里叶分析的结论。若只保留有限个样本，就只知道其中一部分坐标。连直线、沿用上一读数或截短上式，都额外作了选择。有关采样与频谱的联系可参阅 [MIT 的采样讲义](https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/80ec6fb9bd027f30adcdc16577e8ab16_samplingdft.pdf)。
+这里借用的完备性是连续傅里叶分析的结论。若只保留有限个样本，就只知道其中一部分坐标。连直线、沿用上一读数或截短上式，都额外作了选择。有关采样与频谱的联系可参阅 [MIT 2.161 的 Sampling and the Discrete Fourier Transform](https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/80ec6fb9bd027f30adcdc16577e8ab16_samplingdft.pdf)。
 
 实际采集时，要在**采样之前**限制输入带宽，并为抗混叠滤波器从通带到阻带的过渡留出余量。两个频率一旦在样本中变成同一列，再对这列做相同的数字处理，就无法凭空恢复丢掉的区别。
 
@@ -193,6 +193,6 @@ $$
 w_n=\tfrac12-\tfrac12\cos\left(\frac{2\pi n}{N-1}\right).
 $$
 
-它让两端平滑降到零，能压低旁瓣，也会使主瓣变宽。寻找强峰附近较远的弱成分时，较低的旁瓣可能有利。要把很近的两根峰分开，变宽的主瓣却可能添麻烦。两峰是否可辨还取决于振幅比和噪声，不能只报一个格距。可对照[补零与谱峰插值](https://www.dsprelated.com/freebooks/sasp/Zero_Padding_Interpolating_Spectral_Peaks.html)理解这种差别。
+它让两端平滑降到零，能压低旁瓣，也会使主瓣变宽。寻找强峰附近较远的弱成分时，较低的旁瓣可能有利。要把很近的两根峰分开，变宽的主瓣却可能添麻烦。两峰是否可辨还取决于振幅比和噪声，不能只报一个格距。可对照[Julius O. Smith 的 Zero-Padding for Interpolating Spectral Peaks](https://www.dsprelated.com/freebooks/sasp/Zero_Padding_Interpolating_Spectral_Peaks.html)理解这种差别。
 
 下一节让同一支振幅为一的正弦分别经过实录、补零和加窗。在看见峰高只有 $0.64$ 时，我们要判断幅度真的变小了，还是测量频率没有对准。

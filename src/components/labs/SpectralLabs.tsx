@@ -11,9 +11,17 @@ const H = 340;
 function eig2(a: number, b: number, d: number) {
   const midpoint = (a + d) / 2;
   const radius = Math.hypot((a - d) / 2, b);
-  const l1 = midpoint + radius;
-  const l2 = midpoint - radius;
+  // Sliders use tenths for a,d and twentieths for b. Test the determinant
+  // on that integer grid so exact singularities survive floating point noise.
+  const singular = 4 * Math.round(10*a) * Math.round(10*d) === Math.round(20*b) ** 2;
+  const l1 = singular && midpoint <= 0 ? 0 : midpoint + radius;
+  const l2 = singular && midpoint >= 0 ? 0 : midpoint - radius;
   return { l1, l2 };
+}
+
+function eigenvalue(x: number) {
+  return x !== 0 && Number(x.toFixed(2)) === 0
+    ? x.toExponential(3).replaceAll('-', '−') : fmt(x);
 }
 
 type Preset = [label: string, a: number, b: number, d: number];
@@ -66,7 +74,7 @@ export function EigenLab() {
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="单位圆经对称矩阵映射后的椭圆">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'单位圆经对称矩阵映射后的' + (l1 && l2 ? '椭圆' : l1 || l2 ? '线段' : '原点')}>
             <g className="v-grid">
               <line className="v-axis" x1={sx(-3)} y1={sy(0)} x2={sx(3)} y2={sy(0)} />
               <line className="v-axis" x1={sx(0)} y1={sy(-2.5)} x2={sx(0)} y2={sy(2.5)} />
@@ -97,8 +105,8 @@ export function EigenLab() {
               onChange={(x,y,z)=>{ setA(x); setB(y); setD(z); }} />
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>λ₁</dt><dd>{fmt(l1)}</dd></div>
-            <div><dt>λ₂</dt><dd>{fmt(l2)}</dd></div>
+            <div><dt>λ₁</dt><dd>{eigenvalue(l1)}</dd></div>
+            <div><dt>λ₂</dt><dd>{eigenvalue(l2)}</dd></div>
             <div><dt>输入 v</dt><dd>({fmt(vx)}, {fmt(vy)})</dd></div>
             <div><dt>输出 Av</dt><dd>({fmt(ax)}, {fmt(ay)})</dd></div>
             <div><dt>当前输入</dt><dd>{collinear ? `特征向量，倍率 ${fmt(multiple)}` : '输出偏离原直线'}</dd></div>
@@ -115,25 +123,31 @@ export function QuadraticFormLab() {
   const [d, setD] = useState(2);
   const [b, setB] = useState(0.5);
   const { l1, l2 } = eig2(a, b, d);
-  const scale = 55;
+  const [fit, setFit] = useState(false);
+  const radii = [l1, l2].filter(x => x !== 0).map(x => 1 / Math.sqrt(Math.abs(x)));
+  const scale = fit ? Math.min(55, 140 / Math.max(1, ...radii)) : 55;
   const cx = W / 2;
   const cy = H / 2;
   const sx = (x: number) => cx + x * scale;
   const sy = (y: number) => cy - y * scale;
 
   const paths: Record<string, string[]> = { positive: [], negative: [] };
+  const visible = { positive: false, negative: false };
+  // Include the principal axes exactly, even for very narrow hyperbolas.
+  const phase = Math.atan2(2*b, a-d) / 2;
   let lastLevel = '';
-  for (let i = 0; i <= 360; i += 1) {
-    const angle = (i / 360) * Math.PI * 2;
+  for (let i = 0; i <= 1440; i += 1) {
+    const angle = phase + (i / 1440) * Math.PI * 2;
     const x = Math.cos(angle);
     const y = Math.sin(angle);
     const value = a * x * x + 2 * b * x * y + d * y * y;
     const radius = 1 / Math.sqrt(Math.abs(value));
-    if (radius > 4.8) {
+    if (radius > Math.hypot(cx, cy) / scale) {
       lastLevel = '';
       continue;
     }
     const level = value > 0 ? 'positive' : 'negative';
+    if (Math.abs(radius * x * scale) <= cx && Math.abs(radius * y * scale) <= cy) visible[level] = true;
     paths[level].push(`${lastLevel === level ? 'L' : 'M'} ${sx(radius * x)} ${sy(radius * y)}`);
     lastLevel = level;
   }
@@ -176,10 +190,16 @@ export function QuadraticFormLab() {
               onChange={(x,y,z)=>{ setA(x); setB(y); setD(z); }} />
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>λ₁</dt><dd>{fmt(l1)}</dd></div>
-            <div><dt>λ₂</dt><dd>{fmt(l2)}</dd></div>
+            <div><dt>λ₁</dt><dd>{eigenvalue(l1)}</dd></div>
+            <div><dt>λ₂</dt><dd>{eigenvalue(l2)}</dd></div>
             <div><dt>类型</dt><dd>{kind}</dd></div>
           </dl>
+          <p className="svd-note" role="status">
+            {l1 <= 0 ? '得分 1 不可达。' : !visible.positive && '得分 1 可达，等值线在画框外。'}
+            {l2 >= 0 ? '得分 −1 不可达。' : !visible.negative && '得分 −1 可达，等值线在画框外。'}
+          </p>
+          {(fit || (l1 > 0 && !visible.positive) || (l2 < 0 && !visible.negative)) &&
+            <button type="button" onClick={() => setFit(!fit)}>{fit ? '恢复原比例' : '缩放到可见范围'}</button>}
           <p className="svd-note">试着把 a 和 d 都设为 1。让 b 从 0 经过 1 再继续增大，留意较小特征值的符号。</p>
         </div>
       </div>

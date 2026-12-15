@@ -141,14 +141,35 @@ export function MergePhotos() {
   const a: Pair = close ? [3,2] : [4,0];
   const b: Pair = [a[1],a[0]];
   const [x,y] = mix(a,percent/100);
-  return <div className="inquiry discovery" role="group" aria-label="两张照片逐渐变得相同">
+  const gain = (100 - 2 * percent) / 100;
+  const diff = fmt(x-y);
+  // Integer percentages and integer inputs give exact hundredths before display rounding.
+  const tenth = (v: number) => (Math.round(Math.round(v * 100) / 10) / 10).toFixed(1);
+  const left = tenth(x), right = tenth(y);
+  const rounded = left === right;
+  const [guess, setGuess] = useState<number | null>(null);
+  const show = (value: number, prediction: number | null = null) => {
+    setGuess(prediction);
+    setPercent(value);
+  };
+  return <div className="inquiry blend" role="group" aria-label="两张照片的明暗差">
+    <div className="choices" role="group" aria-label="预测把亮度全部交换的结果">
+      {[ '两张会相同', '两张能分开' ].map((answer,i) =>
+        <button type="button" key={answer} aria-pressed={guess === i} onClick={() => show(100, i)}>{answer}</button>)}
+    </div>
+    {guess !== null && <p role="status">{guess === 0
+      ? '试着把左右格再交换一次。能拿回原图，就说明第一次交换时差别还在。'
+      : '对。全部交换只换了左右位置。现在找找，哪一档会让两张图真的变成同一张？'}</p>}
+    <div className="discovery">
     <div>
       <div className="photo-row"><Photo caption="原图甲" values={a}/><span>→</span><Photo caption="处理后" values={[x,y]}/></div>
       <div className="photo-row"><Photo caption="原图乙" values={b}/><span>→</span><Photo caption="处理后" values={[y,x]}/></div>
-      <label>各给对方 {percent}%<input type="range" value={percent} min="0" max="50" onChange={e=>setPercent(e.target.valueAsNumber)}/></label>
+      <label>各给对方 {percent}%<input type="range" value={percent} aria-label="每格送给对方的比例" aria-valuetext={percent+"%"} min="0" max="100" onChange={e=>show(e.target.valueAsNumber)}/></label>
       <div className="choices">
-        <button type="button" onClick={()=>setPercent(0)}>还原</button>
-        <button type="button" onClick={()=>setPercent(50)}>各给一半</button>
+        {[0,25,49,50,75,100].map(p => <button key={p} type="button" aria-pressed={percent === p}
+          onClick={() => show(p)}>{p === 0 ? '还原' : p === 50 ? '各给一半' : p+'%'}</button>)}
+      </div>
+      <div className="choices">
         <button type="button" onClick={()=>setClose(!close)}>{close?'换回 (4, 0)':'换成 (3, 2)'}</button>
       </div>
     </div>
@@ -159,10 +180,22 @@ export function MergePhotos() {
         <path d={`M${px(a[0])} ${py(a[1])}L${px(b[0])} ${py(b[1])}`} stroke={blue} strokeOpacity=".5"/>
         <circle cx={px(x)} cy={py(y)} r="9" fill={green}/>
         <circle cx={px(y)} cy={py(x)} r="5" fill={orange}/>
-        <g fontSize="15" fill="var(--ink)"><text x={px(x)+15} y={py(y)+4}>甲</text><text x={px(y)-17} y={py(x)-14}>乙</text></g>
+        <g fontSize="15" fill="var(--ink)"><text x={px(x)+13} y={py(y)-9}>甲</text><text x={px(y)+(y<1?13:-25)} y={py(x)-9}>乙</text></g>
       </svg>
-      <figcaption aria-live="polite">{percent===50?'两个点重合了。只看结果，已经分不出甲和乙。':'两张照片总亮度相同。两点越近，左右的明暗差别越小。'}</figcaption>
+      <figcaption aria-live="polite">{percent === 50
+        ? '两个点重合了。只看结果，已经分不出甲和乙。'
+        : percent > 50 ? '两个点已经交错。现在甲的右格更亮。' : '两个点分开，甲的左格更亮。'}</figcaption>
     </figure>
+    </div>
+    <div className="blend-readout" aria-live="polite">
+      <div><span>甲的总亮度</span><strong>{a[0]+a[1]} → {fmt(x+y)}</strong></div>
+      <div><span>甲的左格减右格</span><strong>{a[0]-a[1]} → {diff}</strong></div>
+      <div><span>明暗差乘了几倍</span><strong>{gain}</strong></div>
+    </div>
+    <p className="blend-meter">若仪器只显示一位小数，甲为 ({left}, {right})，乙为 ({right}, {left})。
+      {rounded && diff !== 0 && <strong>显示相同，精确读数仍不同。</strong>}
+      {diff === 0 && <strong>这次即使多显示几位也分不开。</strong>}
+    </p>
   </div>;
 }
 export function RecoverPhoto() {

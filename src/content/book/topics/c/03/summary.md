@@ -51,6 +51,19 @@ $$
 
 试把“这步不行”分别写成三封短评。模型预报下降、实算上升时应保留原起点。候选参数超出实验范围时，即使损失降了也不可采用。拟合期误差很小但留出误差大时，需要重审预测证据。三种判断各自要用哪一列记录？
 
+<h2 id="insight">再想一步 · 导数为零，是信息真的消失了，还是只在这一刻看不见？</h2>
+
+只在 $t=0$ 测一次斜率，常量函数 $f(t)=2$ 和 $g(t)=2+t^2$ 都交出 0。现在要求读数达到 3。从零开始做高斯–牛顿更新，哪一个会先迈出第一步？哪一个实际上能达到目标？
+
+<details data-pagefind-ignore>
+<summary>给零步配一个有限改动</summary>
+
+两者残差都是 $-1$，雅可比都是零。线性模型对每一步都给出相同预测，最短步和正阻尼步都是零。但 $g(1)=g(-1)=3$，常量函数则永远给 2。
+
+还得看提问的方式。若只问“能不能判断 $t$ 的正负”，连 $g$ 也办不到，因为 $g(t)=g(-t)$。一次导数、有限改动、唯一反推，分别要什么证据？
+
+</details>
+
 ## 自测
 
 <details>
@@ -102,7 +115,7 @@ $$
 
 </details>
 
-想把本章的增益比与实际求解器中的算法说明对照，可以阅读 [Ceres 的信赖域方法](https://ceres-solver.readthedocs.io/latest/nnls_solving.html#trust-region-methods)。
+想把本章的增益比与实际求解器中的算法说明对照，可以阅读 [Ceres 的 Trust Region Methods](https://ceres-solver.readthedocs.io/latest/nnls_solving.html#trust-region-methods)。
 
 ## 需要始终保持的几何条件
 

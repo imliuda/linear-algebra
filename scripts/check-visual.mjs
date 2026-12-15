@@ -9,7 +9,7 @@ import { PNG } from 'pngjs';
 const port = 4402;
 const base = `http://127.0.0.1:${port}`;
 const update = process.argv.includes('--update');
-const dir = path.join(process.cwd(), 'tests/visual');
+const dir = process.env.VISUAL_DIR || path.join(process.cwd(), 'tests/visual');
 fs.mkdirSync(dir, { recursive: true });
 const targets = [
   { name: 'home', url: '/', viewport: true },
@@ -17,8 +17,8 @@ const targets = [
   { name: 'pca-lab', url: '/book/topics/a/04/02/', selector: '.vector-lab' },
   { name: 'condition-lab', url: '/book/topics/a/05/03/', selector: '.vector-lab' },
   { name: 'matrix-power-lab', url: '/book/topics/b/03/01/', selector: '.vector-lab' },
-  { name: 'rotation-lab', url: '/book/topics/c/04/01/', selector: '.vector-lab' },
-  { name: 'arm-lab', url: '/book/topics/c/06/01/', selector: '.vector-lab' },
+  { name: 'rotation-lab', url: '/book/topics/c/04/', selector: '[aria-labelledby="rotation-lab-title"]' },
+  { name: 'arm-lab', url: '/book/topics/c/06/02/', selector: '[aria-labelledby="arm-lab-title"]' },
 ];
 
 const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port)], {
@@ -46,12 +46,13 @@ try {
     if (t.selector) {
       const el = page.locator(t.selector).first();
       await el.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(150);
+      await page.evaluate(() => document.fonts.ready);
+      await el.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
       buffer = await el.screenshot();
     } else {
       buffer = await page.screenshot({ fullPage: false });
     }
-    if (update || !fs.existsSync(file)) {
+    if (update) {
       fs.writeFileSync(file, buffer);
       console.log(`BASELINE ${t.name}`);
       continue;

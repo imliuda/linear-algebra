@@ -7,13 +7,15 @@ part: "专题 A"
 volume: "专题 A"
 kind: "chapter"
 objectives: ["以报数时刻为界，区分可用信息与事后记录","从最小二乘投影推导时段均值和年份差额","用同一张周表比较截断重构、主成分分析与预测","复算留出时段的误差，说明日历模型能区分哪些样本"]
-prerequisites: ["core/12/06","topics/a/04/03","topics/a/05/summary"]
+prerequisites: ["core/09/04"]
 keywords: ["数据案例", "奇异值分解", "主成分分析", "低秩压缩", "岭回归", "验证"]
 difficulty: "advanced"
 estimatedMinutes: 15
 legacyIds: ["ch21", "ch22", "ch23"]
 order: 0
 ---
+
+看过最小二乘就能试开场的早班判断。若要复算，A6.1 的误差指标可回看 [A5.2](/book/topics/a/05/02/)，A6.3 的中心化与低秩近似先读 [12.6](/book/core/12/06/) 和 [A4.3](/book/topics/a/04/03/)，A6.4 的岭估计补 [A5.4](/book/topics/a/05/04/)。
 
 ## 周一早上八点前的预报
 

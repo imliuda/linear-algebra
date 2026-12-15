@@ -51,6 +51,19 @@ $$
 
 请把真实的书交给同伴，不给动作指令，只给三根箭头的终点。若他复现了朝向，却没走你走过的路，缺失的是哪份记录？仅凭终点，你甚至无法判断他中间是否完整地多转了一圈。
 
+<h2 id="insight">再想一步 · 把照片的左右两格交换，能靠平面旋转做到吗？</h2>
+
+先把左右两格画成平面上的两个坐标。交换矩阵把 $e_1$ 送到 $e_2$，把 $e_2$ 送到 $e_1$。它保持所有长度。若把这两支箭头画在书封上，真能转动书本，令它们如此交换吗？封面会朝哪边？
+
+<details data-pagefind-ignore>
+<summary>同样两支箭头，补上第三支</summary>
+
+在二维，交换的行列式为 $-1$，是关于直线 $y=x$ 的反射。把书拿到三维里，原法向 $e_1\times e_2=e_3$ 必须被送到 $e_2\times e_1=-e_3$。沿 $(1,1,0)$ 转半圈就能做到，封面翻到了背面。
+
+若再要求法向不变，三维矩阵的行列式就成了 $-1$。只凭纸上的两支箭头，漏掉的正是这个条件。
+
+</details>
+
 ## 自测
 
 <details>
@@ -95,7 +108,7 @@ $$
 
 </details>
 
-想对照真实坐标架的转动，可看 Lynch 与 Park 的[旋转矩阵演示](https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-2-1-rotation-matrices-part-2-of-2/)。
+想对照真实坐标架的转动，可看 Lynch 与 Park 的[旋转矩阵演示（3.2.1 第二部分）](https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-2-1-rotation-matrices-part-2-of-2/)。
 
 ## 从朝向到位置
 

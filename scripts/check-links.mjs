@@ -34,6 +34,10 @@ function existsAsPage(base) {
   return false;
 }
 
+if (fs.existsSync(path.join(dist,'legacy/original.html'))) {
+  throw Error('交付目录包含迁移存档');
+}
+
 const files = walk(dist);
 const broken = [];
 const seen = new Set();
@@ -46,7 +50,13 @@ for (const file of files) {
   const pageDir = path.dirname(file);
   const inBook = file.startsWith(path.join(dist, 'book') + path.sep);
   if (inBook) {
-    bookIds.set(file, new Set($('[id]').map((_, el) => $(el).attr('id')).get()));
+    const ids = new Set();
+    $('[id]').each((_,el) => {
+      const key = $(el).attr('id');
+      if (ids.has(key)) throw new Error('重复的页内锚点 '+file+'#'+key);
+      ids.add(key);
+    });
+    bookIds.set(file, ids);
   }
   $('a[href], link[href], script[src], img[src]').each((_, el) => {
     const raw = $(el).attr('href') || $(el).attr('src');

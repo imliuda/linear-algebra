@@ -81,7 +81,14 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   padding: 0.45rem 0.6rem; margin: 0 0 1rem;
 }
 .side-search input { border: 0; background: transparent; outline: 0; width: 100%; color: var(--ink); font-size: 0.88rem; }
-.side-search a { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.side-search button { border: 0; background: transparent; font: inherit; font-size: .85rem; color: var(--green); white-space: nowrap; cursor: pointer; }
+.side-search:focus-within, .reading-table:focus-visible, .prose .katex:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.reading-table { max-width: 100%; overflow-x: auto; }
+@media screen and (max-width: 600px) {
+  .article-body .katex:not(.katex-display .katex) {
+    display: inline-block; vertical-align: middle; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .15em;
+  }
+}
 .side-sections a[aria-current='location'] { color: var(--green); background: var(--green-soft); font-weight: 650; box-shadow: inset 2px 0 var(--green); }
 .side-empty { margin: 0.9rem 0.5rem; color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
 .side-group-label {
@@ -274,6 +281,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .progress-box { display: flex; align-items: center; gap: 0.55rem; margin-top: 1.2rem; padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); font-family: var(--font-ui); font-size: 0.84rem; }
 .progress-box input { width: 17px; height: 17px; accent-color: var(--green); }
 .report { margin-top: 1rem; font-family: var(--font-ui); font-size: 0.76rem; color: var(--muted); }
+.footer a { text-decoration: underline; text-underline-offset: .18em; }
 .footer { max-width: var(--content); margin: 3.5rem auto 0; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--font-ui); font-size: 0.76rem; }
 
 /* ---------- chapter list ---------- */
@@ -356,7 +364,8 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .floating-menu { transition: none !important; }
+  * { transition-duration: 0s !important; animation-duration: 0.01ms !important; }
 }
 
 /* ---------- print ---------- */
@@ -466,12 +475,10 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
   border-radius: 6px;
 }
 @media screen and (max-width: 520px) {
-  .article-body > table:has(tr > th:nth-child(4)[style]) {
-    display: block;
-    overflow-x: auto;
+  .reading-table table:has(tr > th:nth-child(4)) {
     font-variant-numeric: tabular-nums;
   }
-  .article-body > table:has(tr > th:nth-child(4)[style]) :is(th, td) {
+  .reading-table table:has(tr > th:nth-child(4)) :is(th, td) {
     padding: .4rem .15rem;
     font-size: .81rem;
     line-height: 1.45;

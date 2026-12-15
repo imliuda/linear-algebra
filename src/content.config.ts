@@ -16,7 +16,7 @@ const book = defineCollection({
     prerequisites: z.array(z.string()).default([]),
     keywords: z.array(z.string()).default([]),
     difficulty: z.enum(['core', 'optional', 'advanced']).default('core'),
-    estimatedMinutes: z.number().default(20),
+    estimatedMinutes: z.number().optional(),
     legacyIds: z.array(z.string()).default([]),
     order: z.number().default(0),
     draft: z.boolean().default(false),

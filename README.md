@@ -8,6 +8,7 @@
 - **全部 31 章都已可访问**。第一章 7 节，其余各章 6 节，每章配有习题和小结。附录另有 4 节查阅材料。
 - 核心册按五篇问题组织。第一篇从向量进入矩阵与线性映射，再学习方程组。显示章号按书中顺序排列，链接和进度沿用既有路径（第 2 章在 core/03，第 3 章在 core/02）；
 - 交互实验从两张试画单出发，用同一台绘图仪探索可达性、投影、奇异值和误差。三格屏幕、方格纸、测量仪、车流四条选读路线收在 `/paths/`。
+- 初学可从 `/preface/#loss` 的两格照片实验开始。31 章小结各有一道“再想一步”，均可从 `/book/appendix/04/#connections` 进入。学过一遍可先从左右交换推回投影，再用两天的客流表检查能否独立判断哪些信息可以恢复。
 - 正文公式统一使用 KaTeX，旧版 MathML/Unicode 公式已清理；
 - 侧边栏支持“只看未学习”：完成章节/小节后可用漏斗按钮过滤，状态保存在本地；
 - 首页静态介绍学科、写作初衷、教材特色、知识范围、适读人群和学习收获。点击“开始阅读”进入前言。章节目录提供“继续阅读”，浏览器本地存储 `la-last-page` 只保留一条阅读位置。
@@ -45,12 +46,13 @@ npm run preview
 ```bash
 npm test             # build + 断链 + 内容结构检查
 npm run check:links  # 只检查 dist/ 内部链接
-npm run check:content# 检查章节结构、习题、小结与旧链接残留
+npm run check:content # 检查章节结构、习题、小结与旧链接残留
 npm run check:a11y   # Playwright + axe 全站可访问性检查
 npm run check:interactions  # 关键实验交互断言
+npm run check:reading # 旧书签、精确搜索、选读路线、焦点和窄屏
 npm run check:visual # 关键页面/实验的截图回归（--update 更新基线）
 npm run build:pdf    # 生成 dist/pdf/textbook.pdf（需本机 Chrome）
-npm run build:epub   # 生成 dist/epub/textbook.epub（需 pandoc）
+npm run build:epub   # 生成 dist/epub/textbook.epub（需 Chrome 和 Python 3）
 npm run build:bank   # 导出 dist/exports/question-bank.{json,csv}
 npm run clean        # 清理 .astro/ 与 node_modules/.astro/ 内容缓存
 node scripts/fill-legacy-map.mjs  # 补齐旧章节锚点（迁移存档工具）
@@ -69,8 +71,9 @@ textbook/
 │  └─ check-links.mjs      # 构建后断链检查
 ├─ public/
 │  ├─ favicon.svg
-│  ├─ legacy.html          # 旧 #anchor 兼容跳转
-│  └─ legacy/original.html # 旧版单页原件
+│  ├─ exports/NOTICE.txt   # 随附署名与第三方许可
+│  └─ legacy.html         # 旧书签兼容页
+├─ archive/legacy/original.html # 仅供本地迁移核对
 ├─ src/
 │  ├─ components/
 │  │  ├─ labs/SvdLab.tsx
@@ -129,7 +132,7 @@ npm test
 - 章节正文：`src/content/book/core/` 与 `src/content/book/topics/`
 - 交互实验：`src/components/labs/`
 - 导航与目录：`src/data/journey.ts`、`src/data/book.json`、`src/data/outline.json`
-- 旧锚点映射：`src/data/legacy-map.json` 与 `public/legacy.html`
+- 旧书签跳转由 public/legacy.html 负责。src/data/legacy-map.json 仅保留作旧迁移对照。
 
 调整顺序时保持既有页面路径与内容 ID 稳定，同步更新 `journey.ts`、`book.json`、`outline.json` 和正文中的显示编号、先修关系与交叉引用。运行 `npm test` 检查节标题、编号、题号和链接。
 
@@ -175,10 +178,10 @@ order: 3
 ```text
 /legacy.html#ch1     -> /book/core/01/
 /legacy.html#ch23    -> /book/topics/a/01/
-/legacy.html#l52-s1  -> /book/topics/c/06/
+/legacy.html#l52-s1  -> /book/topics/c/06/01/
 ```
 
-映射由 `src/data/legacy-map.json` 和 `public/legacy.html` 提供，目前覆盖 1100 多个旧 id。
+兼容页 public/legacy.html 内置映射，章号接受 ch1 与 ch01 两种格式。旧节拆分或合并时回到相应主题。仅交付 dist 目录。
 
 ## 写作规范（渐进式）
 
@@ -196,7 +199,8 @@ order: 3
 - `/book/appendix/`：符号表、术语表、习题导出与六条阅读路线；
 - 附录“习题导出”页提供 506 道题的 CSV 和 JSON 文件，包含题型、难度、答案和可用的提示。
 - 搜索支持公式片段（构建时把 KaTeX 的 TeX 源文本注入隐藏节点，供 Pagefind 索引）；
-- `npm run build:pdf` 可生成本地 PDF；`npm run build:epub` 可生成 EPUB（需要 pandoc）。
+- 先执行 `npm test` 构建并检查网页，再依次执行 `npm run build:pdf` 和 `npm run build:epub`。两种格式都从已构建的网页读取正文和折叠内容，首次导出用 Chrome 生成静态实验图，EPUB 打包与校验使用 Python 3 标准库。Chrome 不在默认位置时设置 `CHROME_PATH`。若有正式站点，在构建与导出时设置 `SITE_URL`，离线版下载入口即可跳到公开地址。
+- 交付前运行 `npm run check:reading` 复查旧书签、两种搜索提交、全节检索、路线和窄屏。运行 `python3 scripts/verify-epub.py dist/epub/textbook.epub` 可独立复查电子书。PDF 按题号抽查答案、公式与书内链接。新版构建会清理 dist，交付前应重新导出。
 
 ## 当前限制
 
@@ -229,4 +233,4 @@ PUBLIC_REPORT_URL=https://github.com/your-org/your-repo/issues/new npm run build
 
 ## License
 
-内容建议使用 CC BY-NC-SA 4.0，代码建议 MIT；详见 `LICENSE.md`。上线前请确认图表、例题和旧版文字的版权。
+本书正文、习题和自有图表采用 CC BY-NC-SA 4.0，项目代码采用 MIT。第三方材料、数据与字库另见 LICENSE.md 和 public/exports/NOTICE.txt。分发题库时请一并附上 NOTICE.txt。旧版迁移原件不随站点交付。

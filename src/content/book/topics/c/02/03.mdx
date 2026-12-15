@@ -8,7 +8,7 @@ part: "专题 C"
 volume: "专题 C"
 kind: "section"
 objectives: ["在正确的中间点计算局部雅可比矩阵，按复合次序相乘","从乘积的一格推出路径相乘和分支相加，区分共享与独立变量","用基方向检验次序，逐层传播网络输入的变化"]
-prerequisites: ["topics/c/02/02"]
+prerequisites: ["topics/c/02/01"]
 keywords: ["链式法则", "计算图", "雅可比矩阵", "复合函数", "分支累加"]
 difficulty: "advanced"
 estimatedMinutes: 35
@@ -19,6 +19,8 @@ order: 3
 import { SharedMeasureLab } from '../../../../../components/labs/SharedMeasureLab';
 
 裁板员交出两项用料，报价员再按单价折成一笔费用。谁都不用知道另一人的全部计算过程。若裁板员能给出面积的变化率，报价员能给出每平方米的价格，两个人的结果就可以接起来。
+
+只需 [C2.1 的雅可比](/book/topics/c/02/01/)即可从这里学链式法则。需要二阶近似与牛顿方程时再补 [C2.2](/book/topics/c/02/02/)。
 
 ## C2.3.1 在每一步实际到达的位置求导
 

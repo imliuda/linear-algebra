@@ -17,6 +17,7 @@
     "build:epub": "node scripts/build-epub.mjs",
     "build:bank": "node scripts/build-question-bank.mjs",
     "check:interactions": "node scripts/check-interactions.mjs",
+    "check:reading": "node scripts/check-reading.mjs",
     "check:visual": "node scripts/check-visual.mjs"
   },
   "keywords": [],

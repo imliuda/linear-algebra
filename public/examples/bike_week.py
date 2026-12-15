@@ -2,6 +2,8 @@
 Usage: python bike_week.py hour.csv [--web-data bike-week.json]
 H. Fanaee-T (2013), Bike Sharing, https://doi.org/10.24432/C5W894
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Fanaee-T & Gama (2014). Event labeling combining ensemble detectors and background knowledge.
+https://doi.org/10.1007/s13748-013-0040-3
 Optional JSON contains training aggregates, fitted factors and selected observations.
 """
 import argparse
@@ -36,6 +38,26 @@ def decompose(name, actual, reference, approximation):
                                 np.sqrt(np.mean((gap + change)**2)))))
 
 
+def baseline(path, rows):
+    raw_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    keys = [(r["dteday"], int(r["hr"])) for r in rows]
+    key_hash = hashlib.sha256(json.dumps(keys).encode()).hexdigest()
+    data_hash = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    print("hour.csv SHA-256", raw_hash)
+    if raw_hash == "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f":
+        print("教材原始文件，17,379 条记录。")
+        return True
+    if key_hash != "927f710e8e3cb47fb73981642170b66a4863135598614b616d441a98c0a1b858":
+        print(f"自选数据，日期小时键与教材不同。实有 {len(rows)} 行，基准 17379 行。")
+    elif data_hash != "ad6faf0e4ef519972075e834084e50f9f23d5e4926be42698f1e549410cbf776":
+        print("自选数据，日期小时键相同，但字段内容有变化。")
+    else:
+        print("记录与教材相同，文件格式、编码、换行或排列不同。")
+        return True
+    return False
+
+
+
 def main(path, web_data=None):
     if web_data and web_data.resolve() == path.resolve():
         raise ValueError("图表文件不能覆盖原始记录。")
@@ -58,7 +80,7 @@ def main(path, web_data=None):
     test = dates >= "2012-10-01"
     if not all(mask.any() for mask in (train, valid, test)):
         raise ValueError("训练、验证和测试时段都需要观测。")
-    print("hour.csv SHA-256", hashlib.sha256(path.read_bytes()).hexdigest())
+    standard = baseline(path, rows)
     print("日期、行数、平均数、中位数、最大值", dates[0], dates[-1], len(rows),
           y.mean(), np.median(y), max(y))
     grid = np.arange(np.datetime64("2011-01-01T00"), np.datetime64("2013-01-01T00"))
@@ -182,6 +204,9 @@ def main(path, web_data=None):
                 "week": week.round(8).tolist(), "counts": counts.reshape(7, 24).tolist(),
                 "weights": weights[:, :3].round(10).tolist(), "modes": vt[:3].round(12).tolist(),
                 "mornings": records(mornings), "tuesdays": records(tuesdays)}
+        if not standard:
+            data["source"] = "自选数据 · 与教材原始记录不同"
+
         web_data.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

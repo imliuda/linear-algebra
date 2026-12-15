@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { preview } from 'astro';
+import { chromium } from 'playwright-core';
+import { browserOptions, book } from './offline.mjs';
+
+const server = await preview({server:{host:'127.0.0.1', port:4464}});
+const base = 'http://127.0.0.1:'+server.server.address().port;
+const browser = await chromium.launch(browserOptions);
+try {
+  const chapters = book.chapters;
+  const sections = chapters.flatMap(c=>c.sections);
+  const names = '1 4 5 2 2 5 3 6 7 13 8 8 9 9 10 10 11 11 12 12 12 13 A1 B1 B2 B3 B4 C1 C2 C3 C6'.split(' ');
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(6000);
+  await tab.goto(base+'/book/appendix/04/#connections');
+  await tab.locator('article h2#connections').waitFor();
+  const prompts=await tab.locator('article a[href$="/summary/#insight"]').evaluateAll(
+    links=>links.map(a=>a.pathname+a.hash));
+  assert.deepEqual(prompts,chapters.slice(0,-1).map(c=>c.route+'summary/#insight'));
+  for (const path of prompts) {
+    await tab.goto(base+path);
+    const prompt=tab.locator('article h2#insight');
+    assert.match(await prompt.innerText(),/^再想一步/);
+    const solution=tab.locator('article #insight + p + details');
+    assert.equal(await solution.getAttribute('open'),null);
+    await solution.locator('summary').click();
+    await solution.locator('p').first().waitFor();
+  }
+  console.log(prompts.length,'章的追问入口与展开解答通过');
+
+  const map = JSON.parse(fs.readFileSync('dist/legacy.html','utf8').split('const map = ')[1].split(';\n')[0]);
+  for (const route of Object.values(map)) {
+    assert(fs.existsSync('dist'+route.split('#')[0]+'index.html'),route);
+  }
+  for(const [index,label] of names.entries()) {
+    const route=chapters.find(c=>c.label.replace(/^0/,'')===label).route;
+    for (const code of new Set([String(index+1),String(index+1).padStart(2,'0')])) {
+      await tab.goto(base+'/legacy.html#ch'+code,{waitUntil:'commit'});
+      await tab.waitForURL(u=>u.pathname.startsWith(route));
+    }
+  }
+  await tab.goto(base+'/legacy.html#l52-s1',{waitUntil:'commit'});
+  await tab.waitForURL(base+'/book/topics/c/06/01/');
+  await tab.goto(base+'/legacy.html#missing');
+  assert.match(await tab.locator('#status').innerText(),/missing/);
+  console.log('旧版章首、补零与查找后备入口通过');
+  await tab.goto(base+'/search/');
+  await tab.waitForFunction(()=>document.querySelector('#search-hint').textContent.includes('输入关键词后回车'));
+  // Trigger the actual search form and wait for a fresh rendering each time.
+  const miss=await tab.evaluate(async items=>{
+    const bad=[];
+    for (const s of items) {
+      for (const term of [s.number,s.title]) {
+        const results=document.querySelector('#results');
+        const changed=new Promise(resolve=>{
+          const watch=new MutationObserver(()=>{watch.disconnect();resolve();});
+          watch.observe(results,{childList:true});
+        });
+        document.querySelector('#q').value=term;
+        document.querySelector('#search-form').requestSubmit();
+        await changed;
+        if(results.querySelector('a')?.pathname!==s.route) bad.push(term);
+      }
+    }
+    return bad;
+  },sections);
+  assert.deepEqual(miss,[]);
+  console.log(sections.length,'节的节号和标题均排首位');
+  for (const width of [1280,360]) {
+    await tab.setViewportSize({width,height:780});
+    for(const enter of [true,false]) {
+      await tab.goto(base+'/book/core/12/02/');
+      if(width===360) await tab.click('#menu-toggle');
+      await tab.fill('#side-search-input','最小二乘');
+      if (enter) await tab.press('#side-search-input','Enter');
+      else await tab.click('.side-search button');
+      await tab.waitForURL(u=>u.searchParams.get('q')==='最小二乘');
+      await tab.waitForSelector('#results a');
+    }
+    for(let i=0;i<4;i++) {
+      await tab.goto(base+'/paths/');
+      const path=tab.locator('.path').nth(i);
+      const label=await path.locator('h2').innerText();
+      const urls=await path.locator('li a').evaluateAll(links=>links.map(a=>a.href));
+      assert.equal(urls.length,7);
+      await path.locator('li a').first().click();
+      for(const url of urls) {
+        await tab.waitForURL(url);
+        const nav=tab.locator('.trail-step').filter({hasText:label});
+        await nav.locator('a').last().click();
+      }
+      await tab.waitForURL(base+'/paths/#trails');
+    }
+    console.log(width,'两种搜索提交与四条路线通过');
+  }
+  for (const reducedMotion of ['reduce','no-preference']) {
+    await tab.emulateMedia({reducedMotion});
+    await tab.goto(base+'/book/core/12/02/');
+    for (const focus of ['#sidebar','#side-search-input']) {
+      await tab.click('#menu-toggle');
+      await tab.focus(focus);
+      if(focus.includes('input')) {
+        assert.equal(await tab.evaluate(()=>document.activeElement.id),'side-search-input');
+        assert(await tab.evaluate(()=>getComputedStyle(document.querySelector('.side-search')).outlineStyle!=='none'));
+      }
+      await tab.keyboard.press('Escape');
+      await tab.waitForFunction(()=>document.activeElement.id==='menu-toggle');
+    }
+  }
+  for (const width of [320,360]) {
+    await tab.setViewportSize({width,height:760});
+    for (const path of ['topics/a/02/exercises','topics/a/04/exercises','core/12/exercises','topics/c/03/summary','core/14/05']) {
+      await tab.goto(base+'/book/'+path+'/');
+      const issues=await tab.evaluate(async ()=>{
+        for(const d of document.querySelectorAll('.article-body details')) d.open=true;
+        await document.fonts.ready;
+        await new Promise(resolve=>setTimeout(resolve,130));
+        const bad=[];
+        for(const el of document.querySelectorAll('.reading-table,.article-body .katex:not(.katex-display .katex),.katex-display')) {
+          if(el.closest('astro-island') || !el.clientWidth) continue;
+          const rect=el.getBoundingClientRect();
+          if (!el.closest('.reading-table table') && (rect.right>innerWidth+1 || rect.left<0)) bad.push(el.innerText.slice(0,30));
+          if(el.scrollWidth>el.clientWidth+1) {
+            el.scrollLeft=el.scrollWidth;
+            if(el.tabIndex<0 || el.scrollLeft+el.clientWidth<el.scrollWidth-1) bad.push(el.innerText.slice(0,30));
+          }
+        }
+        return bad;
+      });
+      assert.equal(issues.length,0,path+' '+issues.join(','));
+    }
+  }
+  console.log('键盘焦点及 320、360 像素宽度题目和表格通过');
+} finally {
+  await browser.close();
+  await server.stop();
+}

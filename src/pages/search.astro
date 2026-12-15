@@ -1,5 +1,11 @@
 ---
 import '@/styles/global.css';
+import book from '@/data/book.json';
+
+const entries = book.chapters.flatMap(c => [
+  ...c.sections.map(s => ({ number: s.number, title: s.title, url: s.route })),
+  { number: c.label.replace(/^0/, ''), title: c.title, url: c.route },
+]);
 ---
 
 <!doctype html>
@@ -25,7 +31,7 @@ import '@/styles/global.css';
       <div class="search-results" id="results" aria-live="polite"></div>
     </main>
 
-    <script is:inline>
+    <script define:vars={{ entries }}>
       (() => {
         const params = new URLSearchParams(location.search);
         const input = document.getElementById('q');
@@ -35,28 +41,37 @@ import '@/styles/global.css';
 
         const load = async () => {
           try {
-            pagefind = await import('/pagefind/pagefind.js');
-            await pagefind.init();
+            const index = await import('/pagefind/pagefind.js');
+            await index.init();
+            pagefind = index;
             hint.textContent = '输入关键词后回车。支持章节、概念和公式片段，结果直接定位到小节。';
           } catch (e) {
             hint.textContent = '搜索索引尚未生成。请先运行 npm run build，再用 npm run preview 打开。';
           }
         };
 
+        const normalize = (q) => q.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+        let revision = 0;
         const render = async (q) => {
           if (!q) return;
-          if (!pagefind) {
-            hint.textContent = '搜索索引尚未加载。请先构建站点。';
-            return;
+          const ticket = ++revision;
+          const key = normalize(q);
+          const exact = entries.filter(({number, title}) =>
+            [number, title, number + title].some(text => normalize(text) === key)
+          ).map(({number, title, url}) => ({ url, meta: { title: number + ' ' + title } }));
+          const search = await pagefind?.search(q);
+          const items = [...exact];
+          if (search) {
+            const hits = await Promise.all(search.results.slice(0, 20).map(r => r.data()));
+            items.push(...hits.filter(hit => !exact.some(e => e.url === hit.url)));
           }
-          const search = await pagefind.search(q);
-          const items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+          if (ticket !== revision) return;
           results.replaceChildren();
           if (!items.length) {
             results.innerHTML = '<p class="search-hint">没有匹配结果。试试章节号或更短的关键词。</p>';
             return;
           }
-          for (const item of items) {
+          for (const item of items.slice(0, 20)) {
             const a = document.createElement('a');
             a.className = 'search-result';
             a.href = item.url;

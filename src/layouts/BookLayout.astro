@@ -87,10 +87,10 @@ const reportUrl = reportBase
             </button>
             <button class="side-close" id="side-close" type="button" aria-label="关闭目录" title="关闭目录">×</button>
           </div>
-          <div class="side-search">
-            <input id="side-search-input" type="search" placeholder="搜索章节、概念、公式…" aria-label="搜索全书" />
-            <a href="/search/">搜索</a>
-          </div>
+          <form class="side-search" action="/search/" method="get" role="search">
+            <input id="side-search-input" name="q" type="search" placeholder="搜索章节、概念、公式…" aria-label="搜索全书" />
+            <button type="submit">搜索</button>
+          </form>
           {navGroups.map((group) => (
             <Fragment>
               {group.label && <div class="side-group-label">{group.label} · {group.title}</div>}
@@ -160,7 +160,7 @@ const reportUrl = reportBase
                 <span class={`pill ${data.difficulty}`}>
                   {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
                 </span>
-                <span class="pill">约 {data.estimatedMinutes} 分钟</span>
+                <span class="pill">约 {data.estimatedMinutes ?? chapter.sections.find(s => s.route === Astro.url.pathname)?.estimatedMinutes ?? 20} 分钟</span>
                 {isChapter && <a href="/paths/#trails">按问题选读</a>}
                 {isChapter && entryCheck && <a href={'/book/appendix/04/#check-' + entryCheck[0]}>读前试一题 · {entryCheck[1]}</a>}
               </div>}
@@ -224,8 +224,15 @@ const reportUrl = reportBase
               <nav class="trail-step" aria-label={readingRoutes.length > 1 ? '按问题选读 · ' + trail.name : '按问题选读'} data-pagefind-ignore>
               {nextStop?.path === '/book/core/12/04/' && <div class="trail-help">先找图上缩得最短的箭头。想解释两根轴为何垂直，可补读<a href="/book/core/11/04/#rayleigh">瑞利商</a>和<a href="/book/core/12/01/">最长输出</a>。</div>}
               {nextStop?.path === '/book/core/09/exercises/' && <div class="trail-help">若要证明已经调到最近，先问剩余误差和两个可调方向是否垂直。需要时回看<a href="/book/core/09/01/">垂直判据</a>。</div>}
-              {nextStop?.path === '/book/topics/c/06/02/' && <div class="trail-help">画一画手臂伸直时指尖的切线。要推公式，可先看<a href="/book/topics/c/02/01/">雅可比的列</a>和<a href="/book/topics/c/06/01/">两根连杆</a>。</div>}
-              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">先照抄前两格，再沿垂线修正。换成乙，看看按钮要不要跟着改。</div>}
+              {nextStop?.path === '/book/topics/c/06/02/' && <div class="trail-help">画一画手臂伸直时指尖的切线。横向瞬时速度为零，能排除有限运动后向内收回吗？要推公式，可先看<a href="/book/topics/c/02/01/">雅可比的列</a>和<a href="/book/topics/c/06/01/">两根连杆</a>。</div>}
+              {nextStop?.path === '/book/core/03/01/' && <div class="trail-help">横步与竖步的像是 (2,1)、(1,2)。先预测斜步，再读<a href="/book/core/03/">两台绘图仪的试画单</a>核对。</div>}
+              {nextStop?.path === '/book/topics/c/04/' && <div class="trail-help">取 t＝3，两个奇异值 5 和 1 能告诉你纸有没有翻面吗？试交换两条有序边，检查法向。再做<a href="/book/topics/c/04/01/">转动次序实验</a>。</div>}
+              {nextStop?.path === '/book/core/09/04/' && <div class="trail-help">先做 9.4.3 的两台绘图仪，再核对<a href="/book/core/09/04/#harvest-return">四张收成单</a>。到 12.5 时，给两台机器各找一份最短输入。</div>}
+              {nextStop?.path === '/book/core/14/04/' && <div class="trail-help">换成水平、斜向、竖直三格后，原权重还合适吗？若只想改变记法，斜向误差的平方要乘几？</div>}
+              {nextStop?.path === '/book/core/14/06/' && <div class="trail-help">量杯给出误差上限，分箱采用两倍标准差。先算<a href="/book/core/14/04/">水平标准差</a>，再用<a href="/book/core/14/05/">4.81 mm 的两种配置</a>试判复测。规则能保证每次都分对吗？</div>}
+              {nextStop?.path === '/book/topics/b/04/03/' && <div class="trail-help">对照周一与周五，重构更准会让预报也更准吗？到末站比较四段记录，再做<a href="/book/topics/b/04/exercises/#exercise-B4.14">练习 B4.14</a>。</div>}
+
+              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">先照抄前两格，再沿垂线修正。实验乙为 (2,1,7)，第三章的乙 (3,2,5) 在这里叫丙。分别换上两张照片，按钮要不要跟着改？</div>}
               <a href="/paths/#trails">{trail.name}</a>
               <span>{stopIndex + 1} / {trail.stops.length}</span>
               {nextStop ? <a href={nextStop.href}>沿这条线读下去 · {nextStop.task} →</a> :
@@ -253,7 +260,7 @@ const reportUrl = reportBase
           </article>
 
           <footer class="footer">
-            <p>{book.title} · {book.subtitle} · v{book.edition} · 内容采用 CC BY-NC-SA 4.0 许可（示例）</p>
+            <p>{book.title} · {book.subtitle} · v{book.edition} · <a href="/exports/NOTICE.txt">教材 CC BY-NC-SA 4.0 · 代码 MIT · 数据、字体及第三方说明</a></p>
             <p>数学排版：KaTeX / MathML · 搜索：Pagefind · 构建：Astro</p>
           </footer>
         </main>
@@ -268,7 +275,6 @@ const reportUrl = reportBase
         const sidebar = document.getElementById('sidebar');
         const menu = document.getElementById('menu-toggle');
         const theme = document.getElementById('theme-toggle');
-        const search = document.getElementById('side-search-input');
         const toast = document.getElementById('legacy-toast');
 
         const setMenu = (open) => {
@@ -281,7 +287,9 @@ const reportUrl = reportBase
             else main.removeAttribute('inert');
           }
           if (open) sidebar.focus({ preventScroll: true });
-          else if (wasOpen) menu.focus({ preventScroll: true });
+          else if (wasOpen) requestAnimationFrame(() => {
+            if (!sidebar.classList.contains('open')) menu.focus({ preventScroll: true });
+          });
         };
         window.matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
 
@@ -365,12 +373,19 @@ const reportUrl = reportBase
           }
         });
 
+        document.querySelectorAll('.article-body table').forEach(table => {
+          if (table.closest('astro-island')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'reading-table';
+          table.before(wrap);
+          wrap.append(table);
+        });
         const markScrollableFormulas = () => {
-          document.querySelectorAll('.katex-display').forEach((el) => {
+          document.querySelectorAll('.katex-display, .reading-table, .article-body .katex:not(.katex-display .katex)').forEach((el) => {
             if (el.scrollWidth > el.clientWidth) {
               el.setAttribute('tabindex', '0');
               el.setAttribute('role', 'group');
-              el.setAttribute('aria-label', '可横向滚动的公式');
+              el.setAttribute('aria-label', el.classList.contains('reading-table') ? '可横向滚动的表格' : '可横向滚动的公式');
             } else {
               el.removeAttribute('tabindex');
               el.removeAttribute('role');
@@ -420,12 +435,6 @@ const reportUrl = reportBase
           if (dark) delete root.dataset.theme;
           else root.dataset.theme = 'dark';
           try { localStorage.setItem('la-theme', dark ? 'light' : 'dark'); } catch (e) {}
-        });
-
-        search?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && search.value.trim()) {
-            location.href = '/search/?q=' + encodeURIComponent(search.value.trim());
-          }
         });
 
         const showToast = (text) => {

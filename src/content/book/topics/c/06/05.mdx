@@ -191,4 +191,6 @@ $$
 
 这一章的平面手臂却有明确的限制。所有 $R_A$ 都绕竖轴转，所以 $(R_A-I)e_3=0$。叠再多行，这个共同的核也不会消失。将安装高度任意改动一个数，所有这些平移方程都照旧。要确定高度需独立测量，或另行取得绕其他轴的观测。[章末项目](/book/topics/c/06/06/)会把安装位置和朝向明确给出。
 
-若想与实际函数使用的坐标系对照，可参见 [OpenCV 的手眼标定接口说明](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html)。
+若想与实际函数使用的坐标系对照，可参见 [OpenCV 4.13.0 的手眼标定接口说明](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html)。
+
+查找 `calibrateHandEye`。输入 R_gripper2base、t_gripper2base 从末端到基座，R_target2cam、t_target2cam 从标定板到相机，输出 R_cam2gripper、t_cam2gripper 从相机到末端。

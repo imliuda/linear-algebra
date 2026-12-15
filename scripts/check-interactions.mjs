@@ -73,6 +73,29 @@ try {
   await page.locator('#loss astro-island:not([ssr])').first().waitFor({state:'attached'});
   await page.getByRole('button',{name:'各给一半',exact:true}).click();
   check('照片和坐标同步重合',(await page.locator('#loss figcaption').first().innerText()).includes('两个点重合'));
+  const blend=page.locator('#loss .blend');
+  const chooseBlend=name=>blend.getByRole('button',{name,exact:true}).click();
+  const readBlend=async ()=>(await blend.locator('.blend-readout strong').allTextContents()).join('|');
+  await chooseBlend('两张会相同');
+  check('猜错后用完全交换核对反例',await readBlend()==='4 → 4|4 → -4|-1' &&
+    (await blend.getByRole('status').innerText()).includes('再交换一次'));
+  await chooseBlend('两张能分开');
+  check('猜对后继续找重合点',(await blend.getByRole('status').innerText()).includes('哪一档'));
+  for(const [p,diff,gain] of [[25,2,0.5],[75,-2,-0.5],[49,0.08,0.02],[51,-0.08,-0.02]]) {
+    if(p===51) await setRange(blend.getByRole('slider'),p);
+    else await chooseBlend(p+'%');
+    check('交换 '+p+'% 时总量、差和倍率同步',await readBlend()==='4 → 4|4 → '+diff+'|'+gain);
+  }
+  check('调整比例后清除全部交换的反馈',await blend.getByRole('status').count()===0);
+
+  check('舍入导致的重合',(await blend.locator('.blend-meter').innerText()).includes('显示相同，精确读数仍不同'));
+  await chooseBlend('换成 (3, 2)');
+  await setRange(blend.getByRole('slider'),45);
+  check('一位小数按十进制四舍五入',(await blend.locator('.blend-meter').innerText()).includes('甲为 (2.6, 2.5)'));
+  await chooseBlend('各给一半');
+  check('换图后恰好丢失明暗差',await readBlend()==='5 → 5|1 → 0|0' &&
+    (await blend.locator('.blend-meter').innerText()).includes('多显示几位也分不开'));
+
   await openingMenu.getByText('重复一百次').click();
   await page.locator('.repeat-lab').scrollIntoViewIfNeeded();
   await page.locator('#eigen astro-island:not([ssr]) .repeat-lab').waitFor();
@@ -1622,17 +1645,34 @@ try {
   await lab.getByRole('button', { name: '压到横轴' }).click();
   check('非零输入可有零倍率', (await lab.locator('dd').last().innerText()).includes('倍率 0'));
 
+  check('压到横轴时图名说明线段', (await lab.locator('svg').getAttribute('aria-label')).includes('线段'));
+  async function checkSigns(panel, name) {
+    const sliders = panel.getByRole('slider');
+    const first = await sliders.count() - 3;
+    for (const [a,d,b,sign] of [[2,.1,.45,-1],[2.1,.1,.45,1],[1,1,1,0]]) {
+      for (const [i, x] of [a,d,b].entries()) await setRange(sliders.nth(first+i), x);
+      const value = Number((await panel.locator('dd').nth(1).innerText()).replaceAll('−', '-'));
+      check(name + ' 小特征值符号 ' + sign, Math.sign(value) === sign);
+    }
+  }
+  await checkSigns(lab, '特征方向');
+
   lab = await openExperiment('/book/core/10/04/', 'eigen-merge-title');
   for (const s of [1, 0.6, 0.01, 0]) {
     await setRange(lab.getByRole('slider'), s);
     const lines = await lab.locator('svg line').evaluateAll(nodes => nodes.map(n=>n.y2.baseVal.value));
     const read = await lab.locator('dd').allTextContents();
-    check('特征直线随参数合并 · ' + s, read[0] === '(2, 1) 和 (' + Number((s*s).toFixed(4)) + ', 2)' &&
+    const fields = read[0].match(/-?\d+(?:\.\d+)?/g)?.map(Number);
+    check('矩阵元素 · '+s, fields?.join() === [2,1,Number((s*s).toFixed(4)),2].join());
+    check('矩阵方括号 · '+s, /^\[[^\]]+\] 和 \[[^\]]+\]$/.test(read[0]));
+    check('特征直线随参数合并 · ' + s,
       read[1] === (s ? (2+s) + '，' + (2-s) : '2（二重根）') && read[2] === (s ? '两条直线' : '仅横轴') &&
       lines.length === (s ? 2 : 1) && Math.abs(lines[0]+129*s)<1e-4 && (!s || Math.abs(lines[1]-129*s)<1e-4));
   }
   await lab.getByRole('button', {name:'换成 2I'}).click();
-  check('二重根保留整个平面', (await lab.locator('dd').allTextContents()).join('|') === '(2, 0) 和 (0, 2)|2（二重根）|整个平面');
+  const scalarRows = await lab.locator('dd').allTextContents();
+  check('标量矩阵元素', scalarRows[0].match(/\d+/g)?.join() === '2,0,0,2');
+  check('二重根保留整个平面', scalarRows.slice(1).join('|') === '2（二重根）|整个平面');
   await lab.getByRole('button', {name:'几乎重合'}).click();
   check('从标量矩阵回到独立特征方向', (await lab.locator('dd').last().innerText()) === '两条直线');
 
@@ -1678,6 +1718,24 @@ try {
   await lab.getByRole('button', { name: '退化' }).click();
   check('半正定情形只有正等高线', (await contours.first().getAttribute('d')).includes('L') && (await contours.last().getAttribute('d')) === '');
 
+  check('负得分不可达', (await lab.innerText()).includes('−1 不可达'));
+  const quadSliders = lab.getByRole('slider');
+  for (const params of [[1,1,1.05],[1,0,.15]]) {
+    for (const [i,x] of params.entries()) await setRange(quadSliders.nth(i), x);
+    check('负等值线在框外 ' + params, (await lab.innerText()).includes('−1 可达，等值线在画框外'));
+    await lab.getByText('缩放到可见范围').click();
+    check('负等值线回到画框 ' + params, await contours.last().evaluate(path => {
+      const r = path.ownerSVGElement.viewBox.baseVal;
+      for (let i = 0; i < 500; i++) {
+        const p = path.getPointAtLength(i * path.getTotalLength() / 500);
+        if (p.x > 0 && p.y > 0 && p.x < r.width && p.y < r.height) return true;
+      }
+      return false;
+    }));
+    await lab.getByText('恢复原比例').click();
+  }
+  await checkSigns(lab, '二次型');
+
   await page.goto(base + '/book/labs/svd/');
   lab = page.locator('[aria-labelledby="svd-lab-title"]');
   await lab.scrollIntoViewIfNeeded();
@@ -1688,6 +1746,25 @@ try {
   check('线段的短半轴为零', (await lab.locator('dd').allTextContents()).join(',') === '2,0,1,∞');
   await lab.getByRole('button', { name: '零矩阵' }).click();
   check('零矩阵退化成一个点', (await lab.locator('dd').allTextContents()).join(',') === '0,0,0,∞' && (await lab.locator('.svd-note').innerText()).includes('原点'));
+
+  const imageName = () => lab.locator('svg').getAttribute('aria-label');
+  check('零矩阵图名', (await imageName()).includes('原点'));
+  for (const [i,x] of ['-2','-2','-1','-1.5'].entries()) {
+    await lab.getByRole('button',{name:'书中矩阵'}).click();
+    const cell = lab.locator('input').nth(i);
+    await cell.press('Control+a');
+    await cell.pressSequentially(x);
+    await cell.press('Tab');
+    check('保留矩阵负号 ' + i, await cell.inputValue() === x);
+    if (!i) {
+      const read = () => lab.locator('dd').allTextContents().then(v => v.join());
+      check('逐键输入退化', await read() === '3.162,0,1,∞' && (await imageName()).includes('线段'));
+      await lab.getByRole('button',{name:'书中矩阵'}).click();
+      check('恢复椭圆图名', (await imageName()).includes('椭圆'));
+      await cell.fill('-2');
+      check('直接填入退化', await read() === '3.162,0,1,∞');
+    }
+  }
 
   lab = await openExperiment('/book/topics/c/01/02/', 'gradient-direction-title');
   for(const [dir,vx,vy,t] of [

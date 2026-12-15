@@ -7,6 +7,7 @@ import outline from '@/data/outline.json';
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
     <p>第一次学，可以从<a href="/preface/">前言的两格照片</a>开始。学过一遍，想弄清不同章节为什么要用同一个方法，选一条线索，带着同一张草稿读下去。按章顺读请到<a href="/contents/">全书目录</a>。</p>
+    <p>想把公式串起来，可以从<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>入手。先猜一张照片能不能还原，再试试换成两天的客流，哪些结论还能用。</p>
     {trails.map(trail => (
       <section class="path">
         <div>
@@ -29,11 +30,12 @@ import outline from '@/data/outline.json';
     </section>
     <section class="course">
       <h2>按专业和学时安排阅读</h2>
-      <p>学过一部分内容，可以先做<a href="/book/appendix/04/#self-check">选读自测</a>，再决定从哪里接着读。</p>
+      <p>学过一部分内容，可以先做<a href="/book/appendix/04/#self-check">选读自测</a>，再决定从哪里接着读。请对照<a href="/book/appendix/04/#stops">首读停点与配题</a>。章末练习主要在课外完成。</p>
       {outline.tracks.map(track => <div>
         <h3><a href={'/book/appendix/04/#route-' + track.id}>{track.name} →</a><small>{track.hours} 学时</small></h3>
         <p>{track.content}</p>
       </div>)}
+      <p>完整课结课后可试<a href="/book/appendix/04/#transfer-test">两罐溶液自测</a>。</p>
     </section>
   </article>
 </PortalLayout>

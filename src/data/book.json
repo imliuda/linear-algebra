@@ -3350,7 +3350,7 @@
           "slug": "03",
           "route": "/book/appendix/03/",
           "legacyIds": [],
-          "estimatedMinutes": 8,
+          "estimatedMinutes": 5,
           "difficulty": "optional"
         },
         {
@@ -3361,7 +3361,7 @@
           "slug": "04",
           "route": "/book/appendix/04/",
           "legacyIds": [],
-          "estimatedMinutes": 8,
+          "estimatedMinutes": 6,
           "difficulty": "optional"
         }
       ],

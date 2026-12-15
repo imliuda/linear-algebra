@@ -8,7 +8,7 @@ part: "专题 B"
 volume: "专题 B"
 kind: "section"
 objectives: ["用平衡状态处理恒定输入，估计逐步注入的误差","用总量守恒判断平衡方程的相容性","推导矩阵指数，比较分轮排水与连续流动的峰值","区分精确采样、前向与后向欧拉法的稳定性和精度"]
-prerequisites: ["topics/b/03/02"]
+prerequisites: ["topics/b/03/01"]
 keywords: ["差分方程", "矩阵指数", "连续系统", "稳定性", "离散化"]
 difficulty: "advanced"
 estimatedMinutes: 40
@@ -17,6 +17,8 @@ order: 3
 ---
 
 import { EulerStepLab } from '../../../../../components/labs/EulerStepLab';
+
+会写 B3.1 的更新式即可先做补水递推。要分析误差累积与稳定性时，先补 [B3.2 的矩阵幂](/book/topics/b/03/02/)。
 
 ## B3.3.1 每轮补水与平衡状态
 

@@ -37,7 +37,7 @@ $A^TA=\begin{bmatrix}5&3\\3&5\end{bmatrix}$，特征值为 $8,2$，故奇异值�
 </Exercise>
 
 <Exercise number="12.3" type="计算" difficulty={1}>
-沿用第 12.2 题的原矩阵，写出截断到一项的近似 $A_1$，求两种范数下的误差。对于输入 $(3,1)^T$，实际误差是否会超过刚才的谱范数？
+取 $A=\begin{bmatrix}2&2\\1&-1\end{bmatrix}$。写出截断到一项的近似 $A_1$，求两种范数下的误差。对于输入 $(3,1)^T$，实际误差是否会超过刚才的谱范数？
 
 <Fragment slot="answer">
 $$
@@ -83,7 +83,7 @@ $$
 </Exercise>
 
 <Exercise number="12.6" type="计算" difficulty={1}>
-选做。用 NumPy 对第 12.2 题的矩阵作薄奇异值分解，打印奇异值，检查两端的正交性和重构误差。若软件给出的第一对向量与手算结果都反向，该怎样判断？
+取 $A=\begin{bmatrix}2&2\\1&-1\end{bmatrix}$。选做。用 NumPy 对$A$作薄奇异值分解，打印奇异值，检查两端的正交性和重构误差。若软件给出的第一对向量与手算结果都反向，该怎样判断？
 
 <Fragment slot="answer">
 ```python

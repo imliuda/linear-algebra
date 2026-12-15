@@ -28,7 +28,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
 <BookLayout entry={entry} prev={{route:'/',title:'全书首页'}} next={{route:first.route, title:'第一章 · '+first.title}}>
   <div class="preface">
     <p class="first-question">两张不同的照片，经过同样的处理，会变得一模一样吗？</p>
-    <p class="guide">先用一张两格照片试试。纸上留两栏，一栏写“我能预报什么”，另一栏写“我还得知道什么”。读完前两幕，再回来看哪句话需要补一个条件。每个问题下面都有通往正文的入口。</p>
+    <p class="guide">先用一张两格照片试试。纸上留两栏，一栏写“我能预报什么”，另一栏写“我还得知道什么”。读完前两幕，再回来看哪句话需要补一个条件。每个问题下面都有通往正文的入口。学过一遍的读者，也可以先看<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>，从说不清理由的那一步回读。</p>
     <nav class="act-path" aria-label="前言的四幕" data-pagefind-ignore>
       {acts.map((act,i)=><a href={'#'+preface.sections.find(t=>t.act===act)!.id}>
         <span>{act.label}</span>{act.short}
@@ -82,10 +82,14 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
     </Question>
 
     <Question id="loss">
-      <p>换一台也遵守这个约定的机器。它让两格同时把自己亮度的一部分送给对方。甲左亮右黑，乙正好相反。慢慢加大交换的比例，同时看照片和图上的两个点。</p>
+      <p>换一台也遵守这个约定的机器。它让两格同时把自己亮度的一部分送给对方。甲是 (4, 0)，乙是 (0, 4)。各给一半，两张都会变成 (2, 2)。<strong>要是各给对方百分之百，两张还会一样吗？</strong>先猜，再试。每次都从原图出发。</p>
       <MergePhotos client:visible />
-      <p>各给一半，两格就都取了平均值。甲和乙都变成 (2, 2)，两个点也重合了。再想想第一幕的那份记录，<strong>总亮度留下了，原来哪边更亮、亮多少却丢了。</strong></p>
-      <p>这下，开头的问题有了答案。接下来，如果只给你处理后的照片，你还有多少把握找回原图？</p>
+      <p>把两张纸条写上 4 和 0。全部交换，纸条只是换了手，再换一次就能拿回来。各给一半，两个人手里都成了 2。你还能证明刚才写的一定是 4 和 0 吗？写着 3 和 1 的纸条也能交出这份结果。</p>
+      <p>现在只盯着甲，比较 25% 和 75%。一次得到 (3, 1)，一次得到 (1, 3)。总亮度始终是 4，左格减右格却从 4 变成了 2 或 −2。<strong>换个问法，两个数一起变的难题，就成了一个数不动、另一个数乘几倍。</strong></p>
+      <details><summary>只差一个百分点，多买一位显示精度有没有用？</summary>
+        <p>在 49% 这一档，甲是 (2.04, 1.96)，乙左右相反。只显示一位小数，都读成 (2.0, 2.0)。多显示一位，这两张就分开了。到 50% 时两张都恰好是 (2, 2)，再精细的屏幕也无从区分。</p>
+        <p>有人把每格都调得更精确。有人在处理前另记一次左右差。若只能选一项，哪项在 50% 也管用？把你的选择带到<a href="/book/core/14/summary/#insight">第十四章</a>。若你已经学过线性代数，试试<a href="/book/appendix/04/#connections">从一张照片重建几章公式</a>。</p>
+      </details>
       <details><summary>试一试 · 为什么丢掉信息，会把一张纸压成线？</summary>
         <p>两格一样亮的照片都在同一条斜线上。回到绘图仪，把两张试画单上的两个 1 都调到 2。向右一步和向上一步现在也画到了同一个点 (2, 2)。</p>
         <FoldPaper client:visible />
@@ -114,7 +118,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
       <p>《九章算术》卷八〈方程〉开篇有一道禾的问题。上禾、中禾、下禾各取若干捆，合起来打得的粮食以斗计。三次所取的捆数不同，每次只记了总收成。假定同一种禾每捆出粮相同，能求出三种禾每捆各出多少吗？</p>
       <table><caption>按原题整理的收成记录</caption><thead><tr>{['记录','上禾（捆）','中禾（捆）','下禾（捆）','收成（斗）'].map(s=><th scope="col">{s}</th>)}</tr></thead>
       <tbody>{[['一',3,2,1,39],['二',2,3,1,34],['三',1,2,3,26]].map(([r,...v])=><tr><th scope="row">{r}</th>{v.map(n=><td>{n}</td>)}</tr>)}</tbody></table>
-      <p>比较前两份。下禾一样多，第一份比第二份多一捆上禾、少一捆中禾，收成多五斗。这就知道一捆上禾比一捆中禾多出五斗。两份记录相减，三种未知量少了一种。原书用算筹排列各项数目，逐步消去未知量。<a href="https://ctext.org/nine-chapters/fang-cheng/zhs">《九章算术》〈方程〉原文</a></p>
+      <p>比较前两份。下禾一样多，第一份比第二份多一捆上禾、少一捆中禾，收成多五斗。这就知道一捆上禾比一捆中禾多出五斗。两份记录相减，三种未知量少了一种。原书用算筹排列各项数目，逐步消去未知量。<a href="https://ctext.org/nine-chapters/fang-cheng/zhs">《九章算术》卷八〈方程〉原文</a></p>
       <p>今天还可以从空间中看这道题。把上、中、下禾每捆的产量分别放在三条坐标轴上，空间中一个点就是一份猜测。先只看第一张记录，试着找两份不同的猜测，让它们都给出三十九斗。</p>
       <HarvestPlanesLab client:visible/>
       <p>一张记录留下一个平面，两张留下交线，第三张在这条线上确定一个点。这里的关键是每捆的贡献可以逐项相加，捆数加倍，它的贡献也加倍。这里恰好还能倒过来求出各项贡献，因为三份记录排除了所有能让总数保持不变的改动。</p>
@@ -128,7 +132,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
       <p>虚线最短时，绿点停在 (2, 2)，正好是目标向绿线作垂线得到的垂足。<strong>找一张最接近的照片，变成了找一条最短的线段。</strong></p>
       <details id="distance"><summary>为什么垂足最近？这和测量误差有什么关系？</summary>
         <p>从垂足沿绿线再走任意一段，就多出一条直角边。新位置到目标的距离成了斜边，由勾股定理可知它一定更长。<a href="/book/core/09/04/#harvest-return">回到第九章，看看四张收成单如何分担那半斗误差。</a></p>
-      <p>天文观测给求解方程带来了另一种困难。根据多次观测推算天体的轨道时，各次读数有误差，算得再仔细也未必能使它们全部吻合。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，用各项偏差的平方和比较候选结果。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德原著</a></p>
+      <p>天文观测给求解方程带来了另一种困难。根据多次观测推算天体的轨道时，各次读数有误差，算得再仔细也未必能使它们全部吻合。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，用各项偏差的平方和比较候选结果。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德，Nouvelles méthodes pour la détermination des orbites des comètes（1805），最小二乘法附录</a></p>
         <p>两只表测同一个量，第二只的读数应当是第一只的两倍，却分别报了 3 和 4。试着沿绿线找出最接近这两次读数的位置。</p>
         <NearestPointLab client:visible />
         <p>滑到 2.2，最近点就是 (2.2, 4.4)。这个垂足叫作<strong>正交投影</strong>。两次读数的误差分别平方再相加，恰好等于虚线长度的平方。把这个和降到最小，就是<strong>最小二乘法</strong>。</p>
@@ -175,7 +179,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
     <aside aria-label="选读实验" data-pagefind-ignore>
       <details class="more"><summary>还有兴趣？试试旋转、测量和三个专题中的实验</summary>
     <details><summary>两次变换可以调换次序吗？</summary><section>
-      <p>1858 年，凯莱从线性方程的简记法出发，系统讨论了矩阵怎样运算。两张矩阵相乘可以表示两个变换接连作用。要看清“接连”二字的分量，可以在平面上做一次实验。<a href="https://www.jstor.org/stable/108649">凯莱《矩阵理论论文》</a></p>
+      <p>1858 年，凯莱从线性方程的简记法出发，系统讨论了矩阵怎样运算。两张矩阵相乘可以表示两个变换接连作用。要看清“接连”二字的分量，可以在平面上做一次实验。<a href="https://www.jstor.org/stable/108649">A. Cayley，A Memoir on the Theory of Matrices（1858），第 148 卷，17–37 页</a></p>
       <FlagOrderLab client:visible/>
       <p>横向拉宽时，原先在右边一格的点会到右边两格。若先把它转到上方，它的横坐标已是零，横向拉宽就不起作用。无论按哪一种次序，组成一个图形的每支箭头都遵守同一条规则：把两支箭头的像相加，就得到它们的和的像；把箭头加倍，像也加倍。两步各自都保持线性，交换次序却可能改变结果。</p>
     </section></details>
