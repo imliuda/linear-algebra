@@ -1,4 +1,5 @@
 ---
+import ThemeHead from '@/components/ui/ThemeHead.astro';
 import '@/styles/global.css';
 import book from '@/data/book.json';
 
@@ -16,6 +17,7 @@ const entries = book.chapters.flatMap(c => [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>搜索 · 线性代数：从计算到结构</title>
     <meta name="robots" content="noindex" />
+    <ThemeHead />
   </head>
   <body>
     <main class="search-page">

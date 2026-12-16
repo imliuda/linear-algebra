@@ -1,0 +1,109 @@
+---
+interface Props { plot: 'line' | 'parameters' | 'curves' }
+const { plot } = Astro.props;
+const right = plot === 'parameters';
+const last = plot === 'curves';
+const labels = {
+  line: '横轴为 x，纵轴为 y。直线 y = 3x + 2 经过 A(0, 2) 和 B(1, 5)。',
+  parameters: '横轴为斜率 k，纵轴为截距 b。经过 A 要求 b = 2，经过 B 要求 k + b = 5。两条直线相交于 P(3, 2)。',
+  curves: '原来的直线和三条抛物线都经过 A(0, 2) 和 B(1, 5)。在 x 等于负一和二的两条竖线上，同一条抛物线的两处读数用同色圆点标出。',
+};
+const ox = right ? 80 : last ? 148 : 176;
+const sx = last ? 104 : 32;
+const sy = last ? 12 : 32;
+const height = last ? 304 : 264;
+const X = (x: number) => ox + x * sx;
+const Y = (y: number) => 216 - sy * y;
+const ticks = right ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : last ? [-1, 1, 2] : [-4,-3,-2,-1,1,2,3,4,5,6];
+const curves = [
+  { c: -2, color: 'var(--b)' },
+  { c: 1.5, color: 'var(--a)' },
+  { c: 3.5, color: 'var(--green)' },
+];
+const value = (c: number, x: number) => 3*x + 2 + c*x*(x-1);
+
+// Exact quadratic Bézier arcs for y = 3x + 2 + c x(x - 1), all through A and B.
+function parabola(c: number) {
+  const a = (16-ox)/sx, b = (384-ox)/sx;
+  const control = value(c,a) + (b-a)/2 * (3 + c*(2*a-1));
+  return `M${X(a)} ${Y(value(c,a))} Q${X((a+b)/2)} ${Y(control)} ${X(b)} ${Y(value(c,b))}`;
+}
+---
+<svg class="graph" viewBox={'0 0 400 '+height} width="400" height={height} fill="none" role="img" aria-label={labels[plot]}>
+  <defs>
+    <pattern id={plot+'-grid'} x={ox} y="216" width={sx} height={sy} patternUnits="userSpaceOnUse">
+      <path d={'M'+sx/2+' 0V'+sy+(last ? '' : 'M0 16H32')} stroke="var(--green)" stroke-opacity=".08" stroke-width=".8"/>
+      <path d={'M0 '+sy+'V0H'+sx} stroke="var(--green)" stroke-opacity=".29" stroke-width="1.5"/>
+    </pattern>
+    <clipPath id={plot+'-frame'}><rect x="16" y="16" width="368" height={height-32}/></clipPath>
+  </defs>
+  <rect x="16" y="16" width="368" height={height-32} fill={'url(#'+plot+'-grid)'}/>
+  <g stroke="currentColor" stroke-width="1.4">
+    <path d="M8 216H390m-8-3.5 8 3.5-8 3.5"/>
+    <path d={'M'+ox+' '+(height-9)+'V7m-3.5 8 3.5-8 3.5 8'}/>
+    {ticks.map(t => <path d={'M'+X(t)+' 216v-5'}/>)}
+    {Array.from({length: last ? 16 : 6},(_,i) => <path d={'M'+ox+' '+Y(i+1)+'h5'}/>)}
+  </g>
+  {last && [-1,2].map(t => <path d={'M'+X(t)+' 16V288'} class="guide"/>)}
+  <g class="marks">
+    <text x={ox-6} y="236" text-anchor="end" font-style="italic">O</text>
+    <text x="384" y="205" font-style="italic">{right ? 'k' : 'x'}</text>
+    <text x={ox+12} y="20" font-style="italic">{right ? 'b' : 'y'}</text>
+    {last ? <>
+      <text x={X(-1)+5} y="241">−1</text>
+      <text x={X(2)+6} y="241">2</text>
+    </> : <>
+      <text x={ox-11} y="62" text-anchor="end">5</text>
+      {right && <text x={ox-11} y="145" text-anchor="end">2</text>}
+    </>}
+    <text x={X(right ? 3 : 1)} y="237" text-anchor="middle">{right ? '3' : '1'}</text>
+  </g>
+  {right ? (
+    <>
+      <path d="M176 152V216" class="guide"/>
+      <g stroke-width="2.8">
+        <path d="M16 152H384" stroke="var(--a)"/>
+        <path d="M40 16L272 248" stroke="var(--b)"/>
+      </g>
+      <circle cx="176" cy="152" r="6.8" fill="var(--green)" class="dot"/>
+      <g>
+        <text x="150" y="66" fill="var(--b)"><tspan font-style="italic">k</tspan> + <tspan font-style="italic">b</tspan> = 5</text>
+        <text x="314" y="140" fill="var(--a)"><tspan font-style="italic">b</tspan> = 2</text>
+        <text x="192" y="139" fill="var(--green)"><tspan font-style="italic">P</tspan> (3, 2)</text>
+      </g>
+    </>
+  ) : (
+    <>
+      {!last && <path d="M176 56H208V216" class="guide"/>}
+      <g clip-path={'url(#'+plot+'-frame)'}>
+        <path d={parabola(0)} stroke={last ? 'currentColor' : 'var(--green)'} stroke-width={last ? 1.4 : 3} stroke-dasharray={last ? '5 4' : 'none'}/>
+        {last && curves.map(({c,color}) =>
+          <g>
+            <path d={parabola(c)} stroke={color} stroke-width="2.1"/>
+            {[-1,2].map(t=><circle cx={X(t)} cy={Y(value(c,t))} r="4" fill={color}/>)}
+          </g>)}
+      </g>
+      <circle cx={ox} cy={Y(2)} r="6.5" class="dot" fill="var(--a)"/>
+      <circle cx={X(1)} cy={Y(5)} r="6.5" class="dot" fill="var(--b)"/>
+      <text x={last ? ox-24 : ox+15} y={Y(2)+(last ? -14 : 10)} fill="var(--a)"><tspan font-style="italic">A</tspan>{!last && ' (0, 2)'}</text>
+      <text x={X(1)+15} y={Y(5)+(last ? 24 : 6)} fill="var(--b)"><tspan font-style="italic">B</tspan>{!last && ' (1, 5)'}</text>
+      {!last && <text x="43" y="106" fill="var(--green)"><tspan font-style="italic">y</tspan> = 3<tspan font-style="italic">x</tspan> + 2</text>}
+    </>
+  )}
+</svg>
+
+<style>
+  .graph {
+    display: block;
+    width: 100%;
+    height: auto;
+    --a: #b1491d;
+    --b: #365784;
+    font: 500 21px Georgia, 'Times New Roman', serif;
+  }
+  :global([data-theme="dark"]) .graph { --a: #ffa676; --b: #9dbff2; }
+  .guide { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .marks { fill: currentColor; font-size: 17px; }
+  .dot, text { stroke: var(--bg); stroke-width: 4px; paint-order: stroke fill; stroke-linejoin: round; }
+  .dot { stroke-width: 5px; }
+</style>

@@ -1,4 +1,6 @@
 ---
+import ThemeHead from '@/components/ui/ThemeHead.astro';
+import ThemeControls from '@/components/ui/ThemeControls.astro';
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import book from '@/data/book.json';
@@ -54,13 +56,7 @@ const reportUrl = reportBase
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={data.title + '：' + book.title} />
     <meta property="og:type" content="article" />
-    <meta name="theme-color" content="#176d60" />
-    <script is:inline>
-      try {
-        const saved = localStorage.getItem('la-theme');
-        if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
-      } catch (e) {}
-    </script>
+    <ThemeHead />
   </head>
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -82,9 +78,7 @@ const reportUrl = reportBase
             <button class="side-filter" id="unlearned-toggle" type="button" aria-label="只看未学习" title="只看未学习" aria-pressed="false">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1v-6.5L3 4Z"/></svg>
             </button>
-            <button id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor" stroke="none"/></svg>
-            </button>
+            <ThemeControls sidebar />
             <button class="side-close" id="side-close" type="button" aria-label="关闭目录" title="关闭目录">×</button>
           </div>
           <form class="side-search" action="/search/" method="get" role="search">
@@ -271,10 +265,8 @@ const reportUrl = reportBase
 
     <script is:inline>
       (() => {
-        const root = document.documentElement;
         const sidebar = document.getElementById('sidebar');
         const menu = document.getElementById('menu-toggle');
-        const theme = document.getElementById('theme-toggle');
         const toast = document.getElementById('legacy-toast');
 
         const setMenu = (open) => {
@@ -302,8 +294,9 @@ const reportUrl = reportBase
           if (!current) return;
           const r = current.getBoundingClientRect();
           const sr = sidebar.getBoundingClientRect();
-          if (r.top < sr.top + 8 || r.bottom > sr.bottom - 8) {
-            sidebar.scrollTop += r.top - sr.top - 72;
+          const inset = sidebar.querySelector('.side-actions').offsetHeight + 8;
+          if (r.top < sr.top + inset || r.bottom > sr.bottom - 8) {
+            sidebar.scrollTop += r.top - sr.top - inset;
           }
         };
         keepSidebarPosition();
@@ -428,13 +421,6 @@ const reportUrl = reportBase
             const open = toggle.getAttribute('aria-expanded') === 'true';
             setChapterOpen(chapterEl, !open);
           });
-        });
-
-        theme?.addEventListener('click', () => {
-          const dark = root.dataset.theme === 'dark';
-          if (dark) delete root.dataset.theme;
-          else root.dataset.theme = 'dark';
-          try { localStorage.setItem('la-theme', dark ? 'light' : 'dark'); } catch (e) {}
         });
 
         const showToast = (text) => {

@@ -1,18 +1,12 @@
-/* No external font CDN: the textbook should remain readable offline. */
+/* Indigo is also the fallback before scripts run and when storage is unavailable. */
 :root {
-  --bg: #f3f5f0;
-  --paper: #ffffff;
-  --ink: #20313a;
-  --muted: #5b6c73;
-  --line: #dce3de;
-  --line-strong: #c4d1c9;
-  --green: #176d60;
-  --green-soft: #e4f2ec;
+  --paper: #fff;
   --blue: #265cb1;
   --orange: #b9651e;
   --red: #b43b46;
-  --code: #f2f5f2;
-  --shadow: 0 8px 30px rgba(22, 51, 42, 0.08);
+  --plot-green: #176d60;
+  --plot-green-soft: #e4f2ec;
+  --shadow: 0 8px 30px rgba(25, 35, 45, .09);
   --sidebar: 278px;
   --content: 820px;
   --font-body: 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', Georgia, serif;
@@ -21,19 +15,98 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --bg: #101614;
-  --paper: #18211d;
-  --ink: #e7eee9;
-  --muted: #a8b8b0;
-  --line: #2c3b34;
-  --line-strong: #3c5147;
-  --green: #7fd1bd;
-  --green-soft: #1c322b;
-  --blue: #8fb5f0;
-  --orange: #e0a46f;
-  --red: #ef8c96;
-  --code: #111a16;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-  color-scheme: dark;
+/* --green and --green-soft are the existing interface accent tokens. */
+:root, [data-swatch="indigo"] {
+  --bg: #f7f8fa;
+  --ink: #222b39;
+  --muted: #586475;
+  --line: #dee3eb;
+  --line-strong: #c9d1df;
+  --green: #354f76;
+  --green-soft: #e9eef5;
+  --code: #f0f2f6;
+}
+:root:where([data-palette="jade"]), [data-swatch="jade"] {
+  --bg: #f3f5f0;
+  --ink: #20313a;
+  --muted: #5b6c73;
+  --line: #dce3de;
+  --line-strong: #c4d1c9;
+  --green: #176d60;
+  --green-soft: #e4f2ec;
+  --code: #f2f5f2;
+}
+:root:where([data-palette="pine"]), [data-swatch="pine"] {
+  --bg: #faf9f5;
+  --ink: #242c2b;
+  --muted: #58645f;
+  --line: #e0e1d9;
+  --line-strong: #cbcfc5;
+  --green: #205d51;
+  --green-soft: #eaf0eb;
+  --code: #f1f2ec;
+}
+:root:where([data-palette="garnet"]), [data-swatch="garnet"] {
+  --bg: #faf7f1;
+  --ink: #302926;
+  --muted: #695d58;
+  --line: #e7ded6;
+  --line-strong: #d7c9be;
+  --green: #883c40;
+  --green-soft: #f5ebe7;
+  --code: #f4efe9;
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    --bg: #10151e;
+    --paper: #19212e;
+    --ink: #e6ebf4;
+    --muted: #aebbd0;
+    --line: #2b3649;
+    --line-strong: #43536c;
+    --green: #a8c5ed;
+    --green-soft: #25354c;
+    --code: #121925;
+    --blue: #8fb5f0;
+    --orange: #e0a46f;
+    --red: #ef8c96;
+    --plot-green: #7fd1bd;
+    --plot-green-soft: #1c322b;
+    --shadow: 0 8px 30px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+  :root[data-theme="dark"][data-palette="jade"] {
+    --bg: #101614;
+    --paper: #18211d;
+    --ink: #e7eee9;
+    --muted: #a8b8b0;
+    --line: #2c3b34;
+    --line-strong: #3c5147;
+    --green: #7fd1bd;
+    --green-soft: #1c322b;
+    --code: #111a16;
+  }
+  :root[data-theme="dark"][data-palette="pine"] {
+    --bg: #151916;
+    --paper: #1e2521;
+    --ink: #edece3;
+    --muted: #b5c1b9;
+    --line: #333f38;
+    --line-strong: #495b50;
+    --green: #9acbb2;
+    --green-soft: #243b30;
+    --code: #161f19;
+  }
+  :root[data-theme="dark"][data-palette="garnet"] {
+    --bg: #1d1617;
+    --paper: #292021;
+    --ink: #f2e9e1;
+    --muted: #cbb8b5;
+    --line: #453435;
+    --line-strong: #65484a;
+    --green: #f0a7ab;
+    --green-soft: #472c30;
+    --code: #251c1d;
+  }
 }

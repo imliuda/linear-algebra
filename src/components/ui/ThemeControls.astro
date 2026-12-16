@@ -1,0 +1,114 @@
+---
+import { palettes } from '@/data/palettes';
+interface Props { sidebar?: boolean }
+const { sidebar = false } = Astro.props;
+---
+<div class:list={['appearance', { 'in-sidebar': sidebar }]} hidden>
+  <button type="button" id="palette-toggle" aria-label="切换主题" title="切换主题"
+    aria-controls="palette-panel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.7 0 2.5-1.6 1.6-3a2.6 2.6 0 0 1 2.2-4h2.1c2.4 0 3.6-1.6 3.6-3.7 0-4.6-4.4-8.3-9.5-8.3Z"/>
+      <g fill="currentColor" stroke="none">
+        <circle cx="7" cy="12" r="1.35"/><circle cx="9.7" cy="7.5" r="1.35"/>
+        <circle cx="14.8" cy="7.3" r="1.35"/><circle cx="17.6" cy="10.8" r="1.35"/>
+      </g>
+    </svg>
+  </button>
+  <div id="palette-panel" role="radiogroup" aria-labelledby="palette-title" hidden>
+    <div id="palette-title">阅读主题</div>
+    {Object.entries(palettes).map(([id, label]) =>
+      <label>
+        <input type="radio" name="palette" value={id} />
+        <span class="sample" data-swatch={id} aria-hidden="true"></span>
+        <span>{label}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-9"/></svg>
+      </label>
+    )}
+  </div>
+  <button type="button" id={sidebar ? 'theme-toggle' : 'cover-theme'} data-mode-toggle
+    aria-label={sidebar ? '切换深色模式' : '深色模式'} title="切换深色模式">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg>
+  </button>
+</div>
+<script>
+  const tools = document.querySelector<HTMLElement>('.appearance')!;
+  const toggle = tools.querySelector<HTMLButtonElement>('#palette-toggle')!;
+  const panel = tools.querySelector<HTMLElement>('#palette-panel')!;
+  function closePanel() {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.addEventListener('click', () => {
+    if (!panel.hidden) return closePanel();
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    panel.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
+  });
+  function dismiss(event: Event) {
+    if (panel.hidden || !(event.target instanceof Node)) return;
+    // Pressing a label can focus the scrollable sidebar before the radio gets its click.
+    if (event.type === 'focusin' && event.target.contains(panel)) return;
+    if (!panel.contains(event.target) && !toggle.contains(event.target)) closePanel();
+  }
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('click', dismiss);
+  tools.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel();
+      toggle.focus({ preventScroll: true });
+    }
+  });
+  window.addEventListener('pagehide', closePanel);
+  tools.hidden = false;
+</script>
+<style>
+  .appearance:not([hidden]) { position: relative; display: flex; gap: .15rem; }
+  .appearance.in-sidebar:not([hidden]) { display: contents; }
+  #palette-toggle[aria-expanded="true"] { color: var(--green); background: var(--green-soft); border-radius: 7px; }
+  #palette-toggle svg { width: 1.23rem; height: 1.23rem; stroke-linejoin: round; }
+  #palette-panel {
+    position: absolute;
+    top: calc(100% + .55rem);
+    right: 0;
+    z-index: 10;
+    width: min(14.25rem, 92vw);
+    max-height: calc(100dvh - 5.8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .45rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    box-shadow: var(--shadow);
+    font: 400 .9rem/1.4 var(--font-ui);
+  }
+  .in-sidebar #palette-panel { top: calc(100% - .35rem); left: 0; width: 100%; }
+  #palette-title { font-size: .78rem; font-weight: 500; color: var(--muted); padding: .5rem .7rem .45rem; }
+  label {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .7rem;
+    min-height: 2.8rem;
+    border-radius: .45rem;
+    cursor: pointer;
+  }
+  input { position: absolute; left: .7rem; opacity: 0; width: 1.45rem; height: 1.45rem; margin: 0; cursor: pointer; }
+  .sample {
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg) 49%, var(--green) 51%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 30%, transparent);
+  }
+  label:hover { background: var(--bg); }
+  label:has(:checked) { color: var(--green); background: var(--green-soft); font-weight: 600; }
+  label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
+  #palette-panel label svg { width: 1rem; height: 1rem; stroke-width: 2; opacity: 0; }
+  #palette-panel input:checked ~ svg { opacity: 1; }
+</style>

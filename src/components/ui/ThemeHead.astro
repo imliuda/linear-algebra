@@ -1,0 +1,49 @@
+---
+import { defaultPalette, palettes } from '@/data/palettes';
+---
+<meta name="theme-color" content="#354f76" />
+<!-- Apply the saved colors before first paint, even on pages without a toolbar. -->
+<script define:vars={{ defaultPalette, ids: Object.keys(palettes) }}>
+  const root = document.documentElement;
+  function restore() {
+    try {
+      const id = localStorage.getItem('la-palette');
+      root.dataset.palette = ids.includes(id) ? id : defaultPalette;
+      root.dataset.theme = localStorage.getItem('la-theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      root.dataset.palette ||= defaultPalette;
+    }
+  }
+  restore();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'la-palette' || event.key === 'la-theme' || event.key === null) restore();
+  });
+</script>
+<script>
+  const root = document.documentElement;
+  const color = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+  const darkButton = document.querySelector<HTMLButtonElement>('[data-mode-toggle]');
+  const choices = document.querySelectorAll<HTMLInputElement>('#palette-panel input');
+  function reflect() {
+    const dark = root.dataset.theme === 'dark';
+    darkButton?.setAttribute('aria-pressed', String(dark));
+    for (const option of choices) option.checked = option.value === root.dataset.palette;
+    color.content = getComputedStyle(root).getPropertyValue(dark ? '--bg' : '--green').trim();
+  }
+  reflect();
+  new MutationObserver(reflect).observe(root, { attributeFilter: ['data-palette','data-theme'] });
+  darkButton?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('la-theme', next); } catch {}
+  });
+  for (const option of choices) {
+    option.addEventListener('change', () => {
+      root.dataset.palette = option.value;
+      try { localStorage.setItem('la-palette', option.value); } catch {}
+    });
+  }
+</script>

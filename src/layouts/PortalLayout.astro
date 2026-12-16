@@ -1,4 +1,6 @@
 ---
+import ThemeHead from '@/components/ui/ThemeHead.astro';
+import ThemeControls from '@/components/ui/ThemeControls.astro';
 import '@/styles/portal.css';
 import book from '@/data/book.json';
 
@@ -28,6 +30,7 @@ const pageTitle = title ? title + ' · ' + book.title : book.title;
       inLanguage: 'zh-CN',
       bookEdition: book.edition,
     })} />}
+    <ThemeHead />
     <script is:inline>
       function followOldLinks() {
         const { pathname, search, hash } = location;
@@ -39,9 +42,6 @@ const pageTitle = title ? title + ' · ' + book.title : book.title;
       }
       followOldLinks();
       window.addEventListener('hashchange', followOldLinks);
-      try {
-        if (localStorage.getItem('la-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-      } catch {}
     </script>
   </head>
   <body id="top">
@@ -66,9 +66,7 @@ const pageTitle = title ? title + ' · ' + book.title : book.title;
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5" /></svg>
             <span>搜索全书</span>
           </a>
-          <button id="cover-theme" type="button" aria-label="深色模式" title="切换深色模式" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>
-          </button>
+          <ThemeControls />
         </nav>
       </header>
     </div>
@@ -77,17 +75,5 @@ const pageTitle = title ? title + ' · ' + book.title : book.title;
       <span>{book.title}</span>
       <a href="#top">回到顶部 ↑</a>
     </footer>
-    <script>
-      const button = document.querySelector<HTMLButtonElement>('#cover-theme')!;
-      const root = document.documentElement;
-      button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-      button.hidden = false;
-      button.addEventListener('click', () => {
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next;
-        button.setAttribute('aria-pressed', String(next === 'dark'));
-        try { localStorage.setItem('la-theme', next); } catch {}
-      });
-    </script>
   </body>
 </html>

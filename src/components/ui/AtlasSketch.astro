@@ -1,0 +1,52 @@
+---
+interface Props { index: number }
+const {index} = Astro.props;
+const steps = Array.from({length:7}, (_,i)=>i);
+---
+<svg class="sketch" viewBox="0 0 156 104" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+  {index === 0 &&
+    <>
+      <path d="M14 85H146m-6-3 6 3-6 3M42 97V7m-3 6 3-6 3 6" opacity=".6"/>
+      <path d="M42 85 86 27 139 43 95 101Z" fill="currentColor" fill-opacity=".08" stroke-dasharray="3 3"/>
+      {steps.map(i=><path d={`M${42+44*i/6} ${85-58*i/6}l53 16M${42+53*i/6} ${85+16*i/6}l44-58`} opacity=".4" stroke-width=".8"/>)}
+      <path d="M86 27 76 33m10-6-2 12M86 27 42 85 95 101m-7-7 7 7-10 2" stroke-width="2"/>
+      <path d="M42 85 139 43m-12-1 12 1-8 9" stroke="var(--sketch-emphasis)" stroke-width="2.3"/>
+    </>}
+  {index === 1 &&
+    <>
+      <path d="M14 75 87 96 143 64 70 43Z" fill="currentColor" fill-opacity=".09"/>
+      <path d="M14 75 12 35 68 3 141 24 143 64M12 35 85 56 141 24M85 56 87 96"/>
+      <path d="M14 75 87 96 143 64" stroke-width="1.8"/>
+      <path d="M68 3 70 43 14 75M70 43 143 64" stroke-dasharray="3 3"/>
+      {Array.from({length:14},(_,i)=><path d={`M${87+4*i} ${96-32*i/14}l-2-40`} opacity=".65" stroke-width=".9"/>)}
+      <path d="M14 75 141 24" stroke="var(--sketch-emphasis)" stroke-width="2"/>
+      <circle cx="141" cy="24" r="3" stroke="none" fill="var(--sketch-emphasis)"/>
+    </>}
+  {index === 2 &&
+    <>
+      <path d="M7 64 101 44 149 70 55 90Z" fill="currentColor" fill-opacity=".08"/>
+      {steps.map(i=><path d={`M${7+8*i} ${64+26*i/6}l94-20M${7+94*i/6} ${64-20*i/6}l48 26`} opacity=".38" stroke-width=".8"/>)}
+      <path d="M33 64 96 10 90 22M96 10l-12 3M33 64l63 5" stroke-width="2"/>
+      <path d="M96 10V69" stroke="var(--sketch-emphasis)" stroke-dasharray="4 3" stroke-width="1.8"/>
+      <path d="M86 68V58l10 1"/>
+      <circle cx="96" cy="69" r="3.4" fill="var(--sketch-emphasis)" stroke="none"/>
+    </>}
+  {index === 3 &&
+    <g transform="translate(78 52) rotate(-29)">
+      <ellipse rx="61" ry="31" fill="currentColor" fill-opacity=".06" stroke-width="1.7"/>
+      {steps.map(i=><ellipse rx={7+i*8} ry="31" stroke-width=".85" opacity=".62"/>)}
+      <path d="M-75 0H74M0 45V-45" stroke-dasharray="4 3"/>
+      <path d="M0 0H61l-8-4m8 4-8 4" stroke="var(--sketch-emphasis)" stroke-width="2.5"/>
+      <path d="M0 0V-31l-4 8m4-8 4 8" stroke-width="2"/>
+    </g>}
+  {index === 4 &&
+    <>
+      <path d="M9 87H146M25 99V10" opacity=".52"/>
+      <path d="M18 83 138 15 149 38Z" fill="currentColor" fill-opacity=".09" stroke="none"/>
+      {steps.map(i=><path d={`M18 83L${138+11*i/6} ${15+23*i/6}`} opacity=".45" stroke-width=".85"/>)}
+      <path d="M18 83 144 27" stroke-width="2.1"/>
+      <path d="M113 13V87" stroke-dasharray="3 3"/>
+      <path d="M107 29h12m-6 0v21m-6 0h12" stroke="var(--sketch-emphasis)" stroke-width="1.8"/>
+      <circle cx="113" cy="41" r="3.8" fill="var(--sketch-emphasis)" stroke="none"/>
+    </>}
+</svg>

@@ -11,7 +11,8 @@
 - 初学可从 `/preface/#loss` 的两格照片实验开始。31 章小结各有一道“再想一步”，均可从 `/book/appendix/04/#connections` 进入。学过一遍可先从左右交换推回投影，再用两天的客流表检查能否独立判断哪些信息可以恢复。
 - 正文公式统一使用 KaTeX，旧版 MathML/Unicode 公式已清理；
 - 侧边栏支持“只看未学习”：完成章节/小节后可用漏斗按钮过滤，状态保存在本地；
-- 首页静态介绍学科、写作初衷、教材特色、知识范围、适读人群和学习收获。点击“开始阅读”进入前言。章节目录提供“继续阅读”，浏览器本地存储 `la-last-page` 只保留一条阅读位置。
+- 首页可按册选章，点篇名查看该篇的全部小节，点图注进入对应正文。“开始阅读”进入前言。首页和章节目录共用“继续阅读”，浏览器本地存储 `la-last-page` 只保留最近一条阅读位置。
+- 目录顶部和首页导航的调色盘可切换四套配色，默认使用「瓷白 · 靛蓝」。配色和深色模式分别保存在本机浏览器的 `la-palette`、`la-theme` 中。实验图中有特定含义的颜色保持不变。
 - `/contents/` 列出篇、章、节、习题与小结，支持按标题和编号筛选。问题选读和课程路线在 `/paths/`。旧书签 `/#outline`、`/#trails` 和 `/#volume-…` 会跳转到对应页面。
 - 篇章、顺读顺序和跨章节选读路线在 `src/data/journey.ts`，章与节的基础数据在 `src/data/book.json`，学时路线在 `src/data/outline.json`。
 
@@ -50,6 +51,7 @@ npm run check:content # 检查章节结构、习题、小结与旧链接残留
 npm run check:a11y   # Playwright + axe 全站可访问性检查
 npm run check:interactions  # 关键实验交互断言
 npm run check:reading # 旧书签、精确搜索、选读路线、焦点和窄屏
+npm run check:themes  # 四套配色、深色模式、跨页记忆、实验用色和键盘切换
 npm run check:visual # 关键页面/实验的截图回归（--update 更新基线）
 npm run build:pdf    # 生成 dist/pdf/textbook.pdf（需本机 Chrome）
 npm run build:epub   # 生成 dist/epub/textbook.epub（需 Chrome 和 Python 3）

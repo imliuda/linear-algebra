@@ -27,7 +27,7 @@
 }
 .cofactor-grid button.selected {
   background: var(--green);
-  color: #fff;
+  color: var(--paper);
 }
 .cofactor-grid button:hover { border-color: var(--green); }
 .cofactor-lab .vector-presets { justify-content: center; margin: .8rem 0 0; }

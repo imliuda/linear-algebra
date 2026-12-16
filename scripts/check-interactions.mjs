@@ -23,13 +23,60 @@ try {
   const check = (name, ok, detail = '') => { checks.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
   await page.goto(base + '/');
-  check('首页依次介绍学科、写作初衷、特色、范围、读者与收获', await page.locator('main > section').evaluateAll(
-    sections => sections.map(s=>s.getAttribute('aria-labelledby')).join(' ') ===
-      'subject-heading purpose-heading approach-heading scope-heading readers-heading outcomes-heading journey-heading'));
-  check('首页正文静态展示，不含答题、目录或动画', await page.locator(
-    'main .toc-unit, main astro-island, main video, main canvas, main button, main form, main input, #resume').count()===0 &&
-    await page.evaluate(()=>document.getAnimations().length===0));
-  check('结尾的阅读入口指向前言', await page.locator('.journey a').getAttribute('href')==='/preface/');
+  const bookmark = page.locator('#resume');
+  check('首次访问可从前言开始，不显示空书签', await bookmark.isHidden() &&
+    await page.locator('.primary').getAttribute('href')==='/preface/');
+  const atlas = page.locator('.atlas');
+  const panel = atlas.getByRole('tabpanel');
+  const plate = page.locator('.gallery figure:visible');
+  const forward = page.getByRole('button',{name:'下一幅图'});
+  const back = page.getByRole('button',{name:'上一幅图'});
+  for (const [section,number] of [['11/04','11.4'],['12/03','12.3'],['09/01','9.1']]) {
+    const loaded = await plate.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0});
+    check('首页数学图与正文一致 · '+section, loaded &&
+      await plate.locator('a').getAttribute('href')==='/book/core/'+section+'/' &&
+      (await plate.locator('.fig-no').innerText())==='§ '+number);
+    await forward.click();
+  }
+  await back.click();
+  check('图解首尾衔接',await plate.locator('a').getAttribute('href')==='/book/core/09/01/');
+  const firstVolume = atlas.getByRole('tab',{name:'核心册'});
+  await firstVolume.focus();
+  for (const [i,n] of [14,6,5,6,6].entries()) {
+    const tab=atlas.getByRole('tab',{selected:true});
+    check('按册选读 · '+(await tab.innerText()).replace(/\s+/g,' '), await panel.count()===1 &&
+      await panel.getAttribute('id')==='vol-'+i &&
+      await panel.locator('li a').count()===n && await tab.evaluate(el=>el===document.activeElement));
+    await tab.press('ArrowRight');
+  }
+  check('回到核心册，第二、三章沿用原路径',await panel.locator('li a').nth(1).getAttribute('href')==='/book/core/03/' &&
+    await panel.locator('li a').nth(2).getAttribute('href')==='/book/core/02/');
+  const partLinks = panel.locator('h3 a');
+  check('五篇篇名对应各篇目录', (await partLinks.evaluateAll(links => links.map(a => a.hash))).join(' ') ===
+    '#volume-core #volume-structure #volume-distance #volume-axes #volume-decision');
+  for (const width of [390,1280]) {
+    await page.setViewportSize({width,height:900});
+    check('专题页签标明内容 · '+width, await atlas.getByRole('tab').evaluateAll(tabs =>
+      ['计算','优化','机器人'].every((subject,i) => tabs[i+1].innerText.includes(subject)) &&
+      tabs.every(tab => tab.getBoundingClientRect().right <= window.innerWidth)));
+    check('核心册五篇标题在各自列表上方且左对齐 · '+width, await panel.locator('.part').evaluateAll(parts =>
+      parts.length===5 && parts.every(part=>{
+        const title=part.querySelector('h3')?.getBoundingClientRect();
+        const list=part.querySelector('ul')?.getBoundingClientRect();
+        return title?.height>0 && list?.height>0 && title.bottom<=list.top && Math.abs(title.left-list.left)<=1;
+      })));
+  }
+  await atlas.getByRole('tab',{name:/C.*机器人/}).click();
+  check('点选专题可读到机械臂章节', await panel.locator('li a').last().getAttribute('href')==='/book/topics/c/06/');
+  check('全书导览后直接进入「从哪里读起」', await atlas.evaluate(el => el.nextElementSibling?.getAttribute('aria-labelledby') === 'start'));
+  check('初学直达方格纸，重读直达选读自测',await page.locator('.colophon a').first().getAttribute('href')==='/book/core/01/03/' &&
+    await page.locator('.colophon a').last().getAttribute('href')==='/book/appendix/04/#self-check');
+  await firstVolume.click();
+  await partLinks.nth(1).click();
+  const structure = page.locator('#volume-structure');
+  check('点篇名展开该篇全部小节', new URL(page.url()).hash==='#volume-structure' &&
+    await structure.locator('details[open]').count()===4 && await structure.locator('li a:visible').count()===24);
+  await page.getByRole('link',{name:'数学读本首页'}).click();
   await page.getByRole('link',{name:'章节目录',exact:true}).click();
   const titles = page.locator('.toc-unit h3 a');
   const filterTitles = page.locator('#toc-search');
@@ -53,6 +100,11 @@ try {
   await page.getByRole('link',{name:'全书目录',exact:true}).click();
   check('目录可回到上次打开的小节',await page.locator('#resume').getAttribute('href')==='/book/core/01/scale/');
   await page.getByRole('link',{name:'数学读本首页'}).click();
+  check('首页与目录共用阅读位置', await bookmark.isVisible() &&
+    await bookmark.getAttribute('href')==='/book/core/01/scale/' && (await bookmark.innerText()).includes('1.2'));
+  await bookmark.click();
+  check('继续阅读打开上次的小节',new URL(page.url()).pathname==='/book/core/01/scale/');
+  await page.goBack();
   await page.getByRole('link',{name:'从前言开始阅读'}).click();
   const openingMenu = page.locator('#side-children-preface');
   check('前言分四幕展开九个问题', new URL(page.url()).pathname === '/preface/' &&

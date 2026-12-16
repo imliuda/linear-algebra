@@ -59,12 +59,22 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .sidebar {
   position: fixed; top: 0; bottom: 0; left: 0; width: var(--sidebar);
   height: auto; overflow-y: auto; overscroll-behavior: contain;
-  padding: 1.15rem 0.9rem 3rem;
-  background: color-mix(in srgb, var(--paper) 70%, var(--bg));
+  padding: 0 0.9rem 3rem;
+  scroll-padding-top: 4.25rem;
+  --sidebar-paper: color-mix(in srgb, var(--paper) 70%, var(--bg));
+  background: var(--sidebar-paper);
   border-right: 1px solid var(--line);
   font-family: var(--font-ui);
 }
-.side-actions { display: flex; gap: 0.3rem; margin: 0 0 0.7rem; }
+.side-actions {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: .3rem;
+  padding: 1.15rem 0 .7rem;
+  background: var(--sidebar-paper);
+}
 .side-actions a, .side-actions button {
   display: grid; place-items: center; width: 2.15rem; height: 2.15rem;
   border: 0; border-radius: 7px;
@@ -141,10 +151,24 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   color: var(--muted); font-size: 0.8rem; line-height: 1.4;
 }
 .chapter-nav a:hover { color: var(--ink); background: var(--green-soft); text-decoration: none; }
-.chapter-nav a[aria-current='page'] { color: #fff; background: var(--green); font-weight: 600; }
+.chapter-nav a[aria-current='page'] { color: var(--paper); background: var(--green); font-weight: 600; }
 
 .main { min-width: 0; grid-column: 2; padding: 2.2rem clamp(1rem, 4vw, 3rem) 5rem; }
-.article { max-width: var(--content); margin: 0 auto; }
+.article {
+  max-width: var(--content);
+  margin: 0 auto;
+  --ui-accent: var(--green);
+  --ui-soft: var(--green-soft);
+}
+/* In worked examples, a "green arrow" has to stay green under every palette. */
+.article :where(astro-island, svg[role="img"]) {
+  --green: var(--plot-green);
+  --green-soft: var(--plot-green-soft);
+}
+.article astro-island :where(button, input, select, summary, a) {
+  --green: var(--ui-accent);
+  --green-soft: var(--ui-soft);
+}
 .article-body { min-width: 0; }
 .article-header { margin-bottom: 1.2rem; padding-bottom: 0.6rem; }
 .article-body > h2:first-child { margin-top: 0; }
@@ -678,7 +702,7 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
 .cell-table td.hi { background: var(--green-soft); color: var(--green); font-weight: 700; }
 .cell-calc { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.8; color: var(--muted); }
 .cell-result { margin-top: 0.4rem; color: var(--green); font-weight: 700; }
-.vector-presets button.active { background: var(--green); color: #fff; }
+.vector-presets button.active { background: var(--green); color: var(--paper); }
 @media (max-width: 760px) { .calc-grid, .cell-lab { grid-template-columns: 1fr; } }
 
 /* ---------- polynomial lab ---------- */

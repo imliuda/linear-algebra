@@ -1,6 +1,7 @@
 ---
 import { parts } from '@/data/journey';
 import { preface as opening } from '@/data/preface';
+import ResumeReading from './ResumeReading.astro';
 
 const units = parts.flatMap(part => part.units);
 const count = units.reduce((sum, chapter) => sum + chapter.sections.length, 0);
@@ -11,7 +12,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     <div>
       <h1 class="site-heading">全书目录</h1>
       <p>核心册与三个专题册共 {units.filter(c => c.volume !== '附录').length} 章，含附录共 {count} 节。</p>
-      <a href="/preface/" id="resume" hidden>继续阅读<span></span> →</a>
+      <ResumeReading />
     </div>
     <div id="catalog-tools" hidden>
       <label class="find-title">
@@ -73,26 +74,11 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
 </div>
 
 <style>
-  #resume { margin-top: .8rem; display: inline-flex; align-items: baseline; max-width: 100%; font-size: .9rem; color: var(--detail); white-space: nowrap; }
-  #resume span { min-width: 0; max-width: min(24em, 42vw); overflow: hidden; text-overflow: ellipsis; margin: 0 .6rem; padding-left: .6rem; border-left: 1px solid var(--cover-line); color: var(--cover-ink); }
+  .catalog-head :global(#resume:not([hidden])) { margin-top: .8rem; display: inline-flex; align-items: baseline; max-width: 100%; font-size: .9rem; color: var(--detail); white-space: nowrap; }
+  .catalog-head :global(#resume span) { min-width: 0; max-width: min(24em, 42vw); overflow: hidden; text-overflow: ellipsis; margin: 0 .6rem; padding-left: .6rem; border-left: 1px solid var(--cover-line); color: var(--cover-ink); }
 </style>
 
 <script>
-  const resume = document.querySelector<HTMLAnchorElement>('#resume')!;
-  function readBookmark() {
-    resume.hidden = true;
-    try {
-      const recent = JSON.parse(localStorage.getItem('la-last-page') || 'null');
-      if (!recent || typeof recent.title !== 'string' || typeof recent.path !== 'string' ||
-          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|preface\/(?:#[a-z-]+)?)$/.test(recent.path)) return;
-      resume.href = recent.path;
-      resume.querySelector('span')!.textContent = recent.title;
-      resume.hidden = false;
-    } catch {}
-  }
-  readBookmark();
-  window.addEventListener('pageshow', readBookmark);
-
   const box = document.getElementById('outline')!;
   const search = box.querySelector<HTMLInputElement>('#toc-search')!;
   const toggle = box.querySelector<HTMLButtonElement>('#toc-expand')!;
@@ -162,8 +148,9 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     const target = document.getElementById(location.hash.slice(1));
     if (!target || !box.contains(target)) return;
     clear();
-    const details = target.querySelector('details');
-    if (details && target !== box) details.open = true;
+    if (target !== box) {
+      target.querySelectorAll('details').forEach(details => details.open = true);
+    }
     target.scrollIntoView({ block: 'start' });
   }
   box.querySelector<HTMLElement>('#catalog-tools')!.hidden = false;

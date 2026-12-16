@@ -64,9 +64,20 @@ a:hover { text-decoration: underline; text-underline-offset: .23em; }
   .site-nav nav a:first-child svg, .tool-search span { display:none; }
   .tool-search { justify-content:center; min-width:1.75rem; }
   .site-nav button svg { width:1.22rem; height:1.22rem; }
+  .site-nav nav .appearance button { width: 2.15rem; }
+  .site-nav .imprint { white-space: nowrap; }
+  .site-nav nav a { white-space: nowrap; }
   .portal-footer { font-size:.8rem; }
 }
+@media (max-width: 430px) {
+  .site-nav nav { gap: .6rem; }
+}
+@media (max-width: 385px) {
+  .site-nav .imprint svg { display: none; }
+}
 @media (max-width: 360px) {
-  .imprint svg { display:none; }
-  .site-nav nav { gap:.55rem; }
+  .site-nav nav { gap:.35rem; }
+  .site-nav .imprint { letter-spacing: .01em; font-size: .89rem; }
+  .site-nav nav .appearance button { width: 1.9rem; }
+  .site-nav nav a { font-size: .78rem; }
 }
