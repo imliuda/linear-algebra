@@ -43,12 +43,13 @@ const broken = [];
 const seen = new Set();
 const bookIds = new Map();
 const bookAnchors = new Map();
+const readingPage = pathname => /^\/(?:book|review|preface)\//.test(pathname);
 
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   const $ = cheerio.load(html);
   const pageDir = path.dirname(file);
-  const inBook = file.startsWith(path.join(dist, 'book') + path.sep);
+  const inBook = readingPage('/' + path.relative(dist, file).split(path.sep).join('/'));
   if (inBook) {
     const ids = new Set();
     $('[id]').each((_,el) => {
@@ -65,7 +66,7 @@ for (const file of files) {
     if (el.tagName === 'a' && raw.includes('#')) {
       const fragment = decodeURIComponent(raw.slice(raw.indexOf('#') + 1));
       const url = new URL(raw, 'https://textbook.local/' + path.relative(dist, file).split(path.sep).join('/'));
-      if (fragment && url.origin === 'https://textbook.local' && url.pathname.startsWith('/book/')) {
+      if (fragment && url.origin === 'https://textbook.local' && readingPage(url.pathname)) {
         const target = path.join(dist, decodeURIComponent(url.pathname));
         const page = target.endsWith('.html') ? target : path.join(target, 'index.html');
         bookAnchors.set(page + '#' + fragment, { file, raw, page, fragment });

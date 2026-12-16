@@ -106,7 +106,7 @@ export function BuildPoint() {
         <circle cx={px(x)} cy={py(y)} r="5.5" fill={blue}/>
         <text x={px(3)} y={py(2)-19} fontSize="15" textAnchor="middle" fill="var(--ink)">目标 (3, 2)</text>
       </svg>
-      <figcaption aria-live="polite">{hit ? '拼出来了！换一张底图乙再试。' : step===2 ? '两张底图的右格都黑，加多少份也点不亮它。' : y!==2 ? '先让右格达到亮度 2。' : '右格对了。只调甲，看看左格。'}</figcaption>
+      <figcaption aria-live="polite">{hit ? '蓝点与红圈重合。更换乙后，要几份甲才能得到同一张图？' : step===2 ? '两张底图的右格亮度都是 0，组合后仍为 0。' : y!==2 ? '只有乙能改变右格，目标亮度是 2。' : '右格正好是 2。调整甲的份数只会改变左格。'}</figcaption>
     </figure>
   </div>;
 }
@@ -130,7 +130,7 @@ export function Records() {
         <span>{showDifference?'两格之和':'左格'}<b>{showDifference?x+y:x}</b></span>
         <span>{showDifference?'左减右':'右格'}<b>{showDifference?x-y:y}</b></span>
       </div>
-      <p>{showDifference ? '总和加上差再除以二，就能找回左格。差是负数时，右格更亮。' : '直接记下两个亮度。换另一种记法，看看照片有没有变。'}</p>
+      <p>{showDifference ? '总和加上差，得到左格亮度的两倍。' : '这两个数分别记录左格和右格的亮度。'}</p>
     </div>
   </div>;
 }
@@ -158,8 +158,8 @@ export function MergePhotos() {
         <button type="button" key={answer} aria-pressed={guess === i} onClick={() => show(100, i)}>{answer}</button>)}
     </div>
     {guess !== null && <p role="status">{guess === 0
-      ? '试着把左右格再交换一次。能拿回原图，就说明第一次交换时差别还在。'
-      : '对。全部交换只换了左右位置。现在找找，哪一档会让两张图真的变成同一张？'}</p>}
+      ? '两张图仍然不同。再交换一次，两张照片都能恢复原状。'
+      : '交换后仍能区分两张照片。调到哪一档会让两个点重合？'}</p>}
     <div className="discovery">
     <div>
       <div className="photo-row"><Photo caption="原图甲" values={a}/><span>→</span><Photo caption="处理后" values={[x,y]}/></div>
@@ -220,10 +220,10 @@ export function RecoverPhoto() {
     </div>
     <div className="choices">{[4,3,2,1,0].map(a=>
       <button key={a} type="button" aria-pressed={x===a && y===4-a} onClick={()=>{setX(a);setY(4-a)}}>{label([a,4-a])}</button>)}</div>
-    <p className="result" role="status">{mode===2 ? '无论原图怎样，结果一定两格等亮。这样的目标做不出来。' :
-      !hit ? x+y!==4 ? '目标的总亮度是 4。先让两格加起来等于 4。' : '总亮度对了，试试让左格再亮一点。' :
-      mode===0 ? '找到了！总亮度是 4，原来的左右差也得是 4，只有这张图符合。' :
-      '找到了一个答案。试着换一张总亮度相同的原图，看看结果。'}</p>
+    <p className="result" role="status">{mode===2 ? '各给一半时，输出的两格一样亮，因此不可能得到 (3, 1)。' :
+      !hit ? x+y!==4 ? '处理前后总亮度不变。原图的两格之和也应为 4。' : '总亮度已符合要求，还要调整左格与右格的亮度差。' :
+      mode===0 ? '总和与差都是 4，只有这张原图符合。' :
+      '只要总亮度是 4，处理后都会得到 (2, 2)。'}</p>
   </div>;
 }
 
@@ -247,7 +247,7 @@ export function NearestPhoto() {
       <div className="photo-row"><Photo caption="可做出的照片" values={[v,v]}/><Photo caption="目标" values={[3,1]}/></div>
       <label>两格亮度 {v}<input type="range" min="0" max="5" step=".1" value={v} onChange={e=>setV(e.target.valueAsNumber)}/></label>
       <div className="choices">{[1,2,3].map(a=><button key={a} type="button" aria-pressed={v===a} onClick={()=>setV(a)}>{label([a,a])}</button>)}</div>
-      <p className="result" role="status">两点距离约为 {Math.sqrt(error).toFixed(2)}。{best ? '最短了！这条线段和绿线恰好垂直。' : '试着把虚线缩短一点。'}</p>
+      <p className="result" role="status">两点距离约为 {Math.sqrt(error).toFixed(2)}。{best ? '距离最短时，虚线与绿线恰好垂直。' : '沿绿线挪动，虚线的长度还会变。'}</p>
     </div>
   </div>;
 }
@@ -287,7 +287,7 @@ export function FixedDirections() {
   const [ix,iy] = tip(x,y);
   const [ox,oy] = tip(u,v);
   const note = angle===45 ? '同向，长度变为 3 倍。两个坐标一起增加，差别始终是零。'
-    : angle===135 ? '同向，长度不变。两个坐标一增一减，恰好抵消。' : '橙点偏离了虚线。再转一转，试着让它回到线上。';
+    : angle===135 ? '同向，长度不变。两个坐标一增一减，恰好抵消。' : '橙点离开了虚线，箭头转了方向。';
   return <div className="inquiry discovery" role="group" aria-label="寻找绘图仪的特征方向">
     <figure>
       <svg viewBox="0 0 320 320" width="300" role="img" aria-label={`输入角度 ${angle} 度。${note}`}>
@@ -333,9 +333,9 @@ export function RebuildScene() {
         <figcaption>前 {count} 层合起来</figcaption>
       </figure>
     </div>
-    <p className="scene-guide">单层图已分别增强对比，中灰表示不变，亮处加亮，暗处调暗。细节图越黑，重建越接近原图。</p>
+    <p className="scene-guide">为便于观察，单层图增强了对比度。中灰表示亮度不变，较亮处表示增加，较暗处表示减少。细节图越暗，重建结果与原图越接近。</p>
     <label>保留层数 {count}<input type="range" min="1" max="24" value={count} onChange={e=>setCount(e.target.valueAsNumber)}/></label>
     <div className="choices">{[1,4,12,24].map(n=><button type="button" key={n} aria-pressed={count===n} onClick={()=>setCount(n)}>{n} 层</button>)}</div>
-    <p className="result" role="status">原图逐格记要 10,240 个数。现在记 {size.toLocaleString('en-US')} 个，约为原来的 {Math.round(size/10240*100)}%。{count<4 ? '还能分清水面和天空吗？' : '看看落日的轮廓和船帆的边缘。'}</p>
+    <p className="result" role="status">逐个记录原图的亮度需要 10,240 个数。当前保留 {size.toLocaleString('en-US')} 个，约为原来的 {Math.round(size/10240*100)}%。{count<4 ? '还能分清水面和天空吗？' : '看看落日的轮廓和船帆的边缘。'}</p>
   </div>;
 }

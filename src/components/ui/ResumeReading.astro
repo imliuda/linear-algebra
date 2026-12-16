@@ -7,7 +7,7 @@
     try {
       const recent = JSON.parse(localStorage.getItem('la-last-page') || 'null');
       if (!recent || typeof recent.title !== 'string' || !recent.title.trim() || typeof recent.path !== 'string' ||
-          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|preface\/(?:#[a-z-]+)?)$/.test(recent.path)) return;
+          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|(?:preface|review)\/(?:#[a-z-]+)?)$/.test(recent.path)) return;
       resume.href = recent.path;
       resume.querySelector('span')!.textContent = recent.title;
       resume.hidden = false;

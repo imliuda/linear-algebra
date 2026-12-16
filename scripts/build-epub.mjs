@@ -71,7 +71,7 @@ try {
     asset(p.id,file,'application/xhtml+xml',p.math?'mathml':'');
     spine.push('<itemref idref="'+p.id+'"/>');
     const row={label:'<a href="'+file+'">'+escape(p.title)+'</a>',children:[]};
-    if (p.chapter || !p.id.startsWith('p') || p.route==='/book/labs/svd/') parent=null;
+    if (p.chapter || p.standalone || !p.id.startsWith('p')) parent=null;
     (parent?.children||toc).push(row);
     if(p.chapter) parent=row;
     write('EPUB/'+file,xhtml(p.title,$.xml()));

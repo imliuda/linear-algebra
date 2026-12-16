@@ -16,7 +16,7 @@ for (const c of book.chapters) {
   if (c.hasExercises !== false) urls.push(`${c.route}exercises/`);
   if (c.hasSummary !== false) urls.push(`${c.route}summary/`);
 }
-urls.push('/', '/preface/', '/contents/', '/paths/', '/search/', '/book/labs/svd/', '/404.html');
+urls.push('/', '/preface/', '/review/', '/contents/', '/paths/', '/search/', '/book/labs/svd/', '/404.html');
 
 const server = await preview({ server: { host: '127.0.0.1', port: 4399 } });
 const base = 'http://127.0.0.1:' + server.server.address().port;

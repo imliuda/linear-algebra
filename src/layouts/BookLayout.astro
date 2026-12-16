@@ -6,13 +6,19 @@ import 'katex/dist/katex.min.css';
 import book from '@/data/book.json';
 import { parts, trails, entryChecks } from '@/data/journey';
 import { preface } from '@/data/preface';
+import { lastCorePart, review } from '@/data/review';
 
 const { entry, headings = [], prerequisites = [], prev, next } = Astro.props;
 const data = entry.data;
-const isPreface = data.kind === 'preface';
-const navGroups = [{ id: 'opening', label: '', title: '', units: [preface] }, ...parts];
+const standalone = data.kind === 'preface' ? preface : data.kind === 'review' ? review : null;
+const navGroups = [
+  { id: 'opening', label: '', title: '', units: [preface] },
+  ...parts.flatMap(part => part === lastCorePart
+    ? [part, { id: 'recap', label: '', title: '', units: [review] }]
+    : [part]),
+];
 const part = parts.find(p => p.units.some(c => c.number === data.chapter));
-const chapter = isPreface ? preface : part!.units.find(c => c.number === data.chapter)!;
+const chapter = standalone ?? part!.units.find(c => c.number === data.chapter)!;
 const entryCheck = entryChecks[chapter.label];
 const readingRoutes = trails.flatMap(trail => {
   const stopIndex = trail.stops.findIndex(stop => stop.path === Astro.url.pathname);
@@ -26,8 +32,8 @@ const labelText = String(data.chapterLabel ?? data.chapter);
 const chapterLabel = /^\d+$/.test(labelText) ? String(Number(labelText)) : labelText;
 const isCore = (data.volume ?? data.part) === '核心册';
 const isChapter = data.kind === 'chapter';
-const pageTitle = `${isPreface ? '前言 · ' : ''}${data.title} · ${book.title}`;
-const kicker = isPreface ? preface.label : isAppendix
+const pageTitle = `${standalone ? standalone.label + ' · ' : ''}${data.title} · ${book.title}`;
+const kicker = standalone ? standalone.label : isAppendix
   ? (isChapter ? '附录' : `附录 · 第 ${data.section} 节`)
   : isChapter
     ? (isCore ? `第 ${chapterLabel} 章` : `${data.volume ?? data.part} · ${chapterLabel}`)
@@ -36,7 +42,7 @@ const kicker = isPreface ? preface.label : isAppendix
       : data.kind === 'summary'
         ? `第 ${chapterLabel} 章 · 小结`
         : `第 ${chapterLabel} 章 · 第 ${data.section} 节`;
-const reportTitle = encodeURIComponent(`[勘误] ${isPreface ? preface.label : data.chapter + '.' + (data.section ?? '')} ${data.title}`);
+const reportTitle = encodeURIComponent(`[勘误] ${standalone ? standalone.label : data.chapter + '.' + (data.section ?? '')} ${data.title}`);
 const reportBody = encodeURIComponent(`页面：${Astro.url.pathname}\n\n问题：\n`);
 const reportBase = import.meta.env.PUBLIC_REPORT_URL;
 const reportUrl = reportBase
@@ -92,7 +98,7 @@ const reportUrl = reportBase
             const isOpen = c.id === chapter.id;
             const childId = 'side-children-' + c.id;
             return (
-              <div class="side-chapter" data-chapter={c.id} data-progress-chapter={c === preface ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}>
+              <div class="side-chapter" data-chapter={c.id} data-progress-chapter={c === preface || c === review ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}>
                 <div class="side-chapter-row">
                   <button
                     class="side-toggle"
@@ -108,7 +114,7 @@ const reportUrl = reportBase
                   <a
                     class="side-chapter-link"
                     href={c.route}
-                    data-progress-id={c === preface ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}
+                    data-progress-id={c === preface || c === review ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}
                     aria-current={Astro.url.pathname === c.route ? 'page' : undefined}
                   >
                     <span class="num">{c.label}</span>
@@ -121,7 +127,7 @@ const reportUrl = reportBase
                       {'startsAct' in s && s.startsAct && <span class="side-act">{s.act.label} · {s.act.short}</span>}
                       <a
                         href={s.route}
-                        data-progress-id={c === preface ? undefined : s.route.replace('/book/', '').replace(/\/$/, '')}
+                        data-progress-id={c === preface || c === review ? undefined : s.route.replace('/book/', '').replace(/\/$/, '')}
                         aria-current={Astro.url.pathname === s.route ? 'page' : undefined}
                       >
                         {s.number} {s.title}
@@ -140,17 +146,17 @@ const reportUrl = reportBase
           <p class="side-empty" id="side-empty" hidden>所有章节都已标记完成。</p>
         </aside>
 
-        <main id="main" class="main" data-bookmark={`${data.kind === 'section' ? chapterLabel + '.' + data.section : chapterLabel} · ${data.title}`}>
+        <main id="main" class="main" data-bookmark={standalone ? undefined : `${data.kind === 'section' ? chapterLabel + '.' + data.section : chapterLabel} · ${data.title}`}>
           <article class="article prose" data-pagefind-body={data.kind !== 'exercises' ? '' : undefined} data-pagefind-ignore={data.kind === 'exercises' ? '' : undefined}>
             <div hidden data-pagefind-meta="chapter">{chapter.title}</div>
             <div hidden data-pagefind-meta="chapterLabel">{chapterLabel}</div>
             <header class="article-header" data-pagefind-ignore>
               <div class="article-kicker">
-                {isPreface ? <a href="/contents/#preface-entry">全书目录</a> :
+                {standalone ? <a href={'/contents/#' + standalone.id + '-entry'}>全书目录</a> :
                   <a href={'/contents/#volume-' + part!.id}>{part!.label} · {part!.title}</a>}　/　{kicker}
               </div>
               <h1 class="article-title">{data.title}</h1>
-              {!isPreface && <div class="article-meta">
+              {!standalone && <div class="article-meta">
                 <span class={`pill ${data.difficulty}`}>
                   {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
                 </span>

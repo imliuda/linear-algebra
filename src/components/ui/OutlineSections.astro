@@ -1,5 +1,6 @@
 ---
 import { parts } from '@/data/journey';
+import { review, lastCorePart } from '@/data/review';
 import { preface as opening } from '@/data/preface';
 import ResumeReading from './ResumeReading.astro';
 
@@ -28,15 +29,19 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     <nav class="parts" aria-label="按篇定位">
       <a href="#preface-entry">前言</a>
       {parts.map(part => (
-        <a href={'#volume-' + part.id}>
-          <b>{part.label}</b><span>{part.title}</span>
-        </a>
+        <Fragment>
+          <a href={'#volume-' + part.id}>
+            <b>{part.label}</b><span>{part.title}</span>
+          </a>
+          {part === lastCorePart && <a href="#review-entry"><b>{review.label}</b><span>{review.title}</span></a>}
+        </Fragment>
       ))}
     </nav>
     <div id="chapters">
       <p id="toc-status" role="status"></p>
       <a class="preface-entry" id="preface-entry" href={opening.route}><span>{opening.label}</span>{opening.title}</a>
       {parts.map(part => (
+        <Fragment>
         <section class="contents-part" id={'volume-' + part.id} aria-labelledby={'label-' + part.id}>
           <h2 id={'label-' + part.id}><span>{part.label}</span>{part.title}</h2>
           {part.units.map(unit => (
@@ -67,6 +72,13 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
             </div>
           ))}
         </section>
+        {part === lastCorePart && <section id="review-entry" aria-label={review.label}>
+          <a class="preface-entry" href={review.route}><span>{review.label}</span>{review.title}</a>
+          <nav aria-label="全书回望各节">
+            {review.sections.map(s => <a href={s.route}>{s.number}　{s.title}</a>)}
+          </nav>
+        </section>}
+        </Fragment>
       ))}
       <p class="catalog-foot"><a href="/legacy.html">旧版链接兼容</a></p>
     </div>
@@ -83,6 +95,8 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
   const search = box.querySelector<HTMLInputElement>('#toc-search')!;
   const toggle = box.querySelector<HTMLButtonElement>('#toc-expand')!;
   const preface = box.querySelector<HTMLElement>('#preface-entry')!;
+  const recap = box.querySelector<HTMLElement>('#review-entry')!;
+  const recapSections = [...recap.querySelectorAll('nav a')];
   const status = box.querySelector<HTMLElement>('#toc-status')!;
   const groups = [...box.querySelectorAll<HTMLElement>('.contents-part')];
   const chapters = [...box.querySelectorAll<HTMLElement>('.toc-unit')].map(row => ({
@@ -111,6 +125,9 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     const chapterNo = number?.[1].replace(/^0+(?=\d)/, '');
     let matches = 0;
     preface.hidden = !!query && !normalize(preface.textContent!).includes(query);
+    const allRecap = !query || normalize(recap.querySelector('.preface-entry')!.textContent!).includes(query);
+    recapSections.forEach(a => a.hidden = !allRecap && (!!number || !normalize(a.textContent!).includes(query)));
+    recap.hidden = recapSections.every(a => a.hidden);
     chapters.forEach(({row, title, sections, details, links}, i) => {
       const chapterMatch = !query || (number
         ? !number[2] && normalize(row.dataset.label!).replace(/^0+/, '') === chapterNo
@@ -133,7 +150,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     toggle.hidden = !!query;
     if (!query) beforeSearch = undefined;
     status.textContent = !query ? '' : matches ? '匹配到 ' + matches + ' 节' :
-      preface.hidden ? '没有匹配的章节。换一个关键词，或用页眉的全书搜索查找正文。' : '匹配到前言';
+      !recap.hidden ? '匹配到全书回望' : preface.hidden ? '没有匹配的章节。换一个关键词，或用页眉的全书搜索查找正文。' : '匹配到前言';
     reflect();
   }
   search.addEventListener('input', filter);
@@ -175,7 +192,11 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
   .parts a { display: flex; gap: .82rem; color: var(--detail); padding: .66rem .68rem; font-size: .85rem; line-height: 1.55; }
   .parts a:hover { background: var(--soft); text-decoration: none; }
   .parts b { min-width: 3rem; flex: none; color: var(--cover-ink); }
-  .parts :is(a:first-child, a:nth-child(7), a:last-child) { border-top: 1px solid var(--cover-line); }
+  #review-entry { margin-block: 1.55rem; }
+  #review-entry nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .25rem 1rem; padding-inline: .7rem; }
+  #review-entry nav a { font-size: .92rem; padding-block: .3rem; color: var(--cover-text); }
+  #review-entry nav a:hover { color: var(--cover-action); }
+  .parts :is(a:first-child, a[href="#review-entry"], a[href="#volume-a"], a:last-child) { border-top: 1px solid var(--cover-line); }
   .parts :is(a:first-child, a:last-child) { color: var(--cover-ink); font-weight: 600; }
   .parts a:first-child { border: none; }
   .parts :focus-visible { outline-offset: -3px; }

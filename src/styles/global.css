@@ -198,6 +198,32 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .prose h4 { font-size: 1.06rem; margin: 1.6rem 0 0.55rem; }
 .prose h5 { font-size: 0.98rem; margin: 1.2rem 0 0.4rem; }
 .prose p { margin: 0.85rem 0; }
+/* The figures share the text palette and remain readable without hydration. */
+.math-figure {
+  margin: 1.5rem auto;
+  max-width: 570px;
+  font-family: var(--font-ui);
+  break-inside: avoid;
+}
+.math-figure > svg {
+  display: block;
+  width: 100%;
+  max-width: 510px;
+  height: auto;
+  margin-inline: auto;
+  color: var(--ink);
+  fill: var(--ink);
+}
+.math-figure svg text { font-family: var(--font-ui); }
+.math-figure figcaption {
+  margin-top: .55rem;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.65;
+}
+.math-figure img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 .prose ul, .prose ol { padding-left: 1.5rem; }
 .prose li { margin: 0.35rem 0; }
 .prose strong { color: color-mix(in srgb, var(--ink) 85%, var(--green)); }

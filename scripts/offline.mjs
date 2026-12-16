@@ -7,10 +7,11 @@ import { chromium } from 'playwright-core';
 export const book = JSON.parse(fs.readFileSync('src/data/book.json', 'utf8'));
 export const notice = fs.readFileSync('dist/exports/NOTICE.txt', 'utf8');
 export const pages = [
-  { route:'/preface/', title:'前言 · 线性代数研究什么？' },
+  { route:'/preface/', standalone:true, title:'前言 · 线性代数研究什么？' },
   ...book.chapters.flatMap(c => {
     const prefix = c.label.replace(/^0/, '');
     return [
+      ...(c.label === 'A1' ? [{ route:'/review/', standalone:true, title:'全书回望 · 重新认识线性代数' }] : []),
       { route:c.route, title:prefix + '　' + c.title, chapter:true },
       ...c.sections.map(s => ({ route:s.route, title:s.number + '　' + s.title })),
       ...(c.hasExercises !== false ? [
@@ -19,9 +20,9 @@ export const pages = [
       ] : []),
     ];
   }),
-  { route:'/book/labs/svd/', title:'实验 · 单位圆的像' },
+  { route:'/book/labs/svd/', standalone:true, title:'实验 · 单位圆的像' },
 ];
-if (pages.length !== 287 || new Set(pages.map(p => p.route)).size !== pages.length) {
+if (pages.length !== 288 || new Set(pages.map(p => p.route)).size !== pages.length) {
   throw Error('请核对已发布的章、节和附录清单');
 }
 export const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -84,10 +85,16 @@ export async function prepare(entries) {
           const illustrations = article.querySelectorAll('astro-island, .article-body svg:not(astro-island svg, .katex svg)');
           if (illustrations.length !== images.length) throw Error('图数变化');
           illustrations.forEach((el,i) => {
-            const fig=document.createElement('figure');
             const image=document.createElement('img');
             image.setAttribute('src',images[i]);
             image.alt=el.querySelector('h3,h4')?.textContent || el.getAttribute('aria-label') || el.querySelector('title')?.textContent || '图示';
+            // The authored figure already owns its caption and print layout.
+            if (el.matches('figure.math-figure > svg')) {
+              if (el.id) image.id = el.id;
+              el.replaceWith(image);
+              return;
+            }
+            const fig=document.createElement('figure');
             const caption=document.createElement('figcaption');
             caption.textContent=(el.tagName==='ASTRO-ISLAND'?'实验初始状态 · ':'图示 · ')+image.alt;
             for (const target of [el,...el.querySelectorAll('[id]')]) {

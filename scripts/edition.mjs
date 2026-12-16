@@ -1,4 +1,4 @@
-import { book, escape, notice, site } from './offline.mjs';
+import { book, escape, notice, site, pages } from './offline.mjs';
 import fs from 'node:fs';
 import { load } from 'cheerio';
 
@@ -9,7 +9,7 @@ export function frontMatter(entries) {
     html:'<div class="cover"><p>LINEAR ALGEBRA　 /　'+escape(book.edition)+'</p><h1>'+escape(book.title)+'</h1><p>'+escape(book.subtitle)+'</p></div>'+
     '<h2>阅读说明</h2><p>初学从前言读起。学过一遍，试试<a href="/book/appendix/04/#connections">从一张照片推回几章公式</a>。实验图保留初始状态。先写下预测，再看推导。练习时可遮住下方的提示与参考答案。</p>'+
     '<p>题库和复算程序见同版网站的附录三与 A6.6。<a href="/exports/NOTICE.txt">署名、许可及第三方说明</a></p>'+
-    '<h2>目录</h2>'+links(entries.filter(p=>p.chapter || p.route==='/preface/' || p.route==='/book/labs/svd/'))};
+    '<h2>目录</h2>'+links(entries.filter(p=>p.chapter || p.standalone))};
   const paths = load(fs.readFileSync('dist/paths/index.html','utf8'));
   paths('style,script').remove();
   const routes = {id:'routes',route:'/paths/',title:'选读路线',html:paths('article').prop('outerHTML')};
@@ -23,7 +23,7 @@ export function offlineLink(href, entries) {
   const [route, hash] = href.split('#');
   const page = entries.find(p=>p.route===route);
   if (page) return { id:page.id, hash:decodeURIComponent(hash || '') };
-  if (route.startsWith('/book/') && entries.length >= 287) throw Error('缺页 '+href);
+  if ((route.startsWith('/book/') || route === '/review/') && entries.length >= pages.length) throw Error('缺页 '+href);
   if (/^https?:\/\//.test(site) && !['127.0.0.1','localhost','[::1]'].includes(new URL(site).hostname)) {
     return { external:new URL(href,site).href };
   }

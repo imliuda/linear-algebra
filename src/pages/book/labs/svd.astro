@@ -27,8 +27,8 @@ import SvdLab from '@/components/labs/SvdLab';
           <div class="article-kicker">互动实验 · 第 12 章</div>
           <h1 class="article-title">单位圆的像</h1>
           <p class="article-lead">
-            奇异值不是一组抽象的数：它们是矩阵把单位圆拉成椭圆后，两条半轴的长度。
-            先比较“竖直翻转”和“秩 1”，再回到 12.2 用 AᵀA 求出两端的方向。
+            单位圆经过线性变换后，如果得到一个椭圆，它的两条半轴的长度就是矩阵的两个奇异值。
+            “竖直翻转”保持所有向量的长度，“秩 1”则把单位圆压成一条线段。第 12.2 节介绍了如何从 AᵀA 求出输入方向，再用 A 计算对应的输出方向。
           </p>
         </header>
         <SvdLab client:visible />

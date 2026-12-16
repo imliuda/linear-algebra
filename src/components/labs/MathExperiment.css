@@ -1,0 +1,83 @@
+.math-experiment {
+  font: .95rem/1.6 var(--font-ui);
+  break-inside: avoid;
+  container-type: inline-size;
+}
+.math-experiment .svd-lab-head p { font-size: .93rem; margin: .35rem 0 1rem; }
+.experiment-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(235px, 1fr);
+  align-items: center;
+  gap: 1.4rem;
+}
+.experiment-grid > * { min-width: 0; }
+.math-experiment svg { display: block; width: 100%; height: auto; font: 16px var(--font-ui); user-select: none; }
+.experiment-plot, .pick-matrix {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.math-experiment .drag-hit { touch-action: none; cursor: grab; }
+.math-experiment .drag-hit:active { cursor: grabbing; }
+.volume-scene .drag-hit { cursor: ns-resize; }
+.experiment-controls label { display: block; font-size: .9rem; }
+.experiment-controls label b { float: right; font-variant-numeric: tabular-nums; }
+.experiment-controls input { display: block; width: 100%; height: 26px; margin: .1rem 0; accent-color: var(--green); }
+.experiment-options { display: flex; flex-wrap: wrap; gap: .4rem; margin: .45rem 0 .85rem; }
+.math-experiment button {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  border-radius: 7px;
+  padding: .26rem .6rem;
+  color: var(--ink);
+  min-height: 36px;
+  font: 500 .9rem/1.3 var(--font-ui);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.math-experiment button:hover { background: var(--green-soft); }
+.math-experiment button:disabled { opacity: .55; cursor: default; }
+.math-experiment button[aria-pressed=true] { background: var(--green); color: var(--paper); border-color: var(--green); }
+.math-experiment :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.math-experiment .experiment-reset { font-size: .86rem; color: var(--green); margin-top: .8rem; }
+.experiment-values { font-size: .9rem; margin-top: .6rem; }
+.experiment-values div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 .55rem;
+  border-top: 1px solid var(--line);
+  padding: .5rem 0 .25rem;
+}
+.experiment-values b, .pick-result b { font-variant-numeric: tabular-nums; font-size: 1rem; }
+.math-experiment p.experiment-observation {
+  border-top: 1px solid var(--line);
+  margin: 1rem 0 0;
+  padding: .85rem 0 0;
+  text-wrap: pretty;
+}
+.det-permutation { grid-template-columns: 1fr 1fr; }
+.pick-matrix { padding: .85rem; }
+.pick-grid { display: grid; grid-template-columns: .8fr repeat(3, 1fr); gap: .42rem; align-items: center; text-align: center; margin: auto; max-width: 260px; }
+.pick-grid span { font-size: .87rem; color: var(--muted); }
+.pick-grid button { height: 2.75rem; font-size: 1.18rem; }
+.pick-result { text-align: center; }
+.pick-value { margin: .6rem 0 .16rem; font-size: 1rem; font-weight: 650; }
+.pick-result svg { max-width: 264px; margin: auto; }
+.det-permutation + .experiment-options { margin: 1.1rem 0 0; justify-content: center; }
+@container (max-width: 565px) {
+  .experiment-grid { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .experiment-plot svg { max-width: 350px; margin: auto; }
+  .pick-grid { gap: .32rem; }
+  .pick-matrix { padding: .6rem; }
+  .pick-result svg { max-width: 232px; }
+  .math-experiment .experiment-options button { padding-inline: .48rem; }
+}
+@media (max-width: 490px) {
+  .svd-lab.math-experiment { padding: .9rem .7rem; }
+}
+@media print {
+  .math-experiment { box-shadow: none; }
+  .math-experiment .experiment-options, .math-experiment input, .math-experiment .experiment-reset { display: none; }
+  .pick-grid button[aria-pressed=true] { color: var(--ink); outline: 2px solid var(--ink); }
+}

@@ -6,7 +6,7 @@ import book from '@/data/book.json';
 import { parts } from '@/data/journey';
 import '@/styles/home.css';
 
-const description = '从向量、方程组读到矩阵分解，再用这些方法研究数据、优化问题和机械臂的运动。含核心册、三个专题册、交互实验和习题。';
+const description = '从方格纸上的一支箭头出发，理解图像、数据和方程里相通的数学。含线性代数核心册、三个专题册、交互实验和习题。';
 const [title, subtitle] = book.title.split('：');
 const plates = [
   { id: 'saddle', caption: '二次型的鞍面', section: '11.4', alt: '鞍面 z = x² − y²。在原点附近，沿 x 轴方向上升，沿 y 轴方向下降。橙线标出 y 为零时的截线。' },
@@ -116,12 +116,12 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
     <h2 id="start">从哪里读起</h2>
     <div>
       <h3>初学</h3>
-      <p>会看平面坐标、会解一次方程，就可以从前言读起。第一回读到第 1.4 节，在方格纸上另选一个点，算算横步和斜步各要走几步。</p>
+      <p>会看平面坐标、会解一次方程，就可以从前言读起。前言里，两格的亮度可以表示一张照片。到了第一章，同一对数又成了方格纸上横步和斜步的步数。换一张格纸，怎样才能走到原来的位置？</p>
       <a href={firstStop.route}>到第 1.4 节试一试 <span aria-hidden="true">→</span></a>
     </div>
     <div>
       <h3>重读</h3>
-      <p>从八道自测题里挑一道你觉得会做的，先把理由写下来。若算出了答案，却说不清某一步为什么成立，解答里标出了可以回读的章节。</p>
+      <p>如果觉得各章各讲各的，可以从<a href="/review/">全书回望</a>读起。沿一条闭合路线走一圈，测出的高差多了三厘米。消元、投影和矩阵分解各能帮我们解决什么问题？</p>
       <a href="/book/appendix/04/#self-check">选一道自测题 <span aria-hidden="true">→</span></a>
     </div>
   </section>

@@ -6,8 +6,8 @@ import outline from '@/data/outline.json';
 <PortalLayout title="选读路线" description="从一个问题进入《线性代数》，沿着三格屏幕、方格纸、测量仪或车流读下去，也可以按专业和学时选择课程。">
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
-    <p>第一次学，可以从<a href="/preface/">前言的两格照片</a>开始。学过一遍，想弄清不同章节为什么要用同一个方法，选一条线索，带着同一张草稿读下去。按章顺读请到<a href="/contents/">全书目录</a>。</p>
-    <p>想把公式串起来，可以从<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>入手。先猜一张照片能不能还原，再试试换成两天的客流，哪些结论还能用。</p>
+    <p>第一次接触线性代数，可以从<a href="/preface/">前言的两格照片</a>开始。已经学过一部分内容，也可以沿下面四条路线中的一条，看看同一个问题在不同章节怎样得到更深入的解答。按章阅读可查<a href="/contents/">全书目录</a>。</p>
+    <p><a href="/review/">全书回望</a>用三段高差的测量误差，串联方程、正交投影和四个基本子空间。<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>从交换两个数开始，适合边读边算。</p>
     {trails.map(trail => (
       <section class="path">
         <div>
@@ -20,7 +20,7 @@ import outline from '@/data/outline.json';
       </section>
     ))}
     <section class="course">
-      <h2>带着问题去找一章</h2>
+      <h2>从一个问题读起</h2>
       {parts.filter(part => part.question).map(part => (
         <details>
           <summary>{part.question}</summary>
@@ -30,12 +30,12 @@ import outline from '@/data/outline.json';
     </section>
     <section class="course">
       <h2>按专业和学时安排阅读</h2>
-      <p>学过一部分内容，可以先做<a href="/book/appendix/04/#self-check">选读自测</a>，再决定从哪里接着读。请对照<a href="/book/appendix/04/#stops">首读停点与配题</a>。章末练习主要在课外完成。</p>
+      <p>已经学过一部分，<a href="/book/appendix/04/#self-check">选读自测</a>可以帮你找到接着读的地方。下面的安排把章末练习主要留在课外，各章适合读到哪里、搭配哪些习题，见<a href="/book/appendix/04/#stops">首读停点与配题</a>。</p>
       {outline.tracks.map(track => <div>
         <h3><a href={'/book/appendix/04/#route-' + track.id}>{track.name} →</a><small>{track.hours} 学时</small></h3>
         <p>{track.content}</p>
       </div>)}
-      <p>完整课结课后可试<a href="/book/appendix/04/#transfer-test">两罐溶液自测</a>。</p>
+      <p>学完课程后，可以用<a href="/book/appendix/04/#transfer-test">两罐溶液</a>检验自己能否在新的问题中选取合适的数学方法。</p>
     </section>
   </article>
 </PortalLayout>

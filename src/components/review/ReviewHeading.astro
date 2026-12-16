@@ -1,0 +1,7 @@
+---
+import { review } from '@/data/review';
+const { id } = Astro.props;
+const section = review.sections.find(s => s.id === id);
+if (!section) throw Error('全书回望没有这一节 ' + id);
+---
+<h2 id={id} class="review-heading"><span>{section.number}</span>{section.title}</h2>

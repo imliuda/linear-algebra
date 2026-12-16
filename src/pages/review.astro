@@ -1,0 +1,23 @@
+---
+import BookLayout from '@/layouts/BookLayout.astro';
+import { review, beforeReview, afterReview } from '@/data/review';
+import Review from '@/components/review/Review.mdx';
+import '@/styles/review.css';
+
+const entry = { id: review.id, data: { kind: review.id, title: review.title, chapterLabel: review.label } };
+---
+<BookLayout entry={entry} prev={beforeReview} next={afterReview}>
+  <div class="review-book">
+    <p class="review-lead">沿一条闭合路线测量三段高差。回到起点时，高差之和本应为零，实测结果却多了三厘米。</p>
+    <p>如果三段测量同样可靠，怎样修正这些读数最合理？修正以后，能不能算出起点的海拔？这两个问题分别关系到我们能测出什么，以及哪些信息从一开始就没有测到。</p>
+    <nav class="review-path" aria-label="全书回望六节" data-pagefind-ignore>
+      {review.sections.map(s => <a href={'#' + s.id}><span>{s.number}</span>{s.title}</a>)}
+    </nav>
+    <Review />
+  </div>
+</BookLayout>
+
+<script>
+  import { trackReading } from '@/scripts/readingPosition';
+  trackReading('review', '全书回望');
+</script>

@@ -97,7 +97,7 @@ $$
 | 读者可能觉得冲突的地方 | 已有解释与核对办法 |
 |---|---|
 | [9.4](../src/content/book/core/09/04.mdx#L25) 与 [C3.1](../src/content/book/topics/c/03/01.mdx#L90) 的残差 | 前者实测减预测，后者预测减实测。用 [C3.2](../src/content/book/topics/c/03/02.mdx#L77) 的例子，两种写法都给出 $6h=-5$ |
-| [10.5](../src/content/book/core/10/05.md#L114) 与 [B3.4](../src/content/book/topics/b/03/04.mdx#L57) 的转移表 | 同一条链分别按列、按行排列，两张表互为转置，稳态概率列均为 $(2/3,1/3)^T$ |
+| [10.5](../src/content/book/core/10/05.mdx#L128) 与 [B3.4](../src/content/book/topics/b/03/04.mdx#L57) 的转移表 | 同一条链分别按列、按行排列，两张表互为转置，稳态概率列均为 $(2/3,1/3)^T$ |
 | [A5.4](../src/content/book/topics/a/05/04.mdx#L59)、[C3.3](../src/content/book/topics/c/03/03.mdx#L38)、[C6.4](../src/content/book/topics/c/06/04.mdx#L69) 的惩罚系数 | 比较相同尺度下加到正规方程对角线的量，依次为 $\lambda$、$\mu$、$\lambda^2$。C6 已说明换算 |
 | [C6.3](../src/content/book/topics/c/06/03.mdx#L74) 与 [C6.5](../src/content/book/topics/c/06/05.mdx#L148) 的 $e$ | 待补位移取目标减当前，像素误差取当前减目标。后者的期望变化率为 $-ke$，两处都交代了符号 |
 | [12.3](../src/content/book/core/12/03.mdx#L143) 的薄分解与紧分解 | 薄分解按两端较小维数保留，紧分解按秩保留。秩不足时两者列数不同，都能精确重建 |

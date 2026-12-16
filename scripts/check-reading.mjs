@@ -14,6 +14,35 @@ try {
   const names = '1 4 5 2 2 5 3 6 7 13 8 8 9 9 10 10 11 11 12 12 12 13 A1 B1 B2 B3 B4 C1 C2 C3 C6'.split(' ');
   const tab = await browser.newPage();
   tab.setDefaultTimeout(6000);
+  // The review is an unnumbered reading, between core 14 and topic A1.
+  const reviewPath='/review/';
+  const neighbors=['/book/core/14/summary/','/book/topics/a/01/'];
+  for (const [i,route] of neighbors.entries()) {
+    await tab.goto(base+route);
+    assert.equal(await tab.locator('.pager a').nth(1-i).getAttribute('href'),reviewPath);
+  }
+  await tab.goto(base+reviewPath);
+  assert.deepEqual(await tab.locator('.pager a').evaluateAll(links=>links.map(a=>a.pathname)),neighbors);
+  const readings=await tab.locator('.review-heading').evaluateAll(items=>items.map(h=>h.id));
+  assert.equal(readings.length,6);
+  assert.deepEqual(await tab.locator('#side-children-review a').evaluateAll(links=>links.map(a=>a.hash.slice(1))),readings);
+  const lab=tab.locator('[data-review="matrix"]');
+  await lab.scrollIntoViewIfNeeded();
+  await lab.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
+  const choose=name=>lab.getByRole('button',{name,exact:true}).click();
+  const result=lab.getByRole('status');
+  await choose('接近压平');
+  assert.match(await result.innerText(),/唯一解/);
+  await choose('压平');
+  assert.match(await result.innerText(),/无解/);
+  await choose('方程组');
+  await choose('(3, 3)');
+  assert.match(await result.innerText(),/无穷多解/);
+  await choose('剪切');
+  await choose('特征值分解');
+  assert.match(await lab.locator('.rv-work').innerText(),/只有一个独立/);
+  console.log('全书回望顺序、六节定位与矩阵临界点通过');
+
   await tab.goto(base+'/book/appendix/04/#connections');
   await tab.locator('article h2#connections').waitFor();
   const prompts=await tab.locator('article a[href$="/summary/#insight"]').evaluateAll(
@@ -111,8 +140,9 @@ try {
   }
   for (const width of [320,360]) {
     await tab.setViewportSize({width,height:760});
-    for (const path of ['topics/a/02/exercises','topics/a/04/exercises','core/12/exercises','topics/c/03/summary','core/14/05']) {
-      await tab.goto(base+'/book/'+path+'/');
+    const narrowPages=['topics/a/02/exercises','topics/a/04/exercises','core/12/exercises','topics/c/03/summary','core/14/05'];
+    for (const path of [reviewPath,...narrowPages.map(path=>'/book/'+path+'/')]) {
+      await tab.goto(base+path);
       const issues=await tab.evaluate(async ()=>{
         for(const d of document.querySelectorAll('.article-body details')) d.open=true;
         await document.fonts.ready;

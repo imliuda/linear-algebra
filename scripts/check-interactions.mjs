@@ -1510,6 +1510,23 @@ try {
   await setRange(lab.getByRole('slider').nth(2), 0);
   check('零矩阵把方格压成一点', (await lab.locator('.svd-note').innerText()).includes('原点'));
 
+  lab = await openExperiment('/book/core/07/02/', 'volume-lab-title');
+  for (const [height, shift, oriented, ordinary] of [[2, 1, '10', '10'], [0, 2, '0', '0'], [-1, 2, '−5', '5'], [-1, -1, '−5', '5']]) {
+    await setRange(lab.getByRole('slider').first(), height);
+    await setRange(lab.getByRole('slider').last(), shift);
+    const [v, size] = await lab.getByRole('status').locator('b').allTextContents();
+    check('有向高度与水平推移 · ' + height + ',' + shift,
+      v.endsWith('= ' + oriented) && size.endsWith('= ' + ordinary));
+  }
+
+  lab = await openExperiment('/book/core/07/02/', 'permutation-lab-title');
+  for (const [pick, result] of [['123', '+6'], ['132', '−8'], ['213', '−1'], ['231', '+6'], ['312', '+8'], ['321', '−36'], ['试选 311', '0']]) {
+    await lab.getByRole('button', { name: pick, exact: true }).click();
+    check('行号排列与带符号乘积 · ' + pick, (await lab.getByRole('status').locator('b').innerText()).endsWith(' ' + result));
+  }
+  await lab.getByRole('button', {name:'第3列选第2行，数值2'}).click();
+  check('直接选取矩阵元素恢复 312', (await lab.getByRole('status').innerText()).includes('2 对逆序'));
+
   lab = await openExperiment('/book/core/07/03/', 'cofactor-title');
   for (const [i, j, minor, cofactor, value] of [
     [1, 1, -8, -8, -16], [1, 2, -4, 4, 4], [1, 3, 0, 0, 0],
@@ -1526,6 +1543,15 @@ try {
       const line = await lab.locator('.cofactor-result').innerText();
       check('按' + axis + '展开 · ' + i + ',' + j,
         line.includes('第 ' + (axis === '行' ? i : j) + ' ' + axis) && line.endsWith('= −12'));
+    }
+  }
+
+  lab = await openExperiment('/book/core/07/04/', 'area-ratio-title');
+  for (const [t, area] of [[-1,'−5'], [0,'0'], [1,'5']]) {
+    await setRange(lab.getByRole('slider'), t);
+    for (const [side, value] of [['v','10'], ['u',area]]) {
+      await lab.getByRole('button', { name:'保留 ' + side }).click();
+      check('换列后的面积 · ' + t + ',' + side, await lab.getByRole('status').locator('b').nth(1).innerText() === value);
     }
   }
 
@@ -1580,6 +1606,14 @@ try {
     check('单位箭头与内积 · '+deg, Math.abs(Math.hypot(...a) - Math.hypot(...b)) < 0.001 &&
       Math.abs(b[0] / a[0] - cosine) < 0.001 && Number(reading.replace('−', '-')) === cosine && label === sign);
   }
+
+  lab = await openExperiment('/book/core/08/03/', 'unit-chord-title');
+  for (const [p, outcome] of [['½','在区域外'], ['1','在边界上'], ['2','在区域内'], ['4','在区域内'], ['∞','在区域内']]) {
+    await lab.getByRole('button',{name:'指数 ' + p, exact:true}).click();
+    check('两单位向量的中点 · ' + p, (await lab.getByRole('status').innerText()).includes(outcome));
+  }
+  await setRange(lab.getByRole('slider'), 100);
+  check('线段端点的读数为一', (await lab.getByRole('status').innerText()).includes('在边界上'));
 
   lab = await openExperiment('/book/core/08/04/', 'gram-grid-title');
   for (let j = -4; j <= 8; ++j) {
@@ -1708,6 +1742,14 @@ try {
     }
   }
   await checkSigns(lab, '特征方向');
+
+  lab = await openExperiment('/book/core/10/05/', 'balance-step-title');
+  await lab.getByRole('button', {name:'再走一步'}).click();
+  check('等份出发一步后甲占 55%', await lab.getByRole('status').locator('b').first().innerText()==='55%');
+  await lab.getByRole('button',{name:'平稳分布'}).click();
+  await setRange(lab.getByRole('slider').last(),12);
+  check('两边转出相同份额，分布保持不变', await lab.getByRole('status').locator('b').last().innerText()==='0' &&
+    (await lab.locator('svg text').allTextContents()).filter(t=>t.endsWith('　6.667%')).length===2);
 
   lab = await openExperiment('/book/core/10/04/', 'eigen-merge-title');
   for (const s of [1, 0.6, 0.01, 0]) {
@@ -2671,10 +2713,14 @@ try {
     ['/book/core/05/03/', 'inverse-record-title'],
     ['/book/core/05/06/', 'pixel-weight-title'],
     ['/book/core/06/', 'hidden-move-title'],
+    ['/book/core/07/02/', 'volume-lab-title'],
+    ['/book/core/07/02/', 'permutation-lab-title'],
     ['/book/core/07/03/', 'cofactor-title'],
+    ['/book/core/07/04/', 'area-ratio-title'],
     ['/book/core/07/06/', 'det-parameter-title'],
     ['/book/core/08/', 'tolerance-title'],
     ['/book/core/08/02/', 'dot-title'],
+    ['/book/core/08/03/', 'unit-chord-title'],
     ['/book/core/08/04/', 'gram-grid-title'],
     ['/book/core/08/05/', 'projection-lab-title'],
     ['/book/core/09/', 'speed-readings-title'],
@@ -2682,6 +2728,7 @@ try {
     ['/book/core/09/03/', 'qr-map-title'],
     ['/book/core/10/', 'flip-direction-title'],
     ['/book/core/10/04/', 'eigen-merge-title'],
+    ['/book/core/10/05/', 'balance-step-title'],
     ['/book/core/11/', 'direction-score-title'],
     ['/book/core/11/01/', 'principal-axes-title'],
     ['/book/core/09/06/', 'probe-lab-title'],

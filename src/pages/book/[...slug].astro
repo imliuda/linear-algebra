@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { parts } from '@/data/journey';
+import { beforeReview, afterReview, reviewLink } from '@/data/review';
 import BookLayout from '@/layouts/BookLayout.astro';
 
 export async function getStaticPaths() {
@@ -40,7 +41,12 @@ export async function getStaticPaths() {
       if (target >= current) throw new Error(slug + ' 的先修内容应排在本页之前：' + id);
       return linkAt(target);
     });
-    return { params: { slug }, props: { entry, prerequisites, prev: current === 0 ? { route: '/preface/', title: '前言 · 线性代数研究什么？' } : linkAt(current - 1), next: linkAt(current + 1) } };
+    const route = ordered[current].route;
+    const prev = route === afterReview.route ? reviewLink : current === 0
+      ? { route: '/preface/', title: '前言 · 线性代数研究什么？' }
+      : linkAt(current - 1);
+    const next = route === beforeReview.route ? reviewLink : linkAt(current + 1);
+    return { params: { slug }, props: { entry, prerequisites, prev, next } };
   });
 }
 

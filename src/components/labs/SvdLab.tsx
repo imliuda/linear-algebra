@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-type Matrix = [[number, number], [number, number]];
+import { svd2, type Matrix } from './planeMatrix';
 
 const PRESETS: Array<{ label: string; matrix: Matrix }> = [
   { label: '书中矩阵', matrix: [[2, 2], [1, -1]] },
@@ -23,22 +23,6 @@ function fmt(x: number, digits = 3) {
   if (x !== 0 && Math.abs(x) < 10 ** -digits) return x.toExponential(2).replace('-', '−');
   const v = x;
   return Number(v.toFixed(digits)).toString().replace('-', '−');
-}
-
-function svd2(A: Matrix) {
-  const [[a, b], [c, d]] = A;
-  const size = Math.max(Math.abs(a), Math.abs(b), Math.abs(c), Math.abs(d));
-  if (size === 0) return { s1: 0, s2: 0, theta: 0 };
-  const aa = a / size, bb = b / size, cc = c / size, dd = d / size;
-  const p = aa * aa + cc * cc;
-  const q = aa * bb + cc * dd;
-  const r = bb * bb + dd * dd;
-  const largest = Math.sqrt((p + r + Math.hypot(p - r, 2 * q)) / 2);
-  // The product of the two singular values is |det A|.
-  const determinant = aa * dd - bb * cc;
-  const roundoff = Number.EPSILON * (Math.abs(aa * dd) + Math.abs(bb * cc));
-  const smallest = Math.abs(determinant) <= roundoff ? 0 : Math.abs(determinant) / largest;
-  return { s1: size * largest, s2: size * smallest, theta: 0.5 * Math.atan2(2 * q, p - r) };
 }
 
 function ellipsePath(A: Matrix) {

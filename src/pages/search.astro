@@ -2,11 +2,14 @@
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import '@/styles/global.css';
 import book from '@/data/book.json';
+import { review } from '@/data/review';
 
 const entries = book.chapters.flatMap(c => [
   ...c.sections.map(s => ({ number: s.number, title: s.title, url: s.route })),
   { number: c.label.replace(/^0/, ''), title: c.title, url: c.route },
 ]);
+entries.push({ number: review.label, title: review.title, url: review.route },
+  ...review.sections.map(s => ({ number: review.label + ' ' + s.number, title: s.title, url: s.route })));
 ---
 
 <!doctype html>
