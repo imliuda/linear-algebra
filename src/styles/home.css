@@ -11,7 +11,9 @@
 .site-nav nav { gap: clamp(1.2rem, 3vw, 3rem); }
 .site-nav nav a { font-size: .94rem; font-weight: 500; letter-spacing: .01em; }
 .site-nav nav a:first-child svg { display: none; }
-.site-nav nav .appearance { margin-right: -.55rem; }
+.site-nav .nav-tools { display: flex; align-items: center; gap: .15rem; margin-right: -.55rem; }
+.site-nav .repo-link { justify-content: center; width: 42px; }
+.site-nav .repo-link svg { width: 1.23rem; height: 1.23rem; }
 .site-nav nav a:hover, main a:hover { color: var(--accent); text-decoration: none; }
 main a:focus-visible, main button:focus-visible { outline-color: var(--accent); }
 main button { background: none; border: 0; padding: 0; color: inherit; }
@@ -262,11 +264,14 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
   .tab-short { display: inline; }
   .tabs button { gap: .27em; }
 }
+@media(max-width: 440px) {
+  .site-width .site-nav nav { gap: .5rem; }
+  .site-nav .imprint { letter-spacing: .02em; font-size: .91rem; }
+  .site-nav .imprint svg { display: none; }
+  .site-nav .repo-link { width: 2rem; }
+}
 @media(max-width: 380px) {
   .part { grid-template-columns: 28% minmax(0,1fr); gap: 4%; }
-  .site-nav nav { gap: .5rem; }
-  .imprint { letter-spacing: .02em; font-size: .91rem; }
-  .imprint svg { width: 1.4rem; height: 1.4rem; }
   .actions a { padding-inline: .82rem; }
   .tabs button { font-size: .81rem; }
   .controls button { width: 2.1rem; height: 2.1rem; }
@@ -274,7 +279,8 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
   .fig-no { font-size: .84rem; }
 }
 @media(max-width: 350px) {
-  .imprint svg { display: none; }
+  .site-nav .imprint span { display: none; }
+  .site-nav a.imprint svg { display: block; width: 1.4rem; height: 1.4rem; }
   .tabs button { font-size: .77rem; }
 }
 [hidden] { display: none !important; }
