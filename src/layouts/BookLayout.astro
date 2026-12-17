@@ -1,4 +1,5 @@
 ---
+import { basePath } from '@/scripts/site';
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import ThemeControls from '@/components/ui/ThemeControls.astro';
 import '@/styles/global.css';
@@ -20,8 +21,9 @@ const navGroups = [
 const part = parts.find(p => p.units.some(c => c.number === data.chapter));
 const chapter = standalone ?? part!.units.find(c => c.number === data.chapter)!;
 const entryCheck = entryChecks[chapter.label];
+const here = Astro.url.pathname.slice(basePath.length);
 const readingRoutes = trails.flatMap(trail => {
-  const stopIndex = trail.stops.findIndex(stop => stop.path === Astro.url.pathname);
+  const stopIndex = trail.stops.findIndex(stop => stop.path === here);
   return stopIndex < 0 ? [] : [{ trail, stopIndex, nextStop: trail.stops[stopIndex + 1] }];
 });
 const sections = chapter?.sections ?? [];
@@ -115,7 +117,7 @@ const reportUrl = reportBase
                     class="side-chapter-link"
                     href={c.route}
                     data-progress-id={c === preface || c === review ? undefined : c.route.replace('/book/', '').replace(/\/$/, '')}
-                    aria-current={Astro.url.pathname === c.route ? 'page' : undefined}
+                    aria-current={here === c.route ? 'page' : undefined}
                   >
                     <span class="num">{c.label}</span>
                     <span>{c.title}</span>
@@ -128,14 +130,14 @@ const reportUrl = reportBase
                       <a
                         href={s.route}
                         data-progress-id={c === preface || c === review ? undefined : s.route.replace('/book/', '').replace(/\/$/, '')}
-                        aria-current={Astro.url.pathname === s.route ? 'page' : undefined}
+                        aria-current={here === s.route ? 'page' : undefined}
                       >
                         {s.number} {s.title}
                       </a>
                     </li>
                   ))}
-                  {c.hasExercises !== false && <li><a href={c.route + 'exercises/'} aria-current={Astro.url.pathname === c.route + 'exercises/' ? 'page' : undefined}>习题与答案</a></li>}
-                  {c.hasSummary !== false && <li><a href={c.route + 'summary/'} aria-current={Astro.url.pathname === c.route + 'summary/' ? 'page' : undefined}>小结与自测</a></li>}
+                  {c.hasExercises !== false && <li><a href={c.route + 'exercises/'} aria-current={here === c.route + 'exercises/' ? 'page' : undefined}>习题与答案</a></li>}
+                  {c.hasSummary !== false && <li><a href={c.route + 'summary/'} aria-current={here === c.route + 'summary/' ? 'page' : undefined}>小结与自测</a></li>}
                 </ul>
               </div>
             );
@@ -160,7 +162,7 @@ const reportUrl = reportBase
                 <span class={`pill ${data.difficulty}`}>
                   {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
                 </span>
-                <span class="pill">约 {data.estimatedMinutes ?? chapter.sections.find(s => s.route === Astro.url.pathname)?.estimatedMinutes ?? 20} 分钟</span>
+                <span class="pill">约 {data.estimatedMinutes ?? chapter.sections.find(s => s.route === here)?.estimatedMinutes ?? 20} 分钟</span>
                 {isChapter && <a href="/paths/#trails">按问题选读</a>}
                 {isChapter && entryCheck && <a href={'/book/appendix/04/#check-' + entryCheck[0]}>读前试一题 · {entryCheck[1]}</a>}
               </div>}

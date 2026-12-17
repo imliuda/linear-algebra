@@ -1,3 +1,4 @@
+import { basePath } from '@/scripts/site';
 import { useState } from 'react';
 import '@/styles/inquiry.css';
 
@@ -42,7 +43,7 @@ export function FourReadings() {
     <details>
       <summary>为什么这两根旋钮有时不够用？</summary>
       <p>两根旋钮只能给出 (a, a+b, a, a−b)。前后两次记录的差是 (0, 0, 1, 0)，沿现有的两种变化永远拼不出它。若把预测当成计数，负数也提示我们要给模型加上现实约束。</p>
-      <p>不能完全对齐时，试试让四项偏差加起来为零，同时让第二段和第四段的偏差相等。两种调整都失去了改进的余地。<a href="/book/core/09/exercises/#exercise-9.13">用投影证明这一次确实最近</a>。</p>
+      <p>不能完全对齐时，试试让四项偏差加起来为零，同时让第二段和第四段的偏差相等。两种调整都失去了改进的余地。<a href={basePath + '/book/core/09/exercises/#exercise-9.13'}>用投影证明这一次确实最近</a>。</p>
     </details>
   </section>;
 }

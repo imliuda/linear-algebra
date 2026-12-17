@@ -1,3 +1,4 @@
+import { basePath } from '@/scripts/site';
 import { useState } from 'react';
 
 const names = ['照片','高差','曲线','车流','镜头','机械臂'];
@@ -91,7 +92,7 @@ export default function KernelLab() {
           <input type="range" aria-label="改变幅度" min="0" max="100" value={v} step={mode===3?20:1} aria-valuetext={label} onChange={e=>setV(e.target.valueAsNumber)}/>
         </label>
         <p>{note}</p>
-        <a href={url}>回看{names[mode]}的推理 →</a>
+        <a href={basePath + url}>回看{names[mode]}的推理 →</a>
       </div>
     </div>
   </section>;

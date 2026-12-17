@@ -1,3 +1,4 @@
+import { basePath } from '@/scripts/site';
 import { useState } from 'react';
 
 // Each edge is a claim with its own reading link. A path can be followed in
@@ -128,10 +129,10 @@ export default function ConceptMap() {
         <div className="rv-path" aria-live="polite">
           {end ? [start, ...path.reduce<Key[]>((a,l)=>[...a,otherEnd(l,a.at(-1)??start)],[])].map((k,i)=>
             <div key={k}>
-              <a href={'/book/core/'+nodes[k][1]+'/'}>{nodes[k][0]} ↗</a>
+              <a href={basePath + '/book/core/'+nodes[k][1]+'/'}>{nodes[k][0]} ↗</a>
               {path[i] && <p>{path[i][2]}</p>}
             </div>
-          ) : <p>上面这些概念都与<a href={'/book/core/'+nodes[start][1]+'/'}>{nodes[start][0]}</a>直接相关。也可以在“到”一栏选一个远些的概念。</p>}
+          ) : <p>上面这些概念都与<a href={basePath + '/book/core/'+nodes[start][1]+'/'}>{nodes[start][0]}</a>直接相关。也可以在“到”一栏选一个远些的概念。</p>}
         </div>
         {end && <button type="button" onClick={()=>choose(end)}>从{nodes[end][0]}继续</button>}
       </div>}

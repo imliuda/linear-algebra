@@ -168,7 +168,7 @@ try {
   await page.goto(base + '/');
   await page.evaluate(() => { location.hash = 'volume-structure'; });
   await page.waitForURL('**/contents/#volume-structure');
-  await page.locator('#volume-structure details[open]').waitFor();
+  await page.locator('#volume-structure details[open]').nth(3).waitFor();
   check('旧篇章书签引向对应目录', (await page.locator('#volume-structure h3 a').first().getAttribute('href')) === '/book/core/04/');
   await page.getByRole('link',{name:'选读路线'}).click();
   check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&

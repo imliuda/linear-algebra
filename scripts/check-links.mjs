@@ -3,6 +3,7 @@
  * Check internal links in the built site. Run after `npm run build`.
  * Usage: node scripts/check-links.mjs
  */
+import { siteBase } from './site-base.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,9 +60,17 @@ for (const file of files) {
     });
     bookIds.set(file, ids);
   }
-  $('a[href], link[href], script[src], img[src]').each((_, el) => {
-    const raw = $(el).attr('href') || $(el).attr('src');
-    if (!raw) return;
+  $('a[href], link[href], script[src], img[src], form[action], astro-island[component-url], astro-island[renderer-url]').each((_, el) => {
+    for (const name of ['href', 'src', 'action', 'component-url', 'renderer-url']) {
+      const url = $(el).attr(name);
+      if (!url || url.startsWith('//')) continue;
+      if (url.startsWith('/') && !url.startsWith(siteBase + '/')) {
+        throw Error('站内链接缺少部署路径 ' + file + ' → ' + url);
+      }
+      checkLink(url.startsWith('/') ? url.slice(siteBase.length) : url, el);
+    }
+  });
+  function checkLink(raw, el) {
     if (/^(https?:|mailto:|tel:|data:|javascript:)/i.test(raw)) return;
     if (el.tagName === 'a' && raw.includes('#')) {
       const fragment = decodeURIComponent(raw.slice(raw.indexOf('#') + 1));
@@ -86,7 +95,7 @@ for (const file of files) {
     if (!existsAsPage(target)) {
       broken.push({ page: path.relative(dist, file), href: raw, target: path.relative(dist, target) });
     }
-  });
+  }
 }
 
 for (const { file, raw, page, fragment } of bookAnchors.values()) {

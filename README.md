@@ -213,6 +213,23 @@ order: 3
 
 ## 部署
 
+[在线阅读](https://imliuda.github.io/linear-algebra/) · [PDF](https://imliuda.github.io/linear-algebra/pdf/textbook.pdf) · [EPUB](https://imliuda.github.io/linear-algebra/epub/textbook.epub)
+
+推送到 `main` 后，[GitHub Pages 工作流](.github/workflows/pages.yml) 会读取仓库 Pages 地址，构建并检查网页、导出 PDF 和 EPUB，全部成功后发布 `dist/`。也可以在 Actions → GitHub Pages 选择 `main` 手动运行。仓库的 Settings → Pages → Source 需设为 GitHub Actions。不需要把 `dist/` 提交到 Git。
+
+本地复查 GitHub Pages 项目路径时，在同一终端执行以下命令。构建会重建 `dist/`，测试需要 Chrome。
+
+```bash
+export SITE_URL=https://imliuda.github.io SITE_BASE=/linear-algebra
+npm test
+node scripts/check-pages.mjs
+unset SITE_URL SITE_BASE
+```
+
+`SITE_URL` 填站点域名（含协议），`SITE_BASE` 填部署子路径。部署到域名根目录时省略 `SITE_BASE`。
+
+### 其他静态托管
+
 静态站点，可部署到 Cloudflare Pages、Vercel、GitHub Pages 或 Netlify。
 
 构建：

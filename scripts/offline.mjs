@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { preview } from 'astro';
+import { siteBase } from './site-base.mjs';
 import { chromium } from 'playwright-core';
 
 export const book = JSON.parse(fs.readFileSync('src/data/book.json', 'utf8'));
@@ -48,7 +49,7 @@ export async function prepare(entries) {
   const pending = entries.filter(p => !p.html);
   if (!pending.length) return;
   const server = await preview({ server:{host:'127.0.0.1',port:4457} });
-  const base = 'http://127.0.0.1:'+server.server.address().port;
+  const base = 'http://127.0.0.1:'+server.server.address().port+siteBase;
   const browser = await chromium.launch(browserOptions);
   try {
     async function worker() {

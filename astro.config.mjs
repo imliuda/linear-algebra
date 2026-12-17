@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { siteBase, prefixLinks } from './scripts/site-base.mjs';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
@@ -16,9 +17,11 @@ const site = process.env.SITE_URL || 'http://localhost:4321';
 
 export default defineConfig({
   site,
+  base: siteBase + '/',
   integrations: [
     mdx(mathPlugins),
     react(),
+    prefixLinks,
     sitemap({ filter: (page) => !page.endsWith('/search/') && !page.endsWith('/404/') }),
   ],
   markdown: {

@@ -1,3 +1,4 @@
+import { basePath } from '@/scripts/site';
 import { useState } from 'react';
 import data from '../../data/bike-week.json';
 
@@ -13,7 +14,7 @@ function reconstruct(day: number, hour: number, rank: number) {
 }
 
 function SourceNote() {
-  return <p className="svd-note">数据来自 H. Fanaee-T 的 <a href="https://doi.org/10.24432/C5W894">Bike Sharing</a>（UCI，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。分时汇总、重构、预报及配套论文见 <a href="/book/topics/a/06/06/#bike-source">A6.6.3</a>。</p>;
+  return <p className="svd-note">数据来自 H. Fanaee-T 的 <a href="https://doi.org/10.24432/C5W894">Bike Sharing</a>（UCI，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。分时汇总、重构、预报及配套论文见 <a href={basePath + '/book/topics/a/06/06/#bike-source'}>A6.6.3</a>。</p>;
 }
 
 export function BikeWeekLab() {

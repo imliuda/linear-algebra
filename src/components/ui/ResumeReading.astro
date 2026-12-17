@@ -1,13 +1,15 @@
 <a href="/preface/" id="resume" hidden>继续阅读<span></span> →</a>
 
 <script>
+  import { basePath } from '@/scripts/site';
   const resume = document.querySelector<HTMLAnchorElement>('#resume')!;
   function readBookmark() {
     resume.hidden = true;
     try {
       const recent = JSON.parse(localStorage.getItem('la-last-page') || 'null');
       if (!recent || typeof recent.title !== 'string' || !recent.title.trim() || typeof recent.path !== 'string' ||
-          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|(?:preface|review)\/(?:#[a-z-]+)?)$/.test(recent.path)) return;
+          !recent.path.startsWith(basePath + '/') ||
+          !/^\/(?:book\/(?:core|topics|appendix)\/[a-z0-9/-]*|(?:preface|review)\/(?:#[a-z-]+)?)$/.test(recent.path.slice(basePath.length))) return;
       resume.href = recent.path;
       resume.querySelector('span')!.textContent = recent.title;
       resume.hidden = false;

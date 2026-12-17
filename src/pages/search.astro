@@ -1,4 +1,5 @@
 ---
+import { basePath } from '@/scripts/site';
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import '@/styles/global.css';
 import book from '@/data/book.json';
@@ -36,7 +37,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
       <div class="search-results" id="results" aria-live="polite"></div>
     </main>
 
-    <script define:vars={{ entries }}>
+    <script define:vars={{ entries, basePath }}>
       (() => {
         const params = new URLSearchParams(location.search);
         const input = document.getElementById('q');
@@ -46,7 +47,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
 
         const load = async () => {
           try {
-            const index = await import('/pagefind/pagefind.js');
+            const index = await import(basePath + '/pagefind/pagefind.js');
             await index.init();
             pagefind = index;
             hint.textContent = '输入关键词后回车。支持章节、概念和公式片段，结果直接定位到小节。';
@@ -63,7 +64,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
           const key = normalize(q);
           const exact = entries.filter(({number, title}) =>
             [number, title, number + title].some(text => normalize(text) === key)
-          ).map(({number, title, url}) => ({ url, meta: { title: number + ' ' + title } }));
+          ).map(({number, title, url}) => ({ url: basePath + url, meta: { title: number + ' ' + title } }));
           const search = await pagefind?.search(q);
           const items = [...exact];
           if (search) {
@@ -97,7 +98,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
           e.preventDefault();
           const q = input.value.trim();
           if (q) {
-            history.replaceState(null, '', '/search/?q=' + encodeURIComponent(q));
+            history.replaceState(null, '', '?q=' + encodeURIComponent(q));
             render(q);
           }
         });

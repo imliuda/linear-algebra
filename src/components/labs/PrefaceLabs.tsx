@@ -1,3 +1,4 @@
+import { basePath } from '@/scripts/site';
 import { useState, type PointerEvent } from 'react';
 
 const green = 'var(--green)';
@@ -317,19 +318,19 @@ export function RebuildScene() {
   return <div className="inquiry scene-lab" role="group" aria-label="逐层重建山水图">
     <div className="planes scene-comparison">
       <figure>
-        <img alt="原图。山间落日和水上的白帆" width="384" height="240" src="/preface/landscape/original.png"/>
+        <img alt="原图。山间落日和水上的白帆" width="384" height="240" src={basePath + '/preface/landscape/original.png'}/>
         <figcaption>原图 · 128 × 80 像素</figcaption>
       </figure>
       <figure>
-        <img alt={`第 ${count} 层的明暗贡献`} width="384" height="240" src={`/preface/landscape/layer-${count}.png`}/>
+        <img alt={`第 ${count} 层的明暗贡献`} width="384" height="240" src={`${basePath}/preface/landscape/layer-${count}.png`}/>
         <figcaption>单看第 {count} 层</figcaption>
       </figure>
       <figure>
-        <img alt={`重建误差的绝对值，放大 4 倍`} width="384" height="240" src={`/preface/landscape/detail-${count}.png`}/>
+        <img alt={`重建误差的绝对值，放大 4 倍`} width="384" height="240" src={`${basePath}/preface/landscape/detail-${count}.png`}/>
         <figcaption>还差的细节 · 放大 4 倍</figcaption>
       </figure>
       <figure>
-        <img alt={`使用前 ${count} 层重建的山水图`} width="384" height="240" src={`/preface/landscape/${count}.png`}/>
+        <img alt={`使用前 ${count} 层重建的山水图`} width="384" height="240" src={`${basePath}/preface/landscape/${count}.png`}/>
         <figcaption>前 {count} 层合起来</figcaption>
       </figure>
     </div>

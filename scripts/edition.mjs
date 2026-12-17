@@ -1,5 +1,6 @@
 import { book, escape, notice, site, pages } from './offline.mjs';
 import fs from 'node:fs';
+import { siteBase } from './site-base.mjs';
 import { load } from 'cheerio';
 
 // Navigation shared by the print edition and the EPUB spine.
@@ -20,12 +21,14 @@ export function frontMatter(entries) {
 // Leave resource names legible even if there is no configured public origin.
 export function offlineLink(href, entries) {
   if (!href.startsWith('/')) return { external: href };
+  // The generated pages include the deployment prefix, the print contents do not.
+  if (siteBase && href.startsWith(siteBase + '/')) href = href.slice(siteBase.length);
   const [route, hash] = href.split('#');
   const page = entries.find(p=>p.route===route);
   if (page) return { id:page.id, hash:decodeURIComponent(hash || '') };
   if ((route.startsWith('/book/') || route === '/review/') && entries.length >= pages.length) throw Error('缺页 '+href);
   if (/^https?:\/\//.test(site) && !['127.0.0.1','localhost','[::1]'].includes(new URL(site).hostname)) {
-    return { external:new URL(href,site).href };
+    return { external:new URL(siteBase + href,site).href };
   }
   return { resource:route.split('/').filter(Boolean).pop() };
 }

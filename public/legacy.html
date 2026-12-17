@@ -1230,7 +1230,7 @@
 };
     function follow() {
       const key = location.hash.slice(1).replace(/^ch0+(\d+)$/, 'ch$1');
-      if (Object.hasOwn(map, key)) location.replace(map[key]);
+      if (Object.hasOwn(map, key)) location.replace('.' + map[key]);
       else if (key) document.getElementById('status').textContent = '没有找到书签 #' + key + '，请按原章名、节号或关键词查找。';
     }
     follow();
