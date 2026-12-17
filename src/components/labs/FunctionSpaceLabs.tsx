@@ -163,6 +163,80 @@ export function PolyLab() {
 const sampleNodes = [-1, 0, 1];
 const originalValues = [-2, 2, 4];
 
+// On [-1, 1] the middle sample is halfway along the Bézier parameter.
+function CorrectionPlot({ heights, difference }: { heights: number[]; difference: boolean }) {
+  const x = (t: number) => 192 + 148 * t;
+  const y = (v: number) => difference ? 192 - 128 * v : 170 - 23 * v;
+  const curve = ([left, middle, right]: number[]) => {
+    const control = 2 * middle - (left + right) / 2;
+    return `M${x(-1)} ${y(left)} Q${x(0)} ${y(control)} ${x(1)} ${y(right)}`;
+  };
+  const title = difference ? '各处的改变量' : '改动前后的高度';
+  const ticks = difference ? [0, 0.5, 1] : [-2, 0, 2, 4, 5];
+  const half = atHalf(heights);
+  return (
+    <div className="svd-plot-wrap">
+      <svg viewBox="0 0 378 256" role="img" aria-label={`${title}。从左到右三个测点分别为 ${heights.map(fmt).join('、')}，在 t 为二分之一处是 ${fmt(half)}。`}>
+        <g fontSize="16" fill="var(--ink)">
+          <text x="20" y="28" fontWeight="600">{title}</text>
+          <text x="356" y="28" textAnchor="end">{difference ? 'h' : 'q'}(½) = {fmt(half)}</text>
+          {ticks.map(v => <g key={v}>
+            <line x1="38" x2="350" y1={y(v)} y2={y(v)} stroke={v === 0 ? 'var(--muted)' : 'var(--line)'} />
+            <text x="31" y={y(v) + 5} textAnchor="end" fontSize="15">{fmt(v)}</text>
+          </g>)}
+          {[-1, 0, 0.5, 1].map(t => <g key={t}>
+            <line x1={x(t)} x2={x(t)} y1="45" y2="222" stroke={t === 0.5 ? 'var(--orange)' : 'var(--line)'} strokeDasharray={t === 0.5 ? '4 4' : undefined} />
+            <text x={x(t)} y="243" textAnchor="middle">{t === 0.5 ? '½' : fmt(t)}</text>
+          </g>)}
+          <text x="361" y="243" fontStyle="italic">t</text>
+        </g>
+        {difference
+          ? <path d={curve(heights) + ` V${y(0)} H${x(-1)} Z`} fill="var(--green)" opacity=".11"/>
+          : <path d={curve(originalValues)} stroke="var(--muted)" strokeDasharray="6 4" strokeWidth="2" fill="none"/>}
+        <path d={curve(heights)} stroke="var(--green)" strokeWidth="3" fill="none"/>
+        {sampleNodes.map((t, i) => <circle key={t} cx={x(t)} cy={y(heights[i])} r="5" strokeWidth="2" stroke="var(--paper)" fill="var(--green)" />)}
+        <circle cx={x(0.5)} cy={y(half)} r="6" fill="var(--orange)" stroke="var(--paper)" strokeWidth="2" />
+      </svg>
+    </div>
+  );
+}
+
+// The three interpolation basis functions at t = 1/2 have weights −1/8, 6/8 and 3/8.
+function atHalf([left, middle, right]: number[]) {
+  return (-left + 6 * middle + 3 * right) / 8;
+}
+
+export function CurveCorrectionLab() {
+  const [changes, setChanges] = useState([1, 0, 0]);
+  const values = originalValues.map((v, i) => v + changes[i]);
+  const change = atHalf(changes);
+  const result = change === 0 ? '高度不变' : `${change > 0 ? '升高' : '降低'}了 ${fmt(Math.abs(change))}`;
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="curve-correction-title">
+      <div className="svd-lab-head">
+        <h3 id="curve-correction-title">试着改动表里的三个数</h3>
+        <p>先看左栏加 1 的结果。再选其他栏，改动会叠加。按已选的按钮可以取消这一项。</p>
+      </div>
+      <div className="vector-presets">
+        {['左栏', '中栏', '右栏'].map((label, i) =>
+          <button key={label} type="button" className={changes[i] ? 'active' : ''} aria-pressed={!!changes[i]}
+            onClick={() => setChanges(prev => prev.map((v, j) => i === j ? 1 - v : v))}>
+            {label}加 1
+          </button>
+        )}
+        <button type="button" onClick={() => setChanges([1, 0, 0])}>重置</button>
+      </div>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))', gap: '0.75rem'}}>
+        <CorrectionPlot heights={values} difference={false} />
+        <CorrectionPlot heights={changes} difference />
+      </div>
+      <p className="svd-note" aria-live="polite">
+        三个高度为 ({values.map(fmt).join(', ')})。在 t = ½ 处，原来是 {fmt(atHalf(originalValues))}，现在是 {fmt(atHalf(values))}，{result}。
+      </p>
+    </section>
+  );
+}
+
 export function InterpolationBasisLab() {
   const [values, setValues] = useState(originalValues);
   const [u, v, w] = values;

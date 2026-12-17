@@ -15,33 +15,34 @@ try {
   const tab = await browser.newPage();
   tab.setDefaultTimeout(6000);
   await tab.goto(base+'/');
-  const partNames=await tab.locator('.part-link').allTextContents();
-  assert.equal(partNames.length,5);
-  await tab.goto(base+'/contents/');
-  const guides=await tab.locator('.part-guide-link').evaluateAll(links=>links.map(a=>({
-    name:a.closest('section').querySelector('h2').textContent,
-    path:a.pathname+a.hash,
+  const parts=await tab.locator('.part-link').evaluateAll(links=>links.map(a=>({
+    name:a.textContent, title:a.lastElementChild.textContent, path:a.pathname+a.hash, hash:a.hash,
   })));
-  assert.deepEqual(guides.map(g=>g.name),partNames);
+  assert.equal(parts.length,5);
+  await tab.goto(base+'/contents/');
+  assert.equal(await tab.locator('.part-guide-link').count(),0);
   const starts=[0,3,7,9,12];
-  for (const [i,guide] of guides.entries()) {
+  for (const [i,part] of parts.entries()) {
     const units=chapters.slice(starts[i],starts[i+1] ?? 14);
-    assert.equal(guide.path,units[0].route+'#part-intro');
-    await tab.goto(base+guide.path);
-    const intro=tab.locator('#part-intro');
-    const heading=await intro.locator('#part-label, #part-title').allTextContents();
-    assert.equal(heading.join(''),guide.name);
-    assert.ok(await intro.locator('p').count()>0);
-    assert.equal(await tab.locator('#part-intro + .article-header h1').innerText(),units[0].title);
-    assert.deepEqual(await intro.locator('nav a').evaluateAll(links=>links.map(a=>a.pathname)),units.map(c=>c.route));
-    assert.equal(await tab.locator('a.side-group-label').nth(i).getAttribute('href'),guide.path);
-    await tab.goto(base+'/search/?q='+encodeURIComponent(heading[1]));
-    assert.equal(await tab.locator('#results a').first().evaluate(a=>a.pathname+a.hash),guide.path);
-    await tab.goto(base+units[1].route);
-    assert.equal(await tab.locator('#part-intro').count(),0);
-    assert.equal((await tab.locator('.article-kicker a').innerText()).replace(' · ',''),guide.name);
+    const group=tab.locator(part.hash);
+    assert.equal(await group.locator('h2').textContent(),part.name);
+    assert.deepEqual(await group.locator('h3 a').evaluateAll(links=>links.map(a=>a.pathname)),units.map(c=>c.route));
   }
-  console.log('五篇的首页、目录、导读与正文标题一致，导读覆盖对应各章');
+  for (const [i,part] of parts.entries()) {
+    const first=chapters[starts[i]];
+    await tab.goto(base+first.route);
+    assert.equal(await tab.locator('#part-intro').count(),0);
+    const header=tab.locator('article > :visible').first();
+    assert.equal(await header.locator('h1').innerText(),first.title);
+    assert.equal((await header.getAttribute('data-part-title')).replace('　',''),part.name);
+    const kicker=header.locator('.article-kicker a');
+    assert.equal((await kicker.innerText()).replace(' · ',''),part.name);
+    assert.equal(await kicker.getAttribute('href'),part.path);
+    assert.equal(await tab.locator('a.side-group-label').nth(i).getAttribute('href'),part.path);
+    await tab.goto(base+'/search/?q='+encodeURIComponent(part.title));
+    assert.equal(await tab.locator('#results a').first().evaluate(a=>a.pathname+a.hash),part.path);
+  }
+  console.log('五篇均从章标题开始，首页、侧栏与篇名搜索都指向对应目录');
   // The review is an unnumbered reading, between core 14 and topic A1.
   const reviewPath='/review/';
   const neighbors=['/book/core/14/summary/','/book/topics/a/01/'];

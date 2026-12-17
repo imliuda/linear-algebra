@@ -11,7 +11,7 @@ const entries = book.chapters.flatMap(c => [
   { number: c.label.replace(/^0/, ''), title: c.title, url: c.route },
 ]);
 for (const part of parts) {
-  if (part.introRoute) entries.push({ number: part.label, title: part.title, url: part.introRoute });
+  entries.push({ number: part.label, title: part.title, url: part.contentsRoute });
 }
 entries.push({ number: review.label, title: review.title, url: review.route },
   ...review.sections.map(s => ({ number: review.label + ' ' + s.number, title: s.title, url: s.route })));

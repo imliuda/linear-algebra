@@ -131,8 +131,7 @@ export async function prepare(entries) {
           }
           const math = article.querySelectorAll('.katex').length;
           if (!body.textContent.trim() || article.querySelector('.katex-error')) throw Error('正文缺失或公式错误 '+location.pathname);
-          const intro = article.querySelector('#part-intro');
-          const partTitle = intro && intro.querySelector('#part-label').textContent + '　' + intro.querySelector('#part-title').textContent;
+          const partTitle = article.querySelector('[data-part-title]')?.dataset.partTitle;
           return { html:article.innerHTML, partTitle, count, hints:article.querySelectorAll('.exercise-hint').length, math };
         },{images, title:p.title});
         Object.assign(p,data,{images});

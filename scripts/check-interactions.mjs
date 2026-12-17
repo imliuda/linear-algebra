@@ -81,8 +81,9 @@ try {
   check('展开后可进入全部小节',await page.locator('.toc-unit li a:visible').count()===191);
   await page.getByRole('button',{name:'全部收起'}).click();
   await filterTitles.fill('正交性与最佳逼近');
-  check('按篇名筛选保留导读和整篇章节',await page.locator('.part-guide-link:visible').count()===1 &&
-    await page.locator('.toc-unit:visible').count()===2 && await page.locator('#volume-distance .part-guide-link').isVisible());
+  check('按篇名筛选只显示该篇的全部章节',await page.locator('.contents-part:visible').count()===1 &&
+    await page.locator('#volume-distance .toc-unit:visible').count()===2 &&
+    await page.locator('#volume-distance details[open]').count()===2);
   await filterTitles.fill('2.1');
   const exactSection = page.locator('.toc-unit li a:visible');
   check('2.1 精确命中小节，避开 12.1 和 A2.1',await exactSection.count()===1 &&
@@ -1287,6 +1288,18 @@ try {
     if (button) await lab.getByRole('button', { name: button }).click();
     check('节点电压与桥上电流 · ' + potentials, (await lab.locator('dd').allTextContents()).join('|') === [potentials, bridge].join('|'));
   }
+
+  lab = await openExperiment('/book/core/04/', 'curve-correction-title');
+  const correctionReadings = () => lab.locator('svg').evaluateAll(graphs =>
+    graphs.map(g => g.querySelector('text[text-anchor="end"]').textContent).join('|'));
+  check('左栏升高，右半段降低', await correctionReadings() === 'q(½) = 3.125|h(½) = −0.125');
+  await lab.getByRole('button', {name:'中栏加 1'}).click();
+  await lab.getByRole('button', {name:'右栏加 1'}).click();
+  check('三栏各升高一格，差为常数', await correctionReadings() === 'q(½) = 4.25|h(½) = 1' &&
+    await lab.locator('svg').last().locator('circle').evaluateAll(points => new Set(points.map(p => p.getAttribute('cy'))).size === 1));
+  await lab.getByRole('button', {name:'重置', exact:true}).click();
+  await lab.getByRole('button', {name:'左栏加 1'}).click();
+  check('取消左栏更正，还原原图', await correctionReadings() === 'q(½) = 3.25|h(½) = 0');
 
   lab = await openExperiment('/book/core/04/', 'poly-title');
   await setRange(lab.getByRole('slider').nth(1), 1);
@@ -2729,6 +2742,7 @@ try {
     ['/book/core/01/05/', 'basis-test-title'],
     ['/book/core/01/05/', 'free-record-title'],
     ['/book/core/01/06/', 'two-papers-title'],
+    ['/book/core/04/', 'curve-correction-title'],
     ['/book/core/04/', 'poly-title'],
     ['/book/core/04/04/', 'interpolation-title'],
     ['/book/core/04/06/', 'poly-split-title'],

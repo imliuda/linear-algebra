@@ -199,18 +199,7 @@ a.side-group-label:hover { color: var(--green); }
 .prose h4 { font-size: 1.06rem; margin: 1.6rem 0 0.55rem; }
 .prose h5 { font-size: 0.98rem; margin: 1.2rem 0 0.4rem; }
 .prose p { margin: 0.85rem 0; }
-.part-intro, #chapter-start { scroll-margin-top: 4rem; }
-.part-intro { margin-bottom: 2rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
-.intro-math { white-space: nowrap; }
-.part-kicker { color: var(--green); font: 600 .8rem/1.75 var(--font-ui); letter-spacing: .1em; }
-#part-title { display: block; margin: .4rem 0 1rem; font-size: clamp(1.45rem, 3.5vw, 2rem); line-height: 1.45; }
-.part-intro nav { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin-top: 1.25rem; }
-.part-intro nav a { font: 500 .88rem/1.8 var(--font-ui); text-decoration: none; }
-.part-intro nav a:hover { text-decoration: underline; }
-.part-intro nav span { color: var(--muted); margin-right: .5em; }
-@media (max-width: 560px) {
-  .part-intro nav { flex-direction: column; align-items: flex-start; }
-}
+#chapter-start { scroll-margin-top: 4rem; }
 /* The figures share the text palette and remain readable without hydration. */
 .math-figure {
   margin: 1.5rem auto;

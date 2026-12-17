@@ -6,8 +6,8 @@ import { load } from 'cheerio';
 // Navigation shared by the print edition and the EPUB spine.
 export function frontMatter(entries) {
   const links = rows => '<ul>'+rows.map(p => {
-    const part = p.partTitle ? '<li class="part-entry"><a href="'+p.route+'#part-intro">'+escape(p.partTitle)+'</a></li>' : '';
-    return part+'<li><a href="'+p.route+(p.partTitle ? '#chapter-start' : '')+'">'+escape(p.title)+'</a></li>';
+    const part = p.partTitle ? '<li class="part-entry"><a href="'+p.route+'">'+escape(p.partTitle)+'</a></li>' : '';
+    return part+'<li><a href="'+p.route+'">'+escape(p.title)+'</a></li>';
   }).join('')+'</ul>';
   const cover = {id:'cover',route:'/contents/',title:book.title,
     html:'<div class="cover"><p>'+escape(book.englishTitle.toUpperCase())+'　 /　'+escape(book.edition)+'</p><h1>'+escape(book.title)+'</h1><p>'+escape(book.subtitle)+'</p></div>'+

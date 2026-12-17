@@ -72,11 +72,11 @@ try {
     spine.push('<itemref idref="'+p.id+'"/>');
     if (p.standalone || !p.id.startsWith('p')) part=chapter=null;
     if (p.partTitle) {
-      part={label:'<a href="'+file+'#part-intro">'+escape(p.partTitle)+'</a>',children:[]};
+      part={label:'<a href="'+file+'">'+escape(p.partTitle)+'</a>',children:[]};
       toc.push(part);
     }
     if (p.chapter) chapter=null;
-    const row={label:'<a href="'+file+(p.partTitle ? '#chapter-start' : '')+'">'+escape(p.title)+'</a>',children:[]};
+    const row={label:'<a href="'+file+'">'+escape(p.title)+'</a>',children:[]};
     (chapter?.children || part?.children || toc).push(row);
     if (p.chapter) chapter=row;
     write('EPUB/'+file,xhtml(p.title,$.xml()));

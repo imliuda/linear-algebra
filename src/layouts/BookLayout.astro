@@ -3,7 +3,6 @@ import { basePath } from '@/scripts/site';
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import ThemeControls from '@/components/ui/ThemeControls.astro';
 import '@/styles/global.css';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import book from '@/data/book.json';
 import { parts, trails, entryChecks } from '@/data/journey';
@@ -35,7 +34,8 @@ const labelText = String(data.chapterLabel ?? data.chapter);
 const chapterLabel = /^\d+$/.test(labelText) ? String(Number(labelText)) : labelText;
 const isCore = (data.volume ?? data.part) === '核心册';
 const isChapter = data.kind === 'chapter';
-const openingPart = isChapter && part?.units[0] === chapter ? part : undefined;
+const partTitle = isChapter && isCore && part?.units[0] === chapter
+  ? part.label + '　' + part.title : undefined;
 const pageTitle = `${standalone ? standalone.label + ' · ' : ''}${data.title} · ${book.title}`;
 const kicker = standalone ? standalone.label : isAppendix
   ? (isChapter ? '附录' : `附录 · 第 ${data.section} 节`)
@@ -97,9 +97,9 @@ const reportUrl = reportBase
           </form>
           {navGroups.map((group) => (
             <Fragment>
-              {group.label && ('introRoute' in group && group.introRoute
-                ? <a class="side-group-label" href={group.introRoute} title="阅读篇首导读">{group.label} · {group.title}</a>
-                : <div class="side-group-label">{group.label} · {group.title}</div>)}
+              {'contentsRoute' in group && (
+                <a class="side-group-label" href={group.contentsRoute} title={'展开' + group.label + '目录'}>{group.label} · {group.title}</a>
+              )}
               {group.units.map((c) => {
             const isOpen = c.id === chapter.id;
             const childId = 'side-children-' + c.id;
@@ -156,28 +156,10 @@ const reportUrl = reportBase
           <article class="article prose" data-pagefind-body={data.kind !== 'exercises' ? '' : undefined} data-pagefind-ignore={data.kind === 'exercises' ? '' : undefined}>
             <div hidden data-pagefind-meta="chapter">{chapter.title}</div>
             <div hidden data-pagefind-meta="chapterLabel">{chapterLabel}</div>
-            {openingPart?.intro && (
-              <section class="part-intro" id="part-intro" aria-labelledby="part-label part-title">
-                <div class="part-kicker"><span id="part-label">{openingPart.label}</span> · 篇首导读</div>
-                <strong id="part-title">{openingPart.title}</strong>
-                {openingPart.intro.map(paragraph => (
-                  <p>{paragraph.split(/\$([^$]+)\$/g).map((text, i) => i % 2
-                    ? <span class="intro-math" set:html={katex.renderToString(text)} />
-                    : text)}</p>
-                ))}
-                <nav aria-label="本篇各章">
-                  {openingPart.units.map(unit => (
-                    <a href={unit === chapter ? '#chapter-start' : unit.route}>
-                      <span>{unit.label}</span>{unit.title}
-                    </a>
-                  ))}
-                </nav>
-              </section>
-            )}
-            <header class="article-header" id={openingPart ? 'chapter-start' : undefined} data-pagefind-ignore>
+            <header class="article-header" id={isChapter ? 'chapter-start' : undefined} data-part-title={partTitle} data-pagefind-ignore>
               <div class="article-kicker">
                 {standalone ? <a href={'/contents/#' + standalone.id + '-entry'}>全书目录</a> :
-                  <a href={'/contents/#volume-' + part!.id}>{openingPart?.intro ? '本篇目录' : part!.label + ' · ' + part!.title}</a>}　/　{kicker}
+                  <a href={part!.contentsRoute}>{part!.label} · {part!.title}</a>}　/　{kicker}
               </div>
               <h1 class="article-title">{data.title}</h1>
               {!standalone && <div class="article-meta">

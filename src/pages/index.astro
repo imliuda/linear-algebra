@@ -54,11 +54,11 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
       </div>
     </div>
     <div id="vol-0" class="volume core" role="tabpanel" aria-labelledby="tab-0">
-      {core.map(({id, label, title, units},i)=>
+      {core.map(({contentsRoute, label, title, units},i)=>
         <div class="part">
           <AtlasSketch index={i}/>
           <div>
-            <h3><a class="part-link" href={'/contents/#volume-'+id} title={'展开'+label+'目录'}><span class="part-label">{label}</span><span>{title}</span></a></h3>
+            <h3><a class="part-link" href={contentsRoute} title={'展开'+label+'目录'}><span class="part-label">{label}</span><span>{title}</span></a></h3>
             <ul>
               {units.map(chapter => <li><a href={chapter.route}><span>{chapter.label}</span>{chapter.title}</a></li>)}
             </ul>
@@ -69,7 +69,7 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
       <div id={'vol-'+(i+1)} class="volume special" role="tabpanel" aria-labelledby={'tab-'+(i+1)}>
         <div>
           <span class="part-label">{topic.label}</span>
-          <h3><a href={'/contents/#volume-'+topic.id}>{topic.title}</a></h3>
+          <h3><a href={topic.contentsRoute}>{topic.title}</a></h3>
           <p>{topic.question}</p>
         </div>
         <ul>
