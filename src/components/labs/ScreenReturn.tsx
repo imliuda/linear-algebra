@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './ScreenReturn.css';
 
 // Use thirds internally so optimality is an exact integer test, including at 10/3.
-const records = [[3, 2, 6], [2, 1, 7], [3, 2, 5]] as const;
+const records = [[3, 2, 6], [3, 2, 5], [2, 1, 7]] as const;
 const names = ['甲', '乙', '丙'];
 const fraction = (n: number, d = 3) => n % d === 0 ? String(n/d) : n % 3 === 0 && d === 9 ? n/3 + '/3' : n + '/' + d;
 const pair = (x: number, y: number) => '(' + fraction(x) + ', ' + fraction(y) + ')';

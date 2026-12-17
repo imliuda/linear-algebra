@@ -256,7 +256,7 @@ const reportUrl = reportBase
               {nextStop?.path === '/book/core/14/06/' && <div class="trail-help">量杯给出误差上限，分箱采用两倍标准差。先算<a href="/book/core/14/04/">水平标准差</a>，再用<a href="/book/core/14/05/">4.81 mm 的两种配置</a>试判复测。规则能保证每次都分对吗？</div>}
               {nextStop?.path === '/book/topics/b/04/03/' && <div class="trail-help">对照周一与周五，重构更准会让预报也更准吗？到末站比较四段记录，再做<a href="/book/topics/b/04/exercises/#exercise-B4.14">练习 B4.14</a>。</div>}
 
-              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">先照抄前两格，再沿垂线修正。实验乙为 (2,1,7)，第三章的乙 (3,2,5) 在这里叫丙。分别换上两张照片，按钮要不要跟着改？</div>}
+              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">先照抄照片甲 (3,2,6) 的前两格，再沿垂线修正。保持甲的最佳按法不动，分别换上丙 (2,1,7) 和乙 (3,2,5)。哪张还能沿用这组按法？</div>}
               <a href="/paths/#trails">{trail.name}</a>
               <span>{stopIndex + 1} / {trail.stops.length}</span>
               {nextStop ? <a href={nextStop.href}>沿这条线读下去 · {nextStop.task} →</a> :

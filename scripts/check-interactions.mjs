@@ -270,11 +270,11 @@ try {
   check('三格屏幕照抄前两格仍有误差', await score.first().innerText()==='1' && await score.last().innerText()==='(1, 1)');
   await lab.getByRole('button',{name:'沿垂线修正'}).click();
   check('三格屏幕的垂足', await score.first().innerText()==='1/3' && await score.last().innerText()==='(0, 0)');
-  await lab.getByRole('button',{name:/乙 ·/}).click();
-  check('沿法向改读数，最佳按法不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
   await lab.getByRole('button',{name:/丙 ·/}).click();
+  check('沿法向改读数，最佳按法不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
+  await lab.getByRole('button',{name:/乙 ·/}).click();
   await lab.getByRole('button',{name:'照抄前两格'}).click();
-  check('丙可以完全复现',await score.first().innerText()==='0');
+  check('第三章的照片乙可以完全复现',await score.first().innerText()==='0');
   check('同一节两条选读路线分别可用',await page.locator('.trail-step').count()===2);
 
   lab = await openExperiment('/preface/', 'two-trials');
