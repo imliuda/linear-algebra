@@ -1,0 +1,70 @@
+---
+// The t = 1 example from §2.6. Draw the chords of the unit disk before
+// transforming the entire mesh, so each grid line ends exactly on the ellipse.
+const unit = 92;
+const divisions = 12;
+const chords = Array.from({ length: 2 * divisions - 1 }, (_, i) => {
+  const x = unit * (i + 1 - divisions) / divisions;
+  const y = Math.sqrt(unit ** 2 - x ** 2);
+  return `M${x} ${-y}V${y}M${-y} ${x}H${y}`;
+}).join('');
+---
+<svg viewBox="0 0 680 480" role="img" aria-labelledby="circle-title" aria-describedby="circle-desc" fill="none">
+  <title id="circle-title">单位圆与它在线性变换下的像</title>
+  <desc id="circle-desc">矩阵 A 把向右和向上的两个单位向量分别变为 (2, 1) 和 (1, 2)。虚线单位圆变成实线椭圆。沿右上方的长度变为原来的三倍，沿与它垂直的方向长度不变。</desc>
+  <defs>
+    <marker id="axis-tip" viewBox="0 0 12 8" refX="11" refY="4" markerWidth="12" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 4 0 8 2 4Z" fill="var(--ink)"/>
+    </marker>
+    <marker id="unit-tip" viewBox="0 0 14 10" refX="14" refY="5" markerWidth="14" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 14 5 0 10 3 5Z" fill="var(--ink)"/>
+    </marker>
+    <marker id="image-tip" viewBox="0 0 19 14" refX="19" refY="7" markerWidth="19" markerHeight="14" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 19 7 0 14 4 7Z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+
+  <g transform="translate(335 240)">
+    <g transform="scale(1 -1)">
+      <path d={chords} transform="matrix(2 1 1 2 0 0)" stroke="var(--accent)" stroke-width=".46" opacity=".43"/>
+      <g stroke="var(--ink)" stroke-width="1.15" opacity=".7" marker-end="url(#axis-tip)">
+        <path d="M-284 0H288"/>
+        <path d="M0 -228V226"/>
+      </g>
+      <circle r={unit} stroke="var(--bg)" stroke-width="5"/>
+      <circle r={unit} stroke="var(--ink)" stroke-width="2.1" stroke-dasharray="7 5"/>
+      <ellipse rx={3*unit} ry={unit} transform="rotate(45)" stroke="var(--accent)" stroke-width="2.4" fill="var(--accent)" fill-opacity=".045"/>
+      <g stroke="var(--ink)" stroke-width="2.5" marker-end="url(#unit-tip)">
+        <path d={`M0 0H${unit}`}/>
+        <path d={`M0 0V${unit}`}/>
+      </g>
+      <g stroke="var(--accent)" stroke-width="3.7" marker-end="url(#image-tip)">
+        <path d={`M0 0L${2*unit} ${unit}`}/>
+        <path d={`M0 0L${unit} ${2*unit}`}/>
+      </g>
+      <circle r="4.5" fill="var(--ink)"/>
+    </g>
+    <g class="labels" font-style="italic">
+      <text x="299" y="8">x</text>
+      <text x="-25" y="-205">y</text>
+      <text x="-29" y="31">O</text>
+      <text x="50" y="29">e<tspan dy="6">1</tspan></text>
+      <text x="-35" y="-51">e<tspan dy="6">2</tspan></text>
+      <text x="201" y="-86">Ae<tspan dy="6">1</tspan></text>
+      <text x="35" y="-199">Ae<tspan dy="6">2</tspan></text>
+    </g>
+  </g>
+  <g transform="translate(480 384)" text-anchor="middle">
+    <text x="0" y="9" font-style="italic">A</text>
+    <text x="30" y="9">=</text>
+    <path d="M61 -35H52V35H61M126 -35H135V35H126" stroke="var(--ink)" stroke-width="1.8"/>
+    <text x="76" y="-7">2</text><text x="111" y="-7">1</text>
+    <text x="76" y="25">1</text><text x="111" y="25">2</text>
+  </g>
+</svg>
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--ink); font-family: 'Times New Roman', var(--serif); font-size: 29px; }
+  .labels { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  tspan { font-size: 68%; font-style: normal; }
+</style>

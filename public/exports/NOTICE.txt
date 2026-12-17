@@ -1,5 +1,5 @@
-《线性代数：从计算到结构》 v0.2.0
-版权所有 © 2026 《线性代数：从计算到结构》作者
+《理解线性代数：空间、变换与计算》 v0.2.0
+版权所有 © 2026 《理解线性代数：空间、变换与计算》作者
 
 正文、习题与自有图表采用 CC BY-NC-SA 4.0，项目代码采用 MIT。
 https://creativecommons.org/licenses/by-nc-sa/4.0/
@@ -14,7 +14,7 @@ H. Fanaee-T & J. Gama (2014). Event labeling combining ensemble detectors and ba
 项目代码
 MIT License
 
-Copyright (c) 2026 《线性代数：从计算到结构》作者
+Copyright (c) 2026 《理解线性代数：空间、变换与计算》作者
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

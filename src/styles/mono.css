@@ -1,0 +1,43 @@
+/* All palettes share the same typography and layout. */
+:root:is([data-palette="mono"], :not([data-palette])) {
+  accent-color: var(--ink);
+
+  /* Save the plot colors before limiting text and controls to neutral ink. */
+  --figure-orange: var(--orange);
+  --figure-blue: var(--blue);
+  --figure-red: var(--red);
+  body, .article svg :is(text, tspan) {
+    --orange: var(--ink);
+    --blue: var(--ink);
+    --red: var(--ink);
+    --cover-red: var(--ink);
+  }
+  .article :is(astro-island, svg text, svg tspan) {
+    --green: var(--ui-accent);
+    --green-soft: var(--ui-soft);
+  }
+  input[type="range"] { color: var(--ink); }
+  ::selection { color: var(--paper); background: var(--ink); }
+
+  /* Only the drawings and their keys need the colors named in the book. */
+  .article svg, .grid-readout span::before, .change-bars i {
+    --green: var(--plot-green);
+    --green-soft: var(--plot-green-soft);
+    --orange: var(--figure-orange);
+    --blue: var(--figure-blue);
+    --red: var(--figure-red);
+  }
+  /* A label can inherit a colored fill from its group. Keep explicit reverse type. */
+  .article svg text:not([fill]) { fill: var(--ink); }
+
+  /* These diagrams also identify each series by its label or marker shape. */
+  .article :is(.math-experiment, [aria-labelledby="det-title"]) {
+    --plot-green: var(--ink);
+    --figure-orange: var(--muted);
+    --figure-blue: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  }
+
+  /* Shiki writes its token colors and code background as inline styles. */
+  pre.astro-code { background-color: var(--code) !important; }
+  pre.astro-code, pre.astro-code span { color: var(--ink) !important; }
+}

@@ -1,6 +1,7 @@
 ---
 import PortalLayout from '@/layouts/PortalLayout.astro';
 import AtlasSketch from '@/components/ui/AtlasSketch.astro';
+import UnitCircleMap from '@/components/ui/UnitCircleMap.astro';
 import ResumeReading from '@/components/ui/ResumeReading.astro';
 import book from '@/data/book.json';
 import { parts } from '@/data/journey';
@@ -8,11 +9,6 @@ import '@/styles/home.css';
 
 const description = '从方格纸上的一支箭头出发，理解图像、数据和方程里相通的数学。含线性代数核心册、三个专题册、交互实验和习题。';
 const [title, subtitle] = book.title.split('：');
-const plates = [
-  { id: 'saddle', caption: '二次型的鞍面', section: '11.4', alt: '鞍面 z = x² − y²。在原点附近，沿 x 轴方向上升，沿 y 轴方向下降。橙线标出 y 为零时的截线。' },
-  { id: 'ellipsoid', caption: '线性变换下的球面', section: '12.3', alt: '单位球面经线性变换得到一个椭球面。橙色箭头标出长半轴。' },
-  { id: 'projection', caption: '一点到平面的正交投影', section: '9.1', alt: '从点 b 向平面 W 作垂线，垂足 p 是平面上离 b 最近的点。' },
-].map(plate => ({...plate, href: book.chapters.flatMap(c=>c.sections).find(s=>s.number===plate.section)!.route}));
 const core = parts.slice(0,5);
 const topics = [
   { tab: '计算与数据', short: '计算', title: '矩阵计算与数据分析' },
@@ -20,7 +16,6 @@ const topics = [
   { tab: '微分与机器人', short: '机器人', title: '矩阵微分、机器学习与机器人' },
 ].map((topic,i) => ({ ...parts[5+i], ...topic }));
 const appendix = book.chapters.at(-1)!;
-const names = ['向量与方程组','空间与坐标','正交与投影','特征值与分解','计算与测量'];
 const volumes = [
   { label: '核心册', tab: '', short: '' },
   ...topics,
@@ -31,7 +26,7 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
 <PortalLayout description={description}>
   <header class="cover site-width">
     <div class="typeset">
-      <p class="running" lang="en">Linear Algebra</p>
+      <p class="running" lang="en">{book.englishTitle}</p>
       <h1 aria-label={book.title}>{title}<span>{subtitle}</span></h1>
       <div class="actions">
         <a class="primary" href="/preface/" aria-label="从前言开始阅读">开始阅读 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
@@ -39,24 +34,9 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
       </div>
       <ResumeReading />
     </div>
-    <div class="gallery" role="group" aria-label="书中图解">
-      <div aria-live="polite" aria-atomic="true">
-        {plates.map((p,i)=>
-          <figure hidden={i!==0}>
-            <img width="700" height="490" src={'/plates/'+p.id+'.svg'} alt={p.alt} fetchpriority={i===0?'high':'low'}/>
-            <figcaption>
-              <a href={p.href}>
-                <span class="fig-no">§ {p.section}</span>{p.caption}
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-              </a>
-            </figcaption>
-          </figure>)}
-      </div>
-      <div class="controls" hidden>
-        <button type="button" aria-label="上一幅图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-        <button type="button" aria-label="下一幅图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-      </div>
-    </div>
+    <figure class="frontispiece">
+      <UnitCircleMap />
+    </figure>
   </header>
 
   <section class="atlas site-width" aria-labelledby="atlas-title">
@@ -74,11 +54,11 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
       </div>
     </div>
     <div id="vol-0" class="volume core" role="tabpanel" aria-labelledby="tab-0">
-      {core.map(({id, label, units},i)=>
+      {core.map(({id, label, title, units},i)=>
         <div class="part">
           <AtlasSketch index={i}/>
           <div>
-            <h3><a class="part-link" href={'/contents/#volume-'+id} title={'展开'+label+'目录'}><span class="part-label">{label}</span>{names[i]}</a></h3>
+            <h3><a class="part-link" href={'/contents/#volume-'+id} title={'展开'+label+'目录'}><span class="part-label">{label}</span><span>{title}</span></a></h3>
             <ul>
               {units.map(chapter => <li><a href={chapter.route}><span>{chapter.label}</span>{chapter.title}</a></li>)}
             </ul>
@@ -127,16 +107,6 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
   </section>
 </PortalLayout>
 <script>
-  const gallery = document.querySelector('.gallery')!;
-  const figures = [...gallery.querySelectorAll('figure')];
-  const controls = gallery.querySelector<HTMLElement>('.controls')!;
-  let current = 0;
-  controls.querySelectorAll('button').forEach((button,i) => button.addEventListener('click', () => {
-    figures[current].hidden = true;
-    current = (current + (i ? 1 : -1) + figures.length) % figures.length;
-    figures[current].hidden = false;
-  }));
-  controls.hidden = false;
   const bar = document.querySelector<HTMLElement>('.tabs')!;
   const tabs = [...bar.querySelectorAll('button')];
   function selectVolume(index: number) {

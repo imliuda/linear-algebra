@@ -20,7 +20,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
         </svg>
-        <input id="toc-search" type="search" placeholder="筛选章名、节名或编号" aria-label="筛选章名、节名或编号" autocomplete="off" />
+        <input id="toc-search" type="search" placeholder="按标题或编号筛选" aria-label="按标题或编号筛选，可输入篇名、章名或节名" autocomplete="off" />
       </label>
       <button id="toc-expand" type="button" aria-controls="chapters">全部展开</button>
     </div>
@@ -44,6 +44,9 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
         <Fragment>
         <section class="contents-part" id={'volume-' + part.id} aria-labelledby={'label-' + part.id}>
           <h2 id={'label-' + part.id}><span>{part.label}</span>{part.title}</h2>
+          {part.introRoute && <a class="part-guide-link" href={part.introRoute}>
+            <span>篇首导读</span><span>{part.question}</span><span aria-hidden="true">→</span>
+          </a>}
           {part.units.map(unit => (
             <div id={'chapter-' + unit.id} class="toc-unit" data-label={unit.label}>
               <h3>
@@ -101,6 +104,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
   const groups = [...box.querySelectorAll<HTMLElement>('.contents-part')];
   const chapters = [...box.querySelectorAll<HTMLElement>('.toc-unit')].map(row => ({
     row,
+    part: row.closest('.contents-part')!.querySelector('h2')!.textContent!,
     title: row.querySelector('h3')!.textContent!,
     details: row.querySelector('details')!,
     sections: [...row.querySelectorAll('li')],
@@ -128,10 +132,10 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     const allRecap = !query || normalize(recap.querySelector('.preface-entry')!.textContent!).includes(query);
     recapSections.forEach(a => a.hidden = !allRecap && (!!number || !normalize(a.textContent!).includes(query)));
     recap.hidden = recapSections.every(a => a.hidden);
-    chapters.forEach(({row, title, sections, details, links}, i) => {
+    chapters.forEach(({row, part, title, sections, details, links}, i) => {
       const chapterMatch = !query || (number
         ? !number[2] && normalize(row.dataset.label!).replace(/^0+/, '') === chapterNo
-        : normalize(title).includes(query));
+        : normalize(title).includes(query) || normalize(part).includes(query));
       let hits = 0;
       for (const item of sections) {
         const match = chapterMatch || (number
@@ -146,7 +150,11 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
       else if (beforeSearch) details.open = beforeSearch[i];
       matches += hits;
     });
-    groups.forEach(group => group.hidden = !group.querySelector('.toc-unit:not([hidden])'));
+    groups.forEach(group => {
+      group.hidden = !group.querySelector('.toc-unit:not([hidden])');
+      const guide = group.querySelector<HTMLElement>('.part-guide-link');
+      if (guide) guide.hidden = !!query && !normalize(group.querySelector('h2')!.textContent!).includes(query);
+    });
     toggle.hidden = !!query;
     if (!query) beforeSearch = undefined;
     status.textContent = !query ? '' : matches ? '匹配到 ' + matches + ' 节' :
@@ -206,6 +214,9 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
   .directory h2 { font: 670 1.25rem/1.55 var(--song); background: var(--soft); padding: .7rem; }
   .directory h2 span { min-width: 5.3rem; font-family: var(--sans); }
   .contents-part + .contents-part { margin-top: 1.65rem; }
+  .part-guide-link { display: grid; grid-template-columns: 5.3rem minmax(0,1fr) auto; padding: .8rem .7rem; font-size: .94rem; border-bottom: 1px solid var(--cover-line); }
+  .part-guide-link span:first-child { font: 500 .86rem/2 var(--sans); }
+  .part-guide-link span:nth-child(2) { color: var(--cover-text); }
   .toc-unit { position: relative; border-bottom: 1px solid var(--cover-line); }
   .toc-unit h3 { font-size: 1.04rem; line-height: 1.65; }
   .toc-unit h3 a { margin-right: 5.1rem; padding: 1rem .7rem; align-items: baseline; }
@@ -235,6 +246,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     .directory h2, .toc-unit h3 a, .preface-entry { padding-left: .4rem; }
     .directory h2 { font-size: 1.06rem; }
     .directory h2 span { min-width: 4.2rem; }
+    .part-guide-link { grid-template-columns: 4.2rem minmax(0,1fr) auto; padding-inline: .4rem; }
     .preface-entry, .toc-unit h3 a, .toc-unit li a { grid-template-columns: 4.2rem minmax(0,1fr); font-size: .94rem; }
     .toc-unit h3 a { margin-right: 3.7rem; padding-right: 0; }
     .toc-unit summary { padding-inline: .25rem; font-size: .78rem; gap: .25rem; }

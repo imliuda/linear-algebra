@@ -26,7 +26,7 @@ try {
   write('EPUB/book.css',fs.readFileSync('scripts/print.css','utf8')+
     '\nbody{font-size:1em;line-height:1.7;margin:5%;background:white}img{max-width:100%;height:auto}figure{margin:1em 0}pre{white-space:pre-wrap;word-break:break-word}math[display="block"],.reading-table{display:block;overflow-x:auto;margin:.8em 0}math{font-size:1.04em}.pill{margin-left:1em}.exercise-head{display:block}.cover~ul{columns:1}.align-center{text-align:center}.align-right{text-align:right}');
   const toc=[];
-  let parent;
+  let part, chapter;
   for(const p of entries) {
     const $=load(p.html,null,false);
     $('script,style,link,.katex-html,annotation').remove();
@@ -70,10 +70,15 @@ try {
     const file=p.id+'.xhtml';
     asset(p.id,file,'application/xhtml+xml',p.math?'mathml':'');
     spine.push('<itemref idref="'+p.id+'"/>');
-    const row={label:'<a href="'+file+'">'+escape(p.title)+'</a>',children:[]};
-    if (p.chapter || p.standalone || !p.id.startsWith('p')) parent=null;
-    (parent?.children||toc).push(row);
-    if(p.chapter) parent=row;
+    if (p.standalone || !p.id.startsWith('p')) part=chapter=null;
+    if (p.partTitle) {
+      part={label:'<a href="'+file+'#part-intro">'+escape(p.partTitle)+'</a>',children:[]};
+      toc.push(part);
+    }
+    if (p.chapter) chapter=null;
+    const row={label:'<a href="'+file+(p.partTitle ? '#chapter-start' : '')+'">'+escape(p.title)+'</a>',children:[]};
+    (chapter?.children || part?.children || toc).push(row);
+    if (p.chapter) chapter=row;
     write('EPUB/'+file,xhtml(p.title,$.xml()));
   }
   const tree = nodes => '<ol>'+nodes.map(n=>'<li>'+n.label+(n.children.length?tree(n.children):'')+'</li>').join('')+'</ol>';

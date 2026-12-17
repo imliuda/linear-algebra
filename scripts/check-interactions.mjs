@@ -28,18 +28,11 @@ try {
     await page.locator('.primary').getAttribute('href')==='/preface/');
   const atlas = page.locator('.atlas');
   const panel = atlas.getByRole('tabpanel');
-  const plate = page.locator('.gallery figure:visible');
-  const forward = page.getByRole('button',{name:'下一幅图'});
-  const back = page.getByRole('button',{name:'上一幅图'});
-  for (const [section,number] of [['11/04','11.4'],['12/03','12.3'],['09/01','9.1']]) {
-    const loaded = await plate.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0});
-    check('首页数学图与正文一致 · '+section, loaded &&
-      await plate.locator('a').getAttribute('href')==='/book/core/'+section+'/' &&
-      (await plate.locator('.fig-no').innerText())==='§ '+number);
-    await forward.click();
-  }
-  await back.click();
-  check('图解首尾衔接',await plate.locator('a').getAttribute('href')==='/book/core/09/01/');
+  const plate = page.locator('.cover figure');
+  check('首页只展示一幅静态图', await plate.count()===1 &&
+    await plate.getByRole('img',{name:/单位圆/}).isVisible() &&
+    await page.locator('.cover button').count()===0);
+  check('首页主图不附图注或链接', await plate.locator('figcaption, a').count()===0);
   const firstVolume = atlas.getByRole('tab',{name:'核心册'});
   await firstVolume.focus();
   for (const [i,n] of [14,6,5,6,6].entries()) {
@@ -87,6 +80,9 @@ try {
   await page.getByRole('button',{name:'全部展开'}).click();
   check('展开后可进入全部小节',await page.locator('.toc-unit li a:visible').count()===191);
   await page.getByRole('button',{name:'全部收起'}).click();
+  await filterTitles.fill('正交性与最佳逼近');
+  check('按篇名筛选保留导读和整篇章节',await page.locator('.part-guide-link:visible').count()===1 &&
+    await page.locator('.toc-unit:visible').count()===2 && await page.locator('#volume-distance .part-guide-link').isVisible());
   await filterTitles.fill('2.1');
   const exactSection = page.locator('.toc-unit li a:visible');
   check('2.1 精确命中小节，避开 12.1 和 A2.1',await exactSection.count()===1 &&
@@ -168,7 +164,7 @@ try {
   await page.goto(base + '/');
   await page.evaluate(() => { location.hash = 'volume-structure'; });
   await page.waitForURL('**/contents/#volume-structure');
-  await page.locator('#volume-structure details[open]').nth(3).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('#volume-structure details[open]').length === 4);
   check('旧篇章书签引向对应目录', (await page.locator('#volume-structure h3 a').first().getAttribute('href')) === '/book/core/04/');
   await page.getByRole('link',{name:'选读路线'}).click();
   check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&
@@ -1555,6 +1551,31 @@ try {
     }
   }
 
+  lab = await openExperiment('/book/core/07/04/', 'minor-lab-title');
+  const minors=[[0,0,0],[1,1,-1],[2,2,-2]];
+  const viewAreas = el => [...el.querySelectorAll('.minor-views polygon')].map(polygon=>{
+    const [o,u,,v]=polygon.points;
+    return (u.x-o.x)*(o.y-v.y)-(o.y-u.y)*(v.x-o.x);
+  });
+  for (const [i,row] of minors.entries()) {
+    await lab.getByRole('group',{name:'保留的行'}).getByRole('button').nth(i).click();
+    for (const [j,det] of row.entries()) {
+      await lab.getByRole('group',{name:'保留的列'}).getByRole('button').nth(j).click();
+      const reading=await lab.getByRole('status').innerText();
+      const areas=await lab.evaluate(viewAreas);
+      const scale=120/[6,8,10][j];
+      check('三块表的二阶子式 · '+i+','+j,
+        reading.includes('= '+String(det).replace('-','−')) && reading.includes('无法') === (det===0) &&
+        areas.length===3 && areas.every((area,k)=>Math.abs(area/scale**2-minors[k][j])<1e-5) &&
+        await lab.locator('svg rect').count()===4);
+    }
+  }
+
+  await lab.getByRole('button',{name:'恢复初始选择'}).click();
+  check('由实验回到正文的第一、三行与前两列',
+    (await lab.getByRole('status').innerText()).includes('1 × 1 − 2 × 0 = 1') &&
+    await lab.getByRole('button',{name:/表 1、3/}).getAttribute('aria-pressed')==='true');
+
   lab = await openExperiment('/book/core/07/06/', 'det-parameter-title');
   for (const t of [-3, -2, -1, 0, 0.5, 1, 2, 3]) {
     await setRange(lab.getByRole('slider'), t);
@@ -1643,6 +1664,18 @@ try {
       (await lab.locator('.svd-note').innerText()).includes('残差为零') === (residual === 0));
   }
 
+  lab = await openExperiment('/book/core/08/05/', 'face-shear-title');
+  for (const t of [0,0.6,1,1.8,2]) {
+    await setRange(lab.getByRole('slider'),t);
+    const areas=await lab.evaluate(viewAreas);
+    const side=await lab.locator('.experiment-plot polygon').last().evaluate(el=>{
+      const [o,u,,v]=el.points;
+      return [(v.x-o.x)/(u.x-o.x),(u.x-o.x)/(o.y-v.y)];
+    });
+    check('沿底边推移保持三个投影的面积 · '+t,
+      areas.length===3 && areas.every((area,k)=>Math.abs(area/400-k)<1e-5) &&
+      Math.abs(side[0]-(2-t))<1e-5 && Math.abs(side[1]-Math.sqrt(5))<1e-5);
+  }
   lab = await openExperiment('/book/core/09/', 'speed-readings-title');
   const speedSliders = lab.getByRole('slider');
   for (const [common, split] of [[0, 0], [1, 0], [0, 1], [0, -2], [-2, -3], [2, 3]]) {
@@ -2717,12 +2750,14 @@ try {
     ['/book/core/07/02/', 'permutation-lab-title'],
     ['/book/core/07/03/', 'cofactor-title'],
     ['/book/core/07/04/', 'area-ratio-title'],
+    ['/book/core/07/04/', 'minor-lab-title'],
     ['/book/core/07/06/', 'det-parameter-title'],
     ['/book/core/08/', 'tolerance-title'],
     ['/book/core/08/02/', 'dot-title'],
     ['/book/core/08/03/', 'unit-chord-title'],
     ['/book/core/08/04/', 'gram-grid-title'],
     ['/book/core/08/05/', 'projection-lab-title'],
+    ['/book/core/08/05/', 'face-shear-title'],
     ['/book/core/09/', 'speed-readings-title'],
     ['/book/core/09/03/', 'qr-basis-title'],
     ['/book/core/09/03/', 'qr-map-title'],

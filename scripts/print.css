@@ -10,7 +10,13 @@ a { color:#006459; text-decoration:none }
 .dest { position:absolute; font:2px sans-serif; color:white }
 .cover { padding:10mm 0 6mm; color:#216456; letter-spacing:.06em }
 .cover h1 { font-size:23pt }
-.cover ~ ul { columns:2; padding-left:1.4em; font-size:10pt }
+.cover ~ ul { columns:2; padding-left:1.4em; font-size:10pt; line-height:1.55 }
+.part-entry { list-style:none; margin:.45em 0 .15em -1.3em; font-weight:bold; break-after:avoid }
+.part-intro { border-bottom:1px solid #a8c0bd; margin-bottom:1.6em; padding-bottom:1em; break-inside:avoid }
+.part-kicker { font-size:.84em; color:#11594d }
+#part-title { display:block; font-size:1.55em; margin:.2em 0 .6em }
+.part-intro nav a { display:inline-block; margin-right:1.5em; font-size:.88em }
+.part-intro nav span { margin-right:.5em }
 .exercise { margin-top:11pt; border-top:1px solid #a8c0bd; padding-top:6pt }
 .exercise-head { display:flex; gap:1em; font-size:11pt }
 .pill,figcaption { font:9pt/1.6 "Noto Sans CJK SC"; color:#4a6468 }

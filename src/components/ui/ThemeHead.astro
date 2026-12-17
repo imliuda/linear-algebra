@@ -1,7 +1,7 @@
 ---
 import { defaultPalette, palettes } from '@/data/palettes';
 ---
-<meta name="theme-color" content="#354f76" />
+<meta name="theme-color" content="#fff" />
 <!-- Apply the saved colors before first paint, even on pages without a toolbar. -->
 <script define:vars={{ defaultPalette, ids: Object.keys(palettes) }}>
   const root = document.documentElement;
@@ -31,7 +31,8 @@ import { defaultPalette, palettes } from '@/data/palettes';
     const dark = root.dataset.theme === 'dark';
     darkButton?.setAttribute('aria-pressed', String(dark));
     for (const option of choices) option.checked = option.value === root.dataset.palette;
-    color.content = getComputedStyle(root).getPropertyValue(dark ? '--bg' : '--green').trim();
+    const bar = dark || root.dataset.palette === 'mono' ? '--bg' : '--green';
+    color.content = getComputedStyle(root).getPropertyValue(bar).trim();
   }
   reflect();
   new MutationObserver(reflect).observe(root, { attributeFilter: ['data-palette','data-theme'] });

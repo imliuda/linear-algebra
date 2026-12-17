@@ -1,7 +1,7 @@
 {
   "name": "textbook",
   "version": "1.0.0",
-  "description": "线性代数：从计算到结构——Astro 静态教材站点",
+  "description": "理解线性代数：空间、变换与计算——Astro 静态教材站点",
   "main": "index.js",
   "scripts": {
     "test": "npm run build && npm run check:links && npm run check:content",

@@ -1,6 +1,6 @@
 # License
 
-版权所有 © 2026 《线性代数：从计算到结构》作者。除非另有说明，本仓库采用以下双许可：
+版权所有 © 2026 《理解线性代数：空间、变换与计算》作者。除非另有说明，本仓库采用以下双许可：
 
 - **教材正文、习题与自有图表**：CC BY-NC-SA 4.0
   <https://creativecommons.org/licenses/by-nc-sa/4.0/>
@@ -21,7 +21,7 @@
 
 MIT License
 
-Copyright (c) 2026 《线性代数：从计算到结构》作者
+Copyright (c) 2026 《理解线性代数：空间、变换与计算》作者
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

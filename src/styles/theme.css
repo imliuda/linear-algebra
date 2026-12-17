@@ -1,4 +1,6 @@
-/* Indigo is also the fallback before scripts run and when storage is unavailable. */
+@import './mono.css';
+
+/* Shared tokens for every palette. */
 :root {
   --paper: #fff;
   --blue: #265cb1;
@@ -16,7 +18,7 @@
 }
 
 /* --green and --green-soft are the existing interface accent tokens. */
-:root, [data-swatch="indigo"] {
+:root:where([data-palette="indigo"]), [data-swatch="indigo"] {
   --bg: #f7f8fa;
   --ink: #222b39;
   --muted: #586475;
@@ -55,6 +57,19 @@
   --green: #883c40;
   --green-soft: #f5ebe7;
   --code: #f4efe9;
+}
+/* Match the default palette even before scripts run or when JavaScript is off. */
+:root:where([data-palette="mono"], :not([data-palette])), [data-swatch="mono"] {
+  --bg: #fff;
+  --paper: var(--bg);
+  --shadow: 0 8px 30px rgba(0, 0, 0, .09);
+  --ink: #000;
+  --muted: #444;
+  --line: #ccc;
+  --line-strong: #888;
+  --green: var(--ink);
+  --green-soft: #f2f2f2;
+  --code: var(--bg);
 }
 
 @media screen {
@@ -108,5 +123,16 @@
     --green: #f0a7ab;
     --green-soft: #472c30;
     --code: #251c1d;
+  }
+  :root[data-theme="dark"][data-palette="mono"] {
+    --bg: #000;
+    --paper: var(--bg);
+    --ink: #fff;
+    --muted: #ccc;
+    --line: #444;
+    --line-strong: #888;
+    --green: var(--ink);
+    --green-soft: #222;
+    --code: var(--bg);
   }
 }

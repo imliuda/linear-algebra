@@ -317,7 +317,8 @@ allChapterRecords.push({
 allChapterRecords.sort((a, b) => a.number - b.number);
 
 const book = {
-  title: '线性代数：从计算到结构',
+  title: outline.title,
+  englishTitle: oldBook.englishTitle ?? 'Understanding Linear Algebra',
   subtitle: '核心册 + 3 个专题册 · 迁移版',
   edition: '0.2.0',
   language: 'zh-CN',

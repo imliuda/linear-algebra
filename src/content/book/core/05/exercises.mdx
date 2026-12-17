@@ -208,7 +208,7 @@ $$
 <Exercise number="5.14" type="证明" difficulty={3}>
 在 $P_2$ 中令 $T(p)(t)=p(-t)$。第四章的幂基 $\mathcal H=(1,t,t^2)$ 对应系数坐标，三点插值基 $\mathcal L$ 对应 $p(-1),p(0),p(1)$ 三个读数。分别写出 $T$ 在这两组基下的矩阵 $A_{\mathcal H}$ 和 $A_{\mathcal L}$。
 
-记 $S=P_{\mathcal L\leftarrow\mathcal H}$，验证 $SA_{\mathcal H}=A_{\mathcal L}S$。为什么这次若要用 $A_{\mathcal H}$ 表示 $A_{\mathcal L}$，应把 $S$ 写在左边？
+记 $M=P_{\mathcal L\leftarrow\mathcal H}$。按[第 5.4 节的约定](/book/core/05/04/#transition-matrix)，从旧基 $\mathcal H$ 到新基 $\mathcal L$ 的过渡矩阵 $S$ 与 $M$ 有什么关系？验证 $MA_{\mathcal H}=A_{\mathcal L}M$，再分别用 $M$ 和 $S$ 写出 $A_{\mathcal L}$ 与 $A_{\mathcal H}$ 的相似关系。
 
 <Fragment slot="hint">
 同一件事，在幂基下只动奇次项，在插值基下却要交换左右两个采样点。沿等式两边都从幂基出发，以插值坐标收尾。
@@ -222,12 +222,20 @@ A_{\mathcal H}=\begin{bmatrix}1&0&0\\0&-1&0\\0&0&1\end{bmatrix},
 A_{\mathcal L}=\begin{bmatrix}0&0&1\\0&1&0\\1&0&0\end{bmatrix}.
 $$
 
-从系数得到三个函数值的矩阵为 $S=\begin{bmatrix}1&-1&1\\1&0&0\\1&1&1\end{bmatrix}$。右乘 $A_{\mathcal H}$ 会让 $S$ 的第二列变号，左乘 $A_{\mathcal L}$ 会交换 $S$ 的首末两行。两种操作都得到
+$M$ 把幂基坐标换成三个函数值。过渡矩阵 $S$ 的各列是三个插值基函数在幂基下的坐标，所以用 $S$ 乘三个函数值就能还原多项式的系数。于是 $S=M^{-1}$。
+
+依次读出 $1,t,t^2$ 在三个节点的值，得到 $M=\begin{bmatrix}1&-1&1\\1&0&0\\1&1&1\end{bmatrix}$。右乘 $A_{\mathcal H}$ 会让 $M$ 的第二列变号，左乘 $A_{\mathcal L}$ 会交换 $M$ 的首末两行。两种操作都得到
 
 $$
 \begin{bmatrix}1&1&1\\1&0&0\\1&-1&1\end{bmatrix}.
 $$
 
-所以 $A_{\mathcal L}=SA_{\mathcal H}S^{-1}$。与第 5.5 节的公式相比，逆矩阵出现在另一侧，原因是这里的 $S$ 把旧幂基坐标换成新插值坐标，方向与当时的 $P$ 相反。从插值坐标出发，先用 $S^{-1}$ 换回幂基，应用 $A_{\mathcal H}$ 后再用 $S$ 换回插值坐标。
+因此 $MA_{\mathcal H}=A_{\mathcal L}M$。两边右乘 $M^{-1}$，便有
+
+$$
+A_{\mathcal L}=MA_{\mathcal H}M^{-1}=S^{-1}A_{\mathcal H}S.
+$$
+
+从插值坐标出发，先用 $S$ 换回幂基坐标，应用 $A_{\mathcal H}$ 后再用 $M$ 换回插值坐标。
 </Fragment>
 </Exercise>

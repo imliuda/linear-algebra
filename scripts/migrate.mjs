@@ -301,7 +301,8 @@ const writeManifest = !process.argv.includes('--no-manifest');
 if (writeManifest) {
 const bookPath = path.join(dataDir, 'book.json');
 let book = {
-  title: '线性代数：从计算到结构',
+  title: '理解线性代数：空间、变换与计算',
+  englishTitle: 'Understanding Linear Algebra',
   subtitle: '核心册 · 样章',
   edition: '0.1.0',
   language: 'zh-CN',

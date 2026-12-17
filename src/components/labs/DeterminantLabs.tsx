@@ -196,6 +196,157 @@ export function AreaRatioLab() {
   </section>;
 }
 
+const readings = [[1,2,3],[2,4,6],[0,1,1]];
+const pairs = [[0,1],[0,2],[1,2]];
+const variables = ['x','y','z'];
+
+// Use one scale for all three views of a face, including the edge-on view.
+function ProjectedFace({entries, extent}: {entries: number[]; extent: number}) {
+  const [a,b,c,d] = entries;
+  const scale = 120 / extent;
+  const p = (x: number,y: number): Point => [18+x*scale,138-y*scale];
+  const corners = [p(0,0),p(a,c),p(a+b,c+d),p(b,d)];
+  const [ox,oy] = corners[0];
+  return <svg viewBox="0 0 164 156" aria-hidden="true">
+    <g stroke="var(--line-strong)" strokeWidth=".8" fill="none">
+      {Array.from({length:extent},(_,k)=>{
+        const offset=(k+1)*scale;
+        return <path key={k} d={'M'+(ox+offset)+' 18v120M18 '+(oy-offset)+'h120'}/>;
+      })}
+    </g>
+    <path d="M18 6V138H152 M14 12L18 6L22 12 M146 134L152 138L146 142"
+      fill="none" stroke="var(--muted)" strokeWidth="1.4"/>
+    <polygon points={points(corners)} fill="currentColor" fillOpacity=".14"
+      stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round"/>
+    {corners.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={3.3} fill="currentColor"/>)}
+  </svg>;
+}
+
+export function MinorLab() {
+  const [rowPair, setRowPair] = useState(1);
+  const [colPair, setColPair] = useState(0);
+  const rows = pairs[rowPair], cols = pairs[colPair];
+  const views = pairs.map(pair => {
+    const entries = pair.flatMap(i => cols.map(j => readings[i][j]));
+    const [a,b,c,d] = entries;
+    return {entries, signedArea:a*d-b*c};
+  });
+  const {entries:[a,b,c,d], signedArea:det} = views[rowPair];
+  const extent = Math.max(...readings.map(row=>row[cols[0]]+row[cols[1]]));
+  const inputs = cols.map(j => variables[j]).join('、');
+  const fixed = variables.find((_, j) => !cols.includes(j));
+  const meters = rows.map(i => i+1).join('、');
+  return <section className="svd-lab math-experiment" aria-labelledby="minor-lab-title">
+    <div className="svd-lab-head">
+      <h3 id="minor-lab-title">哪两块表能分辨两个输入？</h3>
+      <p>选两列确定输入的单位方格，再点下方的图，比较同一块方格在三个坐标面上的投影。</p>
+    </div>
+    <div className="experiment-grid">
+      <div className="experiment-plot">
+        <svg viewBox="0 0 340 218" role="img" aria-label={'取第 '+meters+' 行和 '+inputs+' 两列。子矩阵的两行分别为 '+a+'、'+b+' 和 '+c+'、'+d+'。'}>
+          <g fill="var(--muted)" textAnchor="middle">
+            {variables.map((name,j) => <text key={name} x={72+40*j} y="36" fontStyle="italic">{name}</text>)}
+            {readings.map((_,i) => <text key={i} x="25" y={73+43*i}>表 {i+1}</text>)}
+          </g>
+          <g fill="none" stroke="var(--ink)" strokeWidth="1.6">
+            <path d="M56 47H48V174H56 M168 47H176V174H168"/>
+            <path d="M235 67V153 M318 67V153"/>
+            <path d="M190 110H220 M213 104L220 110L213 116"/>
+          </g>
+          {readings.map((row,i) => row.map((value,j) => {
+            const kept = rows.includes(i) && cols.includes(j);
+            return <g key={3*i+j} transform={'translate('+(72+40*j)+' '+(67+43*i)+')'}>
+              {kept && <rect x="-17" y="-17" width="34" height="34" rx="4" fill="var(--ui-soft)" stroke="var(--green)"/>}
+              <text y="7" textAnchor="middle" fill={kept ? 'var(--green)' : 'var(--muted)'}
+                style={{fontSize:20, fontWeight:kept ? 700 : 400}}>{value}</text>
+            </g>;
+          }))}
+          <g fill="var(--ink)" textAnchor="middle">
+            {[a,b,c,d].map((value,k) => <text key={k} x={257+39*(k%2)} y={96+43*Math.floor(k/2)}
+              style={{fontSize:20}}>{value}</text>)}
+            <text x="112" y="202">原矩阵</text>
+            <text x="277" y="202">二阶子式</text>
+          </g>
+        </svg>
+      </div>
+      <div className="experiment-controls">
+        哪两个输入可以改变？
+        <div className="experiment-options" role="group" aria-label="保留的列">
+          {pairs.map(([i,j],k) => <button key={k} type="button" aria-pressed={colPair===k}
+            onClick={()=>setColPair(k)}>{variables[i]}、{variables[j]}</button>)}
+        </div>
+        <div className="experiment-values" role="status" aria-atomic="true">
+          <div><span>令 {fixed} = 0</span><b>{a} × {d} − {b} × {c} = {fmt(det)}</b></div>
+          {det === 0 ? '表 2 总读出表 1 的两倍。投影只剩一条线段，无法唯一确定 '+inputs+'。'
+            : '表 '+meters+' 的读数能唯一确定 '+inputs+'。投影面积为 '+Math.abs(det)+'。'+(det<0?'负号表示定向反转。':'')}
+        </div>
+        <button type="button" className="experiment-reset" onClick={()=>{setRowPair(1);setColPair(0)}}>恢复初始选择</button>
+      </div>
+    </div>
+    <div className="minor-views" role="group" aria-label="保留的行">
+      {pairs.map(([i,j],k) => <button key={k} type="button" aria-pressed={rowPair===k}
+        onClick={()=>setRowPair(k)}>
+        表 {i+1}、{j+1}
+        <ProjectedFace entries={views[k].entries} extent={extent}/>
+        <span>子式 {fmt(views[k].signedArea)}</span>
+      </button>)}
+    </div>
+    <p className="experiment-observation">三幅图的刻度相同。表号较小的一项作横坐标，另一项作纵坐标。四个点是方格四个顶点的投影。</p>
+  </section>;
+}
+
+export function FaceShearLab() {
+  const [t, setT] = useState(0);
+  const u = readings.map(row=>row[0]);
+  const v = readings.map(row=>row[1]-t*row[0]);
+  const length = 92, height = length / Math.sqrt(5);
+  const top = 39, bottom = top + height;
+  const left = 42, shift = (2-t)*length;
+  const face = (dx:number) => points([[left,bottom],[left+length,bottom],
+    [left+length+dx,top],[left+dx,top]]);
+  return <section className="svd-lab math-experiment" aria-labelledby="face-shear-title">
+    <div className="svd-lab-head">
+      <h3 id="face-shear-title">把斜边推到与底边垂直</h3>
+      <p>正对着平行四边形看。底边固定，顶边向左平移。虚线框标出底边上的长方形。</p>
+    </div>
+    <div className="experiment-grid">
+      <div className="experiment-plot">
+        <svg viewBox="0 0 344 122" role="img" aria-label={'底长为根号五，高为一。顶边向右错开底边长度的 '+fmt(2-t)+' 倍。'}>
+          <path d={'M36 '+top+'H328 M36 '+bottom+'H328'} stroke="var(--line-strong)" strokeWidth="1.2"/>
+          <polygon points={face(0)} stroke="var(--muted)" strokeWidth="1.5" fill="none" strokeDasharray="4 3"/>
+          <polygon points={face(shift)} fill="var(--green)" fillOpacity=".14" stroke="var(--green)" strokeWidth="2" strokeLinejoin="round"/>
+          <path d={'M29 '+top+'h-7m3.5 0V'+bottom+'m-3.5 0h7'} stroke="var(--ink)" fill="none"/>
+          <g fill="var(--ink)" textAnchor="middle">
+            <text x="12" y="65">1</text>
+            <text x={left+length/2} y="105">底长 √5</text>
+            <text x={left+shift+length/2} y="26">{t===2?'正好对齐':'顶边'}</text>
+          </g>
+        </svg>
+      </div>
+      <div className="experiment-controls">
+        <label>减去几份底边 <b>{fmt(t)}</b>
+          <input type="range" min="0" max="2" step="0.1" value={t} onChange={e=>setT(+e.target.value)}/>
+        </label>
+        <div className="experiment-options">
+          {[0,1,2].map((value,i)=><button key={value} type="button" aria-pressed={t===value}
+            onClick={()=>setT(value)}>{['原图','减一份','减两份'][i]}</button>)}
+        </div>
+        <div className="experiment-values" role="status" aria-atomic="true">
+          <div>第二条边 <b>({v.map(fmt).join(', ')})</b></div>
+          <div>面积 <b>√5 × 1 = √5</b></div>
+        </div>
+      </div>
+    </div>
+    <div className="minor-views">
+      {pairs.map(([i,j]) => <div key={i+'-'+j}>
+        表 {i+1}、{j+1}
+        <ProjectedFace entries={[u[i],v[i],u[j],v[j]]} extent={6}/>
+        <span>面积 {fmt(Math.abs(u[i]*v[j]-v[i]*u[j]))}</span>
+      </div>)}
+    </div>
+  </section>;
+}
+
 const matrix = [[2,1,3],[1,3,2],[4,2,1]];
 const choices = ['123','132','213','231','312','321'];
 

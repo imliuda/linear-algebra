@@ -9,7 +9,7 @@ objectives: ["能在两组正交坐标中推导最小范数最小二乘解","能
 prerequisites: ["core-12-04"]
 keywords: ["伪逆","最小范数","穆尔–彭罗斯"]
 difficulty: "core"
-estimatedMinutes: 55
+estimatedMinutes: 60
 legacyIds: ["l18-s5", "l36-s1", "l36-s2", "concept-044", "concept-044-def", "concept-044-properties", "concept-044-reason", "l36-s3", "l36-supp1", "l36-supp1-heading", "thread-20"]
 order: 5
 ---
@@ -136,6 +136,43 @@ $$
 - **满行秩。** $AA^T$ 可逆，每个目标都能达到。选取行空间中的原像，写成 $x=A^Ty$，解 $AA^Ty=b$，得 $A^+=A^T(AA^T)^{-1}$，且 $AA^+=I_m$。
 
 方阵可逆时，两式都回到 $A^{-1}$。若秩同时小于行数和列数，上面两个普通逆都不存在，但用奇异值分解定义的伪逆仍然有效。这两个满秩公式便于手算。数值计算时还得考虑[形成格拉姆矩阵时的舍入误差](/book/core/11/05/)，可以直接用 QR 或 SVD 求解。
+
+<span id="two-sided-solve"></span>
+
+### 两边都可能丢失信息时，怎样解 AXB = C
+
+[第五章](/book/core/05/03/#matrix-equations)里，$A,B$ 都可逆，解是 $A^{-1}CB^{-1}$。现在允许它们是矩形矩阵，或者有些方向被压成了零。把两个逆换成伪逆，得到的 $X_0=A^+CB^+$ 还能满足原方程吗？
+
+把它代回去，先看两次往返各做了什么。
+
+$$
+AX_0B=\underbrace{AA^+}_{P}\,C\,\underbrace{B^+B}_{Q}.
+$$
+
+左边的 $P$ 把 $C$ 的每一列投到 $A$ 的列空间，右边的 $Q$ 把 $C$ 的每一行投到 $B$ 的行空间。这就是[第九章修正中间解](/book/core/09/02/#two-sided-projection)时用到的逐行投影。
+
+若原方程有解，由 $C=A(XB)$ 可知 $PC=C$，由 $C=(AX)B$ 可知 $CQ=C$，所以 $PCQ=C$。反过来，只要 $PCQ=C$，刚才的代入已经验证了 $X_0$ 是一个解。因此，对任意尺寸相配的实矩阵，
+
+$$
+\boxed{AXB=C\ \text{有解}\quad\Longleftrightarrow\quad AA^+CB^+B=C.}
+$$
+
+回到[第六章](/book/core/06/summary/#matrix-compatibility)，三张已知矩阵都是 $D=\operatorname{diag}(1,0)$。此时 $D^+=D$，公式给出 $X_0=D$。当时找到的 $I_2$ 也是解。被消去的第二行和第二列，原方程根本没有规定，伪逆把这些位置都填成了零。
+
+<details data-pagefind-ignore>
+<summary>每一列都能得到，整个矩阵就一定能得到吗？</summary>
+
+取 $A=(1,2)^T$、$B=\begin{bmatrix}1&1\end{bmatrix}$。中间的 $X$ 只有一个数 $x$。试让
+
+$$
+AXB=\begin{bmatrix}x&x\\2x&2x\end{bmatrix}
+\quad\text{等于}\quad
+C=\begin{bmatrix}3&4\\6&8\end{bmatrix}.
+$$
+
+两列分别是 $A$ 的 3 倍和 4 倍，都能单独得到。但 $B$ 要求两列相同，原方程无解。右乘 $Q=B^+B$ 会把每行两项都换成它们的平均数，给出两列相同的 $(3.5,7)^T$。直接算 $A^+CB^+$ 也得到 $3.5$。所以即使算出了一个数，仍要代回去看它能否准确复现目标。
+
+</details>
 
 ## 12.5.5 三格屏幕上的转置与伪逆
 

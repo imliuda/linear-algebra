@@ -2,6 +2,7 @@
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import '@/styles/global.css';
 import SvdLab from '@/components/labs/SvdLab';
+import book from '@/data/book.json';
 ---
 
 <!doctype html>
@@ -10,13 +11,13 @@ import SvdLab from '@/components/labs/SvdLab';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>实验：单位圆的像 · 奇异值与奇异值分解</title>
+    <title>实验：单位圆的像 · 奇异值与奇异值分解 · {book.title}</title>
     <meta name="description" content="改变 2×2 矩阵，观察单位圆如何变成椭圆，以及奇异值如何对应椭圆的长短半轴。" />
     <ThemeHead />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/">线性代数：从计算到结构</a>
+      <a class="brand" href="/">{book.title}</a>
       <span class="crumb">核心册 / 第 12 章 / 实验</span>
       <span class="spacer"></span>
       <a class="icon-btn" href="/book/core/12/02/" title="回到 12.2">←</a>

@@ -1,7 +1,8 @@
 ---
 import PortalLayout from '@/layouts/PortalLayout.astro';
 import OutlineSections from '@/components/ui/OutlineSections.astro';
+import book from '@/data/book.json';
 ---
-<PortalLayout title="全书目录" description="按篇、章、节查阅《线性代数》，直接进入正文、习题与小结。可按章名、节名或编号筛选。">
+<PortalLayout title="全书目录" description={`按篇、章、节查阅《${book.title}》，直接进入篇首导读、正文、习题与小结。可按篇名、章名、节名或编号筛选。`}>
   <OutlineSections />
 </PortalLayout>

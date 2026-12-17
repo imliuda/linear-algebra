@@ -1,5 +1,6 @@
 {
-  "title": "线性代数：从计算到结构",
+  "title": "理解线性代数：空间、变换与计算",
+  "englishTitle": "Understanding Linear Algebra",
   "subtitle": "核心册 + 3 个专题册 + 附录",
   "edition": "0.2.0",
   "language": "zh-CN",
@@ -184,7 +185,7 @@
             "l09-s5",
             "l09-s6"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 40,
           "difficulty": "core"
         },
         {
@@ -258,7 +259,7 @@
             "l07-s4",
             "l07-s6"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 40,
           "difficulty": "core"
         },
         {
@@ -303,7 +304,7 @@
             "l07-s13",
             "l07-s14"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 35,
           "difficulty": "core"
         },
         {
@@ -394,7 +395,7 @@
             "l04-supp1-heading",
             "l04-s5"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 40,
           "difficulty": "core"
         },
         {
@@ -462,7 +463,7 @@
             "l06-s1",
             "l06-s2"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 45,
           "difficulty": "core"
         },
         {
@@ -477,7 +478,7 @@
             "l06-s4",
             "l06-s5"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 40,
           "difficulty": "core"
         },
         {
@@ -601,7 +602,7 @@
             "matrix-equivalence",
             "matrix-equivalence-heading"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 35,
           "difficulty": "core"
         },
         {
@@ -671,7 +672,7 @@
             "l19-s3",
             "l19-s5"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 42,
           "difficulty": "core"
         },
         {
@@ -685,7 +686,7 @@
             "l20-s3",
             "l20-s4"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 53,
           "difficulty": "core"
         },
         {
@@ -699,7 +700,7 @@
             "l19-supp1",
             "l19-s4"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 35,
           "difficulty": "core"
         },
         {
@@ -712,7 +713,7 @@
           "legacyIds": [
             "thread-9"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 42,
           "difficulty": "core"
         }
       ],
@@ -823,7 +824,7 @@
             "concept-029-reason",
             "l24-s2"
           ],
-          "estimatedMinutes": 45,
+          "estimatedMinutes": 55,
           "difficulty": "core"
         },
         {
@@ -900,7 +901,7 @@
             "l18-s4",
             "l22-s3"
           ],
-          "estimatedMinutes": 30,
+          "estimatedMinutes": 35,
           "difficulty": "core"
         },
         {
@@ -1191,7 +1192,7 @@
             "concept-040-properties",
             "concept-040-reason"
           ],
-          "estimatedMinutes": 35,
+          "estimatedMinutes": 45,
           "difficulty": "core"
         },
         {
@@ -1211,7 +1212,7 @@
             "l33-supp1",
             "l33-supp2"
           ],
-          "estimatedMinutes": 55,
+          "estimatedMinutes": 70,
           "difficulty": "core"
         },
         {
@@ -1336,7 +1337,7 @@
             "l36-supp1-heading",
             "thread-20"
           ],
-          "estimatedMinutes": 55,
+          "estimatedMinutes": 60,
           "difficulty": "core"
         },
         {
@@ -3339,7 +3340,7 @@
           "slug": "02",
           "route": "/book/appendix/02/",
           "legacyIds": [],
-          "estimatedMinutes": 8,
+          "estimatedMinutes": 12,
           "difficulty": "optional"
         },
         {

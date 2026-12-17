@@ -3,12 +3,16 @@ import { basePath } from '@/scripts/site';
 import ThemeHead from '@/components/ui/ThemeHead.astro';
 import '@/styles/global.css';
 import book from '@/data/book.json';
+import { parts } from '@/data/journey';
 import { review } from '@/data/review';
 
 const entries = book.chapters.flatMap(c => [
   ...c.sections.map(s => ({ number: s.number, title: s.title, url: s.route })),
   { number: c.label.replace(/^0/, ''), title: c.title, url: c.route },
 ]);
+for (const part of parts) {
+  if (part.introRoute) entries.push({ number: part.label, title: part.title, url: part.introRoute });
+}
 entries.push({ number: review.label, title: review.title, url: review.route },
   ...review.sections.map(s => ({ number: review.label + ' ' + s.number, title: s.title, url: s.route })));
 ---
@@ -19,7 +23,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>搜索 · 线性代数：从计算到结构</title>
+    <title>搜索 · {book.title}</title>
     <meta name="robots" content="noindex" />
     <ThemeHead />
   </head>
@@ -69,7 +73,7 @@ entries.push({ number: review.label, title: review.title, url: review.route },
           const items = [...exact];
           if (search) {
             const hits = await Promise.all(search.results.slice(0, 20).map(r => r.data()));
-            items.push(...hits.filter(hit => !exact.some(e => e.url === hit.url)));
+            items.push(...hits.filter(hit => !exact.some(e => e.url.split('#')[0] === hit.url)));
           }
           if (ticket !== revision) return;
           results.replaceChildren();

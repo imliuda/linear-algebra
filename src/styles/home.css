@@ -21,29 +21,29 @@ h1,h2,h3 { font-family: var(--song); line-height: 1.45; font-weight: 700; }
 h2 { font-size: clamp(1.65rem,2.25vw,2.15rem); }
 h3 { font-size: clamp(1.08rem,1.44vw,1.34rem); }
 main p { line-height: 1.95; text-wrap: pretty; }
-main a svg, .controls svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+main a svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .cover {
   display: grid;
   grid-template-columns: 45% 55%;
   align-items: center;
   padding-block: clamp(2.3rem,3.8vw,4.2rem) clamp(2.7rem,4.4vw,5rem);
 }
-.typeset { min-width: 0; padding-bottom: 1.7rem; }
+.typeset { min-width: 0; container-type: inline-size; }
 .running {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: min(1rem, 3cqi);
   color: var(--accent);
-  font: 600 .82rem/1.45 var(--serif);
-  letter-spacing: .21em;
+  font: 600 min(.82rem, 3.4cqi)/1.45 var(--serif);
+  letter-spacing: .14em;
   text-transform: uppercase;
 }
-.running::before { content: ''; width: 2.7rem; height: 1.5px; background: var(--orange); }
+.running::before { content: ''; width: min(2.7rem, 9cqi); height: 1.5px; background: var(--orange); }
 .cover h1 {
-  font-size: clamp(4.7rem,7.6vw,7.1rem);
+  font-size: min(5.15rem, 15.3cqi);
   font-weight: 850;
   line-height: 1.2;
-  letter-spacing: .05em;
+  letter-spacing: .025em;
   margin: 1.25rem 0 0 -.055em;
 }
 .cover h1 span {
@@ -54,7 +54,7 @@ main a svg, .controls svg { width: 1.25rem; height: 1.25rem; stroke: currentColo
   margin: .65em 0 0 .16em;
   letter-spacing: .23em;
 }
-.actions, .actions a, .controls, .controls button, figcaption, figcaption a, .tabs, .atlas-head { display: flex; align-items: center; }
+.actions, .actions a, .tabs, .atlas-head { display: flex; align-items: center; }
 .actions { gap: 1.05rem; margin-top: clamp(2.4rem,3.7vw,3.6rem); }
 .actions a {
   justify-content: center;
@@ -89,46 +89,11 @@ main .primary:hover { background: var(--cover-ink); color: var(--cover-paper); }
   text-overflow: ellipsis;
 }
 .typeset #resume:hover span { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
-.gallery {
-  position: relative;
+.frontispiece {
   width: 100%;
   max-width: 660px;
   justify-self: end;
-  color: var(--detail);
-  isolation: isolate;
 }
-.gallery::before {
-  position: absolute;
-  content: '';
-  inset: -1rem -2rem 2rem;
-  background-image: radial-gradient(var(--detail) .85px, transparent 1px);
-  background-size: 17px 17px;
-  opacity: .22;
-  mask-image: radial-gradient(ellipse, black 37%, transparent 75%);
-  z-index: -1;
-}
-.gallery img { display: block; width: 100%; height: auto; }
-figcaption { padding: .9rem calc(5% + 6rem) 0 5%; min-height: 3.4rem; font-size: .95rem; }
-.fig-no {
-  color: var(--ink);
-  font: 1.05rem/1 var(--serif);
-  white-space: nowrap;
-  padding-right: .95em;
-  margin-right: .4em;
-  border-right: 1px solid var(--cover-line);
-}
-figcaption a { gap: .55rem; font-family: var(--song); font-weight: 500; }
-figcaption a svg { width: .85rem; height: .85rem; flex: none; }
-.controls { position: absolute; bottom: 0; right: 5%; gap: .7rem; }
-.controls button {
-  width: 2.4rem;
-  height: 2.4rem;
-  justify-content: center;
-  border: 1px solid var(--cover-line);
-  border-radius: 50%;
-  color: var(--cover-ink);
-}
-.controls button:hover { color: var(--accent); border-color: currentColor; }
 .atlas { border-top: 1px solid var(--cover-line); padding-block: 2.65rem; }
 .atlas-head { justify-content: space-between; gap: 1rem; }
 .tabs { gap: clamp(1rem, 2.45vw, 2.45rem); }
@@ -210,14 +175,10 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
   .imprint { font-size: 1.02rem; }
   .imprint svg { width: 1.72rem; height: 1.72rem; }
   .cover { padding-top: 2rem; }
-  .cover h1 { font-size: 7.8vw; }
   .cover h1 span { font-size: 2.9vw; }
   .actions { gap: .7rem; margin-top: 2rem; }
   .actions a { font-size: .94rem; min-height: 2.8rem; gap: .65rem; padding-inline: .93rem; }
   .typeset #resume { margin-top: .8rem; font-size: .85rem; }
-  .controls { right: 0; }
-  figcaption { padding-inline: 0 5.8rem; font-size: .87rem; }
-  .fig-no { padding-right: .6em; margin-right: 0; font-size: .98rem; }
   .atlas-head { display: block; }
   .tabs { justify-content: space-between; gap: .35rem; margin-top: .75rem; }
   .volume li a { padding: .2rem 0; }
@@ -226,18 +187,11 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
 }
 @media(max-width: 700px) {
   .cover { grid-template-columns: 1fr; padding-block: 2.4rem 2rem; gap: 1.4rem; }
-  .cover h1 { font-size: clamp(3.2rem,14vw,4.65rem); margin-top: .6rem; }
+  .cover h1 { font-size: min(4.65rem, 15.3cqi); margin-top: .6rem; }
   .cover h1 span { font-size: 1.45rem; margin-top: .45em; }
-  .running { font-size: .7rem; gap: .8rem; }
-  .running::before { width: 2rem; }
-  .typeset { padding-bottom: 0; }
   .typeset #resume { max-width: 100%; }
   .actions a { padding-inline: 1.1rem; gap: .9rem; }
-  .gallery { max-width: 26rem; justify-self: center; }
-  .gallery::before { inset-inline: 0; }
-  .controls { gap: .5rem; }
-  figcaption { padding-right: 5.5rem; }
-  figcaption a { gap: .45rem; }
+  .frontispiece { max-width: 26rem; justify-self: center; }
   .site-nav nav { gap: .78rem; }
   .site-nav nav a { font-size: .81rem; }
   .atlas { padding-block: 2rem; }
@@ -247,8 +201,8 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
   .core ul { grid-template-columns: 1fr; }
   .part { grid-template-columns: 31% minmax(0,1fr); gap: 5%; }
   .part .sketch { width: 100%; max-width: 8rem; }
-  .part-link { display: flex; flex-wrap: wrap; gap: .45rem; }
-  .part .part-label { padding-right: .5rem; }
+  .part-link { flex-direction: column; align-items: flex-start; gap: .15rem; text-wrap: balance; }
+  .part .part-label { padding-right: 0; border-right: 0; }
   .part-label { font-size: .77rem; }
   .part h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
   .volume li a { font-size: .9rem; padding: .37rem 0; }
@@ -274,9 +228,6 @@ figcaption a svg { width: .85rem; height: .85rem; flex: none; }
   .part { grid-template-columns: 28% minmax(0,1fr); gap: 4%; }
   .actions a { padding-inline: .82rem; }
   .tabs button { font-size: .81rem; }
-  .controls button { width: 2.1rem; height: 2.1rem; }
-  figcaption { padding-right: 4.8rem; font-size: .8rem; }
-  .fig-no { font-size: .84rem; }
 }
 @media(max-width: 350px) {
   .site-nav .imprint span { display: none; }
