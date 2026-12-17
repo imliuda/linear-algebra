@@ -45,12 +45,60 @@ function Grid() {
   );
 }
 
+// The bridge measurements fix the endpoints. Only the quadratic term
+// controls the vertical distance from the chord at the halfway mark.
+function ArchSpan({ c }: { c: number }) {
+  const middle = 3 - c / 4;
+  const y = (value: number) => 244 - 92 * (value - 2);
+  const gap = fmt(Math.abs(c) * 25);
+  const note = c === 0 ? '与细绳重合' : `比细绳${c < 0 ? '高' : '低'} ${gap} 厘米`;
+  // For a quadratic Bézier, the height at t=1/2 is (A + 2C + B)/4.
+  const curve = `M48 244 Q200 ${y(2 * middle - 3)} 352 60`;
+  return (
+    <svg viewBox="0 0 400 316" role="img" aria-label={`A 到 B 的局部放大图。两端高 2 米和 4 米，中间高 ${fmt(middle)} 米，${note}。`}>
+      <g fontSize="16" fill="var(--ink)" textAnchor="middle">
+        <g stroke="var(--line)" strokeWidth="1.2">
+          <path d="M48 60H352M48 152H352M48 244H352M48 60V244M352 60V244"/>
+          <path d="M200 60V244" stroke="var(--muted)" strokeDasharray="3 5"/>
+        </g>
+        <path d={curve + ' Z'} fill="var(--green)" fillOpacity=".13"/>
+        <path d="M48 244L352 60" stroke="var(--muted)" strokeWidth="2" strokeDasharray="6 4"/>
+        <path d={curve} stroke="var(--green)" strokeWidth="3.5" fill="none"/>
+        <path d={`M200 152V${y(middle)}`} stroke="var(--orange)" strokeWidth="3"/>
+        <g stroke="var(--paper)" strokeWidth="1.5">
+          <circle cx="48" cy="244" r="5.5" fill="var(--green)"/>
+          <circle cx="352" cy="60" r="5.5" fill="var(--green)"/>
+          <circle cx="200" cy="152" r="4" fill="var(--muted)"/>
+          <circle cx="200" cy={y(middle)} r="5.5" fill="var(--orange)"/>
+        </g>
+        <text x="44" y="199" stroke="var(--bg)" strokeWidth="5" paintOrder="stroke">A · 2 米</text>
+        <text x="340" y="40">B · 4 米</text>
+        <text x="50" y="271">0 米</text>
+        <text x="200" y="271">2 米</text>
+        <text x="351" y="271">4 米</text>
+        <text x="200" y="300" fontSize="14" fill="var(--muted)">从 A 向右的水平距离</text>
+        <text x="46" y="35" textAnchor="start" fontSize="19" fontWeight="600">中间高 {fmt(middle)} 米</text>
+        <text x="60" y="86" textAnchor="start">{note}</text>
+      </g>
+    </svg>
+  );
+}
+
 export function PolyLab() {
   const [a, setA] = useState(2);
   const [b, setB] = useState(3);
   const [c, setC] = useState(-1);
   const f = (t: number) => a + b * t + c * t * t;
   const at1 = a + b + c;
+  const matches = a === 2 && at1 === 4;
+  const [showTerms, setShowTerms] = useState(false);
+  const zoom = matches && !showTerms;
+  function selectArch(value: number) {
+    setA(2);
+    setB(2 - value);
+    setC(value);
+    setShowTerms(false);
+  }
   const plot = (fn: (t: number) => number, color: string, dash = '') => (
     <path d={path(fn)} fill="none" stroke={color} strokeWidth={2.4} strokeDasharray={dash} />
   );
@@ -58,12 +106,19 @@ export function PolyLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="poly-title">
       <div className="svd-lab-head">
-        <h3 id="poly-title">三个系数怎样确定一整条曲线？</h3>
-        <p>固定基 1, t, t²。改变系数 a,b,c；图中三条虚线分别是 a、bt、ct² 的贡献，实线是相加后的 f(t)。红点标出它与纵轴的交点。</p>
+        <h3 id="poly-title">两处读数不变，拱线能变吗？</h3>
+        <p>{zoom ? '虚线段表示细绳，实线表示选中的曲线。橙色的点标出正中间的高度。' :
+          '调节三个系数，观察常数项、一次项和二次项相加后怎样得到整条曲线。'}</p>
+        <div className="vector-presets">
+          {([[-1, '书中曲线'], [-0.5, '较平的拱线'], [0, '两点连线']] as const).map(([value, label]) =>
+            <button type="button" key={value} aria-pressed={zoom && c === value}
+              className={zoom && c === value ? 'active' : ''} onClick={() => selectArch(value)}>{label}</button>
+          )}
+        </div>
       </div>
       <div className="svd-lab-grid">
-        <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="二次函数由三个基函数叠加">
+        <div className="svd-plot-wrap" style={{order: 0}}>
+          {zoom ? <ArchSpan c={c} /> : <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="二次函数由三个基函数叠加">
             <Grid />
             {plot(() => a, 'var(--green)', '6 4')}
             {plot((t) => b * t, 'var(--orange)', '6 4')}
@@ -72,7 +127,7 @@ export function PolyLab() {
             <line x1={px(0)} y1={py(YMIN)} x2={px(0)} y2={py(YMAX)} stroke="var(--red)" strokeWidth={1.2} strokeDasharray="4 4" />
             <circle cx={px(0)} cy={py(a)} r={5} fill="var(--red)" />
             <text x={px(0) + 8} y={py(a) - 8} fill="var(--red)" fontSize={12} fontWeight={600}>f(0)={fmt(a)}</text>
-          </svg>
+          </svg>}
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
@@ -87,7 +142,7 @@ export function PolyLab() {
             </label>
           </div>
           <div className="vector-presets">
-            <button type="button" onClick={() => { setA(2); setB(3); setC(-1); }}>书中曲线</button>
+            {matches && <button type="button" onClick={() => setShowTerms(!showTerms)}>{zoom ? '分开看三项' : '放大两点之间'}</button>}
             <button type="button" onClick={() => { setA(0); setB(0); setC(1); }}>只留二次项</button>
             <button type="button" onClick={() => { setA(0); setB(2); setC(0); }}>过原点的直线</button>
           </div>
@@ -95,7 +150,10 @@ export function PolyLab() {
             <div><dt>f(0)=a</dt><dd>{fmt(a)}</dd></div>
             <div><dt>f(1)=a+b+c</dt><dd>{fmt(at1)}</dd></div>
           </dl>
-          <p className="svd-note">三个基函数各自贡献一条曲线；把同一横坐标处的高度相加，得到完整的 f(t)。</p>
+          <p className="svd-note" aria-live="polite">
+            {zoom ? `两端仍为 2 米和 4 米，中间是 ${fmt(f(0.5))} 米。` :
+              '三条虚线分别表示 a、bt、ct²，实线是它们的和。' + (matches ? '' : '调到 a = 2，b + c = 2，曲线就会重新通过 A、B。')}
+          </p>
         </div>
       </div>
     </section>
