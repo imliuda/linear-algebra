@@ -1,0 +1,76 @@
+.camera-frame .cf-pair,
+.camera-frame .cf-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.camera-frame .cf-bottom {
+  margin-top: 1rem;
+  align-items: center;
+}
+.camera-frame .cf-caption,
+.camera-frame .cf-toolbar,
+.camera-frame .cf-result > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .2rem .6rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.camera-frame .cf-toolbar {
+  align-items: center;
+  margin: .8rem 0;
+}
+.camera-frame .cf-toolbar .experiment-options { margin: 0; }
+.camera-frame .cf-toolbar .cf-reset { border-color: transparent; color: var(--ui-accent, var(--green)); }
+.camera-frame .cf-caption { margin: 0 0 .4rem; }
+.camera-frame .cf-caption span, .camera-frame .cf-label, .camera-frame .cf-result p {
+  color: var(--muted);
+  font-size: .87rem;
+}
+.camera-frame .cf-pair svg { border: 1px solid var(--line); border-radius: 10px; }
+.camera-frame .cf-grab { cursor: grab; touch-action: none; }
+.camera-frame .cf-turn { cursor: grab; touch-action: none; }
+.camera-frame :is(.cf-turn, .cf-grab):active { cursor: grabbing; }
+.camera-frame .cf-move {
+  display: grid;
+  width: min(100%,19rem);
+  justify-self: center;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-areas: ". up ." "left step right" ". down .";
+  gap: .3rem;
+}
+.camera-frame .cf-move button { padding: .25rem; min-height: 40px; }
+.camera-frame .cf-move button:disabled { opacity: .42; }
+.camera-frame .cf-move .ArrowLeft { grid-area:left; }
+.camera-frame .cf-move .ArrowUp { grid-area:up; }
+.camera-frame .cf-move .ArrowDown { grid-area:down; }
+.camera-frame .cf-move .ArrowRight { grid-area:right; }
+.camera-frame .cf-move button span { font-size: 1.1em; margin-right: .2em; }
+.camera-frame .cf-move > span {
+  grid-area: step;
+  align-self: center;
+  font-size: .8rem;
+  color: var(--muted);
+  text-align: center;
+}
+.camera-frame .cf-result { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.camera-frame .cf-result > div { padding-block: .38rem; border-bottom: 1px solid var(--line); }
+.camera-frame .cf-result b { font-weight: 600; }
+.camera-frame .cf-result [data-screen], .camera-frame .cf-result [data-offset] {
+  color: var(--ui-accent, var(--green)); font-size: 1.03rem;
+}
+.camera-frame .cf-result p { margin: .5rem 0 0; }
+.camera-frame .experiment-controls > label { display: block; }
+@container (max-width: 565px) {
+  .camera-frame .cf-pair { gap: .45rem; }
+  .camera-frame .cf-bottom { grid-template-columns: 1fr; gap: .6rem; }
+  .camera-frame .cf-caption { display: grid; font-size: .9rem; gap: 0; }
+  .camera-frame .cf-caption span { font-size: .8rem; }
+  .camera-frame .cf-toolbar { gap: .2rem; }
+  .camera-frame .cf-toolbar button { font-size: .86rem; }
+}
+@media print {
+  .camera-frame .cf-toolbar, .camera-frame .cf-move { display: none; }
+  .camera-frame .cf-bottom { grid-template-columns: 1fr; }
+}

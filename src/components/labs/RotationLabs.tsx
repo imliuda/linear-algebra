@@ -28,7 +28,13 @@ function Rx(t: number): M3 {
   return [[1, 0, 0], [0, c, -s], [0, s, c]];
 }
 
-export function RotationOrderLab() {
+const bookAxes: Array<{ key: string; start: string; direction: V3 }> = [
+  { key: 'x', start: '向右', direction: [1, 0, 0] },
+  { key: 'y', start: '向前', direction: [0, 1, 0] },
+  { key: 'z', start: '向上', direction: [0, 0, 1] },
+];
+
+export function RotationOrderLab({ showBookAxes = false } = {}) {
   const [zDeg, setZDeg] = useState(90);
   const [xDeg, setXDeg] = useState(90);
   const [order, setOrder] = useState<'zx' | 'xz'>('zx');
@@ -41,29 +47,47 @@ export function RotationOrderLab() {
   const [first, second] = order === 'zx' ? [rz, rx] : [rx, rz];
   const afterBoth = bodyFrame ? mul(first, second) : mul(second, first);
   const pose = [Rz(0), first, afterBoth][stage];
-  const arrow = apply(pose, bookAxis === 'x' ? [1, 0, 0] : [0, 1, 0]);
+  const arrows = bookAxes.map(axis => ({ ...axis, current: apply(pose, axis.direction) }));
+  const arrow = arrows.find(axis => axis.key === bookAxis)!.current;
   const namedAxis: V3 = order === 'zx' ? [1, 0, 0] : [0, 0, 1];
   const secondAxis = bodyFrame ? apply(first, namedAxis) : namedAxis;
   const project = ([x, y, z]: V3) => [212 + 98*x - 48*y, 177 + 24*x - 38*y - 99*z];
   const [tipX, tipY] = project(arrow);
   const [axisX, axisY] = project(secondAxis);
-  const corners: V3[] = [[-0.8,-0.55,0],[1.15,-0.55,0],[1.15,0.55,0],[-0.8,0.55,0]];
+  const corners: V3[] = showBookAxes
+    ? [[-1.12,-1.02,0],[1.12,-1.02,0],[1.12,1.02,0],[-1.12,1.02,0]]
+    : [[-0.8,-0.55,0],[1.15,-0.55,0],[1.15,0.55,0],[-0.8,0.55,0]];
   const axes: V3[] = [[1.6,0,0],[0,1.6,0],[0,0,1.45]];
   const stages = ['起点','第一步后','第二步后'];
   return <section className="svd-lab vector-lab" aria-labelledby="rotation-lab-title">
     <div className="svd-lab-head"><h3 id="rotation-lab-title">固定轴与随书转动的轴</h3>
-    <p>轮廓是书面，绿色箭头画在书上，灰色虚线是房间轴。第一步完成后，蓝色点线标出第二次转动的正轴。</p></div>
+    <p>{showBookAxes ? '三支实线箭头都随书转动。绿色标出正在跟踪的那一支。灰色虚线是房间轴，第一步完成后，蓝色点线标出第二次转动的正轴。' : '轮廓是书面，绿色箭头画在书上，灰色虚线是房间轴。第一步完成后，蓝色点线标出第二次转动的正轴。'}</p></div>
     <div className="svd-lab-grid geometry-grid rotation-grid"><div className="svd-plot-wrap">
       <svg viewBox={'0 0 '+W+' '+H} role="img" aria-label={stages[stage]+'，书上箭头的世界坐标 '+arrow.map(fmt).join('，')}>
         <defs><marker id="book-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--green)"/></marker></defs>
+        {showBookAxes && <defs><marker id="book-reference" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--ink)"/></marker></defs>}
         {axes.map((v,i) => { const [x,y]=project(v); return <g key={i}>
           <line x1="212" y1="177" x2={x} y2={y} stroke="var(--muted)" strokeDasharray="4 4"/>
           <text x={x+3} y={y-3} fill="var(--ink)" fontSize="14">{['x 右','y 前','z 上'][i]}</text></g>; })}
         <polygon points={corners.map(v=>project(apply(pose,v)).join(',')).join(' ')} fill="var(--orange)" fillOpacity=".13" stroke="var(--orange)" strokeWidth="2"/>
+        {showBookAxes && <path d={'M' + project(apply(pose, [-1.01,-1.02,0])).join(' ') + 'L' + project(apply(pose, [-1.01,1.02,0])).join(' ')}
+          fill="none" stroke="var(--orange)" strokeWidth="1.5" />}
+        {showBookAxes && arrows.map(({key,current}) => key === bookAxis ? null :
+          <path key={key} d={'M212 177L' + project(current).join(' ')} fill="none"
+            stroke="var(--ink)" strokeWidth="2.5" opacity=".72" markerEnd="url(#book-reference)"/>)}
         {stage > 0 && <line x1="212" y1="177" x2={212 + 1.35 * (axisX - 212)} y2={177 + 1.35 * (axisY - 177)}
           stroke="var(--blue)" strokeWidth="3" strokeDasharray="3 4" />}
         <line x1="212" y1="177" x2={tipX} y2={tipY} stroke="var(--green)" strokeWidth="4" markerEnd="url(#book-arrow)"/>
+        {showBookAxes && <circle cx="212" cy="177" r="3.4" fill="var(--ink)"/>}
       </svg>
+      {showBookAxes && <table className="calc-table" aria-live="polite">
+        <caption>{stages[stage]}的三支箭头</caption>
+        <thead><tr><th>初始方向</th><th>当前房间坐标</th></tr></thead>
+        <tbody>{arrows.map(({ key, start, current }) =>
+          <tr key={key} style={bookAxis === key ? { background: 'var(--green-soft)', fontWeight: 600 } : undefined}>
+            <th scope="row">{start}</th><td>({current.map(fmt).join(', ')})</td>
+          </tr>)}</tbody>
+      </table>}
     </div><div className="svd-panel">
       <div className="vector-controls">
         <div className="vector-presets">{(['zx','xz'] as const).map(key=><button type="button" key={key} aria-pressed={order===key} className={order===key?'active':''} onClick={()=>setOrder(key)}>{key==='zx'?'先 z 后 x':'先 x 后 z'}</button>)}</div>
@@ -73,6 +97,7 @@ export function RotationOrderLab() {
         </select></label>
         <label>跟踪哪支书面箭头<select value={bookAxis} onChange={e=>setBookAxis(e.target.value)}>
           <option value="x">起初向右的箭头</option><option value="y">起初向前的箭头</option>
+          {showBookAxes && <option value="z">垂直封面向外的箭头</option>}
         </select></label>
         <label>绕{bodyFrame && order === 'xz' ? '书的' : '房间'} z 轴 {zDeg}°<input type="range" min="-180" max="180" step="1" value={zDeg} onChange={e=>setZDeg(Number(e.target.value))}/></label>
         <label>绕{bodyFrame && order === 'zx' ? '书的' : '房间'} x 轴 {xDeg}°<input type="range" min="-180" max="180" step="1" value={xDeg} onChange={e=>setXDeg(Number(e.target.value))}/></label>

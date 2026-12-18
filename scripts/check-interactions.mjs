@@ -97,6 +97,8 @@ try {
   await page.getByRole('link',{name:'全书目录',exact:true}).click();
   check('目录可回到上次打开的小节',await page.locator('#resume').getAttribute('href')==='/book/core/01/scale/');
   await page.getByRole('link',{name:'数学读本首页'}).click();
+  await page.waitForURL(base + '/');
+  await bookmark.waitFor({ state:'visible' });
   check('首页与目录共用阅读位置', await bookmark.isVisible() &&
     await bookmark.getAttribute('href')==='/book/core/01/scale/' && (await bookmark.innerText()).includes('1.2'));
   await bookmark.click();
@@ -692,6 +694,12 @@ try {
   lab = await openExperiment('/book/core/01/', 'paper-grid-title');
   await lab.getByRole('button', {name:'斜格', exact:true}).click();
   check('换纸保持墨点不动', (await lab.getByRole('status').innerText()).includes('横步取 1 份，斜步取 2 份'));
+  await lab.getByRole('button', {name:'照抄原步数'}).click();
+  check('斜格照抄原步数走过墨点', (await lab.getByRole('status').innerText()).includes('(5, 2)'));
+  await setRange(lab.getByRole('slider').last(),0);
+  check('没有斜步时两种走法重合', (await lab.getByRole('status').innerText()).includes('终点仍是 P'));
+  await lab.getByRole('button', {name:'走到 P'}).click();
+  await setRange(lab.getByRole('slider').last(),2);
   await lab.getByRole('button', {name:'压平'}).click();
   check('压平后不能到达线外', (await lab.getByRole('status').innerText()).includes('够不到'));
   await lab.getByRole('button', {name:'把 P 放到横线上'}).click();
@@ -735,6 +743,7 @@ try {
       tip[0]>=5 && tip[0]<=515 && tip[1]>=5 && tip[1]<=395);
   }
   lab = await openExperiment('/book/core/01/03/', 'span-title');
+  check('张成实验的原始指令超出目标三格',await lab.locator('dd').last().textContent()==='(11, 3)');
   {
     const practice = page.locator('.article-body [data-practice="exit"]');
     const hints = practice.locator('details').first();
@@ -826,8 +835,9 @@ try {
 
   lab = await openExperiment('/book/topics/a/06/03/', 'bike-week-title');
   for (const [day, rank, hour, mean, reconstructed] of [
-    [1, 1, 8, '352.1', '323.1'], [6, 1, 8, '100.8', '301.5'],
-    [6, 2, 8, '100.8', '101.4'], [1, 3, 17, '439.0', '437.1'],
+    [1, 1, 8, '352.09', '323.11'], [6, 1, 8, '100.81', '301.54'],
+    [6, 2, 8, '100.81', '101.37'], [1, 3, 17, '439.04', '437.11'],
+    [1, 2, 8, '352.09', '373.04'], [5, 2, 8, '412.09', '366.61'],
   ]) {
     await lab.getByRole('combobox').selectOption(String(day));
     await setRange(lab.getByRole('slider').nth(0), rank);
@@ -835,7 +845,7 @@ try {
     const fields = await lab.locator('dd').allTextContents();
     const point = await lab.locator('circle').last().evaluate(el => el.cy.baseVal.value);
     check('训练期租借曲线 · '+[day, rank, hour], fields[0] === mean && fields[1] === reconstructed
-      && Math.abs(point - (182 - Number(reconstructed)*0.25)) < 0.014);
+      && Math.abs(point - (182 - Number(reconstructed)*0.25)) < 0.0014);
   }
   lab = await openExperiment('/book/topics/a/06/04/', 'forecast-gap-title');
   for (const [date,format,hidden,shown] of [
@@ -1069,6 +1079,15 @@ try {
   }
 
   lab = await openExperiment('/book/core/14/05/', 'sort-boundary-title');
+  for (const [group, expected] of [['三只全用', 1], ['水平＋竖直', 2], ['水平＋斜向', 2], ['斜向＋竖直', 3]]) {
+    await lab.getByRole('button', {name:group, exact:true}).click();
+    let repeat = 0;
+    for (const part of ['甲 4.00 mm', '乙 4.72 mm', '丙 4.82 mm', '丁 5.00 mm']) {
+      await lab.getByRole('button', {name:part, exact:true}).click();
+      if (await lab.locator('dd').last().innerText() === '先复测') repeat++;
+    }
+    check('同四件工件的复测数 · '+group, repeat === expected);
+  }
   for (const [shift, faults, group, position, halfWidth, distance, residual, decision] of [
     [82, false, '三只全用', '(4.82, 2)', '0.173', '0.18', '0', '进中箱'],
     [82, false, '水平＋竖直', '(4.82, 2)', '0.2', '0.18', '0（两路恰好求解）', '先复测'],
@@ -1156,6 +1175,15 @@ try {
       await lab.getByRole('button',{name:String(m),exact:true}).getAttribute('aria-pressed')==='true');
   }
 
+  lab = await openExperiment('/book/core/03/02/', 'quot-title');
+  await setRange(lab.getByRole('slider').last(), -3);
+  check('只改高度，投影不动', (await lab.locator('dd').first().innerText()) === '(2, 0)' &&
+    await lab.locator('svg circle').first().getAttribute('cy') === '194');
+  await lab.getByRole('button', { name: '让输出落在原点' }).click();
+  check('核在纵轴上', (await lab.locator('dd').allTextContents()).join('|') === '(0, 0)|竖线 x=0');
+  await lab.getByRole('button', { name: '换到另一条竖线' }).click();
+  check('竖线和投影一起换位置', await lab.locator('svg circle').last().getAttribute('cx') === '66');
+
   lab = await openExperiment('/book/core/12/', 'unit-image-title');
   for (const [mode, degrees, point, length, dx, dy] of [
     ['原装置', 0, '(2, 1)', '2.236', 2, 1],
@@ -1172,6 +1200,8 @@ try {
     const dot = await lab.locator('circle').last().evaluate(el => [el.cx.baseVal.value, el.cy.baseVal.value]);
     check('单位圆的输入与输出 · '+[mode, degrees], fields[1] === point && fields[2] === length &&
       Math.abs(dot[0] - (330 + 30 * dx)) < 0.001 && Math.abs(dot[1] - (125 - 30 * dy)) < 0.001);
+    check('试画后核对纸边 · '+[mode,degrees],
+      (await lab.getByRole('status').innerText()).includes(+length > 2.5 ? '超出纸边' : '离纸边'));
   }
 
   lab = await openExperiment('/book/core/12/03/', 'screen-axes-title');
@@ -2416,6 +2446,8 @@ try {
     ['先 z 后 x', '第二步后', 'book', 'x', '(0, 1, 0)', '(0, 1, 0)'],
     ['先 z 后 x', '第二步后', 'book', 'y', '(0, 0, 1)', '(0, 1, 0)'],
     ['先 z 后 x', '第二步后', 'room', 'y', '(−1, 0, 0)', '(1, 0, 0)'],
+    ['先 z 后 x', '第二步后', 'room', 'z', '(0, −1, 0)', '(1, 0, 0)'],
+    ['先 x 后 z', '第二步后', 'room', 'z', '(1, 0, 0)', '(0, 0, 1)'],
     ['先 x 后 z', '第二步后', 'book', 'x', '(0, 0, 1)', '(0, −1, 0)'],
     ['先 x 后 z', '起点', 'book', 'y', '(0, 1, 0)', null],
   ]) {
@@ -2472,6 +2504,7 @@ try {
   }
 
   lab = await openExperiment('/book/topics/c/05/04/', 'turning-path-title');
+  check('弯道先看半程',(await lab.locator('.turning-road-gauges b').allTextContents()).join('|')==='50 米|48.72 米|45°');
   for (const [angle,n,x,y,u,v] of [
     [90,1,1,0,2/Math.PI,2/Math.PI],[90,2,0.853553,0.353553,2/Math.PI,2/Math.PI],
     [90,4,0.753417,0.503417,2/Math.PI,2/Math.PI],[90,128,0.640518,0.632706,2/Math.PI,2/Math.PI],
@@ -2489,6 +2522,14 @@ try {
       && Math.abs(arc[1]-114-252*u)<0.001 && Math.abs(arc[2]-267+252*v)<0.001);
   }
 
+  await setRange(lab.getByRole('slider'),90);
+  for (const [name,distance] of [['50 米','48.72 米'],['终点','90.03 米']]) {
+    await lab.getByRole('button',{name,exact:true}).click();
+    check('弯道上距起点的直线距离 · '+name,await lab.locator('.turning-road-gauges b').nth(1).innerText()===distance);
+  }
+  await setRange(lab.getByRole('slider'),360);
+  check('整圈回到起点',await lab.locator('.turning-road-gauges b').nth(1).innerText()==='0.00 米');
+
   lab = await openExperiment('/book/topics/c/05/05/', 'origin-speed-title');
   for (const [name,offset,rate,x,y] of [
     ['基座原点 O',2,1,0,0],['光心 C',2,1,2,0],['机身标记 P',2,1,2,1],
@@ -2501,6 +2542,39 @@ try {
     const ring=await lab.locator('svg circle').last().evaluate(el=>[el.cx.baseVal.value,el.cy.baseVal.value]);
     check('空间速度与光心速度 '+[name,offset,rate], values.join() === [-rate*y,rate*x,0,-rate*offset,-rate*y,rate*(x-offset)].join()
       && ring[0]===72+89*x && ring[1]===173-89*y);
+  }
+
+  await setRange(lab.getByRole('slider'),2);
+  for (const name of ['正转 1 rad/s','转过 30°','墨点 A']) await lab.getByRole('button',{name,exact:true}).click();
+  check('墨点跟着透明片转动',await lab.locator('dd').last().innerText()==='(1, −1.732)' && (await lab.innerText()).includes('相机轴 (−2, 0)'));
+  await lab.getByRole('button',{name:'基座原点 O',exact:true}).click();
+  check('十字处经过了另一个点',await lab.locator('dd').last().innerText()==='(0, −2)');
+
+  lab = await openExperiment('/book/topics/c/05/06/', 'ruler-motion-title');
+  {
+    const middle = lab.locator('[data-middle]');
+    check('直尺初始留出中点供预测',await middle.count()===0);
+    await lab.getByRole('button',{name:'标出中点'}).click();
+    for (const [mode,upper,lower,mid] of [
+      ['只平移','向右 1 cm','向右 1 cm','向右 1 cm'],
+      ['只转动','向左 3 cm','向右 3 cm','左右没动'],
+      ['平移和转动','向左 2 cm','向右 4 cm','向右 1 cm'],
+    ]) {
+      await lab.getByRole('button',{name:mode,exact:true}).click();
+      const values=await lab.getByRole('status').locator('b').allTextContents();
+      check('直尺两端与中点 · '+mode,values.join('|')===[upper,lower,mid].join('|'));
+    }
+    for (const [shift,deg] of [[-2,-45],[0,0],[0.5,20],[2,45]]) {
+      await setRange(lab.getByRole('slider').first(),shift);
+      await setRange(lab.getByRole('slider').last(),deg);
+      const endpoints=await lab.locator('svg > g').evaluateAll(groups=>groups.slice(1,3).map(g=>{
+        const p=g.querySelector('circle, rect');
+        return p.tagName==='circle'?p.cx.baseVal.value:p.x.baseVal.value+p.width.baseVal.value/2;
+      }));
+      const dx=6*Math.sin(deg*Math.PI/180);
+      check('直尺端点的水平投影 · '+[shift,deg],endpoints.length===2 && endpoints.every((x,i)=>
+        Math.abs((x-184)/23-(shift+(i===0?-dx:dx)))<1e-5));
+    }
   }
 
   lab = await openExperiment('/book/topics/c/05/06/', 'marker-shift-title');
@@ -2519,7 +2593,56 @@ try {
         Math.abs(y-268+52*[dy+b,dy-b,dy][i])<0.001));
   }
 
+  await setRange(lab.getByRole('slider'),100);
+  for (const name of ['从各自位置出发','右乘时照抄平移列']) await lab.getByRole('button',{name,exact:true}).click();
+  check('校准误差超过 0.01 mm',(await lab.innerText()).includes('位置超差'));
+  await lab.getByRole('button',{name:'0.05 mm',exact:true}).click();
+  check('相同的校准误差在 0.05 mm 以内',(await lab.innerText()).includes('位置合格'));
+  await setRange(lab.getByRole('slider'),0);
+  check('重合的标记无法检验朝向',(await lab.innerText()).includes('朝向缺少证据'));
+
+  lab = await openExperiment('/book/topics/c/05/', 'camera-bench-title');
+  {
+    const button = name=>lab.getByRole('button',{name,exact:true});
+    const reading = ()=>lab.locator('[data-screen]').textContent();
+    check('相机摆正时，孔在取景画面左上方', await reading()==='(−10, 20) mm');
+    for (const name of ['向左','向左','向前','向前','向前','向前']) await button(name).click();
+    check('摆正相机后移动六步对准',await reading()==='(0, 0) mm' && (await lab.getByRole('status').innerText()).includes('对准了'));
+    await button('回到起点').click();
+    await button('逆时针转 90°').click();
+    check('相机转动，画面右方变成台面前方', await reading()==='(20, 10) mm');
+    for (let i=0;i<2;i++) await button('向右').click();
+    check('右移十毫米，纵向读数增加十', await reading()==='(20, 20) mm');
+    await button('回到起点').click();
+    for (let i=0;i<4;i++) await button('向前').click();
+    check('向前二十毫米，第一项归零', await reading()==='(0, 10) mm');
+    for (let i=0;i<2;i++) await button('向左').click();
+    check('转动相机后按台面方向对准', await reading()==='(0, 0) mm');
+  }
+  lab = await openExperiment('/book/topics/c/05/', 'camera-sheet-title');
+  for(const [point,angle,expected] of [
+    ['(20, 10)',0,'(20, 10)'],['(20, 10)',90,'(−10, 20)'],['(30, 5)',90,'(−5, 30)'],
+    ['(30, 5)',-90,'(5, −30)'],['(20, 10)',45,'(7.07, 21.21)'],
+    ['(20, 20)',90,'(−20, 20)'],
+  ]){
+    await lab.getByRole('button',{name:point,exact:true}).click();
+    await setRange(lab.getByRole('slider'),angle);
+    check('透明纸方向换算 · '+[point,angle],await lab.locator('[data-offset]').textContent()===expected+' mm');
+  }
+  lab = await openExperiment('/book/topics/c/05/01/', 'camera-rulers-title');
+  for (const n of [0,10,-10,5]) {
+    await setRange(lab.getByRole('slider'),n);
+    check('相机的两把尺 · '+n,(await lab.getByRole('status').locator('b').allTextContents()).join('|')==='20 毫米|'+(10+n)+' 毫米');
+  }
+  lab = await openExperiment('/book/topics/c/05/03/', 'motion-order-title');
+  for (const h of [1,.5,.25,.1]){
+    await setRange(lab.getByRole('slider'),h);
+    const values=await lab.getByRole('status').locator('b').allTextContents();
+    check('交换次序的高度差与二次项 · '+h,[h*Math.sin(h),0,Math.sin(h)/h].every((v,i)=>Math.abs(v-parseFloat(values[i]))<1e-5));
+  }
   lab = await openExperiment('/book/topics/c/05/', 'pose-lab-title');
+  check('相机实验以固定钢板开始',await lab.getByLabel('实验条件').inputValue()==='table');
+  await lab.getByLabel('实验条件').selectOption('camera');
   for (const [deg,tx,ty,dx,dy] of [
     [90,100,40,-10,20], [90,110,40,-10,20], [0,40,25,20,10],
     [-90,130,70,10,-20], [180,130,25,-20,-10], [30,65,50,10*Math.sqrt(3)-5,10+5*Math.sqrt(3)],
@@ -2624,6 +2747,14 @@ try {
     const dot = await lab.locator('circle[fill="var(--green)"]').evaluate(el => [el.cx.baseVal.value,el.cy.baseVal.value]);
     check('纸条摆法 · '+mode, fields.join('|')===[tip,elbow].join('|') && (mode==='伸直' ? dot.join()==='366,180' : dot.join()==='293,107'));
   }
+  const tilt = lab.getByRole('button',{name:'试转肘部 5°'});
+  await tilt.click();
+  for (const [mode, motion] of [['肘下', '(−0.08716, −0.00381)'], ['肘上', '(−0.00381, 0.08716)']]) {
+    await lab.getByRole('button', {name:mode,exact:true}).click();
+    check('肘部试转保留原始指尖 · '+mode, await lab.locator('dd').first().innerText()==='(1, 1)' &&
+      (await lab.locator('figcaption').innerText()).includes(motion));
+  }
+  await tilt.click();
   await lab.getByRole('button',{name:'两角平均'}).click();
   await lab.getByRole('checkbox').check();
   check('两圆与平均角度', await lab.locator('svg circle[r="73"]').count()===2 &&
@@ -2852,10 +2983,15 @@ try {
     ['/book/topics/c/06/06/', 'pixel-reach-title'],
     ['/book/topics/c/06/06/', 'arm-path-title'],
     ['/book/topics/c/06/06/', 'pixel-motion-title'],
+    ['/book/topics/c/05/', 'camera-bench-title'],
+    ['/book/topics/c/05/', 'camera-sheet-title'],
+    ['/book/topics/c/05/01/', 'camera-rulers-title'],
+    ['/book/topics/c/05/03/', 'motion-order-title'],
     ['/book/topics/c/05/', 'pose-lab-title'],
     ['/book/topics/c/05/02/', 'pose-correction-title'],
     ['/book/topics/c/05/04/', 'turning-path-title'],
     ['/book/topics/c/05/05/', 'origin-speed-title'],
+    ['/book/topics/c/05/06/', 'ruler-motion-title'],
     ['/book/topics/c/05/06/', 'marker-shift-title'],
     ['/book/topics/c/04/', 'rotation-lab-title'],
     ['/book/topics/c/04/03/', 'axis-circle-title'],

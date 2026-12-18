@@ -17,9 +17,17 @@ export function PaperGridLab() {
   const [y, setY] = useState(2);
   const { dx, dy } = frames[frameIndex];
   const [second, setSecond] = useState(1);
+  const [keepSteps, setKeepSteps] = useState(false);
   const bare = frameIndex === 2;
+  const compare = frameIndex === 1 && keepSteps;
+  // P stays fixed. The copied square-grid instruction ends at Q.
+  const tip = compare ? x+y : x;
+  const width = 474;
   const first = dy ? x - dx*y : x - second;
-  const note = bare ? '箭头和墨点还在。要说清楚走几格，需要约定每一步往哪里走、多长。'
+  const turnX = compare ? x : first;
+  const note = compare ? '照抄 ('+x+', '+y+')，在斜格上走到正方格的 ('+tip+', '+y+')。'+
+      (y === 0 ? '第二步没走，终点仍是 P。' : '比 P 偏'+(y>0?'右':'左')+Math.abs(y)+' 格。')
+    : bare ? '箭头和墨点还在。要说清楚走几格，需要约定每一步往哪里走、多长。'
     : dy ? '横步取 '+first+' 份，'+(dx ? '斜步' : '竖步')+'取 '+y+' 份。'+(first < 0 || y < 0 ? '负数表示反向走。' : '')
     : y !== 0 ? '两种步子都向右，够不到这个墨点。把竖直位置调到 0，再看看。'
     : '记录一是 ('+x+', 0)，记录二是 ('+first+', '+second+')。'+(second === 0 ? '两份暂时相同，试着改动第二栏。' : '两栏加起来一样，终点就是同一个 P。');
@@ -36,33 +44,38 @@ export function PaperGridLab() {
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="paper-grid-title">
       <div className="svd-lab-head">
         <h3 id="paper-grid-title">同一个点，在两张格纸上各走几格？</h3>
-        <p>先只换格纸，观察蓝色箭头。再拖动 P，或在有格纸时用滑块移动它。</p>
+        <p>蓝点 P 是目标。绿线画横步，橙色虚线画第二种步子。换格纸时 P 不动，也可以拖动 P 换个目标。</p>
       </div>
       <div className="vector-presets">
-        {frames.map((frame, i) => <button key={frame.label} type="button" aria-pressed={frameIndex === i} onClick={() => { setFrameIndex(i); setSecond(1); }}>{frame.label}</button>)}
+        {frames.map((frame, i) => <button key={frame.label} type="button" aria-pressed={frameIndex === i} onClick={() => { setFrameIndex(i); setSecond(1); setKeepSteps(false); }}>{frame.label}</button>)}
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox="0 0 420 250" role="img" aria-label={`点 P 的方格坐标为 (${x}, ${y})，当前为${frames[frameIndex].label}`} style={{touchAction:'none',cursor:'crosshair'}}
+          <svg viewBox={`0 0 ${width} 250`} role="img" aria-label={`点 P 的方格坐标为 (${x}, ${y})，当前为${frames[frameIndex].label}。${note}`} style={{touchAction:'none',cursor:'crosshair'}}
             onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); placePoint(e); }}
             onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) placePoint(e); }}>
             <defs>
               <marker id="paper-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--blue)" /></marker>
             </defs>
             {!bare && dy !== 0 && gridLines.map(i => <g key={i} stroke="var(--line)">
-              <line x1="0" y1={py(i)} x2="420" y2={py(i)} />
+              <line x1="0" y1={py(i)} x2={width} y2={py(i)} />
               <line x1={px(i - 6*dx)} y1={py(-6)} x2={px(i + 6*dx)} y2={py(6)} />
             </g>)}
-            {!bare && <line x1="0" y1={py(0)} x2="420" y2={py(0)} stroke="var(--muted)" strokeWidth={dy ? 1 : 3} />}
+            {!bare && <line x1="0" y1={py(0)} x2={width} y2={py(0)} stroke="var(--muted)" strokeWidth={dy ? 1 : 3} />}
             {!bare && dy !== 0 && <g fill="none" strokeWidth="4">
-              <line x1={px(0)} y1={py(0)} x2={px(first)} y2={py(0)} stroke="var(--green)" />
-              <line x1={px(first)} y1={py(0)} x2={px(x)} y2={py(y)} stroke="var(--orange)" strokeDasharray="5 3" />
+              <line x1={px(0)} y1={py(0)} x2={px(turnX)} y2={py(0)} stroke="var(--green)" />
+              <line x1={px(turnX)} y1={py(0)} x2={px(tip)} y2={py(y)} stroke="var(--orange)" strokeDasharray="5 3" />
             </g>}
             {(x !== 0 || y !== 0) && <line x1={px(0)} y1={py(0)} x2={px(x)} y2={py(y)} stroke="var(--blue)" strokeWidth="2" markerEnd="url(#paper-tip)" />}
             {!dy && !y && <g>
-              <path d={'M'+px(0)+' '+(py(0)-9)+'H'+px(first)} stroke="var(--green)" strokeWidth="3" />
-              <path d={'M'+px(first)+' '+(py(0)-9)+'V'+(py(0)-18)+'H'+px(x)} stroke="var(--orange)" strokeWidth="3" strokeDasharray="5 3" fill="none" />
-              <circle cx={px(first)} cy={py(0)-9} r="4" fill="var(--green)" />
+              <path d={'M'+px(0)+' '+(py(0)-9)+'H'+px(turnX)} stroke="var(--green)" strokeWidth="3" />
+              <path d={'M'+px(turnX)+' '+(py(0)-9)+'V'+(py(0)-18)+'H'+px(x)} stroke="var(--orange)" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+              <circle cx={px(turnX)} cy={py(0)-9} r="4" fill="var(--green)" />
+            </g>}
+            {compare && y!==0 && <g>
+              <path d={'M'+px(x)+' '+py(y)+'H'+px(tip)} stroke="var(--muted)" strokeWidth="1.7" strokeDasharray="2 4"/>
+              <rect x={px(tip)-4.5} y={py(y)-4.5} width="9" height="9" fill="var(--orange)"/>
+              <text x={px(tip)+7} y={py(y)+18} fill="var(--ink)" fontSize="16">Q</text>
             </g>}
             <circle cx={px(0)} cy={py(0)} r="3" fill="var(--ink)" />
             <circle cx={px(x)} cy={py(y)} r="5" fill="var(--blue)" />
@@ -70,6 +83,10 @@ export function PaperGridLab() {
           </svg>
         </div>
         <div className="svd-panel">
+          {frameIndex===1 && <div className="vector-presets" role="group" aria-label="换成斜格后">
+            <button type="button" aria-pressed={!keepSteps} onClick={()=>setKeepSteps(false)}>走到 P</button>
+            <button type="button" aria-pressed={keepSteps} onClick={()=>setKeepSteps(true)}>照抄原步数</button>
+          </div>}
           {!bare && <div className="vector-controls">
             <label>正方格上 P 的水平位置 <b>{x}</b><input type="range" min="-1" max="4" step="0.5" value={x} onChange={e => setX(Number(e.target.value))}/></label>
             <label>正方格上 P 的竖直位置 <b>{y}</b><input type="range" min="-1" max="3" step="0.5" value={y} onChange={e => setY(Number(e.target.value))}/></label>
@@ -77,7 +94,7 @@ export function PaperGridLab() {
           {!dy && <div className="vector-controls">{y === 0
             ? <label>第二栏的步数 <b>{second}</b><input type="range" min="-1" max="3" step=".5" value={second} onChange={e => setSecond(Number(e.target.value))} /></label>
             : <div className="vector-presets"><button type="button" onClick={() => setY(0)}>把 P 放到横线上</button></div>}</div>}
-          <div className="vector-presets"><button type="button" onClick={() => {setFrameIndex(0); setX(3); setY(2);}}>回到起始图</button></div>
+          <div className="vector-presets"><button type="button" onClick={() => {setFrameIndex(0); setX(3); setY(2); setSecond(1); setKeepSteps(false);}}>回到起始图</button></div>
           <p className="svd-note feedback" role="status">{note}</p>
         </div>
       </div>

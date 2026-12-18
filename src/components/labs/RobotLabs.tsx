@@ -40,6 +40,12 @@ export function ArmLab({ differential = false }) {
   const col = [J[0][joint], J[1][joint]];
   const [h,step] = useState(0.1);
   const [circles,draw] = useState(false);
+  const [preview,showPreview] = useState(false);
+  const twist = q1 + q2 + 5 * Math.PI / 180;
+  const peekX = ex + Math.cos(twist), peekY = ey + Math.sin(twist);
+  const offsetX = peekX - px, offsetY = peekY - py;
+  const speed = Math.hypot(...col);
+  const columnAngle = Math.atan2(-col[1], col[0]) * 180 / Math.PI;
   const shoulder = joint===0 ? q1+h : q1;
   const dx = Math.cos(shoulder)+Math.cos(q1+q2+h)-px;
   const dy = Math.sin(shoulder)+Math.sin(q1+q2+h)-py;
@@ -47,11 +53,11 @@ export function ArmLab({ differential = false }) {
     <section className="svd-lab vector-lab" aria-labelledby="arm-lab-title">
       <div className="svd-lab-head">
         <h3 id="arm-lab-title">{differential ? '两个关节给出的瞬时速度' : '同一个目标的两种摆法'}</h3>
-        <p>{differential ? '蓝线从指尖出发，表示所选雅可比列的方向，长度按四分之一绘制。比较不同试转角的预测位移和实际位移。' : '第一根纸条接在原点，第二根接在肘部，两根长度都是 1。虚圈是留在纸上的目标，实心圆是指尖。'}</p>
+        <p>{differential ? '蓝线从指尖出发，表示所选雅可比列的方向，长度按四分之一绘制。比较不同试转角的预测位移和实际位移。' : '绿杆从肩连到肘，橙杆从肘连到指尖。两杆各长一格。切换“肘下”和“肘上”，看看指尖有没有离开虚圈。'}</p>
       </div>
       <div className="svd-lab-grid geometry-grid arm-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="平面两连杆机械臂">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'肩在原点，肘在 ' + formatXY(ex,ey) + '，指尖在 ' + formatXY(px,py) + (preview ? '，试转肘部后指尖在 ' + formatXY(peekX,peekY) : differential ? '，起步速度 ' + formatXY(col[0],col[1]) : '')}>
             <g className="v-grid">
               {[-2, -1, 1, 2].map((v) => (
                 <g key={v}>
@@ -68,12 +74,20 @@ export function ArmLab({ differential = false }) {
             </g>}
             <line x1={sx(0)} y1={sy(0)} x2={sx(ex)} y2={sy(ey)} stroke="var(--green)" strokeWidth={7} strokeLinecap="round" />
             <line x1={sx(ex)} y1={sy(ey)} x2={sx(px)} y2={sy(py)} stroke="var(--orange)" strokeWidth={7} strokeLinecap="round" />
-            {differential && <line x1={sx(px)} y1={sy(py)} x2={sx(px+col[0]/4)} y2={sy(py+col[1]/4)} stroke="var(--blue)" strokeWidth="3"/>}
+            {!differential && preview && <g stroke="var(--blue)" fill="none">
+              <line x1={sx(ex)} y1={sy(ey)} x2={sx(peekX)} y2={sy(peekY)} strokeWidth="2" strokeDasharray="5 3"/>
+              <circle cx={sx(peekX)} cy={sy(peekY)} r="3.5" strokeWidth="2" fill="var(--paper)" />
+            </g>}
             <circle cx={sx(0)} cy={sy(0)} r={6} fill="var(--ink)" />
             <circle cx={sx(ex)} cy={sy(ey)} r={5} fill="var(--orange)" />
             <circle cx={sx(px)} cy={sy(py)} r={6} fill="var(--green)" />
             <circle cx={sx(1)} cy={sy(1)} r={9} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />
-            <text x={sx(1) - 10} y={sy(1) - 14} textAnchor="end" fontSize={16} fill="var(--muted)">目标 (1,1)</text>
+            {!differential && <text x={sx(1) - 10} y={sy(1) - 14} textAnchor="end" fontSize={16} fill="var(--muted)">目标 (1,1)</text>}
+            {differential && speed > 1e-6 &&
+              <g transform={'translate('+sx(px)+' '+sy(py)+') rotate('+columnAngle+')'} fill="var(--blue)">
+                <line x2={speed*scale/4} y2="0" stroke="var(--blue)" strokeWidth="3"/>
+                <path transform={'translate('+speed*scale/4+' 0) scale('+Math.min(1,speed*scale/36)+')'} d="M0 0L-8 -5V5Z"/>
+              </g>}
           </svg>
         </div>
         <div className="svd-panel">
@@ -88,6 +102,10 @@ export function ArmLab({ differential = false }) {
               {([['肘下',0,90],['肘上',90,-90],['伸直',0,0],['两角平均',45,0]] as const).map(([name,a,b])=>
                 <button key={name} type="button" aria-pressed={a===q1Deg && b===q2Deg} className={a===q1Deg && b===q2Deg?'active':''} onClick={()=>{setQ1(a);setQ2(b)}}>{name}</button>)}
             </div>
+            {!differential && <div className="vector-presets">
+              <button type="button" aria-pressed={preview} className={preview?'active':''}
+                onClick={()=>showPreview(!preview)}>试转肘部 5°</button>
+            </div>}
             {!differential && <label><input type="checkbox" checked={circles} onChange={e=>draw(e.target.checked)}/>画出肘要同时落在的两个圆</label>}
           </div>
           {differential && <div className="vector-controls"><label>单独转动的关节<select value={joint} onChange={e=>setJoint(Number(e.target.value))}>
@@ -105,6 +123,24 @@ export function ArmLab({ differential = false }) {
               <div><dt>实际位移</dt><dd>{formatXY(dx,dy)}</dd></div>
             </>}
           </dl>
+          {!differential && preview && <figure style={{margin:'0.75rem 0 0'}}>
+            <svg viewBox="0 0 304 132" role="img" aria-label={'放大后的指尖位移 '+formatXY(offsetX,offsetY)}>
+              <g stroke="var(--line)" strokeWidth="1.2">
+                <path d="M6 66H126M66 6V126" />
+                <circle cx="66" cy="66" r="48" fill="none" strokeDasharray="4 4"/>
+              </g>
+              <line x1="66" y1="66" x2={66+550*offsetX} y2={66-550*offsetY} stroke="var(--blue)" strokeWidth="3"/>
+              <circle cx="66" cy="66" r="5" fill="var(--green)"/>
+              <circle cx={66+550*offsetX} cy={66-550*offsetY} r="5" fill="var(--blue)"/>
+              <g fill="var(--ink)" fontSize="15">
+                <text x="138" y="28">指尖附近放大</text>
+                <text x="138" y="56">转前 ({fmt(px)}, {fmt(py)})</text>
+                <text x="138" y="82" fontSize="14">转后 ({+peekX.toFixed(3)}, {+peekY.toFixed(3)})</text>
+                <text x="138" y="110" fill="var(--blue)">肘角 {q2Deg}° → {q2Deg+5}°</text>
+              </g>
+            </svg>
+            <figcaption aria-live="polite">肩不动，肘逆时针转 5°。蓝点是试转后的位置，指尖位移为 {formatXY(offsetX,offsetY)} 格。</figcaption>
+          </figure>}
         </div>
       </div>
     </section>
@@ -134,7 +170,7 @@ export function PixelReachLab() {
   const status = !reachable ? '超出工作空间' : origin ? '完全折叠，超过肘限位' : inLimits ? '此解满足角度限位' : '此解超过角度限位';
   return <section className="svd-lab vector-lab" aria-labelledby="pixel-reach-title">
     <div className="svd-lab-head"><h3 id="pixel-reach-title">像素、桌面位置与两支逆解</h3>
-    <p>固定拍照时的相机，改变方块中心的像素。下图是基座俯视图，长度单位为毫米。外圈是两杆伸直能到达的边界，小圈是换算出的目标。虚线表示超出限位的摆法。</p></div>
+    <p>保持第一张照片的相机位置和朝向，改变桌面标记的像素坐标。深度固定为 500 毫米。下图是基座俯视图，长度单位为毫米。外圈是两杆伸直能到达的边界，小圈是换算出的目标。虚线表示超出限位的摆法。</p></div>
     <div className="svd-lab-grid geometry-grid arm-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 385 325" role="img" aria-label={'桌面目标 '+formatXY(x,y)+'，'+status}>
         <circle cx={sx(0)} cy={sy(0)} r="136" fill="none" stroke="var(--line)"/>

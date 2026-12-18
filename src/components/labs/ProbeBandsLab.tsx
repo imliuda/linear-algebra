@@ -17,12 +17,15 @@ export function ProbeBandsLab() {
   const high = includeDiagonal ? Math.min(horizontal + limit, sum + sumRadius - (vertical - limit)) : horizontal + limit;
   const feasible = low <= high;
   const bandWidth = 2 * scale * limit;
+  // At 0.12 mm the small triangle has legs of only about two pixels in the main view.
+  const zoom = includeDiagonal && limit === 0.12;
+  const leg = (high - low) * scale * 20;
   const diagonal = { x1: px(3.4), x2: px(4.5), y1: py(sum - 3.4), y2: py(sum - 4.5) };
 
   return <section className="svd-lab vector-lab" aria-labelledby="probe-bands-title">
     <div className="svd-lab-head">
       <h3 id="probe-bands-title">哪一个位置能同时解释这些读数？</h3>
-      <p>两条轴都是零件的位移，单位为毫米。先加上斜探头，再调大每路容许的绝对误差。深色标记给出所有启用探头共同允许的位置。</p>
+      <p>两条轴都是零件的位移，每格 0.1 毫米。先加上斜探头，再调大每路容许的绝对误差。实心点或填实的区域表示所有启用探头共同允许的位置。</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 320 290" role="img" aria-label={feasible ? '共同允许的水平位移范围约为 ' + format(low) + ' 至 ' + format(high) + ' 毫米' : '各测量带没有公共位置'}>
@@ -51,6 +54,16 @@ export function ProbeBandsLab() {
                   : <rect x={px(horizontal-limit)} y={py(vertical+limit)} width={bandWidth} height={bandWidth}/>}
               </g>)}
         </g>
+        {zoom && <g>
+          <circle cx={px(low)+1} cy={py(vertical-limit)-1} r="6" stroke="var(--ink)" strokeWidth="1.4" fill="none"/>
+          <path d="M172 130L191 148" stroke="var(--ink)" strokeWidth="1.3"/>
+          <rect x="176" y="148" width="96" height="96" rx="5" fill="var(--paper)" stroke="var(--line-strong)"/>
+          <text x="224" y="168" fontSize="15" textAnchor="middle" fill="var(--ink)">放大 20 倍</text>
+          <path d={'M201 229 v-'+leg+' l'+leg+' '+leg+'Z'} fill="var(--ink)" opacity=".76"/>
+          <path d="M201 179V237" stroke="var(--green)" strokeWidth="2.1"/>
+          <path d="M193 229H252" stroke="var(--blue)" strokeWidth="2.1"/>
+          <path d={'M193 '+(221-leg)+'l57 57'} stroke="var(--orange)" strokeWidth="2.1"/>
+        </g>}
         {[3.5,4,4.5].map(t => <text key={t} x={px(t)} y="265" textAnchor="middle" fontSize="12" fill="var(--ink)">{t}</text>)}
         {[1.5,2,2.5].map(t => <text key={t} x="38" y={py(t)+4} textAnchor="end" fontSize="12" fill="var(--ink)">{t}</text>)}
         <text x="52" y="13" fontSize="12" fill="var(--ink)">竖直位移</text>

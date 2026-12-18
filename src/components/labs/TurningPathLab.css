@@ -1,0 +1,90 @@
+.turning-road .svd-lab-grid > * {
+  min-width: 0;
+}
+.turning-road .turning-road-map {
+  font: .83rem/1.5 var(--font-ui);
+}
+.turning-road .turning-road-gauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .15rem;
+  margin: 0 0 .55rem;
+  color: var(--muted);
+  text-align: center;
+}
+.turning-road-gauges span + span {
+  border-left: 1px solid var(--line);
+}
+.turning-road-gauges b {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(.87rem, 2.2vw, 1.06rem);
+  font-variant-numeric: tabular-nums;
+}
+.turning-road-gauges span:first-child b { color: var(--green); }
+.turning-road-gauges span:nth-child(2) b { color: var(--blue); }
+.turning-road-key {
+  display: flex;
+  justify-content: center;
+  gap: .3rem .8rem;
+  flex-wrap: wrap;
+  padding: .5rem;
+  border-top: 1px solid var(--line);
+  font-size: .78rem;
+}
+.turning-road-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+.turning-road-key span::before {
+  content: '';
+  width: 1.2rem;
+  border-top: 3px solid var(--green);
+}
+.turning-road-key span:nth-child(2)::before { border-top: 3px dotted var(--blue); }
+.turning-road-key span:nth-child(3)::before { border-top: 2px dashed var(--orange); }
+.turning-road .vector-presets button {
+  min-height: 2rem;
+  padding: .26rem .4rem;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+.turning-road .vector-presets button[aria-pressed=true] {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.turning-road .turning-road-trip { margin-bottom: .15rem; }
+.turning-road-trip button { flex: 1 0 auto; }
+.turning-road .turning-road-trip button:first-child {
+  background: var(--green);
+  color: var(--paper);
+  border-color: var(--green);
+}
+.turning-road .turning-road-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.turning-road-check {
+  display: flex;
+  gap: .4rem;
+  align-items: center;
+  font-size: .84rem;
+  line-height: 1.6;
+}
+.turning-road-check input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--green);
+}
+.turning-road-caption, .turning-road .vector-controls label { font-size: .84rem; }
+.turning-road-caption { margin-bottom: .45rem; }
+.turning-road .svd-readout dt { font-size: .78rem; }
+@media (max-width: 530px) {
+  .turning-road.svd-lab { padding: .8rem; }
+  .turning-road .turning-road-trip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

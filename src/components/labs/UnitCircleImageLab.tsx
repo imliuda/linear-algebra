@@ -5,7 +5,7 @@ type Setting = (typeof settings)[number];
 const display = (value: number) => String(Number(value.toFixed(3))).replace('-', '−');
 const pair = (x: number, y: number) => '(' + display(x) + ', ' + display(y) + ')';
 
-export function UnitCircleImageLab() {
+export function UnitCircleImageLab({ paperRadius }: { paperRadius?: number } = {}) {
   const [degrees, setDegrees] = useState(0);
   const [setting, setSetting] = useState<Setting>('原装置');
   const angle = degrees * Math.PI / 180;
@@ -17,6 +17,8 @@ export function UnitCircleImageLab() {
   const collapsed = setting === '只保留水平输出';
   const outputX = rotated ? -b : a;
   const outputY = rotated ? a : collapsed ? 0 : b;
+  const length = Math.hypot(outputX, outputY);
+  const margin = paperRadius === undefined ? null : paperRadius - length;
   const scale = 30;
   const major = 2 * Math.SQRT2 * scale;
   const minor = Math.SQRT2 * scale;
@@ -24,7 +26,9 @@ export function UnitCircleImageLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="unit-image-title">
     <div className="svd-lab-head">
       <h3 id="unit-image-title">哪支单位箭头能碰到最远处？</h3>
-      <p>左右两图每一格等长。转动左图的输入箭头，在右图追踪它的终点。再保持输入不动，试着转动输出，或只读它的水平分量。</p>
+      <p>左右两图每一格等长。转动左图的输入箭头，在右图追踪它的终点。{paperRadius === undefined
+        ? '再保持输入不动，试着转动输出，或只读它的水平分量。'
+        : '右图虚线圆是半径为 ' + display(paperRadius) + ' 的纸边，橙色实线是笔尖的轨迹。'}</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 440 234" role="img" aria-label={'输入方向 ' + degrees + ' 度，' + setting + '，输出 ' + pair(outputX, outputY)}>
@@ -38,6 +42,8 @@ export function UnitCircleImageLab() {
               <line x1={cx+t*scale} x2={cx+t*scale} y1="35" y2="215" />
               <line x1={cx-90} x2={cx+90} y1={125+t*scale} y2={125+t*scale} />
             </g>)}
+            {!input && paperRadius !== undefined && <circle cx={cx} cy="125" r={paperRadius*scale}
+              fill="var(--blue)" fillOpacity="0.05" stroke="var(--blue)" strokeWidth="1.9" strokeDasharray="6 4" />}
             {input ? <circle cx={cx} cy="125" r={scale} fill="none" stroke={color} strokeWidth="2" /> :
               collapsed ? <line x1={cx-major} x2={cx+major} y1="125" y2="125" stroke={color} strokeWidth="3" /> :
               <ellipse cx={cx} cy="125" rx={rotated ? minor : major} ry={rotated ? major : minor} fill="none" stroke={color} strokeWidth="2" />}
@@ -52,14 +58,22 @@ export function UnitCircleImageLab() {
       <div className="vector-controls"><label>输入方向 <b>{degrees}°</b>
         <input type="range" min="-180" max="180" step="1" value={degrees} onChange={e => setDegrees(Number(e.target.value))} />
       </label></div>
+      {margin !== null && <div className="vector-presets" role="group" aria-label="试画方向">
+        {[0, 90, 45, -45].map(angle => <button key={angle} type="button" aria-pressed={degrees === angle}
+          className={degrees === angle ? 'active' : ''} onClick={() => setDegrees(angle)}>{display(angle)}°</button>)}
+      </div>}
       <div className="vector-presets" role="group" aria-label="输出方式">
         {settings.map(option => <button type="button" key={option} aria-pressed={setting === option} className={setting === option ? 'active' : ''} onClick={() => setSetting(option)}>{option}</button>)}
       </div>
       <dl className="svd-readout" aria-live="polite">
         <div><dt>单位输入</dt><dd>{pair(x, y)}</dd></div>
         <div><dt>输出</dt><dd>{pair(outputX, outputY)}</dd></div>
-        <div><dt>输出长度</dt><dd>{display(Math.hypot(outputX, outputY))}</dd></div>
+        <div><dt>输出长度</dt><dd>{display(length)}</dd></div>
       </dl>
+      {margin !== null && <p className="svd-note" role="status">
+        {Math.abs(margin) < 0.0005 ? '笔尖几乎正好在纸边上。' :
+          margin < 0 ? '笔尖超出纸边 ' + display(-margin) + ' 格。' : '笔尖离纸边还差 ' + display(margin) + ' 格。'}
+      </p>}
     </div></div>
   </section>;
 }

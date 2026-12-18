@@ -239,7 +239,7 @@ export function InvertibilityLab() {
     <section className="svd-lab vector-lab" aria-labelledby="inv-title">
       <div className="svd-lab-head">
         <h3 id="inv-title">纵向信息还能恢复吗？</h3>
-        <p>矩阵 A=diag(1,k) 把纵向分量乘 k。把 k 拉到 0，不同的 y 会给出同一个输出。</p>
+          <p>横坐标固定为 4，纵坐标变成原来的 k 倍。分别在 k = 0.05 和 k = 0 时改变输入高度，看看输出能否区分两次输入。</p>
       </div>
       <div className="calc-grid">
         <div className="vector-controls">
@@ -356,7 +356,7 @@ export function OneSidedInverseLab() {
     <section className="svd-lab vector-lab" aria-labelledby="inverse-record-title">
       <div className="svd-lab-head">
         <h3 id="inverse-record-title">两种还原规则何时给出同一个数？</h3>
-        <p>橙圈是收到的记录，绿点是用选定规则恢复输入后再测一次的结果。先保留第一项，把第二项调到 6，再切换规则。</p>
+          <p>橙圈是收到的记录，绿点是按所选规则还原后复测的结果。先比较两种规则对 (3, 8) 的处理，再把第二项调到 6，重复比较。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">

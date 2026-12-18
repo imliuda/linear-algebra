@@ -85,23 +85,34 @@ export function LinearityLab() {
 
 export function QuotientLab() {
   const [x, setX] = useState(2);
-  const [y, setY] = useState(1.5);
-  const p = makePlot(-4, 4, -4, 4);
+  const [y, setY] = useState(1);
+  const point = (a:number) => 110 + a*22;
+  const height = (b:number) => 128 - b*22;
+  const grid = Array.from({length:9},(_,i)=>i-4);
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="quot-title">
       <div className="svd-lab-head">
         <h3 id="quot-title">移动输入，输出会跟着怎样动？</h3>
-        <p>取 T(x,y)=(x,0)。拖动蓝点的两个坐标，观察绿点落在哪里。</p>
+        <p>每次只把横坐标抄到右图，高度一律写 0。试着只改变左图的高度。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="输入点与它在横轴上的投影">
-            <Grid p={p} />
-            <line x1={p.x(x)} y1={p.y(-4)} x2={p.x(x)} y2={p.y(4)} stroke="var(--orange)" strokeWidth={1.5} strokeDasharray="5 5" />
-            <Dot p={p} v={[x, y]} color="var(--blue)" label={`P=(${fmt(x)},${fmt(y)})`} />
-            <Dot p={p} v={[x, 0]} color="var(--green)" label={`T(P)=(${fmt(x)},0)`} />
-            <line x1={p.x(x)} y1={p.y(y)} x2={p.x(x)} y2={p.y(0)} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
+          <svg viewBox="0 0 464 270" role="img" aria-label={'输入 ('+fmt(x)+', '+fmt(y)+')，输出 ('+fmt(x)+', 0)。左图整条竖线映到右图同一个点。'}>
+            {[false,true].map(output=><g key={Number(output)} transform={output?'translate(244 0)':undefined}>
+              <text x="110" y="23" textAnchor="middle" fontSize="20" fill="var(--ink)">{output?'输出':'输入'}</text>
+              <g stroke="var(--line)" fill="none" strokeWidth="1.3">
+                {grid.map(i=><path key={i} d={'M22 '+height(i)+'H198M'+point(i)+' 40V216'} stroke={i===0?'var(--muted)':undefined}/>)}
+              </g>
+              {output
+                ? <path d="M22 128H198" stroke="var(--green)" strokeWidth="4" strokeOpacity=".65"/>
+                : <path d={'M'+point(x)+' 40V216'} stroke="var(--orange)" strokeWidth="3" strokeDasharray="6 4"/>}
+              <circle cx={point(x)} cy={height(output?0:y)} r="7.5" stroke="var(--paper)" strokeWidth="2" fill={output?'var(--green)':'var(--blue)'}/>
+              <text x="110" y="250" textAnchor="middle" fontSize="20" fill="var(--ink)">
+                {output?'T(P)':'P'} = ({fmt(x)}, {fmt(output?0:y)})
+              </text>
+            </g>)}
+            <path d="M214 128H250M240 120L250 128L240 136" strokeWidth="2.8" stroke="var(--ink)" fill="none"/>
           </svg>
         </div>
         <div className="svd-panel">
@@ -121,7 +132,7 @@ export function QuotientLab() {
             <div><dt>输出</dt><dd>({fmt(x)}, 0)</dd></div>
             <div><dt>有相同输出的输入</dt><dd>竖线 x={fmt(x)}</dd></div>
           </dl>
-          <p className="svd-note">沿虚线上下移动，绿点留在原处。改变横坐标，绿点也会移动。</p>
+          <p className="svd-note">{x===0?'左图虚线上的每个点都映到右图原点。整条虚线就是核。':'左图沿虚线上下移动，右图的点留在原处。拖动横坐标，右图的点只能沿横轴走。'}</p>
         </div>
       </div>
     </section>

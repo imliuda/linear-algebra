@@ -47,12 +47,12 @@ export function BikeWeekLab() {
         <label>核对时刻 <b>{hour} 时</b><input type="range" min="0" max="23" value={hour} onChange={e=>setHour(Number(e.target.value))}/></label>
       </div>
       <dl className="svd-readout" aria-live="polite">
-        <div><dt>训练均值（次/小时）</dt><dd>{observed[hour].toFixed(1)}</dd></div>
-        <div><dt>重构值（次/小时）</dt><dd>{reconstructed[hour].toFixed(1)}</dd></div>
-        <div><dt>重构减均值（次/小时）</dt><dd>{(reconstructed[hour] - observed[hour]).toFixed(1)}</dd></div>
+        <div><dt>训练均值（次/小时）</dt><dd>{two(observed[hour])}</dd></div>
+        <div><dt>重构值（次/小时）</dt><dd>{two(reconstructed[hour])}</dd></div>
+        <div><dt>重构减均值（次/小时）</dt><dd>{signed(reconstructed[hour] - observed[hour])}</dd></div>
         <div><dt>本格的历史记录</dt><dd>{data.counts[day][hour]} 条</dd></div>
       </dl>
-      <p className="svd-note" aria-live="polite">{days[day]} {hour} 时，第 {rank} 项贡献 {signed(addition)} 次。保留 {rank} 项时，按奇异值与方向分开计，共需 {32 * rank} 个数。</p>
+      <p className="svd-note" aria-live="polite">{days[day]} {hour} 时，第 {rank} 项给这一格加上 {signed(addition)} 次。保留 {rank} 项时，按奇异值与方向分开计，共需 {32 * rank} 个数。各项先用原值相加，最后才保留两位小数。</p>
     </div></div>
     <SourceNote />
   </section>;
