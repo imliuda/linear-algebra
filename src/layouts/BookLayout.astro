@@ -233,16 +233,16 @@ const reportUrl = reportBase
               {nextStop?.path === '/book/core/12/05/' && !nextStop.href.includes('#') && <div class="trail-help">把 (x,y) 画到 (x+y,0)，离目标 (3,1) 最近的输出是 (3,0)。所有能画到这里的输入中，哪一个离原点最近？</div>}
               {nextStop?.path === '/book/core/13/' && <div class="trail-help">甲泵两次都开一分钟。乙泵少开 0.6 秒，水量少了 20 毫升。量杯少读或多读 10 毫升，会把反推的流量改多少？</div>}
               {nextStop?.path === '/book/core/12/04/' && <div class="trail-help">先找图上缩得最短的箭头。想解释两根轴为何垂直，可补读<a href="/book/core/11/04/#rayleigh">瑞利商</a>和<a href="/book/core/12/01/">最长输出</a>。</div>}
-              {nextStop?.path === '/book/core/09/exercises/' && <div class="trail-help">把四段租车次数 (4,8,4,0) 近似成底数加起伏。若要证明已经调到最近，先问剩余误差和两个可调方向是否垂直。需要时回看<a href="/book/core/09/01/">垂直判据</a>。</div>}
+              {nextStop?.path === '/book/core/09/exercises/' && <div class="trail-help">四段租车次数 (4,8,4,0) 可以完全还原。第三段多租一次，调高底数会连累哪几段？试着让剩下的误差同时垂直于两个可调方向。需要时回看<a href="/book/core/09/01/">垂直判据</a>。</div>}
               {nextStop?.path === '/book/topics/c/06/02/' && <div class="trail-help">画一画手臂伸直时指尖的切线。横向瞬时速度为零，能排除有限运动后向内收回吗？要推公式，可先看<a href="/book/topics/c/02/01/">雅可比的列</a>和<a href="/book/topics/c/06/01/">两根连杆</a>。</div>}
               {nextStop?.path === '/book/core/03/01/' && <div class="trail-help">下一次，原点不动，把 (1,0) 画到 (2,1)，把 (0,1) 画到 (1,2)。你会把 (1,1) 画在哪里？先猜一猜，再到<a href="/book/core/03/">第二章</a>核对。</div>}
               {nextStop?.path === '/book/topics/c/04/' && <div class="trail-help">取 t＝3，两个奇异值 5 和 1 能告诉你纸有没有翻面吗？试交换两条有序边，检查法向。再做<a href="/book/topics/c/04/01/">转动次序实验</a>。</div>}
-              {nextStop?.path === '/book/core/09/04/' && <div class="trail-help">同一个目标 (3,1)，压在对角线和压在横轴上的两幅图各能靠多近？再核对<a href="/book/core/09/04/#harvest-return">四张收成单</a>。到 12.5 时，再看哪些输入能到达垂足，其中哪一支最短。</div>}
-              {nextStop?.path === '/book/core/14/04/' && <div class="trail-help">把两项和合计换成水平、斜向、竖直三个方向的位移后，原权重还合适吗？若只想改变记法，斜向误差的平方要乘几？</div>}
+              {nextStop?.path === '/book/core/09/04/' && <div class="trail-help">同一个目标 (3,1)，压在对角线和压在横轴上的两幅图各能靠多近？再核对<a href="/book/core/09/04/#tower-heights">四座积木塔的高度</a>。到 12.5 时，再看哪些输入能到达垂足，其中哪一支最短。</div>}
+              {nextStop?.path === '/book/core/14/04/' && <div class="trail-help">把两袋米的质量换成水平、竖直位移。斜向探头读到的是两项之和再除以 √2。若想保留原来的计分办法，<a href="/book/core/14/04/#tilted-weight">斜向误差的平方要乘几</a>？</div>}
               {nextStop?.path === '/book/core/14/06/' && <div class="trail-help">上一站从两杯水的体积估计流量。这次要从三把尺的读数估计零件的水平位移。分箱采用两倍标准差作复测门槛。先算<a href="/book/core/14/04/">水平标准差</a>，再用<a href="/book/core/14/05/">4.81 mm 的两种配置</a>试判复测。规则能保证每次都分对吗？</div>}
               {nextStop?.path === '/book/topics/b/04/03/' && <div class="trail-help">对照周一与周五，重构更准会让预报也更准吗？到末站比较四段记录，再做<a href="/book/topics/b/04/exercises/#exercise-B4.14">练习 B4.14</a>。</div>}
 
-              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">记录甲 (3,2,6) 的合计比分项之和多 1。先照抄前两格，再沿垂线修正。保持这两个分项的预测值不动，分别换上丙 (2,1,7) 和乙 (3,2,5)。哪份还能沿用原来的预测？</div>}
+              {nextStop?.href.endsWith('#screen-return') && <div class="trail-help">两袋米分开称是 3 千克和 2 千克，合起来却称出 6 千克。先照抄前两格，再沿垂线修正。保持这两个分项的预测值不动，分别换上丙 (2,1,7) 和乙 (3,2,5)。哪份还能沿用原来的预测？</div>}
               <a href="/paths/#trails">{trail.name}</a>
               <span>{stopIndex + 1} / {trail.stops.length}</span>
               {nextStop ? <a href={nextStop.href}>沿这条线读下去 · {nextStop.task} →</a> :

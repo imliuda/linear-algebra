@@ -6,7 +6,7 @@ import { parts } from '@/data/journey';
 import { PhotoPoint, BuildPoint, Records, MergePhotos, RecoverPhoto, NearestPhoto, RepeatedMix, FixedDirections, RebuildScene } from '@/components/labs/PrefaceLabs';
 import { PaperGridLab } from '@/components/labs/PaperGridLab';
 import { SystemIntersectionLab } from '@/components/labs/SystemLabs';
-import { HarvestPlanesLab } from '@/components/labs/HarvestPlanesLab';
+import { TowerPlanesLab, towers, blockHeights } from '@/components/labs/TowerPlanesLab';
 import { FlagOrderLab } from '@/components/labs/FlagOrderLab';
 import { CoordinateBasisLab } from '@/components/labs/CoordinateLabs';
 import { NearestPointLab } from '@/components/labs/NearestPointLab';
@@ -121,26 +121,49 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
         <p>用 x 和 y 表示两格的亮度，每个方程都对应一条直线。满足两个方程的点必须同时在这两条直线上，所以刚才解出的 (3, 2) 就是它们的交点。</p>
         <SystemIntersectionLab client:visible />
       </details>
-      <details id="map"><summary>从方格纸到收成单，怎样从结果往回算？</summary>
-      <p>重画方格图时，每个横步改走 (2, 1)，每个竖步改走 (1, 2)。三份 (2, 1) 和两份 (1, 2) 合在一起，得到 (8, 7)。要是只告诉你画完后的位置是 (8, 7)，你能倒推出原来横着走了几步、竖着走了几步吗？</p>
-      <p>《九章算术》里有一道题，把三种禾叫作上禾、中禾、下禾。每次按捆取禾，合在一起打粮，用斗量出粮食的体积。已知三次打出的总粮数，要推算每种禾每捆各出几斗。三次分别用了 3 捆、2 捆、1 捆上禾。假设只有上禾每捆多出一斗，三次收成会怎样变？</p>
-      <div class="analogy">
-        <div><strong>方格图</strong><span>原图中向右多走一步</span><span>重画后向右 2 格、向上 1 格，位移为 <b>(2, 1)</b></span></div>
-        <div><strong>收成单</strong><span>上禾每捆多出一斗</span><span>三次收成分别增加 <b>(3, 2, 1)</b> 斗</span></div>
-      </div>
-      <p>在方格纸上，(2, 1) 要取几份，取决于原图中向右走了几步。在收成单上，(3, 2, 1) 要取几份，取决于上禾每捆出几斗。中禾、下禾也各有这样一列数。按每捆产量把三列数放大、相加，得到三次总收成。原题给的是总收成，求的正是每列取了多少份。</p>
+      <details id="block-towers"><summary>只量了三座塔，能算出每块积木有多高吗？</summary>
+        <p>桌上有三座积木塔。每块积木都标着甲、乙或丙，同一个字的积木一样高。搭塔时把每块的底面朝下，一块摞在另一块上。现在不许拆塔，只能从桌面量到塔顶。</p>
+        <div class="tower-example">
+          <svg viewBox="0 0 246 236" role="img" aria-label="三座塔下面四块都依次是甲、乙、乙、丙。顶上两块，第一座是甲甲，第二座是甲乙，第三座是丙丙。">
+            <path d="M4 208H242" stroke="var(--ink)" />
+            <path d="M4 104H242" stroke="var(--muted)" stroke-dasharray="3 3" />
+            {towers.slice(0,3).map(({name, total, blocks}, i) => (
+              <g transform={'translate(' + (41+i*82) + ' 208)'}>
+                {blocks.map((kind, j) => {
+                  const h = blockHeights[kind] * 6.5;
+                  const base = blocks.slice(0,j).reduce((n,k) => n + blockHeights[k], 0) * 6.5;
+                  return <g transform={'translate(0 ' + (-base-h) + ')'}>
+                    <rect x="-25" width="50" height={h} rx="1.6" fill="var(--paper)" stroke="var(--ink)" />
+                    <rect x="-25" width="50" height={h} rx="1.6" fill="var(--green)" opacity={[.14,.06,0][kind]} />
+                    <text y={h/2} dy=".35em">{'甲乙丙'[kind]}</text>
+                  </g>;
+                })}
+                <text y={-total*6.5-8}>{total} 厘米</text>
+                <text y="20">第{name}座</text>
+              </g>
+            ))}
+          </svg>
+          <table><caption>每座塔用了几块积木？</caption>
+            <thead><tr>{['塔','甲','乙','丙','高度（厘米）'].map(label=><th scope="col">{label}</th>)}</tr></thead>
+            <tbody>{towers.slice(0,3).map(({name, counts, total})=><tr><th scope="row">{name}</th>{counts.map(n=><td>{n}</td>)}<td>{total}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>先把这三个读数都当作准确值。用一张纸遮住虚线以下的部分。三座塔底下的四块积木完全相同，要比较塔高，只看顶上两块就行。</p>
+        <p>第一座比第二座高 2 厘米，顶上只是把一块乙换成了甲。可见甲比乙高 2 厘米。再看第一座和第三座，两块甲比两块丙高 8 厘米，所以一块甲比一块丙高 4 厘米。这样把两次测量相减，让相同的部分消掉，就用到了<strong>消元</strong>。</p>
+        <p>现在把第一座里的两块乙和一块丙都换成甲。塔会长高 2 + 2 + 4 = 8 厘米。六块甲摞起来高 36 厘米，一块甲就高 6 厘米。减去刚才算出的高度差，乙高 4 厘米，丙高 2 厘米。</p>
+        <p>究竟在哪一步，答案只剩下这一种？把甲、乙、丙的高度依次写成一个点的三个坐标。只看第一座，猜成 (5, 5, 3) 也行，因为 3 × 5 + 2 × 5 + 3 也是 28。试着在图中逐座加进测量结果。</p>
+        <TowerPlanesLab client:visible />
+        <p>把三个高度暂时当作任意实数。满足第一座塔高度的点铺成一个平面。加上第二座，只剩两个平面的交线。第三个平面在 (6, 4, 2) 处穿过这条线，答案这才唯一。<a href="/book/core/02/exercises/#exercise-3.12">练习 3.12</a> 只换了第三座的搭法，看看还能不能算出每块的高度。</p>
+        <p>最后用甲、乙、丙各一块搭第四座。照刚才的结果，尺子应该指到 6 + 4 + 2 = 12 厘米，实际却读到 12.5 厘米。点“核对第四座”，看看空圈和实心点差在哪里。能断定量错的是第四座吗？如果四次测量都可能有误，<a href="/book/core/09/04/#tower-heights">这半厘米该怎样分摊</a>？</p>
       </details>
-      <details id="harvest"><summary>三张收成单正好，多添一张却差了半斗</summary>
-      <p>《九章算术》卷八〈方程〉开篇，把禾分成上禾、中禾、下禾三种。每次从三种禾中各取若干捆，合在一起打粮，用斗量出粮食的体积。假定同一种禾每捆出粮相同，问三种禾每捆各出多少。</p>
-      <table><caption>按原题整理的收成记录</caption><thead><tr>{['记录','上禾（捆）','中禾（捆）','下禾（捆）','收成（斗）'].map(s=><th scope="col">{s}</th>)}</tr></thead>
-      <tbody>{[['一',3,2,1,39],['二',2,3,1,34],['三',1,2,3,26]].map(([r,...v])=><tr><th scope="row">{r}</th>{v.map(n=><td>{n}</td>)}</tr>)}</tbody></table>
-      <p>比较前两行，它们都用了一捆下禾。第一行比第二行多一捆上禾，少一捆中禾，收成多了五斗。因此一捆上禾比一捆中禾多出五斗粮食。两行相减以后，下禾的产量就从方程中消去了。原书用算筹排列各项数目，逐步消去未知量。<a href="https://ctext.org/nine-chapters/fang-cheng/zhs">《九章算术》卷八〈方程〉原文</a></p>
-      <p>再比较第一行和第三行。中禾一样多，多两捆上禾、少两捆下禾，收成就多 13 斗。所以每捆下禾比上禾少出 6.5 斗。现在只要猜一个上禾的产量，另两种就都定了。</p>
-      <p>同一件事也可以画出来。把三种禾每捆的产量记在三条坐标轴上，一个点就是一份猜测。只看第一行，譬如每捆分别出 9、4、4 斗，合计 39 斗。改成 8、5、5 斗，合计还是 39 斗。</p>
-      <HarvestPlanesLab client:visible/>
-      <p>所有满足第一条记录的点构成一个平面。加上第二条记录，符合两条记录的点就在两个平面的交线上。第三个平面与这条直线只交于一点，这就说明三个方程有唯一解。</p>
-      <p>用刚才的差额核对这个交点。第一行共有六捆。要是每捆都和上禾一样多，两捆中禾各得补 5 斗，一捆下禾得补 6.5 斗。六捆合计就有 39 + 10 + 6.5 = 55.5 斗。除以 6，上禾每捆出 9.25 斗。再分别减去 5 和 6.5，得到中禾 4.25 斗、下禾 2.75 斗。</p>
-      <p>图中的“再看复核记录”是我们在原题之外增加的一次测量。三种禾各取一捆，按原答案应得 16.25 斗，复核记录却是 16.75 斗。如果四次测量同样可靠，该怎样分配这半斗的误差？<a href="/book/core/09/04/#harvest-return">第九章</a>会回到这四张单据。</p>
+      <details id="map"><summary>叠积木和重画方格图，哪里用到了同一种算法？</summary>
+        <p>重画方格图时，向右一步改走 (2, 1)，向上一步改走 (1, 2)。现在看三座积木塔。每座都用甲、乙、丙三种积木，甲分别用了 3 块、2 块、1 块。如果只把每块甲加高 1 厘米，三座塔会各长高多少？</p>
+        <div class="analogy">
+          <div><strong>方格图</strong><span>原图中向右多走一步</span><span>重画后向右 2 格、向上 1 格，位移为 <b>(2, 1)</b></span></div>
+          <div><strong>积木塔</strong><span>每块甲加高 1 厘米</span><span>三座塔分别长高 <b>(3, 2, 1)</b> 厘米</span></div>
+        </div>
+        <p>在方格图里，原来向右走 3 步，就要取 3 份 (2, 1)。在积木塔里，一块甲高 6 厘米，甲对三座塔的高度就贡献了 6 份 (3, 2, 1)，也就是 (18, 12, 6) 厘米。再把乙和丙贡献的高度加进去，就是三座塔的总高度。</p>
+        <p>倒过来，只告诉你重画后的点在 (8, 7)，或三座塔分别高 28、26、20 厘米，求的都是<strong>每一列各取了多少份</strong>。积木的三列块数可以从<a href="#block-towers">上面的表</a>中读出。</p>
       </details>
     </Question>
 
@@ -156,7 +179,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
         <NearestPointLab intro client:visible />
         <p>从横坐标 2 开始，每次往右挪 0.1 毫米。到了 (2.2, 4.4)，再向右 0.8、向下 0.4 毫米就到 B，距离平方是 0.8。再挪到 (2.3, 4.6)，距离平方又涨到了 0.85。</p>
         <p>怎样知道两次试探之间没有漏掉更近的点？尺边向右走 1 格就向上走 2 格。把这个方向顺时针转一个直角，便是向右 2 格、向下 1 格。从笔尖 (z, 2z) 到 B，向右走 3 − z，向下走 2z − 4。要让这条线段垂直于尺边，就得有 3 − z = 2(2z − 4)，解得 z = 2.2。</p>
-        <p>垂足 (2.2, 4.4) 叫作 B 在直线上的<strong>正交投影</strong>。按勾股定理，虚线长度的平方就是横、竖两项偏差的平方和。使这个和最小的办法叫作<strong>最小二乘法</strong>。<a href="/book/core/09/01/">第九章</a>从这把直尺出发，再去解决<a href="/book/core/09/04/#harvest-return">四张收成单相差半斗的问题</a>。</p>
+        <p>垂足 (2.2, 4.4) 叫作 B 在直线上的<strong>正交投影</strong>。按勾股定理，虚线长度的平方就是横、竖两项偏差的平方和。使这个和最小的办法叫作<strong>最小二乘法</strong>。<a href="/book/core/09/01/">第九章</a>从这把直尺出发，再用同样的办法处理<a href="/book/core/09/04/#tower-heights">第四座积木塔多出的半厘米</a>。</p>
         <p>天文学家用多次观测推算天体轨道，也会遇到互相矛盾的读数。1805 年，勒让德在论彗星轨道的著作中发表了最小二乘法，把各项偏差分别平方，相加以后再比较大小。<a href="https://www.e-rara.ch/zut/content/titleinfo/10838079">勒让德，Nouvelles méthodes pour la détermination des orbites des comètes（1805），最小二乘法附录</a></p>
       </details>
     </Question>

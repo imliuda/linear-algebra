@@ -10,8 +10,8 @@ const H = 320;
 const DATA: Array<[number, number]> = [[0, 1], [1, 2], [2, 4], [3, 5]];
 
 export function LeastSquaresLab() {
-  const [m, setM] = useState(1);
-  const [b, setB] = useState(0);
+  const [m, setM] = useState(0);
+  const [b, setB] = useState(3);
   const sx = (x: number) => 50 + (x / 3.3) * (W - 85);
   const bottom = Math.min(0, Math.floor(b), Math.floor(3.2 * m + b));
   const top = Math.max(6, Math.ceil(b), Math.ceil(3.2 * m + b));
@@ -23,12 +23,24 @@ export function LeastSquaresLab() {
   const weightedSum = residuals.reduce((s, r, i) => s + DATA[i][0] * r, 0);
   const optimalM = 1.4;
   const optimalB = 0.9;
+  const negative = DATA.find(([x]) => pred(x) < -1e-9);
+  function guide() {
+    if (b === 3 && m === 0) return '四次车速的平均值是 3。保持截距不动，把斜率调到 0.5，看哪一个内积先变成零。';
+    if (b === 3 && m === 0.5) return '固定截距 3 时，斜率已经调到最好，Σxr = 0。可四次预测合计比实测多了 3。把整条直线往下移一点试试。';
+    if (m === optimalM && b === optimalB) return '残差仍有正有负，但 Σr 和 Σxr 都是零。平移、改变斜率，或把两者合起来，都不能再减小平方和。';
+    if (m === optimalM) return '斜率已是 1.4。四个预测都比最优直线' + (b > optimalB ? '高' : '低') +
+      '了 ' + fmt(Math.abs(b-optimalB)) + ' 米每秒。把截距调回 0.9，看看四条虚线怎样变。';
+    if (b === 3) return '截距仍是 3，直线只能绕 (0, 3) 转。把斜率调' + (m > 0.5 ? '小' : '大') + '到 0.5，比较平方和。';
+    if (Math.abs(sum) < 1e-9) return '残差和为零，只上下平移已经没法改善。看看改变斜率能否让平方和再小些。';
+    if (b === 4 && sum > 0) return '截距已经调到上限，四次预测平均仍偏低。把斜率调大一点，看看哪几个时刻的预测会升高。';
+    return '先固定斜率。残差和' + (sum > 0 ? '为正，预测平均偏低，试着增大截距。' : '为负，预测平均偏高，试着减小截距。');
+  }
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="ls-lab-title">
       <div className="svd-lab-head">
         <h3 id="ls-lab-title">让残差平方和最小</h3>
-        <p>横轴是经过的秒数，纵轴是车速，单位为米每秒。四次记录是 (0,1)、(1,2)、(2,4)、(3,5)。先选“水平均值”，试着调大斜率，再用“最优直线”核对。</p>
+        <p>横轴是经过的秒数，纵轴是车速，单位为米每秒。四次记录是 (0,1)、(1,2)、(2,4)、(3,5)。从“水平均值”开始，只调斜率，再看“最优直线”还改了哪个数。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -66,13 +78,16 @@ export function LeastSquaresLab() {
             </div>
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>残差平方和</dt><dd>{fmt(sse)}</dd></div>
+            <div><dt>残差平方和</dt><dd>{fmt(sse,3)}</dd></div>
             <div><dt>当前直线</dt><dd>y = {fmt(m)}x {b < 0 ? '−' : '+'} {fmt(Math.abs(b))}</dd></div>
             <div><dt>残差（观测减预测）</dt><dd>({residuals.map(r => fmt(r)).join(', ')})</dd></div>
             <div><dt>残差和 Σr</dt><dd>{fmt(sum)}</dd></div>
             <div><dt>按横坐标加权 Σxr</dt><dd>{fmt(weightedSum)}</dd></div>
           </dl>
-          <p className="svd-note">改变截距让四个预测同量移动，改变斜率让各预测按横坐标移动。两项内积都为零时，这两种调整都不能再减小残差平方和。</p>
+          <p role="status" className="svd-note">
+            {negative && `在 ${negative[0]} 秒时，直线给出 ${fmt(pred(negative[0]))} 米每秒。这里记录的是车速的大小，负值不可能出现在车速表上。算平方和时仍保留这个预测。`}
+            {guide()}
+          </p>
         </div>
       </div>
     </section>

@@ -201,11 +201,12 @@ const pairs = [[0,1],[0,2],[1,2]];
 const variables = ['x','y','z'];
 
 // Use one scale for all three views of a face, including the edge-on view.
-function ProjectedFace({entries, extent}: {entries: number[]; extent: number}) {
+function ProjectedFace({entries, extent, compare}: {entries: number[]; extent: number; compare: boolean}) {
   const [a,b,c,d] = entries;
   const scale = 120 / extent;
   const p = (x: number,y: number): Point => [18+x*scale,138-y*scale];
   const corners = [p(0,0),p(a,c),p(a+b,c+d),p(b,d)];
+  const [mx,my] = p(b/2,d/2);
   const [ox,oy] = corners[0];
   return <svg viewBox="0 0 164 156" aria-hidden="true">
     <g stroke="var(--line-strong)" strokeWidth=".8" fill="none">
@@ -218,7 +219,9 @@ function ProjectedFace({entries, extent}: {entries: number[]; extent: number}) {
       fill="none" stroke="var(--muted)" strokeWidth="1.4"/>
     <polygon points={points(corners)} fill="currentColor" fillOpacity=".14"
       stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round"/>
-    {corners.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={3.3} fill="currentColor"/>)}
+    {corners.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={3.3}
+      fill={compare && i === 1 ? 'var(--blue)' : 'currentColor'}/>)}
+    {compare && <circle cx={mx} cy={my} r={5.5} fill="none" stroke="var(--orange)" strokeWidth={2}/>}
   </svg>;
 }
 
@@ -239,7 +242,7 @@ export function MinorLab() {
   return <section className="svd-lab math-experiment" aria-labelledby="minor-lab-title">
     <div className="svd-lab-head">
       <h3 id="minor-lab-title">成绩单上哪两栏能分清两类题？</h3>
-      <p>x、y、z 依次是答对的基础题、挑战题、组合题数。成绩单按积分、积分折分、奖章数排列。选两类题，把另一类题数固定为零。看单位方格投到哪两栏上还围得出面积。</p>
+      <p>x、y、z 依次是答对的基础题、挑战题、组合题数。成绩单按积分、积分折分、奖章数排列。选两类题，让题数在 0 到 1 之间连续变化，另一类固定为零。看单位方格投到哪两栏上还围得出面积。</p>
     </div>
     <div className="experiment-grid">
       <div className="experiment-plot">
@@ -279,6 +282,8 @@ export function MinorLab() {
           <div><span>令 {fixed} = 0</span><b>{a} × {d} − {b} × {c} = {fmt(det)}</b></div>
           {det === 0 ? '积分折分总是积分的两倍。投影只剩一条线段，无法唯一确定 '+inputs+'。'
             : '第 '+meters+' 栏能唯一确定 '+inputs+'。投影面积为 '+Math.abs(det)+'。'+(det<0?'负号表示定向反转。':'')}
+          {colPair===0 && <div><span>蓝点 (1, 0) 的像</span><b>({a}, {c})</b></div>}
+          {colPair===0 && <div><span>空圈 (0, 1/2) 的像</span><b>({b/2}, {d/2})</b></div>}
         </div>
         <button type="button" className="experiment-reset" onClick={()=>{setRowPair(1);setColPair(0)}}>恢复初始选择</button>
       </div>
@@ -287,11 +292,12 @@ export function MinorLab() {
       {pairs.map(([i,j],k) => <button key={k} type="button" aria-pressed={rowPair===k}
         onClick={()=>setRowPair(k)}>
         栏 {i+1}、{j+1}
-        <ProjectedFace entries={views[k].entries} extent={extent}/>
+        <ProjectedFace entries={views[k].entries} extent={extent} compare={colPair===0}/>
         <span>子式 {fmt(views[k].signedArea)}</span>
       </button>)}
     </div>
-    <p className="experiment-observation">三幅图的刻度相同。靠前的一栏作横坐标，另一项作纵坐标。四个点是方格四个顶点的投影。</p>
+    <p className="experiment-observation">三幅图的刻度相同。靠前的一栏作横坐标，另一栏作纵坐标。四个实心点是方格四个顶点的投影。
+      {colPair===0 && '蓝点标出 (1, 0) 的像，空圈标出 (0, 1/2) 的像。哪幅图里蓝点正好落在圈心？'}</p>
   </section>;
 }
 

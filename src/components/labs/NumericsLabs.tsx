@@ -63,7 +63,7 @@ export function RidgeLab() {
     <section className="svd-lab vector-lab" aria-labelledby="ridge-lab-title">
       <div className="svd-lab-head">
         <h3 id="ridge-lab-title">直接反演与岭估计</h3>
-        <p>零件向右、向上各移动 1 毫米。第二路把竖直位移乘以 s，再加上噪声。位移、读数和误差都以毫米计。先把噪声从 +0.001 调到 0，再调到 −0.001，比较两种方法离真值有多远。</p>
+        <p>模拟测量标准件，已知它向右、向上各移动 1 毫米。第二路把竖直位移乘以 s，再加上噪声。位移、读数和误差都以毫米计。先把噪声从 +0.001 调到 0，再调到 −0.001，比较两种方法离真值有多远。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -97,7 +97,9 @@ export function RidgeLab() {
             <div><dt>直接解</dt><dd>({fmt(xDirect[0], 2)}, {fmt(xDirect[1], 2)})</dd></div>
             <div><dt>岭解</dt><dd>({fmt(xRidge[0], 6)}, {fmt(xRidge[1], 2)})</dd></div>
           </dl>
-          <p className="svd-note">图中比较整个解的欧氏误差。λ = s² 时第二路增益减半，第一路也有轻微收缩。把惩罚强度调到 0，两种解应当重合。</p>
+          <p className="svd-note" aria-live="polite">{Math.abs(noise) > 0.001
+            ? '这次模拟的噪声已超出开头的误差范围（±0.001 毫米）。'
+            : '图中比较整个解的欧氏误差。λ = s² 时第二路增益减半，第一路也有轻微收缩。把惩罚强度调到 0，两种解应当重合。'}</p>
         </div>
       </div>
     </section>

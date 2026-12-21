@@ -181,7 +181,7 @@ export function InspectionLab() {
     <section className="svd-lab vector-lab" aria-labelledby="inspection-title">
       <div className="svd-lab-head">
         <h3 id="inspection-title">沿主轴移动，或离开主轴</h3>
-        <p>斜放的矩形内及边界上的点都通过。空心圈是新记录，方块是重构点，虚线是被舍去的部分。</p>
+        <p>这里显示记录器发报前的计算。空心圈是原记录，方块是重构点，虚线是残差。斜放的矩形内及边界上的点都通过。</p>
       </div>
       <div className="vector-presets">
         {pairs.map(([x,y]) => <button type="button" key={x+','+y} aria-pressed={x === a && y === b}
@@ -224,7 +224,7 @@ export function InspectionLab() {
               <div><dt>T² 上限 1</dt><dd>{fmt(tSquared)}</dd></div>
               <div><dt>SPE 上限 2</dt><dd>{fmt(spe)}</dd></div>
             </dl>
-            <p className="svd-note"><strong>{verdict}</strong>。重构为 ({fmt(mean)}, {fmt(mean)})。{spe > 2 || tSquared > 1 ? '按演练规则复查。' : '按演练规则通过。'}</p>
+            <p className="svd-note">记录器发送第一得分，另发一位 {spe > 2 ? 1 : 0}，表示 SPE {spe > 2 ? '超过' : '未超过'} 2。接收端重构为 ({fmt(mean)}, {fmt(mean)})。<strong>{verdict}</strong>，{spe > 2 || tSquared > 1 ? '按演练规则复查。' : '按演练规则通过。'}</p>
           </div>
         </div>
       </div>

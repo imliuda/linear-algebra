@@ -66,7 +66,7 @@ export function BasisLab() {
 }
 
 type Triple = [number,number,number];
-const levels = [-2,-1,0,1,2];
+const levels = [-3,-2,-1,0,1,2,3];
 
 export function FreedomLab() {
   const [x,setX] = useState(1);
@@ -75,20 +75,21 @@ export function FreedomLab() {
   const [angle,setAngle] = useState(15);
   const connected = height === null;
   const z = height ?? x+y;
+  const difference = z-x-y;
   const radians = angle * Math.PI/180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
   const tilt = Math.PI/7;
   // Orthographic projection. The camera can turn without changing the record.
   function project([a,b,c]: Triple): V {
-    return [235+42*(a*cos-b*sin), 215+42*((a*sin+b*cos)*Math.sin(tilt)-c*Math.cos(tilt))];
+    return [235+28*(a*cos-b*sin), 215+28*((a*sin+b*cos)*Math.sin(tilt)-c*Math.cos(tilt))];
   }
   const point = (a: number, b: number) => project([a,b,a+b]);
   const [px,py] = project([x,y,z]);
   const [qx,qy] = point(x,y);
-  const planes = [point(-2,-2),point(-2,2),point(2,2),point(2,-2)].join(' ');
+  const planes = [point(-3,-3),point(-3,3),point(3,3),point(3,-3)].join(' ');
   const axes: {end: Triple; label: string}[] = [
-    {end:[3.6,0,0],label:'x'}, {end:[0,3.6,0],label:'y'}, {end:[0,0,5],label:'z'},
+    {end:[5,0,0],label:'x'}, {end:[0,5,0],label:'y'}, {end:[0,0,7],label:'z'},
   ];
   const triple = '('+[x,y,z].map(fmt).join(', ')+')';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="free-record-title">
@@ -110,8 +111,8 @@ export function FreedomLab() {
             })}
             <polygon points={planes} fill="var(--green)" fillOpacity=".12" stroke="var(--green)" />
             {levels.map(i => <g key={i} fill="none" stroke="var(--green)" opacity=".68" strokeWidth="1.6">
-              <polyline points={[point(i,-2),point(i,2)].join(' ')} />
-              <polyline points={[point(-2,i),point(2,i)].join(' ')} />
+              <polyline points={[point(i,-3),point(i,3)].join(' ')} />
+              <polyline points={[point(-3,i),point(3,i)].join(' ')} />
             </g>)}
             <circle cx="235" cy="215" r="4" fill="var(--ink)" />
             {z !== x+y && <>
@@ -128,13 +129,13 @@ export function FreedomLab() {
       <div className="svd-panel">
         <div className="vector-controls">
           <label>第一栏 x = <b>{fmt(x)}</b>
-            <input type="range" min="-2" max="2" step=".5" value={x} onChange={e => setX(Number(e.target.value))}/>
+            <input type="range" min="-3" max="3" step=".5" value={x} onChange={e => setX(Number(e.target.value))}/>
           </label>
           <label>第二栏 y = <b>{fmt(y)}</b>
-            <input type="range" min="-2" max="2" step=".5" value={y} onChange={e => setY(Number(e.target.value))}/>
+            <input type="range" min="-3" max="3" step=".5" value={y} onChange={e => setY(Number(e.target.value))}/>
           </label>
           <label>第三栏 z = <b>{fmt(z)}</b>{connected && '（自动合计）'}
-            <input type="range" min="-4" max="4" step=".5" disabled={connected} value={z} onChange={e => setHeight(Number(e.target.value))}/>
+            <input type="range" min="-6" max="6" step=".5" disabled={connected} value={z} onChange={e => setHeight(Number(e.target.value))}/>
           </label>
         </div>
         <div className="vector-presets">
@@ -143,8 +144,8 @@ export function FreedomLab() {
         </div>
         <p role="status" className="svd-note feedback">
           <b>{triple}</b><br/>{connected ? '只要前两栏固定，第三栏就不能变。'
-            : z === x+y ? '此刻仍在平面上。让 x 和 y 不动，只移动 z。'
-            : '离开了原来的平面。虚线表示单独改动的高度，改变量为 '+fmt(z-x-y)+'。'}
+            : difference === 0 ? '实填的合计正好等于前两栏之和，点落在平面上。试着只改一栏。'
+            : `按现在的两项应合计 ${fmt(x+y)}，实填 ${fmt(z)}，${difference > 0 ? '多' : '少'} ${fmt(Math.abs(difference))}。虚线把平面上的应填位置（空圈）和实填位置（实心点）连起来。`}
         </p>
       </div>
     </div>

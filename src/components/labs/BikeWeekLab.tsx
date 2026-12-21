@@ -24,6 +24,9 @@ export function BikeWeekLab() {
   const observed = data.week[day];
   const reconstructed = observed.map((_, h) => reconstruct(day, h, rank));
   const addition = data.weights[day][rank-1] * data.modes[rank-1][hour];
+  const morningGap = data.week[1][8] - data.week[6][8];
+  const reconstructedGap = reconstruct(1, 8, rank) - reconstruct(6, 8, rank);
+  const gapError = reconstructedGap - morningGap;
   return <section className="svd-lab vector-lab" aria-labelledby="bike-week-title">
     <div className="svd-lab-head"><h3 id="bike-week-title">周表的原曲线和重构曲线</h3>
       <p>实线是 2011 年初至 2012 年 6 月底，整个共享单车系统在同一星期几、同一小时内的平均租借次数。虚线是重构结果。移动竖线可以逐小时核对。</p></div>
@@ -53,6 +56,9 @@ export function BikeWeekLab() {
         <div><dt>本格的历史记录</dt><dd>{data.counts[day][hour]} 条</dd></div>
       </dl>
       <p className="svd-note" aria-live="polite">{days[day]} {hour} 时，第 {rank} 项给这一格加上 {signed(addition)} 次。保留 {rank} 项时，按奇异值与方向分开计，共需 {32 * rank} 个数。各项先用原值相加，最后才保留两位小数。</p>
+      {hour === 8 && (day === 1 || day === 6) && <p className="svd-note" aria-live="polite">
+        早八点到九点，周一比周六平均多租 {two(morningGap)} 次。重构后多 {two(reconstructedGap)} 次，差额{gapError > 0 ? '高估' : '低估'} {two(Math.abs(gapError))} 次。
+      </p>}
     </div></div>
     <SourceNote />
   </section>;

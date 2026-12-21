@@ -22,10 +22,10 @@ const plan = [
   },
   {
     id: 'distance', label: '第三篇', title: '正交性与最佳逼近',
-    question: '四张收成单差了半斗，怎样改动才算最少？',
+    question: '四座积木塔的高度对不上，怎样修正读数才算改得最少？',
     units: [
       ['08', '两个地方都差五毫米，为什么回到原处用的时间不同？'],
-      ['09', '四张收成单差了半斗，应该改哪一张？'],
+      ['09', '第四座积木塔比预计高了半厘米，该改哪次读数？'],
     ],
   },
   {
@@ -106,12 +106,12 @@ export const entryChecks: Record<string, [string, string]> = {
 
 export const trails = [
   {
-    name: '两个分项和一个合计', question: '两个分项是 3 和 2，合计却抄成了 6。能查出哪格错了吗？如果三格都可能有误，怎样分摊多出来的 1？',
+    name: '两个分项和一个合计', question: '两袋米分开称是 3 千克和 2 千克，一起称却是 6 千克。能查出哪格错了吗？如果三次称量都可能有误，多出的 1 千克怎么分摊？',
     stops: [
       ['只存两格够吗？', 'core/01/05', 'three-fields'], ['查出哪份记录有误', 'core/02/summary', 'three-screen'], ['分清输入与输出', 'core/06/summary', 'which-side'],
-      ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['为什么又出现了这两列？', 'core/11/summary', 'screen-score'],
+      ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['怎样让三项输出合起来最长？', 'core/11/summary', 'screen-score'],
       ['调整两项预测', 'core/12/05', 'screen-return'], ['检验三只探头', 'core/14/04'],
-      ['识别传不回去的评分', 'topics/c/02/05', 'silent-score'],
+      ['合计有误，为什么传回两个零？', 'topics/c/02/05', 'silent-score'],
     ],
   },
   {
@@ -123,7 +123,7 @@ export const trails = [
     ],
   },
   {
-    name: '只看结果，能找回什么？', question: '从重画后的点找回原图，从收成单推算每捆产量，从指尖速度推算关节怎样转。怎样分辨哪些量能确定，哪些只能估计，哪些还得补测？',
+    name: '只看结果，能找回什么？', question: '从重画后的点找回原图，从几座塔的总高度反推每种积木的高度，从指尖速度推算关节怎样转。怎样分辨哪些量能确定，哪些只能估计，哪些还得补测？',
     stops: [
       ['从 (8, 7) 找回原图', 'core/02'], ['压成直线后还剩什么', 'core/06/06', 'investigation'], ['比较两幅压平的图', 'core/09/04', 'machine-comparison'],
       ['找出离原点最近的输入', 'core/12/05'], ['从水量反推泵的流量', 'core/13'], ['分箱前要不要复测', 'core/14/06'],
@@ -131,10 +131,10 @@ export const trails = [
     ],
   },
   {
-    name: '一天的租车记录', question: '先把一天分成四段，假设租车次数分别是 4、8、4、0。再换成一周逐小时的真实记录。只保留大致趋势，早高峰的租车次数会差多少？',
+    name: '一天的租车记录', question: '先把一天分成四段，假设租车次数分别是 4、8、4、0。再换成一周逐小时的真实记录。只用两条曲线还原周表，周一早八点的租车次数会差多少？',
     stops: [
       ['把一天当向量', 'core/04/summary', 'day-vector'], ['拆成底数与起伏', 'core/05', 'four-readings'], ['检验拟合', 'core/09/exercises', 'exercise-9.13'],
-      ['保留主要变化', 'core/12/06', 'day-vector'], ['用数据选方向', 'topics/a/04', 'day-vector'], ['核对早高峰', 'topics/a/06/04'],
+      ['保留主要变化', 'core/12/06', 'day-vector'], ['用数据选方向', 'topics/a/04', 'day-vector'], ['核对周一早八点的预报', 'topics/a/06/04'],
       ['改用固定频率', 'topics/b/04/03', 'day-vector'],
     ],
   },

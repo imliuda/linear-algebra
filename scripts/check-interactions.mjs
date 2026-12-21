@@ -120,6 +120,26 @@ try {
   check('前言尺边实验先比较距离，不要求内积', (await ruler.locator('dd').allTextContents()).join('|')==='(2.5, 5)|(0.5, −1)|1.25');
   await setRange(ruler.getByRole('slider'),2.2);
   check('前言和第九章的笔尖位置一致', (await ruler.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(0.8, −0.4)|0.8');
+  await page.locator('#block-towers > summary').click();
+  const towerLab = page.locator('#block-towers [aria-labelledby="tower-lab"]');
+  await towerLab.scrollIntoViewIfNeeded();
+  await towerLab.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
+  const towerPredictions = async () => (await towerLab.locator('dd').allTextContents()).join('|');
+  check('积木塔的第一次猜测符合第一座的测量', (await towerLab.innerText()).includes('5、5、3') &&
+    await towerPredictions()==='算得 28 厘米');
+  await setRange(towerLab.getByRole('slider').nth(1),3);
+  check('沿第一个平面移动仍高 28 厘米', !(await towerLab.innerText()).includes('5、5、3') &&
+    await towerPredictions()==='算得 28 厘米');
+  await towerLab.getByRole('button',{name:'加上第二座'}).click();
+  await setRange(towerLab.getByRole('slider').first(),4);
+  check('沿交线移动时前两座的高度都不变',await towerPredictions()==='算得 28 厘米|算得 26 厘米');
+  await towerLab.getByRole('button',{name:'加上第三座'}).click();
+  check('三个平面的交点给出三种积木的高度',await towerLab.getByRole('slider').count()===1 &&
+    (await towerLab.innerText()).includes('6、4、2') && await towerPredictions()==='算得 28 厘米|算得 26 厘米|算得 20 厘米');
+  await towerLab.getByRole('button',{name:'核对第四座'}).click();
+  check('第四座塔比预计高半厘米', (await towerLab.locator('dt').last().innerText()).includes('12.5 厘米') &&
+    (await towerLab.locator('dd').last().innerText())==='算得 12 厘米' &&
+    (await towerLab.locator('svg circle').count())===2 && (await towerLab.locator('svg').textContent()).includes('丙高 2.5 厘米'));
   await openingMenu.getByText('矩阵与变换').click();
   await page.locator('#grid > summary').click();
   // client:visible waits for the diagram itself to enter the viewport.
@@ -252,6 +272,11 @@ try {
   await lab.getByRole('button',{name:'回到垂足 H'}).click();
   await lab.getByRole('button',{name:'B = (3, 4)'}).click();
   check('同一条垂线上的另一个标记', (await lab.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(0.8, −0.4)|0.8|0');
+  await lab.getByRole('button',{name:'B = (3, 8)'}).click();
+  check('第五章的标记先保留旧笔尖，连线不再垂直', await lab.locator('dd').first().innerText()==='(2.2, 4.4)' &&
+    await lab.locator('dd').last().innerText()==='8');
+  await lab.getByRole('button',{name:'回到垂足 H'}).click();
+  check('第五章线外点的新垂足', (await lab.locator('dd').allTextContents()).join('|')==='(3.8, 7.6)|(−0.8, 0.4)|0.8|0');
 
   async function openExperiment(route, titleId) {
     await page.goto(base + route);
@@ -296,6 +321,8 @@ try {
   check('三格记录照抄前两格仍有误差', await score.first().innerText()==='1' && await score.last().innerText()==='(1, 1)');
   await lab.getByRole('button',{name:'沿垂线修正'}).click();
   check('三格记录的垂足', await score.first().innerText()==='1/3' && await score.last().innerText()==='(0, 0)');
+  check('三格的核对差、残差和回传值分开显示', (await lab.getByRole('status').innerText()).includes('6 − 3 − 2 = 1') &&
+    (await lab.getByRole('status').innerText()).includes('−1/3、−1/3、1/3'));
   await lab.getByRole('button',{name:/丙 ·/}).click();
   check('沿法向改记录，最优分项不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
   await lab.getByRole('button',{name:/乙 ·/}).click();
@@ -336,6 +363,12 @@ try {
   check('退化点不除以零', (await lab.innerText()).includes('找不到精确解'));
 
   lab = await openExperiment('/book/core/05/', 'day-title');
+  await setRange(lab.getByRole('slider').first(), 2);
+  for (const [b, period] of [[4,'第四段'],[-4,'第二段']]) {
+    await setRange(lab.getByRole('slider').last(), b);
+    const note=await lab.getByRole('status').innerText();
+    check('负的租车预测指明时段和非负条件 · '+period,note.includes(period) && note.includes('−2 次') && note.includes('a ≥ |b|'));
+  }
   await setRange(lab.getByRole('slider').first(), 4);
   await setRange(lab.getByRole('slider').last(), 4);
   check('两根轴精确还原四段记录', (await lab.innerText()).includes('四段都对上了'));
@@ -761,6 +794,12 @@ try {
   await switchOrder.click();
   check('交换两段路只移动拐点',
     (await lab.locator('dd').allTextContents()).join('|') === '(−1, 2)|(2, 1)|(1, 3)');
+  await lab.getByRole('button',{name:'反向一步'}).click();
+  check('反向后第二步指向 −b，另画从 b 到 a 的差向量', (await lab.getByRole('status').innerText()).includes('先走 a，再走 −b') &&
+    (await lab.getByRole('status').innerText()).includes('从 b 的尖端') && await lab.locator('dd').last().innerText()==='(3, −1)' &&
+    await lab.locator('svg line[stroke-dasharray][marker-end="url(#va-r)"]').count()===1);
+  await switchOrder.click();
+  check('反向后交换顺序仍保留负号',(await lab.getByRole('status').innerText()).includes('先走 −b，再走 a'));
   await switchOrder.click();
   for (const [a, b] of [[2,2],[2,-2],[-2,2],[-2,-2],[0,0]]) {
     await setRange(lab.getByRole('slider').nth(0),a);
@@ -849,6 +888,16 @@ try {
   const heightField = lab.getByRole('slider', {name:/第三栏/});
   check('接线时高度跟随前两栏', await heightField.isDisabled() && (await heightField.inputValue()) === '2');
   await toggle('改为手填');
+  const firstField = lab.getByRole('slider',{name:/第一栏/});
+  await setRange(firstField, 2);
+  check('只改第一栏时按当前合计解释差额', await heightField.inputValue()==='2' &&
+    (await lab.getByRole('status').innerText()).includes('应合计 3，实填 2，少 1'));
+  await setRange(firstField, 3);
+  await setRange(lab.getByRole('slider',{name:/第二栏/}), 2);
+  await setRange(heightField, 6);
+  check('第一章也能手填两袋米和合计',(await lab.getByRole('status').innerText()).includes('应合计 5，实填 6，多 1'));
+  await setRange(firstField, 1);
+  await setRange(lab.getByRole('slider',{name:/第二栏/}), 1);
   await setRange(heightField,3);
   check('第三栏可以独立变化', (await lab.getByRole('status').innerText()).includes('(1, 1, 3)'));
   await toggle(/恢复合计/);
@@ -874,6 +923,8 @@ try {
     const point = await lab.locator('circle').last().evaluate(el => el.cy.baseVal.value);
     check('训练期租借曲线 · '+[day, rank, hour], fields[0] === mean && fields[1] === reconstructed
       && Math.abs(point - (182 - Number(reconstructed)*0.25)) < 0.0014);
+    if (rank===2 && hour===8 && [1,6].includes(day))
+      check('周一与周六早八点差距 · '+day,(await lab.innerText()).includes('高估 20.39 次'));
   }
   lab = await openExperiment('/book/topics/a/06/04/', 'forecast-gap-title');
   for (const [date,format,hidden,shown] of [
@@ -931,11 +982,13 @@ try {
     await lab.getByRole('button',{name:pair,exact:true}).click();
     check('得分和残差分开判断 '+pair, (await lab.locator('dd').allTextContents()).join('|')===values
       && await lab.locator('.svd-note strong').innerText()===verdict);
+    check('记录器在原数据还在时判断 SPE · '+pair,(await lab.innerText()).includes('另发一位 '+(verdict.includes('SPE') ? 1 : 0)));
   }
   for (const [a,b,verdict] of [[4,2,'两项均未超限'],[6,3.5,'两项均超限']]) {
     await setRange(lab.getByRole('slider',{name:/温度/}),a);
     await setRange(lab.getByRole('slider',{name:/压力/}),b);
     check('残差边界及联合超限 '+[a,b], await lab.locator('.svd-note strong').innerText()===verdict);
+    check('超过上限才发送 1 · '+[a,b], (await lab.innerText()).includes('另发一位 '+(a===4?0:1)));
   }
   lab = await openExperiment('/book/topics/a/05/01/', 'cancellation-title');
   for (const [n,values] of [[6,'1.00000|1.00000|0|5.00000e−7'],[7,'1.000001|1.000000|0|5.000000e−7'],
@@ -955,6 +1008,10 @@ try {
     await setRange(lab.getByRole('slider',{name:/读数噪声/}),noise);
     await setRange(lab.getByRole('slider',{name:/惩罚强度/}),ratio);
     check('岭估计的偏差与噪声 '+[noise,ratio],(await lab.locator('dd').allTextContents()).join('|')===values);
+  }
+  for(const noise of [-0.01, 0.01, 0.001]) {
+    await setRange(lab.getByRole('slider',{name:/读数噪声/}),noise);
+    check('探头超出题设的误差范围 · '+noise,(await lab.innerText()).includes('已超出开头的误差范围')===(Math.abs(noise)>0.001));
   }
   lab = await openExperiment('/book/topics/a/05/06/', 'probe-budget-title');
   for (const [name,values,note] of [
@@ -1436,6 +1493,9 @@ try {
       (await firstStep.getAttribute('y2')) === (await secondStep.getAttribute('y1'));
     const sameTip = tip[0] === (await secondStep.getAttribute('x2')) && tip[1] === (await secondStep.getAttribute('y2'));
     check('有序基拼出同一支箭头 · ' + basis, (await lab.locator('dd').last().innerText()) === coordinates && connected && sameTip);
+    if(basis==='交换斜基顺序') check('交换斜基时保留箭头原名',
+      (await lab.locator('svg text').allTextContents()).slice(0,2).join('|')==='5b₂|3b₁' &&
+      (await lab.locator('dt').allTextContents()).slice(0,2).join('|')==='b₂|b₁');
   }
 
   lab = await openExperiment('/book/core/05/02/', 'frame-rotation-title');
@@ -1634,6 +1694,13 @@ try {
       await lab.getByRole('group',{name:'保留的列'}).getByRole('button').nth(j).click();
       const reading=await lab.getByRole('status').innerText();
       const areas=await lab.evaluate(viewAreas);
+      if (i===0 && j===0) {
+        const merged=await lab.locator('.minor-views svg').evaluateAll(plots=>plots.map(plot=>{
+          const dot=plot.querySelectorAll('circle')[1], ring=plot.querySelector('circle[fill="none"]');
+          return ring && dot.cx.baseVal.value===ring.cx.baseVal.value && dot.cy.baseVal.value===ring.cy.baseVal.value;
+        }));
+        check('单位方格内的两点只有在第一二栏投影重合',merged.join()==='true,false,false');
+      }
       const scale=120/[6,8,10][j];
       check('计分矩阵的二阶子式 · '+i+','+j,
         reading.includes('= '+String(det).replace('-','−')) && reading.includes('无法') === (det===0) &&
@@ -1797,10 +1864,21 @@ try {
   }
 
   await page.goto(base + '/book/core/09/05/', { waitUntil: 'load' });
-  lab = page.locator('.vector-lab').first(); await lab.scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
+  lab = page.locator('[aria-labelledby="ls-lab-title"]'); await lab.scrollIntoViewIfNeeded();
+  await lab.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
+  await lab.getByRole('button',{name:'水平均值'}).click();
+  for(const [slope,cost] of [[0,'10'],[0.5,'6.5'],[1.4,'17.84']]){
+    await setRange(lab.getByRole('slider').first(),slope);
+    check('截距固定为 3 时只调斜率 · '+slope, await lab.locator('dd').first().innerText()===cost &&
+      (slope!==1.4 || (await lab.getByRole('status').innerText()).includes('截距调回 0.9')));
+  }
   await lab.getByRole('button', { name: '最优直线' }).click(); await page.waitForTimeout(100);
   text = await lab.locator('.svd-readout').innerText();
   check('最小二乘最优', await lab.locator('dd').first().innerText() === '0.2' && (await lab.locator('dd').allTextContents()).slice(-2).every(v => v === '0'), text.replace(/\n/g, ' / '));
+  await setRange(lab.getByRole('slider').first(), -1);
+  check('拟合的车速为负时点出具体时刻', (await lab.getByRole('status').innerText()).includes('在 1 秒时，直线给出 −0.1 米每秒'));
+  await setRange(lab.getByRole('slider').last(), 4);
+  check('截距达到上限后还能调整斜率', (await lab.getByRole('status').innerText()).includes('把斜率调大一点'));
 
   lab = await openExperiment('/book/core/10/', 'flip-direction-title');
   for (const s of [-2, 0, 0.75, 1, 1.25, 4]) {
@@ -2298,9 +2376,21 @@ try {
     const cells = (await lab.locator('tbody td').allTextContents()).map(x => Number(x.replace('−', '-')));
     const circles = await lab.locator('svg circle').evaluateAll(nodes => nodes.map(n => n.cx.baseVal.value));
     const lines = await lab.locator('svg line[y1="-10"]').evaluateAll(nodes => nodes.map(n => n.x1.baseVal.value));
+    const scale = Number(await lab.locator('svg').getAttribute('data-scale'));
     check('两批板材面积的预测与实算 · '+point+' / '+direction+' / '+step,
-      cells.join() === expected.join() && circles.every((x,i) => Math.abs(x-155-180*expected[3*i]) < 0.001)
-      && lines.every((x,i) => Math.abs(x-155-180*expected[3*i+1]) < 0.001));
+      cells.join() === expected.join() && circles.length===2 && lines.length===2 &&
+      scale===(point==='1' && direction==='3' ? 2000 : 110) &&
+      circles.every((x,i) => Math.abs(x-275-scale*expected[3*i]) < 0.001)
+      && lines.every((x,i) => Math.abs(x-275-scale*expected[3*i+1]) < 0.001));
+    if(point==='1' && direction==='3' && step===0.1) {
+      const sizeNote=lab.locator('.svd-note').first();
+      const forward=await sizeNote.innerText();
+      await lab.getByRole('button',{name:'反向走同样远'}).click();
+      const backward=await sizeNote.innerText();
+      check('沿一阶变化为零的方向正反各走一步，两张图纸用料相同',
+        forward.includes('(1.1, 1.8)') && backward.includes('(0.9, 2.2)') &&
+        [forward,backward].every(t=>t.includes('(3.01, 1.98)')) && await lab.getByRole('slider').inputValue()==='-0.1');
+    }
   }
 
   lab = await openExperiment('/book/topics/c/02/05/', 'branch-lab-title');
@@ -2392,12 +2482,14 @@ try {
       el.cx.baseVal.value >= 42 && el.cx.baseVal.value <= 392 && el.cy.baseVal.value >= 38 && el.cy.baseVal.value <= 215));
     check('切线与真残差 · 起点 '+x, Math.abs(parse(cells[0])-h)<0.0001 && Math.abs(measured-actual)<0.0001
       && Math.abs(measured-linear-h*h)<0.0002 && plotted && await lab.getByRole('slider').count() === 1);
+    if(x===-2) check('方程的负根不能充当边长', (await lab.innerText()).includes('正边长 2 米') && !(await lab.innerText()).includes('达到目标'));
   }
 
   lab = await openExperiment('/book/topics/c/03/03/', 'damped-trial-title');
   for (const [x, mu, predicted, actual, ratio, decision] of [
     [0.5,0,7.03125,-91.845703125,-13.0625,'拒绝'],[0.5,3,3.076171875,5.161857605,1.67801339,'接受'],
     [1,2,4,4.5,1.125,'接受'],[0,0,0,0,null,'切线水平'],[0,12,0,0,null,'切线水平'],[2,0,0,0,null,'达到目标'],
+    [-2,0,0,0,null,'正边长 2 米'],
   ]) {
     await setRange(lab.getByRole('slider').first(),x);
     await setRange(lab.getByRole('slider').last(),mu);
@@ -2577,6 +2669,10 @@ try {
   await setRange(lab.getByRole('slider'),2);
   for (const name of ['正转 1 rad/s','转过 30°','标记点 A']) await lab.getByRole('button',{name,exact:true}).click();
   check('标记点跟着透明片转动',await lab.locator('dd').last().innerText()==='(1, −1.732)' && (await lab.innerText()).includes('相机轴 (−2, 0)'));
+  await setRange(lab.getByRole('slider'),1);
+  check('改变光心位置后重新标记起步时盖住十字的点',await lab.locator('dd').last().innerText()==='(0.5, −0.866)' &&
+    (await lab.innerText()).includes('相机轴 (−1, 0)') && (await lab.innerText()).includes('重新标出 A'));
+  await setRange(lab.getByRole('slider'),2);
   await lab.getByRole('button',{name:'基座原点 O',exact:true}).click();
   check('十字处经过了另一个点',await lab.locator('dd').last().innerText()==='(0, −2)');
 

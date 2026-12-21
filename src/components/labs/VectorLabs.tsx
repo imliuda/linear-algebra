@@ -95,6 +95,10 @@ export function ScaleLab() {
   </section>;
 }
 
+function stepLabel(multiple: number, vector: string) {
+  return (multiple === 1 ? '' : multiple === -1 ? '−' : fmt(multiple)) + vector;
+}
+
 export function VectorAdditionLab() {
   const [aMul, setAMul] = useState(1);
   const [bMul, setBMul] = useState(1);
@@ -106,17 +110,25 @@ export function VectorAdditionLab() {
   const sum: V = [av[0] + bv[0], av[1] + bv[1]];
   const turn = reverse ? bv : av;
   const other = reverse ? av : bv;
+  const aStep = stepLabel(aMul, 'a');
+  const bStep = stepLabel(bMul, 'b');
+  const first = reverse ? bStep : aStep;
+  const second = reverse ? aStep : bStep;
+  const difference = aMul === 1 && bMul === -1;
+  const comparison = difference ? '另画出原来的 b。蓝色虚箭头从 b 的尖端指向 a 的尖端，位移也是 '+pair(sum)+'。'
+    : aMul === 0 || bMul === 0 ? '倍数为零的那一段没有位移。'
+    : '交换先后，比较终点有没有移动。';
   const plot = makePlot(-7, 7, -7, 7);
 
   return (
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="va-title">
       <div className="svd-lab-head">
         <h3 id="va-title">两次移动怎样合成？</h3>
-        <p>沿 a 和 b 各走一段。实线画出这两段和合位移，虚线表示交换顺序后的走法。</p>
+        <p>给 a 和 b 各选一个倍数。实线画出两段路和合位移，灰色虚线表示交换顺序后的走法。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'拐点为 '+pair(turn)+'，交换后的拐点为 '+pair(other)+'，合位移是 '+pair(sum)}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'拐点为 '+pair(turn)+'，交换后的拐点为 '+pair(other)+'，合位移是 '+pair(sum)+(difference ? '。'+comparison : '')}>
             <Markers colors={{ 'va-a': 'var(--green)', 'va-b': 'var(--orange)', 'va-r': 'var(--blue)' }} />
             <Grid plot={plot} />
             <polyline points={[[0,0],other,sum].map(([x,y]) => plot.x(x)+','+plot.y(y)).join(' ')}
@@ -125,6 +137,15 @@ export function VectorAdditionLab() {
             <Arrow plot={plot} from={turn} to={sum} color={reverse ? 'var(--green)' : 'var(--orange)'} marker={reverse ? 'va-a' : 'va-b'} />
             <Arrow plot={plot} from={[0, 0]} to={sum} color="var(--blue)" marker="va-r" />
             <circle cx={plot.x(sum[0])} cy={plot.y(sum[1])} r={4} fill="var(--blue)" />
+            {difference && <>
+              <Arrow plot={plot} from={[0,0]} to={b} color="var(--orange)" marker="va-b" />
+              <line x1={plot.x(b[0])} y1={plot.y(b[1])} x2={plot.x(a[0])} y2={plot.y(a[1])}
+                stroke="var(--blue)" strokeWidth={3} strokeDasharray="6 4" markerEnd="url(#va-r)" />
+              <text x={plot.x(b[0])-15} y={plot.y(b[1])-7} fill="var(--orange)" fontSize={19}>b</text>
+              <text x={plot.x(bv[0])-12} y={plot.y(bv[1])+21} fill="var(--orange)" fontSize={19}>−b</text>
+              <text x={plot.x(a[0])+8} y={plot.y(a[1])-7} fill="var(--green)" fontSize={19}>a</text>
+              <text x={plot.x(sum[0])+10} y={plot.y(sum[1])+7} fill="var(--blue)" fontSize={19}>a − b</text>
+            </>}
           </svg>
         </div>
         <div className="svd-panel">
@@ -146,7 +167,8 @@ export function VectorAdditionLab() {
             <div><dt>第二段</dt><dd>{pair(other)}</dd></div>
             <div><dt>合位移</dt><dd>({fmt(sum[0])}, {fmt(sum[1])})</dd></div>
           </dl>
-          <p className="svd-note">{reverse ? '先沿 b 再沿 a' : '先沿 a 再沿 b'}，转折点为 {pair(turn)}。{aMul || bMul ? '交换先后，比较终点有没有移动。' : '两段都停在原点。'}</p>
+          <p className="svd-note" role="status">{!aMul && !bMul ? '两个倍数都是零，两段都停在原点。' :
+            `先走 ${first}，再走 ${second}。拐点在 ${pair(turn)}。${comparison}`}</p>
         </div>
       </div>
     </section>

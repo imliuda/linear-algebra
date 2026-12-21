@@ -22,7 +22,7 @@ export function ScreenReturn() {
 
   return <section className="screen-return" id="screen-return" aria-labelledby="screen-lab">
     <h4 id="screen-lab">换一份记录，两个分项都要重调吗？</h4>
-    <p>先看甲。两个分项记成了 3 和 2，合计却记成了 6。预测时只能调分项 x、y，第三格自动填入 x + y。滑块每次移动 1/3，换记录时保留 x 和 y。试着让三格的误差平方和最小。</p>
+    <p>每份记录都是两袋米分开称、再一起称的三次读数，单位为千克。滑块调节两袋各自的估计质量 x、y，第三格自动填入 x + y。每小格是 1/3 千克。先给甲找出误差平方和最小的填法，再换丙。滑块会留在原处。</p>
     <div className="records">
       {records.map((r,i)=><button type="button" key={i} onClick={()=>selectRecord(i)} aria-pressed={record===i}>
         {names[i]} · ({r.join(', ')})
@@ -30,10 +30,10 @@ export function ScreenReturn() {
     </div>
     <div className="workbench">
       <div>
-        <label>第一项 x = {fraction(x)}
+        <label>第一袋 x = {fraction(x)}
           <input type="range" min="0" max="15" value={x} aria-valuetext={'刻度 '+fraction(x)} onChange={e=>setPoint([e.target.valueAsNumber,y])}/>
         </label>
-        <label>第二项 y = {fraction(y)}
+        <label>第二袋 y = {fraction(y)}
           <input type="range" min="0" max="12" value={y} aria-valuetext={'刻度 '+fraction(y)} onChange={e=>setPoint([x,e.target.valueAsNumber])}/>
         </label>
         <button type="button" onClick={()=>setPoint([3*a,3*b])}>照抄前两格</button>
@@ -57,17 +57,19 @@ export function ScreenReturn() {
             </g>;
           })}
         </svg>
-        <figcaption>空圈是原始记录，实心方块是预测值。</figcaption>
+        <figcaption>三个空圈是实测值，三个方块是预测值。调滑块时，方块始终满足合计公式。</figcaption>
       </figure>
     </div>
     <div role="status">
+      <p>记录{names[record]}的合计减去两袋读数，{c} − {a} − {b} = {gap} 千克。</p>
       <div className="checks">
-        <span>误差平方和<b>{fraction(cost,9)}</b></span>
-        <span>转置回传的误差<b>{pair(dx,dy)}</b></span>
+        <span>误差平方和（千克²）<b>{fraction(cost,9)}</b></span>
+        <span>转置回传的误差（千克）<b>{pair(dx,dy)}</b></span>
       </div>
-      <p>{best ? cost===0 ? '完全吻合。三格读数都能复现。' :
-        '仍有误差，两项回传却都为零。再改任一分项，误差平方和只会更大。' :
-        '回传的第一项是第一格与第三格的误差之和，第二项是第二格与第三格的误差之和。试着让它们同时归零。'}</p>
+      <p>实测减去预测，三格残差依次是 {residual.map(n=>fraction(n).replace('-', '−')).join('、')} 千克。
+        {best ? cost===0 ? '三格都吻合，回传自然是零。' :
+          '前两格各自的残差都恰好抵消了合计的残差。回传的两个零说明已经到了垂足，三次称重仍有出入。' :
+          '把第一格的残差加上合计的残差，就得到第一个回传值。第二格也这样算。试着让两项都归零。'}</p>
     </div>
   </section>;
 }

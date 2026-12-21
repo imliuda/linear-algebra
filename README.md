@@ -85,7 +85,8 @@ textbook/
 │  │  ├─ labs/LinearMapLabs.tsx   # 第 2 章的线性映射
 │  │  ├─ labs/SystemLabs.tsx      # 第 3 章的方程组
 │  │  ├─ labs/MapInvestigation.tsx # 跨章方格图实验
-│  │  ├─ labs/FourReadings.tsx    # 四份收成记录
+│  │  ├─ labs/TowerPlanesLab.tsx  # 前言的积木塔与平面相交实验
+│  │  ├─ labs/FourReadings.tsx    # 一天四个时段的租车次数
 │  │  ├─ labs/FunctionSpaceLabs.tsx # 第 4 章的多项式实验
 │  │  ├─ labs/CoordinateLabs.tsx  # 第 5 章的 3 个实验
 │  │  ├─ labs/RankLabs.tsx        # 第 6 章的 2 个实验

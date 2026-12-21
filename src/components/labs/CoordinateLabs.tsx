@@ -34,10 +34,14 @@ function Arrow({ from, to, color, marker }: { from: V; to: V; color: string; mar
   return <line x1={px(from[0])} y1={py(from[1])} x2={px(to[0])} y2={py(to[1])} stroke={color} strokeWidth={2.6} markerEnd={`url(#${marker})`} />;
 }
 
+const slant = { name: 'b₁', vector: [1, 1], count: 3, color: 'var(--green)' };
+const horizontal = { name: 'b₂', vector: [1, 0], count: 5, color: 'var(--orange)' };
 const BASES = [
-  { label: '斜基', b1: [1, 1] as V, b2: [1, 0] as V, coords: [3, 5] as V },
-  { label: '标准基', b1: [1, 0] as V, b2: [0, 1] as V, coords: [8, 3] as V },
-  { label: '交换斜基顺序', b1: [1, 0] as V, b2: [1, 1] as V, coords: [5, 3] as V },
+  { label: '斜基', first: slant, second: horizontal },
+  { label: '标准基',
+    first: { name: 'e₁', vector: [1, 0], count: 8, color: 'var(--green)' },
+    second: { name: 'e₂', vector: [0, 1], count: 3, color: 'var(--orange)' } },
+  { label: '交换斜基顺序', first: horizontal, second: slant },
 ];
 
 export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
@@ -114,31 +118,36 @@ export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
 
 export function CoordinateBasisLab() {
   const [i, setI] = useState(0);
-  const base = BASES[i];
+  const { first, second } = BASES[i];
   const v: V = [8, 3];
-  const corner: V = [base.coords[0] * base.b1[0], base.coords[0] * base.b1[1]];
+  const corner: V = [first.count * first.vector[0], first.count * first.vector[1]];
+  const firstTerm = first.count + first.name;
+  const secondTerm = second.count + second.name;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="coord-title">
       <div className="svd-lab-head">
         <h3 id="coord-title">同一段位移，三组有序基下的坐标</h3>
-        <p>从原点直达 (8,3) 的箭头固定不动。先沿 b₁ 走一段，再沿 b₂ 走一段，看看交换两支基向量后，拐点移到了哪里。</p>
+        <p>按基向量的排列次序走两段，终点都是 (8, 3)。斜基的两种排法里，斜步都叫 b₁，横步都叫 b₂。交换顺序后，哪一段仍走了三步？</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="同一向量在三组有序基下的坐标">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`先走 ${firstTerm} 到 (${corner.join(', ')})，再走 ${secondTerm} 到 (8, 3)`}>
             <defs>
-              <marker id="coord-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" /></marker>
-              <marker id="coord-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)" /></marker>
+              <marker id="coord-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill={first.color} /></marker>
+              <marker id="coord-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill={second.color} /></marker>
               <marker id="coord-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)" /></marker>
             </defs>
             <Grid />
             <Arrow from={[0, 0]} to={v} color="var(--blue)" marker="coord-v" />
-            <Arrow from={[0, 0]} to={corner} color="var(--green)" marker="coord-a" />
-            <Arrow from={corner} to={v} color="var(--orange)" marker="coord-b" />
-            <text x={px(corner[0] / 2) + 4} y={py(corner[1] / 2) - 10} fill="var(--green)" fontSize={13}>{base.coords[0]}b₁</text>
-            <text x={px((corner[0] + v[0]) / 2) + 6} y={py((corner[1] + v[1]) / 2) - 9} fill="var(--orange)" fontSize={13}>{base.coords[1]}b₂</text>
-            <text x={px(8) + 7} y={py(3) - 7} fill="var(--blue)" fontSize={12} fontWeight={600}>(8,3)</text>
+            <Arrow from={[0, 0]} to={corner} color={first.color} marker="coord-a" />
+            <Arrow from={corner} to={v} color={second.color} marker="coord-b" />
+            <text x={px(corner[0] / 2)} y={py(corner[1] / 2) + (first === slant ? -18 : 25)}
+              textAnchor="middle" fill={first.color} fontSize={19}>{firstTerm}</text>
+            <text x={px((corner[0] + v[0]) / 2) + (second === horizontal ? 0 : 13)}
+              y={py((corner[1] + v[1]) / 2) + (second === horizontal ? -12 : 10)}
+              fill={second.color} fontSize={19}>{secondTerm}</text>
+            <text x={px(8) + 7} y={py(3) - 7} fill="var(--blue)" fontSize={16} fontWeight={600}>(8,3)</text>
           </svg>
         </div>
         <div className="svd-panel">
@@ -148,11 +157,11 @@ export function CoordinateBasisLab() {
             ))}
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>b₁</dt><dd>({fmt(base.b1[0])}, {fmt(base.b1[1])})</dd></div>
-            <div><dt>b₂</dt><dd>({fmt(base.b2[0])}, {fmt(base.b2[1])})</dd></div>
-            <div><dt>坐标</dt><dd>({fmt(base.coords[0])}, {fmt(base.coords[1])})</dd></div>
+            <div><dt>{first.name}</dt><dd>({first.vector.join(', ')})</dd></div>
+            <div><dt>{second.name}</dt><dd>({second.vector.join(', ')})</dd></div>
+            <div><dt>坐标</dt><dd>({first.count}, {second.count})</dd></div>
           </dl>
-          <p className="svd-note">{base.coords[0]} × ({base.b1.join(', ')}) + {base.coords[1]} × ({base.b2.join(', ')}) = (8, 3)</p>
+          <p className="svd-note">{firstTerm} + {secondTerm} = (8, 3)</p>
         </div>
       </div>
     </section>

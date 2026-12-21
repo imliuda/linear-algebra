@@ -110,7 +110,10 @@ export function OriginSpeedLab() {
       <div className="svd-panel">
         <div className="vector-presets" role="group" aria-label="求速度的位置">{names.map((name,i)=>
           <button type="button" key={i} aria-pressed={probe===i} className={probe===i?'active':''} onClick={()=>pick(i)}>{name}</button>)}</div>
-        <div className="vector-controls"><label>光心横坐标 {offset} cm<input type="range" min="0" max="3" step="0.5" value={offset} onChange={e=>set(+e.target.value)}/></label></div>
+        <div className="vector-controls">
+          <label>光心横坐标 {offset} cm<input type="range" min="0" max="3" step="0.5" value={offset} onChange={e=>set(+e.target.value)}/></label>
+          <p className="svd-note">拖动滑块就重做一次试验。先在起步时盖住十字的位置重新标出 A，再转到所选角度。机身上的 P 始终离 C 1 厘米。</p>
+        </div>
         <div className="vector-presets" role="group" aria-label="每秒的角速度">{[1,-1].map(a=>
           <button type="button" key={a} aria-pressed={a===rate} className={a===rate?'active':''} onClick={()=>spin(a)}>{a===1?'正转':'反转'} 1 rad/s</button>)}</div>
         <dl className="svd-readout" aria-live="polite">

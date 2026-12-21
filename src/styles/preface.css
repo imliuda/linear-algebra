@@ -45,6 +45,11 @@
 .idea-map a { display:flex; gap: .6rem; padding: .4rem 0; font: .92rem/1.6 var(--font-ui); }
 .idea-map span { font-family: var(--font-mono); color: var(--muted); }
 .preface .to-first { margin: 2rem 0 .75rem; padding: 1rem 1.2rem; background: var(--green-soft); border-left: 3px solid var(--green); }
+.tower-example { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: center; gap: 1rem; margin: 1.5rem 0; }
+.tower-example svg { width: 100%; max-width: 19rem; margin: auto; }
+.tower-example text { font: 11px var(--font-ui); fill: var(--ink); text-anchor: middle; }
+.tower-example table { margin: 0; }
+.tower-example :is(td, th) { text-align: center; padding-inline: .3rem; }
 .analogy { display: grid; gap: 1px; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--line); font: .95rem/1.7 var(--font-ui); }
 .analogy div { display: grid; grid-template-columns: 6rem 1fr 1.7fr; padding: .85rem 1rem; gap: .4rem; background: var(--paper); }
 .analogy strong { color: var(--green); }

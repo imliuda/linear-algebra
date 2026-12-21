@@ -155,7 +155,9 @@ export function TrialStepLab({ damping = false }) {
           <div><dt>增益比 ρ</dt><dd>{ratio === null ? '无预测下降' : fmt(ratio,4)}</dd></div>
         </>}
       </dl>
-      <p className="svd-note">{x === 0 ? '切线水平，任何步长都给出相同的线性预测。取最短步 0，实际残差仍为 −4。' :
+      <p className="svd-note" aria-live="polite">{x < 0 && r !== 0 && '负半轴只看函数，新点不能用作裁板尺寸。'}
+        {x === 0 ? '切线水平，任何步长都给出相同的线性预测。取最短步 0，实际残差仍为 −4。' :
+        x === -2 ? '在 x = −2 处，方程成立，残差和步长都是零。要裁一块板，请选正边长 2 米。' :
         r === 0 ? 'x² = 4，达到目标。步长和残差都为零。' :
         damping ? (ratio !== null && ratio > 0.1 ? '按本节阈值接受。下次从新点重新计算斜率。' : '按本节阈值拒绝。保留当前点，加大阻尼后重算。') :
         '两枚圆点的纵向差恰好等于 h²。试试把起点移到 0.1，再移到 0。'}</p>
@@ -179,7 +181,7 @@ export function GrowthReadingsLab() {
   const curve = Array.from({ length: 61 }, (_,i) => sx(i/20) + ',' + sy(predict(i/20))).join(' ');
   return <section className="svd-lab vector-lab" aria-labelledby="growth-fit-title">
     <div className="svd-lab-head"><h3 id="growth-fit-title">方块放大时，哪一帧的边长误差最大？</h3>
-    <p>下排每分钟截一帧。浅色方块按实测边长画，虚线框按预测边长画，两者的左下角对齐。调节放大倍数，看看哪一帧的两条上边相差最远。上图用圆点记实测值，曲线给出预测值。</p></div>
+    <p>第 0 分钟从边长 a 开始，每分钟乘 q。上图圆点记实测值，曲线给出预测值。下排每分钟截一帧，浅色方块按实测边长画，虚线框按预测边长画。哪一帧的两条上边相差最远？</p></div>
     <div className="svd-lab-grid geometry-grid growth-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 420 350" role="img" aria-label={'每分钟乘 '+fmt(factor)+'，第三分钟预测 '+fmt(predict(3),4)+' 厘米'}>
         {[0,2,4,6,8,10].map(y => <g key={y}><line x1="48" x2="364" y1={sy(y)} y2={sy(y)} stroke="var(--line)"/>
@@ -199,11 +201,12 @@ export function GrowthReadingsLab() {
           </g>;
         })}
       </svg></div><div className="svd-panel">
-      <div className="vector-controls"><label>每分钟的倍数 {fmt(factor)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
+      <div className="vector-controls"><label>每分钟的倍数 q = {factor.toFixed(2)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
       <label>起始值的依据<select value={fitStart ? 'fit' : 'known'} onChange={e => setFitStart(e.target.value === 'fit')}>
-        <option value="known">原图设定为 2 厘米</option>
+        <option value="known">固定起始边长为 2 厘米</option>
         <option value="fit">四帧都用尺量，等权估计</option>
       </select></label></div>
+      <p className="svd-note" aria-live="polite">{fitStart ? '按给定倍数，用四帧估出 a ≈ '+fmt(start,5)+' 厘米。' : '只调倍数，a 固定为 2 厘米。'}残差为预测减实测，单位是厘米。</p>
       <table className="calc-table"><thead><tr><th>分钟</th><th>实测边长</th><th>预测边长</th><th>残差</th></tr></thead>
         <tbody>{readings.map((y,t) => <tr key={t}><th>{t}</th><td>{y}</td><td>{fmt(predict(t),5)}</td><td>{fmt(errors[t],5)}</td></tr>)}</tbody>
       </table>

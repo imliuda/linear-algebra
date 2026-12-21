@@ -16,7 +16,13 @@ export function AutodiffLab() {
   const h = step * vx;
   const k = step * vy;
   const predicted = [2*x*h + k, y*h + x*k];
-  const actual = [(x+h)**2 + y+k - (x*x + y), (x+h)*(y+k) - x*y];
+  const sizes = [x+h, y+k];
+  const areas = [sizes[0]**2 + sizes[1], sizes[0]*sizes[1]];
+  const actual = [areas[0] - (x*x + y), areas[1] - x*y];
+  // Keep the scale fixed as t changes sign or magnitude. Zoom in along the kernel.
+  const zoom = singular && 2*vx + vy === 0;
+  const scale = zoom ? 2000 : 110;
+  const position = (v: number) => 275 + scale*v;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="ad-lab-title">
@@ -29,19 +35,29 @@ export function AutodiffLab() {
         <label>方向 v <select value={direction} onChange={e => setDirection(Number(e.target.value))}>
           {directions.map((v,i) => <option key={i} value={i}>{pair(v)}</option>)}
         </select></label>
-        <label>t = {fmt(step)} <input type="range" min="0" max="0.2" step="0.01" value={step} onChange={e => setStep(Number(e.target.value))}/></label>
+        <label>t = {fmt(step)} <input type="range" min="-0.2" max="0.2" step="0.01" value={step} onChange={e => setStep(Number(e.target.value))}/></label>
       </div>
+      <div className="vector-presets">
+        <button type="button" disabled={step === 0} onClick={() => setStep(t => -t)}>反向走同样远</button>
+      </div>
+      <p className="svd-note" aria-live="polite">新尺寸 {pair(sizes)} 米，两批用料 {pair(areas)} 平方米。</p>
       <figure className="svd-plot-wrap">
-        <svg viewBox="0 0 480 140" role="img" aria-label="两批用料的增量，单位平方米。圆圈是一阶预测，竖线是按新尺寸算出的增量。横轴共用同一刻度。">
+        <svg viewBox="0 0 480 140" data-scale={scale} role="img" aria-label="两批用料的增量，单位平方米。圆圈是一阶预测，竖线是按新尺寸算出的增量。横轴共用同一刻度。">
+          {[-3,-2,-1,0,1,2,3].map(i => {
+            const v = i*(zoom ? 0.025 : 0.5);
+            return <g key={i}>
+              <line x1={position(v)} x2={position(v)} y1="14" y2="94" stroke={i === 0 ? 'var(--muted)' : 'var(--line)'} />
+              <text x={position(v)} y="112" textAnchor="middle" fill="var(--ink)" fontSize="13">{fmt(v)}</text>
+            </g>;
+          })}
           {[0,1].map(i => <g key={i} transform={'translate(0,'+(32+i*44)+')'}>
             <text x="6" y="5" fill="var(--ink)" fontSize="14">第{i+1}批</text>
             <line x1="95" x2="455" stroke="var(--line)" />
-            <circle cx={155+180*predicted[i]} cy="0" r="6" fill="none" stroke="var(--green)" strokeWidth="3"/>
-            <line x1={155+180*actual[i]} x2={155+180*actual[i]} y1="-10" y2="10" stroke="var(--orange)" strokeWidth="2"/>
+            <circle cx={position(predicted[i])} cy="0" r="6" fill="none" stroke="var(--green)" strokeWidth="3"/>
+            <line x1={position(actual[i])} x2={position(actual[i])} y1="-10" y2="10" stroke="var(--orange)" strokeWidth="2"/>
           </g>)}
-          {[0,.5,1,1.5].map(v => <text key={v} x={155+180*v} y="112" textAnchor="middle" fill="var(--ink)" fontSize="13">{v}</text>)}
         </svg>
-        <figcaption>横轴为用料变化（平方米）。空心圆是一阶预测，竖线是实际增量。</figcaption>
+        <figcaption>横轴为用料变化（平方米）。空心圆是一阶预测，竖线是实际增量。{zoom && '这里两项预测都为零，横轴已放大。'}</figcaption>
       </figure>
       <table className="calc-table" aria-live="polite"><thead><tr><th>用料（㎡）</th><th>一阶预测</th><th>实际增量</th><th>实际减预测</th></tr></thead>
         <tbody>{actual.map((v,i) => <tr key={i}><th>第{i+1}批</th><td>{fmt(predicted[i])}</td><td>{fmt(v)}</td><td>{fmt(v-predicted[i])}</td></tr>)}</tbody>
