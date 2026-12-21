@@ -46,7 +46,8 @@ npm run preview
 常用命令：
 
 ```bash
-npm test             # build + 断链 + 内容结构检查
+npm test             # 构建、断链、内容结构、题库和离线转换回归检查
+npm run check:offline # 用本次构建结果完整导出并校验 PDF 和 EPUB
 npm run check:links  # 只检查 dist/ 内部链接
 npm run check:content # 检查章节结构、习题、小结与旧链接残留
 npm run check:a11y   # Playwright + axe 全站可访问性检查
@@ -201,22 +202,22 @@ order: 3
 ## 阅读与参考
 
 - `/book/appendix/`：符号表、术语表、习题导出与六条阅读路线；
-- 附录“习题导出”页提供 506 道题的 CSV 和 JSON 文件，包含题型、难度、答案和可用的提示。
+- 附录“习题导出”页提供全书习题的 CSV 和 JSON 文件，包含题型、难度、答案和可用的提示。增删题目后，校验程序从本次构建的 `dist/exports/question-bank.json` 读取题号和每题的提示标记。
 - 搜索支持公式片段（构建时把 KaTeX 的 TeX 源文本注入隐藏节点，供 Pagefind 索引）；
-- 先执行 `npm test` 构建并检查网页，再依次执行 `npm run build:pdf` 和 `npm run build:epub`。两种格式都从已构建的网页读取正文和折叠内容，首次导出用 Chrome 生成静态实验图，EPUB 打包与校验使用 Python 3 标准库。Chrome 不在默认位置时设置 `CHROME_PATH`。若有正式站点，在构建与导出时设置 `SITE_URL`，离线版下载入口即可跳到公开地址。
+- 先执行 `npm test` 构建并检查网页，再执行 `npm run check:offline`。命令依次生成 PDF 和 EPUB，共用本次构建的网页和 Chrome 生成的静态实验图。两种格式逐题检查答案、提示和题号。PDF 还检查习题定位与书内跳转，EPUB 用 Python 3 标准库复核成品中的题目顺序、公式、资源和链接。Chrome 不在默认位置时设置 `CHROME_PATH`。若有正式站点，构建和导出应使用相同的 `SITE_URL` 和 `SITE_BASE`。
 - 交付前运行 `npm run check:reading` 复查旧书签、两种搜索提交、全节检索、路线和窄屏。运行 `python3 scripts/verify-epub.py dist/epub/textbook.epub` 可独立复查电子书。PDF 按题号抽查答案、公式与书内链接。新版构建会清理 dist，交付前应重新导出。
 
 ## 当前限制
 
 1. 目前的自动检查验证内容结构、导航和实验行为。理解效果仍需要初学者试读。
 2. 习题导出是 JSON/CSV，尚未提供按章节/难度筛选的在线界面。
-3. 视觉回归基线在本地生成；不同操作系统字体可能产生差异，CI 只运行构建、内容、交互与 axe 检查。
+3. 视觉回归基线在本地生成。不同操作系统的字体可能产生差异，CI 不比较截图像素。
 
 ## 部署
 
 [在线阅读](https://imliuda.github.io/linear-algebra/) · [PDF](https://imliuda.github.io/linear-algebra/pdf/textbook.pdf) · [EPUB](https://imliuda.github.io/linear-algebra/epub/textbook.epub)
 
-推送到 `main` 后，[GitHub Pages 工作流](.github/workflows/pages.yml) 会读取仓库 Pages 地址，构建并检查网页、导出 PDF 和 EPUB，全部成功后发布 `dist/`。也可以在 Actions → GitHub Pages 选择 `main` 手动运行。仓库的 Settings → Pages → Source 需设为 GitHub Actions。不需要把 `dist/` 提交到 Git。
+推送到 `main` 或提交拉取请求时，[CI and GitHub Pages 工作流](.github/workflows/pages.yml) 安装一次依赖并构建一次。路径、题库、PDF、EPUB、交互及无障碍检查共用这份构建结果。只有 `main` 的推送或手动运行在全部检查通过后才发布 `dist/`。拉取请求只执行检查。可在 Actions → CI and GitHub Pages 手动运行。仓库的 Settings → Pages → Source 需设为 GitHub Actions。无需把 `dist/` 提交到 Git。
 
 本地复查 GitHub Pages 项目路径时，在同一终端执行以下命令。构建会重建 `dist/`，测试需要 Chrome。
 
@@ -224,6 +225,9 @@ order: 3
 export SITE_URL=https://imliuda.github.io SITE_BASE=/linear-algebra
 npm test
 node scripts/check-pages.mjs
+npm run check:offline
+npm run check:interactions
+npm run check:a11y
 unset SITE_URL SITE_BASE
 ```
 

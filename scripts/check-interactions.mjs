@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
+import { siteBase } from './site-base.mjs';
 
 const port = 4401;
 const server = await preview({ server: { host: '127.0.0.1', port } });
-const base = 'http://127.0.0.1:' + server.server.address().port;
+const base = 'http://127.0.0.1:' + server.server.address().port + siteBase;
 
 async function setRange(locator, value) {
   await locator.evaluate((el, v) => {
@@ -25,7 +26,7 @@ try {
   await page.goto(base + '/');
   const bookmark = page.locator('#resume');
   check('首次访问可从前言开始，不显示空书签', await bookmark.isHidden() &&
-    await page.locator('.primary').getAttribute('href')==='/preface/');
+    await page.locator('.primary').getAttribute('href') === siteBase + '/preface/');
   const atlas = page.locator('.atlas');
   const panel = atlas.getByRole('tabpanel');
   const plate = page.locator('.cover figure');
@@ -42,8 +43,8 @@ try {
       await panel.locator('li a').count()===n && await tab.evaluate(el=>el===document.activeElement));
     await tab.press('ArrowRight');
   }
-  check('回到核心册，第二、三章沿用原路径',await panel.locator('li a').nth(1).getAttribute('href')==='/book/core/03/' &&
-    await panel.locator('li a').nth(2).getAttribute('href')==='/book/core/02/');
+  check('回到核心册，第二、三章沿用原路径',await panel.locator('li a').nth(1).getAttribute('href') === siteBase + '/book/core/03/' &&
+    await panel.locator('li a').nth(2).getAttribute('href') === siteBase + '/book/core/02/');
   const partLinks = panel.locator('h3 a');
   check('五篇篇名对应各篇目录', (await partLinks.evaluateAll(links => links.map(a => a.hash))).join(' ') ===
     '#volume-core #volume-structure #volume-distance #volume-axes #volume-decision');
@@ -60,10 +61,10 @@ try {
       })));
   }
   await atlas.getByRole('tab',{name:/C.*机器人/}).click();
-  check('点选专题可读到机械臂章节', await panel.locator('li a').last().getAttribute('href')==='/book/topics/c/06/');
+  check('点选专题可读到机械臂章节', await panel.locator('li a').last().getAttribute('href') === siteBase + '/book/topics/c/06/');
   check('全书导览后直接进入「从哪里读起」', await atlas.evaluate(el => el.nextElementSibling?.getAttribute('aria-labelledby') === 'start'));
-  check('初学直达方格纸，重读直达选读自测',await page.locator('.colophon a').first().getAttribute('href')==='/book/core/01/03/' &&
-    await page.locator('.colophon a').last().getAttribute('href')==='/book/appendix/04/#self-check');
+  check('初学直达方格纸，重读直达选读自测',await page.locator('.colophon a').first().getAttribute('href') === siteBase + '/book/core/01/03/' &&
+    await page.locator('.colophon a').last().getAttribute('href') === siteBase + '/book/appendix/04/#self-check');
   await firstVolume.click();
   await partLinks.nth(1).click();
   const structure = page.locator('#volume-structure');
@@ -73,7 +74,7 @@ try {
   await page.getByRole('link',{name:'章节目录',exact:true}).click();
   const titles = page.locator('.toc-unit h3 a');
   const filterTitles = page.locator('#toc-search');
-  check('目录按正式章名和小节编排', new URL(page.url()).pathname==='/contents/' &&
+  check('目录按正式章名和小节编排', new URL(page.url()).pathname === siteBase + '/contents/' &&
     await titles.count()===32 && await page.locator('.toc-unit li a').count()===191 &&
     await page.locator('.study-links a').count()===62 &&
     (await titles.nth(1).innerText()).includes('矩阵与线性映射'));
@@ -87,7 +88,7 @@ try {
   await filterTitles.fill('2.1');
   const exactSection = page.locator('.toc-unit li a:visible');
   check('2.1 精确命中小节，避开 12.1 和 A2.1',await exactSection.count()===1 &&
-    await exactSection.getAttribute('href')==='/book/core/03/01/');
+    await exactSection.getAttribute('href') === siteBase + '/book/core/03/01/');
   await filterTitles.fill('矩阵与线性映射');
   check('章名命中后显示全章',await exactSection.count()===6);
   await filterTitles.fill('');
@@ -95,18 +96,18 @@ try {
   await filterTitles.fill('1.2');
   await exactSection.click();
   await page.getByRole('link',{name:'全书目录',exact:true}).click();
-  check('目录可回到上次打开的小节',await page.locator('#resume').getAttribute('href')==='/book/core/01/scale/');
+  check('目录可回到上次打开的小节',await page.locator('#resume').getAttribute('href') === siteBase + '/book/core/01/scale/');
   await page.getByRole('link',{name:'数学读本首页'}).click();
   await page.waitForURL(base + '/');
   await bookmark.waitFor({ state:'visible' });
   check('首页与目录共用阅读位置', await bookmark.isVisible() &&
-    await bookmark.getAttribute('href')==='/book/core/01/scale/' && (await bookmark.innerText()).includes('1.2'));
+    await bookmark.getAttribute('href') === siteBase + '/book/core/01/scale/' && (await bookmark.innerText()).includes('1.2'));
   await bookmark.click();
-  check('继续阅读打开上次的小节',new URL(page.url()).pathname==='/book/core/01/scale/');
+  check('继续阅读打开上次的小节',new URL(page.url()).pathname === siteBase + '/book/core/01/scale/');
   await page.goBack();
   await page.getByRole('link',{name:'从前言开始阅读'}).click();
   const openingMenu = page.locator('#side-children-preface');
-  check('前言分四幕展开九个问题', new URL(page.url()).pathname === '/preface/' &&
+  check('前言分四幕展开九个问题', new URL(page.url()).pathname === siteBase + '/preface/' &&
     await openingMenu.locator('.side-act').count()===4 && await page.locator('.act-heading').count()===4 &&
     await openingMenu.locator('a:visible').count()===9 && await page.locator('.exploration .explore-links').count()===9);
   await page.locator('#photo astro-island:not([ssr])').waitFor({state:'attached'});
@@ -208,33 +209,33 @@ try {
   check('四幅图都能加载',sceneImages.length===4 && sceneImages.every(Boolean));
   check('重建图使用所选层数', (await page.locator('#compression img').last().getAttribute('src')).endsWith('/12.png'));
   await page.getByRole('navigation',{name:'翻页'}).getByRole('link',{name:/下一页/}).click();
-  check('前言翻页进入第一章', new URL(page.url()).pathname==='/book/core/01/');
+  check('前言翻页进入第一章', new URL(page.url()).pathname === siteBase + '/book/core/01/');
   await page.goto(base + '/');
   await page.evaluate(() => { location.hash = 'volume-structure'; });
-  await page.waitForURL('**/contents/#volume-structure');
+  await page.waitForURL(base + '/contents/#volume-structure');
   await page.waitForFunction(() => document.querySelectorAll('#volume-structure details[open]').length === 4);
-  check('旧篇章书签引向对应目录', (await page.locator('#volume-structure h3 a').first().getAttribute('href')) === '/book/core/04/');
+  check('旧篇章书签引向对应目录', (await page.locator('#volume-structure h3 a').first().getAttribute('href')) === siteBase + '/book/core/04/');
   await page.getByRole('link',{name:'选读路线'}).click();
-  check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&
+  check('按问题选读有独立入口', new URL(page.url()).pathname === siteBase + '/paths/' &&
     await page.locator('.path ol').count() === 4 &&
-    await page.getByRole('link',{name:/预测.*残差/}).getAttribute('href')==='/book/core/12/05/#screen-return');
+    await page.getByRole('link',{name:/预测.*残差/}).getAttribute('href') === siteBase + '/book/core/12/05/#screen-return');
 
   await page.goto(base + '/book/core/01/');
   await page.locator('summary').filter({ hasText: /^本章目录$/ }).click();
   const chapterContents = page.getByRole('navigation', { name: '本章目录', exact: true });
   await chapterContents.getByRole('link', { name: '小结与自测' }).click();
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /下一页/ }).click();
-  check('先用正方形认识线性映射', new URL(page.url()).pathname === '/book/core/03/');
+  check('先用正方形认识线性映射', new URL(page.url()).pathname === siteBase + '/book/core/03/');
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /上一页/ }).click();
-  check('从第四个角回到刚读完的小结', new URL(page.url()).pathname === '/book/core/01/summary/');
+  check('从第四个角回到刚读完的小结', new URL(page.url()).pathname === siteBase + '/book/core/01/summary/');
 
   for (const [from, to] of [['03/03/', '03/04/'], ['03/summary/', '02/'], ['02/summary/', '04/']]) {
     await page.goto(base + '/book/core/' + from);
     const pager = page.getByRole('navigation', { name: '翻页' });
     await pager.getByRole('link', { name: /下一页/ }).click();
-    check('跨单元顺读 ' + from, new URL(page.url()).pathname === '/book/core/' + to);
+    check('跨单元顺读 ' + from, new URL(page.url()).pathname === siteBase + '/book/core/' + to);
     await pager.getByRole('link', { name: /上一页/ }).click();
-    check('跨单元回读 ' + to, new URL(page.url()).pathname === '/book/core/' + from);
+    check('跨单元回读 ' + to, new URL(page.url()).pathname === siteBase + '/book/core/' + from);
   }
 
   await page.goto(base + '/book/core/01/exercises/');

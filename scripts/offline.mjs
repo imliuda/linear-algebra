@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { preview } from 'astro';
 import { siteBase } from './site-base.mjs';
 import { chromium } from 'playwright-core';
+import { load } from 'cheerio';
 
 export const book = JSON.parse(fs.readFileSync('src/data/book.json', 'utf8'));
 export const notice = fs.readFileSync('dist/exports/NOTICE.txt', 'utf8');
@@ -108,8 +109,6 @@ export async function prepare(entries) {
             el.replaceWith(fig);
           });
           article.querySelectorAll('.page-toc,.progress-box,.report,.pager,.article-meta,.article-kicker,.math-src,style,script,link,[hidden],button').forEach(e=>e.remove());
-          const count = article.querySelectorAll('section.exercise').length;
-          if (count !== article.querySelectorAll('details.answer').length) throw Error('缺少答案');
           for (const d of article.querySelectorAll('details')) {
             const s = d.querySelector(':scope > summary');
             const box = document.createElement('div');
@@ -132,7 +131,7 @@ export async function prepare(entries) {
           const math = article.querySelectorAll('.katex').length;
           if (!body.textContent.trim() || article.querySelector('.katex-error')) throw Error('正文缺失或公式错误 '+location.pathname);
           const partTitle = article.querySelector('[data-part-title]')?.dataset.partTitle;
-          return { html:article.innerHTML, partTitle, count, hints:article.querySelectorAll('.exercise-hint').length, math };
+          return { html:article.innerHTML, partTitle, math };
         },{images, title:p.title});
         Object.assign(p,data,{images});
         fs.writeFileSync(p.file,JSON.stringify(p));
@@ -146,9 +145,36 @@ export async function prepare(entries) {
   }
 }
 
-export function verify(entries) {
-  for (const [field,expected] of Object.entries({count:506,hints:179})) {
-    const n=entries.reduce((sum,p)=>sum+p[field],0);
-    if (n!==expected) throw Error(field+' '+n+' / '+expected);
+// Compare the exported exercises against the bank parsed from the source MDX.
+// Equal totals alone cannot detect a duplicated exercise or a misplaced hint.
+export function verify(entries, bank = JSON.parse(fs.readFileSync('dist/exports/question-bank.json', 'utf8'))) {
+  if (!bank.count || bank.count !== bank.items.length) throw Error('题库为空或题数不符');
+  const expected = new Map();
+  for (const row of bank.items) {
+    const id = 'exercise-' + row.number;
+    if (!row.number || expected.has(id)) throw Error('题库题号缺失或重复 ' + id);
+    if (!row.answer?.trim()) throw Error('题库缺少答案 ' + id);
+    expected.set(id, Boolean(row.hint?.trim()));
   }
+  const seen = new Set();
+  for (const p of entries) {
+    if (!p.html.includes('exercise-')) continue;
+    const $ = load(p.html, null, false);
+    $('section.exercise').each((_, el) => {
+      const exercise = $(el);
+      const id = exercise.attr('id');
+      if (!expected.has(id) || seen.has(id)) throw Error(p.route + ' 题号未知或重复 ' + id);
+      seen.add(id);
+      for (const [selector, count] of [['.answer', 1], ['.exercise-hint', Number(expected.get(id))]]) {
+        const block = exercise.children(selector);
+        block.children('summary, .solution-title').remove();
+        if (block.length !== count || (count && !block.text().trim())) {
+          throw Error(p.route + '#' + id + ' ' + selector + ' 缺失、为空或数量不符');
+        }
+      }
+    });
+  }
+  const missing = [...expected.keys()].filter(id => !seen.has(id));
+  if (missing.length) throw Error('缺少习题 ' + missing.join(', '));
+  return {count: seen.size, hints: [...expected.values()].filter(Boolean).length};
 }

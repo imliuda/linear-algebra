@@ -1,21 +1,23 @@
-name: GitHub Pages
+name: CI and GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
     permissions:
       contents: read
       pages: read
@@ -29,29 +31,35 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v6
         id: pages
-      - run: npm ci
-      - name: Build, check links and test the published paths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Use the same site paths for the build, browser checks and offline editions
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
         run: |
-          npm test
-          node scripts/check-pages.mjs
-      - name: Export PDF and EPUB with Chinese fonts
-        env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+          echo "SITE_URL=$SITE_URL" >> "$GITHUB_ENV"
+          echo "SITE_BASE=${SITE_BASE:-/}" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build and verify the site and exercise bank
+        run: npm test
+      - name: Check published paths
+        run: node scripts/check-pages.mjs
+      - name: Install Chinese fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk
-          npm run build:pdf
-          npm run build:epub
+      - name: Export and verify the full PDF and EPUB
+        run: npm run check:offline
+      - run: npm run check:interactions
+      - run: npm run check:a11y
       - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outcome == 'success'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write

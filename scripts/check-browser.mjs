@@ -4,6 +4,7 @@ import path from 'node:path';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
 import { createRequire } from 'node:module';
+import { siteBase } from './site-base.mjs';
 
 const require = createRequire(import.meta.url);
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=.*$/gm, '');
@@ -19,7 +20,7 @@ for (const c of book.chapters) {
 urls.push('/', '/preface/', '/review/', '/contents/', '/paths/', '/search/', '/book/labs/svd/', '/404.html');
 
 const server = await preview({ server: { host: '127.0.0.1', port: 4399 } });
-const base = 'http://127.0.0.1:' + server.server.address().port;
+const base = 'http://127.0.0.1:' + server.server.address().port + siteBase;
 
 try {
   const browser = await chromium.launch({

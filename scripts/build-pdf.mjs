@@ -85,6 +85,10 @@ try {
         } else links.push({obj,key});
       }
     }
+    for (const exercise of $('section.exercise').toArray()) {
+      const id = $(exercise).attr('id');
+      if (!marks.has(anchor(p.id, id))) throw Error('PDF 缺少习题定位 ' + p.route + '#' + id);
+    }
     if(index%25===0) console.log('已排版',index+1,entries.length,p.title,pdf.getPageCount());
   }
 } finally { await browser.close(); }

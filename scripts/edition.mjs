@@ -16,6 +16,13 @@ export function frontMatter(entries) {
     '<h2>目录</h2>'+links(entries.filter(p=>p.chapter || p.standalone))};
   const paths = load(fs.readFileSync('dist/paths/index.html','utf8'));
   paths('style,script').remove();
+  // The reading routes are appended after prepare(), so expand their choices too.
+  paths('article details').each((_,el) => {
+    const box = paths(el);
+    box.children('summary').each((_,s) => paths(s).replaceWith(paths('<strong>').append(paths(s).contents())));
+    box.children('a').wrap('<div></div>');
+    box.replaceWith(paths('<div>').append(box.contents()));
+  });
   const routes = {id:'routes',route:'/paths/',title:'选读路线',html:paths('article').prop('outerHTML')};
   const rights = {id:'rights',route:'/exports/NOTICE.txt',title:'署名与许可',html:'<h1>署名与许可</h1><pre>'+escape(notice)+'</pre>'};
   return [cover,...entries,routes,rights];
