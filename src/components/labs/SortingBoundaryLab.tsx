@@ -37,7 +37,7 @@ export function SortingBoundaryLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="sort-boundary-title">
     <div className="svd-lab-head">
       <h3 id="sort-boundary-title">拆掉一只探头，这件零件还能直接分箱吗？</h3>
-      <p>把标准件从 (4, 2) mm 水平移动 h。三路都按新位置生成读数，可叠加章首那一次的读数偏差。工位只用选中的探头估计位置，每路的噪声标准差仍为 0.1 mm。</p>
+      <p>从 (4, 2) mm 出发，把标准件水平移动 h。选择下方的四个位置或拖动滑块。三路都按新位置生成读数，切换探头时保留这些读数。每路的噪声标准差仍为 0.1 mm。</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 440 192" role="img" aria-label={'水平估计 ' + fmt(x) + ' 毫米，左右各取两个标准差，按规则' + decision}>
@@ -53,6 +53,12 @@ export function SortingBoundaryLab() {
         <text x="220" y="177" textAnchor="middle" fill="var(--ink)" fontSize="13">水平位移（mm） · 线段从估计值向两侧各伸出 2sₓ</text>
       </svg>
     </div><div className="svd-panel">
+      <div className="vector-presets" role="group" aria-label="标准件的水平位置">
+        {[0,72,82,100].map((value,i)=><button type="button" key={value} aria-pressed={shift===value}
+          className={shift===value?'active':''} onClick={()=>setShift(value)}>
+          {['甲','乙','丙','丁'][i]} {(4+value/100).toFixed(2)} mm
+        </button>)}
+      </div>
       <div className="vector-controls">
         <label>水平移动 h（mm） <b>{fmt(h)}</b>
           <input type="range" min="-150" max="150" step="1" value={shift} aria-valuetext={fmt(h)+' 毫米'} onChange={e => setShift(Number(e.target.value))}/>

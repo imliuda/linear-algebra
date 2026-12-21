@@ -21,8 +21,8 @@ export function ScreenReturn() {
   const best = dx===0 && dy===0;
 
   return <section className="screen-return" id="screen-return" aria-labelledby="screen-lab">
-    <h4 id="screen-lab">换一张照片，应该重调按钮吗？</h4>
-    <p>选一张记录，试着让三格的误差平方和最小。换照片时，保留你刚才的按法。</p>
+    <h4 id="screen-lab">换一张照片，需要重调旋钮吗？</h4>
+    <p>用两个滑块调节旋钮，每小格代表 1/3。试着让三格的误差平方和最小。换照片时，两个旋钮的刻度保持不变。</p>
     <div className="records">
       {records.map((r,i)=><button type="button" key={i} onClick={()=>selectRecord(i)} aria-pressed={record===i}>
         {names[i]} · ({r.join(', ')})
@@ -30,11 +30,11 @@ export function ScreenReturn() {
     </div>
     <div className="workbench">
       <div>
-        <label>左键 {fraction(x)}
-          <input type="range" min="0" max="15" value={x} aria-valuetext={fraction(x)+' 份'} onChange={e=>setPoint([e.target.valueAsNumber,y])}/>
+        <label>左旋钮 {fraction(x)}
+          <input type="range" min="0" max="15" value={x} aria-valuetext={'刻度 '+fraction(x)} onChange={e=>setPoint([e.target.valueAsNumber,y])}/>
         </label>
-        <label>右键 {fraction(y)}
-          <input type="range" min="0" max="12" value={y} aria-valuetext={fraction(y)+' 份'} onChange={e=>setPoint([x,e.target.valueAsNumber])}/>
+        <label>右旋钮 {fraction(y)}
+          <input type="range" min="0" max="12" value={y} aria-valuetext={'刻度 '+fraction(y)} onChange={e=>setPoint([x,e.target.valueAsNumber])}/>
         </label>
         <button type="button" onClick={()=>setPoint([3*a,3*b])}>照抄前两格</button>
         <button type="button" onClick={()=>setPoint([3*a+gap,3*b+gap])}>沿垂线修正</button>
@@ -66,7 +66,7 @@ export function ScreenReturn() {
         <span>转置回传的误差<b>{pair(dx,dy)}</b></span>
       </div>
       <p>{best ? cost===0 ? '完全吻合。三格读数都能复现。' :
-        '仍有误差，两项回传却都为零。再动任何一个按钮，误差平方和只会更大。' :
+        '仍有误差，两项回传却都为零。再调任一旋钮，误差平方和只会更大。' :
         '回传的第一项是第一格与第三格的误差之和，第二项是第二格与第三格的误差之和。试着让它们同时归零。'}</p>
     </div>
   </section>;

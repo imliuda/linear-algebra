@@ -16,7 +16,7 @@ export function ArrowOriginLab() {
   return (
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="origin-title">
       <div className="svd-lab-head"><h3 id="origin-title">挪动箭头，还是挪动原点？</h3>
-        <p>先按“移动原点”，然后把原点放到 P，最后平移箭头。留意位移这一行。</p></div>
+        <p>按“移动原点”看两个端点的读数。再按“复原”，改按“平移箭头”。哪一行始终没变？</p></div>
       <div className="svd-lab-grid"><div className="svd-plot-wrap">
         <svg viewBox="0 0 520 400" role="img" aria-label={'相对原点，P 在 ' + difference(start, origin) + '，Q 在 ' + difference(end, origin)}>
           <Markers colors={{ 'origin-arrow': 'var(--blue)' }} />
@@ -156,8 +156,8 @@ export function VectorAdditionLab() {
 const spanGoals: V[] = [[8,3], [0,1], [2.5,3]];
 
 export function SpanLab() {
-  const [s, setS] = useState(0);
-  const [t, setT] = useState(0);
+  const [s, setS] = useState(3);
+  const [t, setT] = useState(8);
   const u: V = [1, 1];
   const v: V = [1, 0];
   const result: V = [s * u[0] + t * v[0], s * u[1] + t * v[1]];
@@ -172,7 +172,7 @@ export function SpanLab() {
   return (
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="span-title">
       <div className="svd-lab-head">
-        <h3 id="span-title">一对按钮，三张订单</h3>
+        <h3 id="span-title">用斜步和横步走到红圈</h3>
         <p>绿色是斜步，橙色是横步。把蓝点送进红圈。滑块每次走半格，画面会自动缩放。</p>
       </div>
       <div className="svd-lab-grid">

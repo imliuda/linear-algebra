@@ -31,7 +31,7 @@
   .article svg text:not([fill]) { fill: var(--ink); }
 
   /* These diagrams also identify each series by its label or marker shape. */
-  .article :is(.math-experiment, [aria-labelledby="det-title"]) {
+  .article :is(.math-experiment:not(.use-plot-colors), [aria-labelledby="det-title"]) {
     --plot-green: var(--ink);
     --figure-orange: var(--muted);
     --figure-blue: color-mix(in srgb, var(--ink) 60%, var(--paper));

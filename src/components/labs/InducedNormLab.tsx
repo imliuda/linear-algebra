@@ -31,7 +31,11 @@ export function InducedNormLab() {
   const [x,y] = unit(degrees);
   const [u,v] = apply(x,y);
   const size = norm(u,v);
-  const outline = Array.from({length:181},(_,i)=>unit(2*i));
+  const outline = p === '∞'
+    ? [[1,1],[-1,1],[-1,-1],[1,-1],[1,1]]
+    : p === '1'
+      ? [[1,0],[0,1],[-1,0],[0,-1],[1,0]]
+      : Array.from({length:181},(_,i)=>unit(2*i));
   const path = (cx:number, factor:number, map=false) => outline.map(([s,t])=>{
     const [h,k] = map ? apply(s,t) : [s,t];
     return (cx+factor*h)+','+(117-factor*k);

@@ -24,7 +24,7 @@ export function CircuitBalanceLab() {
     <div className="svd-lab-head"><h3 id="circuit-title">电流从哪里来，又从哪里走？</h3>
       <p>图中每个电阻都是 1 kΩ。先让两侧各注入 1 mA，猜一猜中间电阻有多少电流，再断开两条接地支路。</p></div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
-      <svg viewBox="0 0 400 230" role="img" aria-label={'两节点由电阻相连，接地支路' + (grounded ? '接通' : '断开') + '。左、右注入电流分别为 ' + left + '、' + right + ' 毫安。'}>
+      <svg viewBox="0 0 400 244" role="img" aria-label={'两节点由电阻相连，接地支路' + (grounded ? '接通' : '断开') + '。左、右注入电流分别为 ' + left + '、' + right + ' 毫安。' + (grounded ? '从左、右节点流向地的电流分别是 ' + thirds(2 * left + right) + '、' + thirds(left + 2 * right) + ' 毫安。' : '')}>
         <g fill="none" stroke="var(--ink)" strokeWidth="2.5">
           <path d="M82 74 H168 l5 -8 8 16 8 -16 8 16 8 -16 8 16 8 -16 7 8 H318"/>
           {[82,318].map(x => <g key={x} transform={'translate(' + x + ' 74)'}>
@@ -36,7 +36,11 @@ export function CircuitBalanceLab() {
         <g fill="var(--ink)" fontSize="14" textAnchor="middle">
           <text x="82" y="48">左节点 v₁</text><text x="318" y="48">右节点 v₂</text>
           <text x="200" y="44">1 kΩ</text><text x="82" y="22">注入 {left} mA</text><text x="318" y="22">注入 {right} mA</text>
-          <text x="200" y="154">{grounded ? '两支路接通' : '两支路断开'}</text><text x="200" y="207">地电位 0 V</text>
+          <text x="200" y="112">{grounded || floatingSolution ? (bridge === '0' ? '中间无电流' : bridge.startsWith('−') ? '← ' + bridge.slice(1) + ' mA' : bridge + ' mA →') : '没有稳态解'}</text>
+          <text x="200" y="158">{grounded ? '两支路接通' : '两支路断开'}</text>
+          {grounded && [2 * left + right, left + 2 * right].map((n, i) =>
+            <text key={i} x={i === 0 ? 82 : 318} y="215" fontWeight="600" fill="var(--green)">{n < 0 ? '↑' : '↓'} {thirds(Math.abs(n))} mA</text>)}
+          <text x="200" y="231">地电位 0 V</text>
         </g>
       </svg>
     </div><div className="svd-panel">

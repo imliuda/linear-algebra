@@ -284,7 +284,7 @@ export function LedgerLab() {
     <section className="svd-lab vector-lab" aria-labelledby="ledger-title">
       <div className="svd-lab-head">
         <h3 id="ledger-title">改一次单价，两笔总额各变多少？</h3>
-        <p>单价图的绿线要求两杯果汁那笔付 8 元，橙线要求各一杯那笔付 5 元。移动蓝点，观察总额图的蓝点何时落进红圈。单价图每格是 1 元/杯，总额图每格是 1 元。</p>
+        <p>单价图的绿线要求两杯果汁那笔付 8 元，橙线要求各一杯那笔付 5 元。用两根滑杆调整单价，看总额图的蓝点何时落进红圈。单价图每格是 1 元/杯，总额图每格是 1 元。</p>
       </div>
       <div className="ledger-planes">
         <LedgerPlane label={'单价图，候选单价 '+prices} horizontal="果汁单价（元/杯）" vertical="牛奶单价（元/杯）" width={5} height={5} scale={28}>

@@ -1,0 +1,18 @@
+.ruler-motion .experiment-options { margin-top: 0; }
+.ruler-motion .experiment-options button { flex: 1 0 auto; padding-inline: .4rem; }
+.ruler-motion .experiment-values div { align-items: center; }
+.ruler-motion .experiment-values span { color: var(--muted); font-size: .87rem; }
+.ruler-motion .ruler-reveal {
+  width: 100%;
+  margin: .65rem 0 0;
+  color: var(--paper);
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+}
+.ruler-motion .ruler-reveal[aria-expanded=true] { background: var(--paper); color: var(--ink); border-color: var(--line-strong); }
+.ruler-motion .ruler-adjust { margin-top: .9rem; }
+.ruler-motion .ruler-adjust label + label { margin-top: .4rem; }
+.ruler-motion .experiment-plot svg { max-width: 408px; margin: auto; }
+@media print {
+  .ruler-motion .ruler-reveal, .ruler-motion .ruler-adjust { display: none; }
+}
