@@ -19,9 +19,9 @@ export function PaperGridLab() {
   const [second, setSecond] = useState(1);
   const bare = frameIndex === 2;
   const first = dy ? x - dx*y : x - second;
-  const note = bare ? '箭头和墨点还在。要说清楚走几格，需要约定每一步往哪里走、多长。'
-    : dy ? '横步取 '+first+' 份，'+(dx ? '斜步' : '竖步')+'取 '+y+' 份。'+(first < 0 || y < 0 ? '负数表示反向走。' : '')
-    : y !== 0 ? '两种步子都向右，够不到这个墨点。把竖直位置调到 0，再看看。'
+  const note = bare ? 'O 和 P 的位置都没变。抽走格纸，还能看出每一步有多长、朝哪边走吗？'
+    : dy ? `在${frames[frameIndex].label}上，P 的坐标是 (${first}, ${y})。横步取 ${first} 份，${dx ? '斜步' : '竖步'}取 ${y} 份。` + (first < 0 || y < 0 ? '负数表示反向走。' : '')
+    : y !== 0 ? '两种步子都沿着横线走，够不到点 P。把竖直位置调到 0，再看看。'
     : '记录一是 ('+x+', 0)，记录二是 ('+first+', '+second+')。'+(second === 0 ? '两份暂时相同，试着改动第二栏。' : '两栏加起来一样，终点就是同一个 P。');
 
   function placePoint(e: PointerEvent<SVGSVGElement>) {
@@ -36,7 +36,7 @@ export function PaperGridLab() {
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="paper-grid-title">
       <div className="svd-lab-head">
         <h3 id="paper-grid-title">同一个点，在两张格纸上各走几格？</h3>
-        <p>先只换格纸，观察蓝色箭头。再拖动 P，或在有格纸时用滑块移动它。</p>
+        <p>先选“抽走格纸”，再选“斜格”，看看箭头和走法各有什么变化。也可以拖动 P。滑块始终按正方格标位置。</p>
       </div>
       <div className="vector-presets">
         {frames.map((frame, i) => <button key={frame.label} type="button" aria-pressed={frameIndex === i} onClick={() => { setFrameIndex(i); setSecond(1); }}>{frame.label}</button>)}

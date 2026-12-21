@@ -5,7 +5,7 @@ type Point = [number, number];
 type Basis = [Point, Point];
 const presets: [string, Basis][] = [
   ['原方格', [[1, 0], [0, 1]]],
-  ['两次试画', [[2, 1], [1, 2]]],
+  ['甲图', [[2, 1], [1, 2]]],
   ['旋转', [[0, 1], [-1, 0]]],
   ['拉伸', [[2, 0], [0, 1]]],
   ['剪切', [[1, 0], [1, 1]]],
@@ -47,7 +47,7 @@ export function CoverGrid() {
         aria-pressed={value.every((p,i) => p[0] === basis[i][0] && p[1] === basis[i][1])}
         onClick={() => setBasis(value)}>{name}</button>)}
     </div>
-    <svg viewBox="0 0 480 300" width="480" height="300" aria-label="彩色网格是原方格经过线性变换后的样子"
+    <svg viewBox="0 0 480 300" width="480" height="300" aria-label="虚线方格是原图，实线网格是线性变换后的图"
       onPointerMove={move} onLostPointerCapture={() => {drag.current = null;}}>
       <defs>
         <pattern id="paper-lines" width="48" height="48" x="0" y="30" patternUnits="userSpaceOnUse">
@@ -77,7 +77,7 @@ export function CoverGrid() {
           {length > 20 && <path d="M-19 -7 L-5 0 L-19 7" strokeWidth="2" transform={'rotate('+Math.atan2(174-y,x-240)*(-180/Math.PI)+')'} />}
           <circle r={same && i ? 5 : 10} stroke="var(--paper)" strokeWidth="2" />
           <circle className="grid-handle" r="19" strokeWidth="1.5" fillOpacity=".1"
-            tabIndex={0} role="button" aria-label={names[i]+'变为'+pair(p)+'，用方向键移动，回车恢复试画'}
+            tabIndex={0} role="button" aria-label={names[i]+'变为'+pair(p)+'，用方向键移动，回车恢复甲图'}
             onKeyDown={e => {
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBasis(presets[1][1]); }
               const delta = keys[e.key];

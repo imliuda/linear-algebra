@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-const settings = ['原装置', '输出转 90°', '只保留水平输出'] as const;
+const settings = ['原变换', '输出转 90°', '只保留水平输出'] as const;
 type Setting = (typeof settings)[number];
 const display = (value: number) => String(Number(value.toFixed(3))).replace('-', '−');
 const pair = (x: number, y: number) => '(' + display(x) + ', ' + display(y) + ')';
 
 export function UnitCircleImageLab() {
   const [degrees, setDegrees] = useState(0);
-  const [setting, setSetting] = useState<Setting>('原装置');
+  const [setting, setSetting] = useState<Setting>('原变换');
   const angle = degrees * Math.PI / 180;
   const x = Math.cos(angle);
   const y = Math.sin(angle);

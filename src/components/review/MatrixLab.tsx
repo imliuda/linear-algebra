@@ -5,7 +5,7 @@ import MatrixFactors from './MatrixFactors';
 
 const family = (t:number):Matrix=>[[2,t],[t,2]];
 const presets: [string, Matrix][] = [
-  ['绘图仪', family(1)], ['接近压平',family(1.99)], ['压平',family(2)], ['翻面',family(3)],
+  ['t = 1', family(1)], ['接近压平',family(1.99)], ['压平',family(2)], ['翻面',family(3)],
   ['剪切',[[1,1],[0,1]]], ['旋转',[[0,-1],[1,0]]], ['零矩阵',[[0,0],[0,0]]],
 ];
 const views=['几何变换','方程组','面积与体积','特征方向','奇异值','投影与逼近','误差与稳定性'];
@@ -64,7 +64,7 @@ export default function MatrixLab() {
   }
   return <section className="rv-lab rv-machine" aria-label="二阶矩阵实验室" data-review="matrix">
     <div className="rv-top"><h3>一张矩阵，七种观察</h3>
-      <button type="button" onClick={()=>{replace(family(1));setTarget(targets[0]);setView(views[0])}}>回到绘图仪</button>
+      <button type="button" onClick={()=>{replace(family(1));setTarget(targets[0]);setView(views[0])}}>回到起始图</button>
     </div>
     <div className="rv-buttons" role="group" aria-label="矩阵示例">
       {presets.map(([name,m])=><button key={name} type="button" aria-pressed={ok && A.flat().every((v,i)=>v===m.flat()[i])} onClick={()=>replace(m)}>{name}</button>)}

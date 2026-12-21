@@ -3,10 +3,6 @@
 .trial-card { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 .trial-card svg { margin: 0; }
 .trial-card b { white-space: nowrap; }
-.trial-input { display: flex; gap: .45rem; align-items: center; }
-.pair-swatch { display: inline-flex; border: 1px solid var(--muted); }
-.pair-swatch span { width: 1rem; height: 1rem; background: #111; }
-.pair-swatch .lit { background: #eee; }
 .trials .choices { margin-bottom: 0; }
 .compare { margin-top: 1rem; }
 .compare label { display: grid; grid-template-columns: 6em minmax(0,1fr); }

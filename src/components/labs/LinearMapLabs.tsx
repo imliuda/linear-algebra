@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './intro-labs.css';
 
 type V = [number, number];
 const W = 500;
@@ -128,30 +129,87 @@ export function QuotientLab() {
   );
 }
 
-export function PlotterTrialLab() {
+// The edge from A to C has two possible images. Preserve O, A and B as
+// landmarks until the reader selects C. Extra points can lie outside the square.
+function CornerDiagram({ x, y, u, v }: { x: number; y: number; u: number; v: number }) {
+  const corner = x === 1 && y === 1;
+  const outside = y < 0 || x > 1;
+  const other = v + x * y;
+  const pair = (a: number, b: number) => `(${fmt(a)}, ${fmt(b)})`;
+  const panels = [false, true].map(redrawn => {
+    const a = redrawn ? u : x;
+    const b = redrawn ? v : y;
+    const c = redrawn ? other : y;
+    const top = Math.max(redrawn ? 4 : 1, b, c);
+    const bottom = Math.min(0, b, c);
+    const width = Math.max(redrawn ? 4 : 1, a);
+    const scale = (redrawn ? 160 : 116) / Math.max(width, top - bottom);
+    const point = (i: number, j: number): V => [
+      (redrawn ? 322 : 102) + (i - width / 2) * scale,
+      134 + ((top + bottom) / 2 - j) * scale,
+    ];
+    const O = point(0, 0);
+    const A = redrawn ? point(2, 1) : point(1, 0);
+    const B = redrawn ? point(1, 2) : point(0, 1);
+    const C = point(a, b);
+    const D = point(a, c);
+    return <g key={String(redrawn)}>
+      <text x={redrawn ? 322 : 102} y="29" textAnchor="middle">{redrawn ? '重画后' : '原图'}</text>
+      <g className="v-grid">
+        {Array.from({length: width + 1}, (_, i) =>
+          <line key={'x'+i} x1={point(i,0)[0]} x2={point(i,0)[0]} y1={point(0,bottom)[1]} y2={point(0,top)[1]} />)}
+        {Array.from({length: top-bottom+1}, (_, i) =>
+          <line key={'y'+i} x1={O[0]} x2={point(width,0)[0]} y1={point(0,bottom+i)[1]} y2={point(0,bottom+i)[1]} />)}
+      </g>
+      <g fill="none" stroke="var(--ink)" strokeWidth="2">
+        <polyline points={[A,O,B].join(' ')} />
+        {!redrawn && <polyline points={[A,point(1,1),B].join(' ')} />}
+        {redrawn && corner && <>
+          <polyline points={[A,C,B].join(' ')} stroke="var(--blue)" strokeWidth="2.6" />
+          <polyline points={[A,D,B].join(' ')} stroke="var(--orange)" strokeWidth="2.6" strokeDasharray="6 4" />
+        </>}
+        {outside && <>
+          <line x1={O[0]} y1={O[1]} x2={C[0]} y2={C[1]} stroke="var(--blue)" />
+          {redrawn && <line x1={O[0]} y1={O[1]} x2={D[0]} y2={D[1]} stroke="var(--orange)" strokeDasharray="6 4" />}
+        </>}
+      </g>
+      {[O,A,B].map(([cx,cy],i) => <circle key={i} cx={cx} cy={cy} r="3.4" />)}
+      <text x={O[0]-6} y={O[1]+14} textAnchor="end">O</text>
+      {!outside && <>
+        <text x={A[0]+10} y={A[1]+14}>{redrawn ? 'A′' : 'A'}</text>
+        <text x={B[0]-10} y={B[1]-6} textAnchor="end">{redrawn ? 'B′' : 'B'}</text>
+        {!redrawn && <text x={point(1,1)[0]+9} y={point(1,1)[1]-5}>C</text>}
+        {redrawn && !corner && <text x={point(3,3)[0]} y={point(3,3)[1]} textAnchor="middle">C′ ?</text>}
+      </>}
+      <circle cx={C[0]} cy={C[1]} r="5" fill="var(--blue)" />
+      {redrawn && <circle cx={D[0]} cy={D[1]} r="9" stroke="var(--orange)" strokeWidth="2.5" fill="none" />}
+    </g>;
+  });
+  return <svg viewBox="0 0 430 246" role="img" fill="var(--ink)" fontSize="20"
+    aria-label={`左图是原来的正方形。选中 ${pair(x,y)}，右图实心点是甲图的 ${pair(u,v)}，空心圈是乙图的 ${pair(u,other)}。`}>
+    {panels}
+    <path d="M186 132h27m-8-7 8 7-8 7" stroke="var(--muted)" strokeWidth="1.8" fill="none" />
+  </svg>;
+}
+
+export function CornerTrialLab() {
   const [[x, y], setInput] = useState<V>([1, 0]);
   const horizontal = 2 * x + y;
   const height = x + 2 * y;
-  const correctedHeight = height + x * y;
-  const p = makePlot(-3, 8, -3, 9);
+  const secondHeight = height + x * y;
   const inputs: V[] = [[1, 0], [0, 1], [1, 1], [1, -1], [3, 1]];
   return (
-    <section className="svd-lab vector-lab" aria-labelledby="plotter-trial-title">
-      <h3 id="plotter-trial-title">给两台绘图仪同一支箭头</h3>
+    <section className="svd-lab vector-lab intro-lab" aria-labelledby="corner-trial-title">
+      <div className="svd-lab-head">
+        <h3 id="corner-trial-title">第四个角 C 画在哪里？</h3>
+        <p>在原图中选一个点。右图把两种画法叠在一起，实心点表示甲图的落点，空心圈表示乙图的落点。</p>
+      </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两台绘图仪在同一张方格纸上的输出，实心点为甲，空心圈为乙">
-            <Grid p={p} />
-            <text x={p.x(0) - 14} y={p.y(0) + 16} fill="currentColor">O</text>
-            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(horizontal)} y2={p.y(correctedHeight)} stroke="var(--orange)" strokeWidth={2} strokeDasharray="5 4" />
-            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(horizontal)} y2={p.y(height)} stroke="var(--blue)" strokeWidth={2} />
-            <Dot p={p} v={[horizontal, height]} color="var(--blue)" />
-            <circle cx={p.x(horizontal)} cy={p.y(correctedHeight)} r={8} fill="none" stroke="var(--orange)" strokeWidth={2} />
-          </svg>
+          <CornerDiagram x={x} y={y} u={horizontal} v={height} />
         </div>
         <div className="svd-panel">
-          <p>选一支输入箭头，比较两台仪器画出的终点。</p>
-          <div className="vector-presets">
+          <div className="vector-presets" role="group" aria-label="选取原图中的点">
             {inputs.map(([a, b]) => (
               <button key={`${a},${b}`} type="button" aria-pressed={a === x && b === y}
                 className={a === x && b === y ? 'active' : ''} onClick={() => setInput([a,b])}>
@@ -160,9 +218,13 @@ export function PlotterTrialLab() {
             ))}
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>甲 · 实心点</dt><dd>({fmt(horizontal)}, {fmt(height)})</dd></div>
-            <div><dt>乙 · 空心圈</dt><dd>({fmt(horizontal)}, {fmt(correctedHeight)})</dd></div>
+            <div><dt>甲图 · 实心点</dt><dd>({fmt(horizontal)}, {fmt(height)})</dd></div>
+            <div><dt>乙图 · 空心圈</dt><dd>({fmt(horizontal)}, {fmt(secondHeight)})</dd></div>
           </dl>
+          <p className="svd-note feedback" role="status">{height === secondHeight
+            ? '两种画法在这个点上相同。选 (1, 1)，看看第四个角。'
+            : x === 1 && y === 1 ? '从 A′ 出发，甲图向右一格、向上两格，乙图向右一格、向上三格。哪一步和从 O 到 B′ 一样？'
+            : `乙图的点比甲图的点${secondHeight > height ? '高' : '低'} ${Math.abs(x*y)} 格。`}</p>
         </div>
       </div>
     </section>

@@ -27,7 +27,7 @@ export function BasisLab() {
   const range = spans ? '整个平面' : !active.length ? '只有原点' : slant ? '直线 y = x' : up ? '竖直轴' : '水平轴';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="basis-test-title">
     <div className="svd-lab-head">
-      <h3 id="basis-test-title">给每个墨点一份记录</h3>
+      <h3 id="basis-test-title">每个点都能找到吗？走法唯一吗？</h3>
       <p>点一次装上，再点一次拿掉。浅绿色标出能到的地方，红圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
     </div>
     <div className="vector-presets">
@@ -159,7 +159,7 @@ function PaperView({shift, fixed}: {shift:number; fixed:boolean}) {
   const first = fixed ? 3-2*shift : 3;
   const end = fixed ? 3 : 3+2*shift;
   const tilt = fixed ? shift : 0;
-  const name = fixed ? '固定墨点，换格纸' : '固定指令，改机器';
+  const name = fixed ? '固定终点，换格纸' : '固定步数，改方向';
   const pt = (x:number,y:number) => xPos(x)+','+yPos(y);
   const label = fixed ? '步数 '+pair([first,2]) : '终点 '+pair([end,2]);
   const id = fixed ? 'stationary' : 'transformed';
@@ -197,8 +197,8 @@ export function CoordinatesLab() {
   const [k,setK] = useState(0);
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="two-papers-title">
     <div className="svd-lab-head">
-      <h3 id="two-papers-title">留住墨点，还是留住指令？</h3>
-      <p>绿线画横步，橙线画第二种步子。终点都按正方格读数。向右推时，盯住蓝色箭尖。</p>
+      <h3 id="two-papers-title">固定终点和固定步数，有什么区别？</h3>
+      <p>左图固定点 P，右图仍向右走三步，再沿第二个方向走两步。拖动滑块，看看哪边的箭头移动了。两图的终点都按正方格读数。</p>
     </div>
     <div className="read-pair">
       <PaperView fixed shift={k} />
@@ -216,6 +216,6 @@ export function CoordinatesLab() {
       </div>
     </div>
     <p className="svd-note feedback" role="status">{k === 0 ? '两边都是横三步、竖两步。把竖步改成斜步，哪边得先调整横步数？'
-      : '左图要走 '+fmt(3-2*k)+' 份横步才能保住 P。右图照旧走 3 份横步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
+      : '左图的横步数要改成 '+fmt(3-2*k)+' 才能到达 P。右图仍向右走 3 步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
   </section>;
 }

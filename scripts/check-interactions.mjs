@@ -177,9 +177,9 @@ try {
   const chapterContents = page.getByRole('navigation', { name: '本章目录', exact: true });
   await chapterContents.getByRole('link', { name: '小结与自测' }).click();
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /下一页/ }).click();
-  check('先用试画认识线性映射', new URL(page.url()).pathname === '/book/core/03/');
+  check('先用正方形认识线性映射', new URL(page.url()).pathname === '/book/core/03/');
   await page.getByRole('navigation', { name: '翻页' }).getByRole('link', { name: /上一页/ }).click();
-  check('从试画回到刚读完的小结', new URL(page.url()).pathname === '/book/core/01/summary/');
+  check('从第四个角回到刚读完的小结', new URL(page.url()).pathname === '/book/core/01/summary/');
 
   for (const [from, to] of [['03/03/', '03/04/'], ['03/summary/', '02/'], ['02/summary/', '04/']]) {
     await page.goto(base + '/book/core/' + from);
@@ -262,8 +262,11 @@ try {
 
   lab = await openExperiment('/book/core/12/05/', 'machines-title');
   const fixed = await screens.last().innerText();
+  check('从第九章保留目标和垂足，最小误差仍然是 1', (await lab.innerText()).includes('目标 (3, 1)') &&
+    fixed.includes('落点 (3, 0)') && fixed.includes('残差 (0, 1)') && fixed.includes('误差平方和 1 · 最小'));
   await setRange(lab.getByRole('slider'), 0);
-  check('均分时读数不变且输入最短', fixed === await screens.last().innerText() &&
+  check('均分时落点不变且输入最短', fixed === await screens.last().innerText() &&
+    (await screens.first().innerText()).includes('原来的点 (1.5, 1.5)') &&
     (await lab.innerText()).includes('输入长度平方 4.5') && (await lab.innerText()).includes('长度平方最小'));
 
   lab = await openExperiment('/book/core/12/05/#screen-return', 'screen-lab');
@@ -281,21 +284,22 @@ try {
   lab = await openExperiment('/preface/', 'two-trials');
   await lab.getByRole('button', { name: '还缺一个条件' }).click();
   const output = lab.locator('figcaption').last();
+  check('前言区分重画的点与两格亮度', (await lab.innerText()).includes('点 P 在 (3, 2)') && !(await lab.innerText()).includes('笔尖'));
   check('按两列预测', (await output.innerText()).includes('(8, 7)'));
   await lab.getByRole('button', { name: /高度另加/ }).click();
-  check('非线性项改变第三张试画单', (await output.innerText()).includes('(8, 13)'));
+  check('非线性项改变点 P 重画后的高度', (await output.innerText()).includes('(8, 13)'));
   await setRange(lab.getByRole('slider').first(), 0);
-  check('只沿轴试画看不出区别', (await output.innerText()).includes('(2, 4)'));
+  check('只看轴上的点分不出两种画法', (await output.innerText()).includes('(2, 4)'));
 
   lab = await openExperiment('/book/core/03/06/', 'investigation-title');
   await setRange(lab.getByRole('slider'), -2);
-  check('反向共线也会压平', (await lab.innerText()).includes('只记住了差'));
+  check('反向共线也会压平', (await lab.innerText()).includes('落点只取决于差 x − y'));
   lab = await openExperiment('/book/core/06/06/', 'investigation-title');
   await setRange(lab.getByRole('slider').last(), 1);
-  check('不同的输入给出同一张单', (await lab.innerText()).includes('找到了'));
+  check('两个不同的点重画后落在一起', (await lab.innerText()).includes('找到了'));
   await lab.getByRole('button', { name: '落空' }).click();
   await lab.getByRole('button', { name: '(3, 1)' }).click();
-  check('不可达目标', (await lab.innerText()).includes('两个读数必相等'));
+  check('不可达目标', (await lab.innerText()).includes('两个坐标必相等'));
   lab = await openExperiment('/book/core/09/', 'investigation-title');
   await setRange(lab.getByRole('slider'), 2);
   check('可达直线上的最近点', (await lab.innerText()).includes('平方误差 2。'));
@@ -319,14 +323,18 @@ try {
   await page.getByRole('navigation', { name: '按问题选读' }).getByRole('link', { name: /检验拟合/ }).click();
   check('车流实验定位到投影迁移题', new URL(page.url()).hash === '#exercise-9.13' && await page.locator('[id="exercise-9.13"]').count() === 1);
 
-  lab = await openExperiment('/book/core/03/', 'plotter-trial-title');
+  lab = await openExperiment('/book/core/03/', 'corner-trial-title');
   for (const [input, left, right] of [
     ['(1, 0)', '(2, 1)', '(2, 1)'], ['(0, 1)', '(1, 2)', '(1, 2)'],
     ['(1, 1)', '(3, 3)', '(3, 4)'], ['(1, −1)', '(1, −1)', '(1, −2)'],
     ['(3, 1)', '(7, 5)', '(7, 8)'],
   ]) {
     await lab.getByRole('button', { name: input, exact: true }).click();
-    check('绘图仪试画 · ' + input, (await lab.locator('dd').allTextContents()).join('|') === [left,right].join('|'));
+    if (input==='(1, 1)') {
+      check('第四个角显示两种补法', await lab.locator('polyline').count()===5 &&
+        (await lab.getByRole('status').innerText()).includes('乙图向右一格、向上三格'));
+    }
+    check('比较甲乙两幅图 · ' + input, (await lab.locator('dd').allTextContents()).join('|') === [left,right].join('|'));
   }
   lab = await openExperiment('/book/core/03/03/', 'cols-title');
   await setRange(lab.getByRole('slider').first(), 2);
@@ -691,7 +699,7 @@ try {
 
   lab = await openExperiment('/book/core/01/', 'paper-grid-title');
   await lab.getByRole('button', {name:'斜格', exact:true}).click();
-  check('换纸保持墨点不动', (await lab.getByRole('status').innerText()).includes('横步取 1 份，斜步取 2 份'));
+  check('换格纸时点 P 不动', (await lab.getByRole('status').innerText()).includes('横步取 1 份，斜步取 2 份'));
   await lab.getByRole('button', {name:'压平'}).click();
   check('压平后不能到达线外', (await lab.getByRole('status').innerText()).includes('够不到'));
   await lab.getByRole('button', {name:'把 P 放到横线上'}).click();
@@ -1158,9 +1166,9 @@ try {
 
   lab = await openExperiment('/book/core/12/', 'unit-image-title');
   for (const [mode, degrees, point, length, dx, dy] of [
-    ['原装置', 0, '(2, 1)', '2.236', 2, 1],
-    ['原装置', 90, '(2, −1)', '2.236', 2, -1],
-    ['原装置', 45, '(2.828, 0)', '2.828', Math.sqrt(8), 0],
+    ['原变换', 0, '(2, 1)', '2.236', 2, 1],
+    ['原变换', 90, '(2, −1)', '2.236', 2, -1],
+    ['原变换', 45, '(2.828, 0)', '2.828', Math.sqrt(8), 0],
     ['输出转 90°', 45, '(0, 2.828)', '2.828', 0, Math.sqrt(8)],
     ['输出转 90°', -45, '(−1.414, 0)', '1.414', -Math.SQRT2, 0],
     ['只保留水平输出', -45, '(0, 0)', '0', 0, 0],
@@ -1602,7 +1610,7 @@ try {
     });
     const marker = await lab.locator('svg').nth(1).locator('circle').evaluate(el => [el.cx.baseVal.value, el.cy.baseVal.value]);
     const det = 4 - t * t;
-    check('绘图仪方格与曲线同步 · ' + t,
+    check('重画方格与曲线同步 · ' + t,
       plot === det && Number(signedArea.replace('−', '-')) === det &&
       winding === (det === 0 ? '压成线段' : det > 0 ? '逆时针' : '顺时针') &&
       marker[0] === 150 + 39 * t && marker[1] === 135 - 20 * det);
@@ -1751,7 +1759,7 @@ try {
     const [inputPoint, outputPoint, targetPoint] = await lab.locator('svg circle').evaluateAll(nodes =>
       nodes.map(el => [el.cx.baseVal.value, el.cy.baseVal.value]));
     const readings = await lab.locator('dd').allTextContents();
-    check('绘图仪中寻找反向箭头 · ' + s,
+    check('重画后恰好反向的箭头 · ' + s,
       readings.join('|') === ['('+s+', −3)', '('+output+', 3)', '('+(-s)+', 3)', Math.abs(output+s)+' 格'].join('|') &&
       inputPoint[0] === 184+23*s && inputPoint[1] === 193 &&
       outputPoint[0] === 184+23*output && outputPoint[1] === 55 &&

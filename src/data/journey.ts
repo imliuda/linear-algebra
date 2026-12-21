@@ -6,7 +6,7 @@ const plan = [
     question: '知道两支箭头的去向，就能画出整个圆的像吗？',
     units: [
       ['01', '为什么两支箭头就够了？'],
-      ['02', '已知两个基本步的像，怎样算出其他向量的像？'],
+      ['02', '知道正方形三个角的去向，能确定第四个角吗？'],
       ['03', '给定终点，哪些起点能到达它？'],
     ],
   },
@@ -94,7 +94,7 @@ export const parts = plan.map(part => {
 });
 
 export const entryChecks: Record<string, [string, string]> = {
-  '02': ['matrix', '两张试画单够用吗？'],
+  '02': ['matrix', '知道两个点的去向就够了吗？'],
   '03': ['system', '一条线索够找回走法吗？'],
   '09': ['projection', '三只表互相矛盾怎么办？'],
   '10': ['eigen', '变长的箭头一定沿原方向吗？'],
@@ -109,15 +109,15 @@ export const trails = [
     name: '一块三格屏幕', question: '第三格应当等于前两格之和。沿着这个约束，可以看到消元时用过的三个系数怎样再次出现在误差校正、数据检验和反向传播中。',
     stops: [
       ['找出假照片', 'core/02/summary', 'three-screen'], ['分清输入与输出', 'core/06/summary', 'which-side'],
-      ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['认出原来的绘图仪', 'core/11/summary', 'screen-score'],
+      ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['为什么又出现了这两列？', 'core/11/summary', 'screen-score'],
       ['亲手调两个按钮', 'core/12/05', 'screen-return'], ['检验三只探头', 'core/14/04'],
       ['识别传不回去的评分', 'topics/c/02/05', 'silent-score'],
     ],
   },
   {
-    name: '一张方格纸', question: '在透明纸上留一支不动的箭头。先给它换一套坐标，再让整张格纸跟着矩阵变形。两次改动有什么区别？',
+    name: '一张方格纸', question: '在透明纸上画一支箭头。先按住箭头，换掉底下的格纸。再固定格纸，重画箭头。两次改动有什么区别？',
     stops: [
-      ['换格纸', 'core/01'], ['试画两步', 'core/03/01'], ['压成直线', 'core/03/06', 'investigation'],
+      ['换格纸', 'core/01'], ['补上第四个角', 'core/03/01'], ['压成直线', 'core/03/06', 'investigation'],
       ['面积归零', 'core/07/06'], ['找回原来的长度', 'core/08/04'], ['沿两根轴拆开变换', 'core/12/04', 'investigation'],
       ['把平面旋转带到三维', 'topics/c/04'],
     ],

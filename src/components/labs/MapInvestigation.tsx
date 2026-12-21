@@ -3,8 +3,8 @@ import '@/styles/inquiry.css';
 
 const tasks = [
   ['压平', '拖动 t，让两支箭头落在同一条直线上。还有第二个位置吗？'],
-  ['重合', '红圈标出了输入 (1, 0) 的输出。另找一对步数，让蓝点也落进红圈。'],
-  ['落空', '从三个目标里挑一个，无论怎样调输入都画不到它。'],
+  ['重合', '空心圈标出 (1, 0) 重画后的位置。另找一个点，让它重画后也落进圈里。'],
+  ['落空', '三个目标中，哪一个无论怎样选原来的点都画不到？'],
   ['最近', '红圈在 (3, 1)。拖动蓝点，找出平方误差最小的可达位置。'],
   ['拆解', '把整张纸的变化拆成三步。试试 t 超过 2 时，哪一步负责翻面？'],
   ['误差', '让 t 靠近 2。给读数加上同样长的误差，沿哪一个方向最难恢复？'],
@@ -73,7 +73,7 @@ export function MapInvestigation({ start = 0, through = 5 }: { start?: number; t
     return coords(Math.cos(angle), Math.sin(angle));
   });
   return <section className="inquiry" aria-labelledby="investigation-title" id="investigation">
-    <h3 id="investigation-title">同一台绘图仪 · (2x + ty, tx + 2y)</h3>
+    <h3 id="investigation-title">重画方格图 · (x, y) → (2x + ty, tx + 2y)</h3>
     {through > 0 && <div className="choices">{tasks.slice(0, through+1).map(([label],i) =>
       <button key={label} type="button" aria-pressed={task === i} onClick={() => chooseTask(i)}>{label}</button>
     )}</div>}
@@ -119,19 +119,19 @@ export function MapInvestigation({ start = 0, through = 5 }: { start?: number; t
       <p>实心点和空心圈分别跟着向右、向上的单位步走。蓝线标出单位圆的去向。</p>
     </>}
     {task === 0 && <p className="result" role="status">两步分别到 {pair(2,t)}、{pair(t,2)}。
-      {det === 0 ? (t === 2 ? '两步重合，机器只记住了和。' : '两步正好相反，机器只记住了差。') : '两步还能围出一块有面积的平行四边形。'}</p>}
+      {det === 0 ? (t === 2 ? '两步重合，落点只取决于和 x + y。' : '两步正好相反，落点只取决于差 x − y。') : '两步还能围出一块有面积的平行四边形。'}</p>}
     {task >= 1 && task <= 3 && <p>固定 t = 2，每个输入都变成 (2x + 2y, 2x + 2y)。</p>}
     {task === 1 && <>
-      <label>第一步 x = {x}<input type="range" min="-1" max="2" step=".25" value={x} onChange={e => setX(Number(e.target.value))}/></label>
-      <label>第二步 y = {y}<input type="range" min="-1" max="2" step=".25" value={y} onChange={e => setY(Number(e.target.value))}/></label>
-      <p role="status">输出 {pair(p,q)}。{p !== 2 ? '两步合计为 ' + (x+y) + '，目标是 1。' : x===1 ? '这就是原输入，试换一种走法。' : '找到了！让第一步再多一点，另一步要怎样改？'}</p>
+      <label>横步数 x = {x}<input type="range" min="-1" max="2" step=".25" value={x} onChange={e => setX(Number(e.target.value))}/></label>
+      <label>竖步数 y = {y}<input type="range" min="-1" max="2" step=".25" value={y} onChange={e => setY(Number(e.target.value))}/></label>
+      <p role="status">输出 {pair(p,q)}。{p !== 2 ? '横、竖步数之和为 ' + (x+y) + '，目标是 1。' : x===1 ? '这就是原来的点，试试别的位置。' : '找到了。如果 x 再增加一点，y 要怎样改？'}</p>
     </>}
     {task === 2 && <>
       <div className="choices">{targets.map(([a,b],i) => <button type="button" key={i} aria-pressed={choice === i} onClick={() => setChoice(i)}>{pair(a,b)}</button>)}</div>
-      <p role="status">{choice >= 0 && (choice === 1 ? '对。两个读数必相等，这个目标却相差 2。' : '试试输入 ' + pair(target[0]/2,0) + '，正好能画到。')}</p>
+      <p role="status">{choice >= 0 && (choice === 1 ? '重画后的两个坐标必相等，这个目标的两个坐标却相差 2。' : '试试输入 ' + pair(target[0]/2,0) + '，正好能画到。')}</p>
     </>}
     {task === 3 && <>
-      <label>线上位置 s = {position}<input type="range" min="-2" max="4" step=".1" value={position} onChange={e => setPosition(Number(e.target.value))}/></label>
+      <label>落点的横坐标 = {position}<input type="range" min="-2" max="4" step=".1" value={position} onChange={e => setPosition(Number(e.target.value))}/></label>
       <p role="status">输出 {pair(position,position)}，平方误差 {fmt(error)}。{position === 2 ? '再动就远了。剩下的 (1, −1) 与整条线垂直。' : '红色虚线还能缩短。试着让它与可达直线成直角。'}</p>
     </>}
     {task === 4 && <>
@@ -144,7 +144,7 @@ export function MapInvestigation({ start = 0, through = 5 }: { start?: number; t
       <details open><summary>对照这张图上的量</summary>
         <p>两列 {pair(2,t)} 与 {pair(t,2)}，有向面积倍率 {fmt(det)}，秩 {det === 0 ? 1 : 2}。
         沿和、差方向的特征值分别为 {fmt(strong)}、{fmt(2-t)}，奇异值为 {fmt(strong)}、{fmt(weak)}。</p>
-        <p>{det === 0 ? '差方向进了核。两个读数相等时有无穷多解，否则无解。' : '核只含零，每一份输出都能唯一倒推。'} 条件数 {weak === 0 ? '∞' : fmt(strong/weak)}。</p>
+        <p>{det === 0 ? '差方向进了核。目标的两个坐标相等时有无穷多解，否则无解。' : '核只含零，每一份输出都能唯一倒推。'} 条件数 {weak === 0 ? '∞' : fmt(strong/weak)}。</p>
       </details>
     </>}
     {task === 5 && <>

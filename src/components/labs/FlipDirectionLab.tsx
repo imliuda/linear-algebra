@@ -10,7 +10,7 @@ export function FlipDirectionLab() {
     <section className="svd-lab vector-lab" aria-labelledby="flip-direction-title">
       <div className="svd-lab-head">
         <h3 id="flip-direction-title">把箭头的尾端固定在原点</h3>
-        <p>移动下方的输入点。上方的空心圈标出原箭头反向后的终点，实心点标出机器实际画到哪里。</p>
+        <p>移动下方的输入点。上方的空心圈标出原箭头反向后的终点，实心点标出重画后的终点。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">

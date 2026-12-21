@@ -42,8 +42,8 @@ export function FoldPaper() {
     <div>
       <h3 id="fold-title">{sum === null ? '让两个终点靠近' : '哪一点离目标最近？'}</h3>
       {sum === null ? <>
-        <label>旋钮 = {t}<input type="range" min="1" max="2" step=".05" value={t} onChange={e => setT(Number(e.target.value))} /></label>
-        <p aria-live="polite">{flat ? '两张不同的指令画到了同一点。现在所有输出都在蓝线上。' : '把旋钮推到 2。绿色的终点往上走，橙色的终点往右走。'}</p>
+        <label>横步的高度和竖步的宽度 t = {t}<input type="range" min="1" max="2" step=".05" value={t} onChange={e => setT(Number(e.target.value))} /></label>
+        <p aria-live="polite">{flat ? '两支箭头的终点都落在 (2, 2)。整张图压成了一条直线。' : '把 t 从 1 调到 2。第一支箭头的终点往上走，第二支的终点往右走。'}</p>
         <button type="button" onClick={() => { setT(2); setSum(.5); }}>压平后，试着够到 (3, 1)</button>
       </> : <>
         <label>总步数 {s}<input type="range" min="0" max="2" step=".125" value={s} onChange={e => setSum(Number(e.target.value))} /></label>

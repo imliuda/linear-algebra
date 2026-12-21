@@ -282,14 +282,14 @@ export function FixedDirections() {
   const [angle, setAngle] = useState(10);
   const t = angle*Math.PI/180;
   const x = Math.cos(t), y = Math.sin(t);
-  // The very same two columns as the first plotter.
+  // Use the linear rule from the first pair of drawings.
   const u = 2*x+y, v = x+2*y;
   const tip = (a: number,b: number) => [160+44*a,160-44*b];
   const [ix,iy] = tip(x,y);
   const [ox,oy] = tip(u,v);
   const note = angle===45 ? '同向，长度变为 3 倍。两个坐标一起增加，差别始终是零。'
     : angle===135 ? '同向，长度不变。两个坐标一增一减，恰好抵消。' : '橙点离开了虚线，箭头转了方向。';
-  return <div className="inquiry discovery" role="group" aria-label="寻找绘图仪的特征方向">
+  return <div className="inquiry discovery" role="group" aria-label="哪些箭头重画后仍沿原方向？">
     <figure>
       <svg viewBox="0 0 320 320" width="300" role="img" aria-label={`输入角度 ${angle} 度。${note}`}>
         <path d="M10 160H310M160 10V310" stroke="var(--line-strong)"/>
@@ -304,7 +304,7 @@ export function FixedDirections() {
       </svg>
     </figure>
     <div>
-      <p>蓝点是输入，橙点是输出。虚线标出输入所在的直线。</p>
+      <p>小圆上的点是原来的箭头终点，椭圆上的点是重画后的终点。转动箭头，看看两个点何时都落在虚线上。</p>
       <label>方向 {angle}°<input type="range" min="0" max="180" value={angle} onChange={e=>setAngle(e.target.valueAsNumber)}/></label>
       <div className="choices">{[0,45,90,135].map(v=><button type="button" key={v} aria-pressed={angle===v} onClick={()=>setAngle(v)}>{v}°</button>)}</div>
       <p role="status" className="result">{note}</p>

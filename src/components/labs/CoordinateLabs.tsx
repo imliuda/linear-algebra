@@ -308,7 +308,7 @@ export function ChangeBasisLab() {
     <section className="svd-lab vector-lab" aria-labelledby="change-title">
       <div className="svd-lab-head">
         <h3 id="change-title">输入、输出分别换基，矩阵会怎么变？</h3>
-        <p>机器收到的实际输入固定为标准坐标 (2,1)。分别换输入基和输出基，观察记录单上的数，再把输出还原。</p>
+        <p>固定原图上坐标为 (2,1) 的点。分别换输入基和输出基，看看两边的坐标怎样改变，再用标准基读出重画后的位置。</p>
       </div>
       <div className="calc-grid">
         <div>
