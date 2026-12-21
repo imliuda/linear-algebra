@@ -16,6 +16,8 @@ export function frontMatter(entries) {
     '<h2>目录</h2>'+links(entries.filter(p=>p.chapter || p.standalone))};
   const paths = load(fs.readFileSync('dist/paths/index.html','utf8'));
   paths('style,script').remove();
+  // The offline stylesheet keeps the ordered list's own numbering.
+  paths('.path ol > li > a > span:first-child').remove();
   // The reading routes are appended after prepare(), so expand their choices too.
   paths('article details').each((_,el) => {
     const box = paths(el);
@@ -40,5 +42,7 @@ export function offlineLink(href, entries) {
   if (/^https?:\/\//.test(site) && !['127.0.0.1','localhost','[::1]'].includes(new URL(site).hostname)) {
     return { external:new URL(siteBase + href,site).href };
   }
-  return { resource:route.split('/').filter(Boolean).pop() };
+  // The homepage includes a drawing not present on the offline cover. At
+  // the site root there is no filename to fall back to without a public URL.
+  return { resource:route === '/' ? '首页' : route.split('/').filter(Boolean).pop() };
 }
