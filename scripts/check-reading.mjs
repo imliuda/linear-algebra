@@ -74,7 +74,9 @@ try {
 
   await tab.goto(base+'/book/appendix/04/#connections');
   await tab.locator('article h2#connections').waitFor();
-  const prompts=await tab.locator('article a[href$="/summary/#insight"]').evaluateAll(
+  // The photo example links to chapter 14 independently of the ordered chapter index.
+  assert.equal(await tab.locator('article p a[href$="/core/14/summary/#insight"]').count(),1);
+  const prompts=await tab.locator('article li a[href$="/summary/#insight"]').evaluateAll(
     links=>links.map(a=>a.pathname+a.hash));
   assert.deepEqual(prompts,chapters.slice(0,-1).map(c=>c.route+'summary/#insight'));
   for (const path of prompts) {
@@ -139,6 +141,20 @@ try {
       await tab.waitForURL(u=>u.searchParams.get('q')==='最小二乘');
       await tab.waitForSelector('#results a');
     }
+    await tab.goto(base+'/paths/');
+    assert.equal(await tab.locator('.course details details').count(),0);
+    for (const target of ['/book/core/08/01/','#check-slot','#check-arch','#axis-choice-title','#projection-test-title','#ls-lab-title','#rod-stop','#frame-interval-title','/book/core/06/05/','/book/core/14/06/','#test-contrast','#fifth-tower']) {
+      const link=tab.locator('.course details a[href$="'+target+'"]');
+      await link.locator('..').locator('summary').click();
+      await link.click();
+      if (target.startsWith('#')) {
+        await tab.waitForURL(u=>u.hash===target);
+        await tab.locator(target).waitFor({state:'attached'});
+      } else await tab.waitForURL(u=>u.pathname===target);
+      await tab.goto(base+'/paths/');
+    }
+    let inlineStops=0;
+    const routeQuestions=new Set();
     for(let i=0;i<4;i++) {
       await tab.goto(base+'/paths/');
       const path=tab.locator('.path').nth(i);
@@ -146,14 +162,36 @@ try {
       const urls=await path.locator('li a').evaluateAll(links=>links.map(a=>a.href));
       assert.equal(urls.length,[8,10,7,7][i]);
       await path.locator('li a').first().click();
-      for(const url of urls) {
+      for(const [index,url] of urls.entries()) {
         await tab.waitForURL(url);
-        const nav=tab.locator('.trail-step').filter({hasText:label});
-        await nav.locator('a').last().click();
+        const next=urls[index+1] ?? base+'/paths/#trails';
+        const step=tab.locator('.trail-step').filter({hasText:label});
+        const stop=tab.locator('.trail-continue').filter({hasText:label});
+        const prompt=step.locator('.trail-check:visible').or(stop.locator('.prompt:visible'));
+        assert.equal(await prompt.count(),1,url);
+        const question=await prompt.innerText();
+        assert.match(question.replace(/\s+/g,''),/^离开前想一想.{5,}？/,url);
+        routeQuestions.add(question);
+        const footer=step.locator('a').last();
+        assert.equal(await footer.evaluate(a=>a.href),next);
+        if (await stop.count()) {
+          inlineStops++;
+          assert.equal(await stop.locator('.prompt').innerText(),question,url);
+          assert.equal(await stop.locator('a').evaluate(a=>a.href),next);
+          assert.ok(await stop.evaluate((nav,hash)=>{
+            const anchor=hash && document.getElementById(hash.slice(1));
+            const footer=document.querySelector('.trail-step');
+            return (!hash || (anchor && (anchor.compareDocumentPosition(nav)&4))) &&
+              (nav.compareDocumentPosition(footer)&4) && nav.scrollWidth<=nav.clientWidth+1;
+          },new URL(url).hash),url);
+          await stop.locator('a').click();
+        } else await footer.click();
       }
       await tab.waitForURL(base+'/paths/#trails');
     }
-    console.log(width,'两种搜索提交与四条路线通过');
+    assert.equal(inlineStops,16);
+    assert.equal(routeQuestions.size,32);
+    console.log(width,'两种搜索提交与四条路线通过，正文停点',inlineStops,'独立自检题',routeQuestions.size);
   }
   for (const reducedMotion of ['reduce','no-preference']) {
     await tab.emulateMedia({reducedMotion});

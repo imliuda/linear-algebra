@@ -31,6 +31,8 @@ export function ShipmentQuoteLab() {
   const missing = rows.filter(row => row.need > row.limit);
   const cost = upgrades.reduce((sum, item, i) => sum + (chosen[i] ? item.cost : 0), 0);
   const delivered = missing.length ? 5 : 6;
+  const required = [Math.max(totalA, totalB) > 12, totalA + totalB > 24, true, returnTime > 24];
+  const unnecessary = upgrades.filter((_, i) => chosen[i] && !required[i]);
   return <section className="svd-lab vector-lab" aria-labelledby="shipment-quote-title">
     <div className="svd-lab-head"><h3 id="shipment-quote-title">客户换了第六箱，还按原价扩容吗？</h3>
       <p>前五箱各装甲、乙一单位。第六箱的日常净贡献固定为 6 元。选配货方式和扩容项目，逐行比较整张订单的需求与当天的上限。</p></div>
@@ -49,7 +51,7 @@ export function ShipmentQuoteLab() {
         <input type="range" min="0" max="24" step="1" value={arrival}
           onChange={event => setArrival(Number(event.target.value))} />
       </label>
-      <p className="svd-note">若前五箱开工时已备齐，小车最快在时刻 20 跑完前五趟。下图从此刻开始。若第六箱尚未到仓，去程之前会多出一段等待。</p>
+      <p className="svd-note">配送时钟从 0 开始，前五箱已经到齐。小车最快在 20 回仓。下图从此刻开始，先走两拍去交货，再走两拍回仓。</p>
       <svg viewBox="0 0 360 84" role="img" aria-label={`最后一趟在时刻 ${departure} 发车、${departure + 2} 交货、${returnTime} 回仓，收工时刻为 ${deadline}。`}>
         <line x1="20" y1="49" x2="340" y2="49" stroke="var(--muted)" />
         <rect x={tickX(departure)} y="27" width="80" height="22" fill="var(--green)" />
@@ -61,6 +63,10 @@ export function ShipmentQuoteLab() {
         {Array.from({length: 9}, (_, i) => 20 + i).map(time =>
           <text key={time} x={tickX(time)} y="68" textAnchor="middle" fill="var(--ink)" fontSize="13">{time}</text>)}
       </svg>
+      <p className="svd-note" aria-live="polite">假定六箱都能运到发运仓，末车最早在 {departure} 发车、{departure + 2} 交货、{returnTime} 回仓。
+        {returnTime > deadline ? '晚了 ' + (returnTime - deadline) + ' 拍，交完还得把返程算进去。' :
+          returnTime === deadline ? '回仓刚好赶上期限。' : '回仓时还剩 ' + (deadline - returnTime) + ' 拍。'}
+      </p>
       </div><div className="svd-panel">
       <div className="vector-controls">{upgrades.map((item,i)=><label key={item.label}>
         <input type="checkbox" checked={chosen[i]} onChange={e=>setChosen(chosen.map((old,j)=>j === i ? e.target.checked : old))}/>
@@ -71,6 +77,15 @@ export function ShipmentQuoteLab() {
         <div><dt>已选扩容费用</dt><dd>{cost} 元</dd></div>
         <div><dt>与只交原来五箱相比的净增收益</dt><dd>{6 * (delivered - 5) - cost} 元</dd></div>
       </dl>
+      <p className="svd-note" aria-live="polite">
+        {unnecessary.length
+          ? <>试着撤去“{unnecessary[0].label}”。按这张订单，能省 {unnecessary[0].cost} 元，可交箱数不变。</>
+          : missing.length
+            ? cost > 0
+              ? '费用已经计入，仍有环节不够。只有第六箱也能交付，才会多出六元贡献。'
+              : '先看表中哪一项不足。只买能提高这一项上限的资源，再核对回仓时刻。'
+            : <>六箱能交。逐项撤去已选项目，都会有一行从“够用”变为“不足”。这 {cost} 元已不能再省。</>}
+      </p>
     </div></div>
   </section>;
 }

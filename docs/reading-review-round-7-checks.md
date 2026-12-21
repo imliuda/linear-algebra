@@ -73,7 +73,7 @@
 | [13.6](../src/content/book/core/13/06.mdx#L2) | 稀疏矩阵与迭代法初步 | 0 | 无 |
 | [14.1](../src/content/book/core/14/01.md#L2) | 从水平位移到三路读数的相容条件 | 5 | [14.5](../src/content/book/core/14/05.mdx#L2) |
 | [14.5](../src/content/book/core/14/05.mdx#L2) | 探头选择、复测规则与异常处理 | 0 | 无 |
-| [14.6](../src/content/book/core/14/06.md#L2) | 从分箱报告到独立验证实验 | 2 | [A6.6](../src/content/book/topics/a/06/06.md#L2) |
+| [14.6](../src/content/book/core/14/06.mdx#L2) | 从分箱报告到独立验证实验 | 2 | [A6.6](../src/content/book/topics/a/06/06.md#L2) |
 | [A1.4](../src/content/book/topics/a/01/04.mdx#L2) | 正交消元与 QR 分解的数值实现 | 1 | [12.5](../src/content/book/core/12/05.mdx#L2) |
 | [A1.6](../src/content/book/topics/a/01/06.mdx#L2) | 分解方法的选择与误差检验 | 6 | [A5.5](../src/content/book/topics/a/05/05.md#L2) |
 | [A2.3](../src/content/book/topics/a/02/03.mdx#L2) | 从局部残差到克雷洛夫子空间 | 0 | 无 |

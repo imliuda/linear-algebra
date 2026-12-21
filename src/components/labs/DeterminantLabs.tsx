@@ -115,6 +115,135 @@ export function SignedVolumeLab() {
 }
 
 
+export function CutHeightLab() {
+  const [h, setH] = useState(0);
+  const vx = (x: number) => 47 + 52*x;
+  const vz = (z: number) => 222 - 52*z;
+  const vp = 2-h;
+  const vq = -1-h;
+  const t = vp / 3;
+  const ratio = ['0', '1/3', '2/3', '1'][vp];
+  const plane = h === 0 ? 'z = x' : h < 0 ? 'z = x − 1' : 'z = x + ' + h;
+  return <section className="svd-lab math-experiment" aria-labelledby="cut-height-title">
+    <div className="svd-lab-head">
+      <h3 id="cut-height-title">只挪动切面，切口往哪边走？</h3>
+      <p>沿 y 轴看，图上只标 x 和 z。虚线量竖直高差，空圈标出切口。</p>
+    </div>
+    <div className="experiment-grid">
+      <div className="experiment-plot">
+        <svg viewBox="0 0 350 258" role="img" aria-label={'切面 ' + plane + '，由 P 出发沿棱走全长的 ' + ratio + ' 到达切口。'}>
+          <path d="M47 12V222H319" fill="none" stroke="var(--muted)" strokeWidth="1.3"/>
+          <g stroke="var(--line-strong)">
+            {[1,2,3,4].map(i => <g key={i}>
+              <line x1={vx(i)} y1="219" x2={vx(i)} y2="225"/>
+              <line x1="44" y1={vz(i)} x2="50" y2={vz(i)}/>
+            </g>)}
+          </g>
+          <line x1={vx(Math.max(0, -h))} y1={vz(Math.max(0, h))} x2={vx(4-h)} y2={vz(4)} stroke="var(--green)" strokeWidth={2.4} />
+          <g stroke="var(--orange)" strokeDasharray="5 3" strokeWidth={2}>
+            <line x1={vx(1)} y1={vz(3)} x2={vx(1)} y2={vz(1+h)} />
+            <line x1={vx(2)} y1={vz(1)} x2={vx(2)} y2={vz(2+h)} />
+          </g>
+          <line x1={vx(1)} y1={vz(3)} x2={vx(2)} y2={vz(1)} stroke="var(--blue)" strokeWidth={3} />
+          <circle cx={vx(1)} cy={vz(3)} r="4" fill="var(--blue)" />
+          <circle cx={vx(2)} cy={vz(1)} r="4" fill="var(--blue)" />
+          <circle cx={vx(1+t)} cy={vz(3-2*t)} r="8" stroke="var(--green)" strokeWidth={2.5} fill="none"/>
+          <g fill="currentColor" fontSize="15">
+            <text x="27" y="22">z</text><text x="326" y="227">x</text><text x="26" y="240">O</text>
+            <text x="55" y="45">P (1, 3)</text><text x="163" y="188">Q (2, 1)</text>
+            <text x="238" y="118" fill="var(--green)">{plane}</text>
+            {vp !== 0 && <text x="68" y={vz((4+h)/2)+4} fill="var(--orange)">+{vp}</text>}
+            {vq !== 0 && <text x="163" y={vz((3+h)/2)+5} fill="var(--orange)">{fmt(vq)}</text>}
+          </g>
+        </svg>
+      </div>
+      <div className="experiment-controls">
+        <div className="experiment-options">
+          {['原位','升高 1 格','升高 2 格','降低 1 格'].map((label,i) => {
+            const next = i===3 ? -1 : i;
+            return <button type="button" key={label} aria-pressed={h===next} onClick={() => setH(next)}>{label}</button>;
+          })}
+        </div>
+        <div className="experiment-values" role="status">
+          <div>切面上的起点<b>(0, 0, {fmt(h)})</b></div>
+          <div>两端的读数<b>({vp}, {fmt(vq)})</b></div>
+          <div>从 P 出发的比例<b>{ratio}</b></div>
+        </div>
+      </div>
+    </div>
+    <p className="experiment-observation">{h===0 ? 'P 在切面上方，Q 在下方。想想先抬高切面一格，两段高差哪一段会缩短。'
+      : h===1 ? '两端的读数都减了 1。现在 P 离切面近，切口也更靠近 P。'
+      : '读数为零的一端 ' + (h===2 ? 'P' : 'Q') + ' 就在切面上。另一端还有一段距离。'}</p>
+  </section>;
+}
+
+export function TriangleOrderLab() {
+  const [index, setIndex] = useState(0);
+  const [mode, setMode] = useState(0);
+  const clicks: Point[] = [[1,1],[2,1],[1.5,2],[3,4],[3,-1]];
+  const [x,y] = clicks[index];
+  // Keep fifths until the final drawing so exact fractions survive the round trip.
+  const s = 3*x-y;
+  const t = 2*y-x;
+  const a = mode === 0 ? s : t;
+  const b = mode === 0 ? t : s;
+  const u = mode === 2 ? b : a;
+  const v = mode === 2 ? a : b;
+  const rx = 2*u+v;
+  const ry = u+3*v;
+  const mismatch = rx !== 5*x || ry !== 5*y;
+  const chosen = a >= 0 && b >= 0 && a+b <= 5;
+  const fifths = (n: number) => (n%5 === 0 || !Number.isInteger(n)) ? fmt(n/5) : fmt(n) + '/5';
+  const px = (x: number) => 58+40*x;
+  const py = (y: number) => 226-40*y;
+  return <section className="svd-lab math-experiment" aria-labelledby="triangle-order-title">
+    <div className="svd-lab-head">
+      <h3 id="triangle-order-title">把点击位置画回去</h3>
+      <p>实点是点击位置，空圈是按两栏坐标重画的位置。选定一个点，再交换两栏里的数。</p>
+    </div>
+    <div className="experiment-grid">
+      <div className="experiment-plot">
+        <svg viewBox="0 0 275 288" role="img" aria-label={'点击 (' + x + ', ' + y + ')，重画在 (' + fifths(rx) + ', ' + fifths(ry) + ')'}>
+          <g stroke="var(--line)" strokeWidth="1">
+            {[-1,0,1,2,3,4,5].map(i => <g key={i}>
+              <line x1={px(i)} y1="15" x2={px(i)} y2="273" />
+              <line x1="15" y1={py(i)} x2="261" y2={py(i)} />
+            </g>)}
+          </g>
+          <path d="M58 12V273 M15 226H262" fill="none" stroke="var(--line-strong)" strokeWidth="1.5"/>
+          <path d="M58 226L138 186L98 106Z" stroke="var(--green)" fill="var(--green)" fillOpacity=".12" strokeWidth="2.2"/>
+          <g fill="currentColor" fontSize="15">
+            <text x="37" y="245">O</text><text x="154" y="182">U (2, 1)</text><text x="114" y="103">V (1, 3)</text>
+            <text x="248" y="217">x</text><text x="37" y="27">y</text>
+          </g>
+          {mismatch && <line x1={px(x)} y1={py(y)} x2={px(rx/5)} y2={py(ry/5)} stroke="var(--orange)" strokeDasharray="4 3" strokeWidth={2} />}
+          <circle cx={px(x)} cy={py(y)} r={4.7} fill="var(--blue)" />
+          <circle cx={px(rx/5)} cy={py(ry/5)} r={9} fill="none" stroke="var(--orange)" strokeWidth={2.6} />
+        </svg>
+      </div>
+      <div className="experiment-controls">
+        <div className="experiment-options" role="group" aria-label="选择点击位置">
+          {['(1, 1)','顶点 U','UV 中点','(3, 4)','(3, −1)'].map((label,i) =>
+            <button type="button" key={label} aria-pressed={index===i} onClick={() => setIndex(i)}>{label}</button>)}
+        </div>
+        <div className="experiment-options" role="group" aria-label="选择坐标和边的次序">
+          {['原次序','只换两项数','连边一起换'].map((label,i) =>
+            <button type="button" key={label} aria-pressed={mode===i} onClick={() => setMode(i)}>{label}</button>)}
+        </div>
+        <div className="experiment-values" role="status">
+          <div>{mode === 2 ? '沿 v、u' : '沿 u、v'}<b>({fifths(a)}, {fifths(b)})</b></div>
+          <div>选中判断<b>{chosen ? '选中' : '未选中'}</b></div>
+          <div>画回位置<b>({fifths(rx)}, {fifths(ry)})</b></div>
+        </div>
+      </div>
+    </div>
+    <p className="experiment-observation">{mismatch ? '两项的和不变，是否都非负也不变，判断照旧。可点画错了。试把两条边也一起交换。'
+      : s === t ? '两项相等，交换也看不出来。换一个离开中线的点试试。'
+      : mode === 2 ? '两栏连同各自对应的边一起交换，点又画回了原处。'
+      : '实点与空圈重合。若只把两项数交换，选中结果和画回位置各会怎样？'}</p>
+  </section>;
+}
+
 export function AreaRatioLab() {
   const [t,setT] = useState(-1);
   const [keepV,setKeepV] = useState(true);
@@ -190,9 +319,9 @@ export function AreaRatioLab() {
         </div>
       </div>
     </div>
-    <p className="experiment-observation">{keepV ? '虚线与 v 平行。取 v 为底，b 的终点到这条底边所在直线的距离不变。' :
-      t===0 ? 'b = 2u，两条边共线，面积和第二个坐标都为零。' :
-      '以 u 为第一条边，b 在它的'+(t<0?'顺时针一侧，面积带负号。':'逆时针一侧，面积带正号。')}</p>
+    <p className="experiment-observation">{keepV ? '取 v 为底，沿虚线移动 b 不改变高。保留 v 就把 tv 那一项消掉了，所以读到的一直是 u 的系数 2。' :
+      t===0 ? 'b = 2u，两条边共线。读到的是 v 的系数 0。切换到“保留 v”，还能读出另一个系数。' :
+      '以 u 为第一条边，b 在它的'+(t<0?'顺时针一侧，面积带负号。':'逆时针一侧，面积带正号。')+'保留 u 消掉了 2u，留下的是 v 的系数 '+fmt(result/5)+'。'}</p>
   </section>;
 }
 
@@ -346,7 +475,7 @@ export function FaceShearLab() {
     <div className="minor-views">
       {pairs.map(([i,j]) => <div key={i+'-'+j}>
         栏 {i+1}、{j+1}
-        <ProjectedFace entries={[u[i],v[i],u[j],v[j]]} extent={6}/>
+        <ProjectedFace entries={[u[i],v[i],u[j],v[j]]} extent={6} compare={false}/>
         <span>面积 {fmt(Math.abs(u[i]*v[j]-v[i]*u[j]))}</span>
       </div>)}
     </div>
@@ -358,6 +487,8 @@ const choices = ['123','132','213','231','312','321'];
 
 export function PermutationLab() {
   const [rows, setRows] = useState([3,1,2]);
+  const [sameColumns, setSameColumns] = useState(false);
+  const entries = sameColumns ? matrix.map(([a, , c])=>[a,a,c]) : matrix;
   const indices = rows.join('');
   const repeats = new Set(rows).size < 3;
   const inversions: string[] = [];
@@ -365,7 +496,7 @@ export function PermutationLab() {
     if (row>next) inversions.push(row+' > '+next);
   }));
   const sign = inversions.length % 2 ? -1 : 1;
-  const values = rows.map((row,j)=>matrix[row-1][j]);
+  const values = rows.map((row,j)=>entries[row-1][j]);
   const product = values.reduce((a,b)=>a*b,1);
   const ink = repeats ? 'var(--muted)' : sign < 0 ? 'var(--orange)' : 'var(--blue)';
   return <section className="svd-lab math-experiment" aria-labelledby="permutation-lab-title">
@@ -378,7 +509,7 @@ export function PermutationLab() {
         <div className="pick-grid">
           <span/>
           {[1,2,3].map(j=><span key={j}>列 {j}</span>)}
-          {matrix.map((row,i)=>[
+          {entries.map((row,i)=>[
             <span key={i+'-h'}>行 {i+1}</span>,
             ...row.map((value,j)=><button key={i+'-'+j} type="button"
               aria-label={'第'+(j+1)+'列选第'+(i+1)+'行，数值'+value}
@@ -410,10 +541,16 @@ export function PermutationLab() {
       {choices.map(c=><button key={c} type="button" aria-pressed={indices===c}
         onClick={()=>setRows(c.split('').map(Number))}>{c}</button>)}
       <button type="button" aria-pressed={indices==='311'} onClick={()=>setRows([3,1,1])}>试选 311</button>
+      <button type="button" aria-pressed={sameColumns} onClick={()=>setSameColumns(!sameColumns)}>前两列相同</button>
+      {sameColumns && <button type="button" disabled={repeats} onClick={()=>setRows([rows[1],rows[0],rows[2]])}>交换前两列选中的行</button>}
     </div>
     <p className="experiment-observation">{repeats ?
       '有两列选了同一行。数字相乘得到 '+product+'，但对应的标准基向量有重复，交替性使这一项变为零。' :
       (inversions.length ? '连线的每个交点对应一对逆序。这里有 '+inversions.join('、')+'。' : '连线没有相交，所选的行号从小到大排列。') +
       (sign<0 ? '逆序数是奇数，乘积前取负号。' : '逆序数是偶数，乘积前取正号。')}</p>
+    {sameColumns && !repeats && <p className="experiment-observation" aria-live="polite">
+      前两列一样，{indices} 和 {[rows[1],rows[0],rows[2]].join('')} 选到同样的三个数，
+      一项给出 {sign*product}，另一项给出 {-sign*product}。两项相加为零。
+    </p>}
   </section>;
 }

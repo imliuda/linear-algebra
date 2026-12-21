@@ -58,6 +58,11 @@ export function SpeedReadingsLab() {
             <div><dt>模型预测</dt><dd>({mean}, {mean})</dd></div>
             <div><dt>实测减预测</dt><dd>({residual.join(', ')})</dd></div>
           </dl>
+          <p className="svd-note" aria-live="polite">
+            {first === second
+              ? '两只表都报 ' + mean + '，残差为零。如果都多报 2，实际车速只有 ' + (mean - 2) + '。'
+              : '两只表相差 ' + Math.abs(second-first) + '。固定第二条滑杆，只动第一条，差值和残差都不动。'}
+          </p>
         </div>
       </div>
     </section>

@@ -47,11 +47,13 @@ export function RidgeLab() {
   const [noise, setNoise] = useState(0.001);
   const [penaltyRatio, setPenaltyRatio] = useState(1);
   const lambda = penaltyRatio * s * s;
+  const directGain = 1 / s;
+  const ridgeGain = s / (s * s + lambda);
 
   const xTrue = [1, 1];
   const y = [xTrue[0], s * xTrue[1] + noise];
-  const xDirect = [y[0], y[1] / s];
-  const xRidge = [y[0] / (1 + lambda), (s * y[1]) / (s * s + lambda)];
+  const xDirect = [y[0], directGain * y[1]];
+  const xRidge = [y[0] / (1 + lambda), ridgeGain * y[1]];
 
   const err = (x: number[]) => Math.hypot(x[0] - xTrue[0], x[1] - xTrue[1]);
   const eDirect = err(xDirect);
@@ -81,7 +83,7 @@ export function RidgeLab() {
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
-            <label>第二奇异值 s <b>{fmt(s)}</b>
+            <label>竖直探头倍率 s（第二奇异值）<b>{fmt(s)}</b>
               <input type="range" min="0.001" max="0.1" step="0.001" value={s} onChange={(e) => setS(Number(e.target.value))} />
             </label>
             <label>读数噪声（毫米） <b>{fmt(noise)}</b>
@@ -97,9 +99,13 @@ export function RidgeLab() {
             <div><dt>直接解</dt><dd>({fmt(xDirect[0], 2)}, {fmt(xDirect[1], 2)})</dd></div>
             <div><dt>岭解</dt><dd>({fmt(xRidge[0], 6)}, {fmt(xRidge[1], 2)})</dd></div>
           </dl>
-          <p className="svd-note" aria-live="polite">{Math.abs(noise) > 0.001
-            ? '这次模拟的噪声已超出开头的误差范围（±0.001 毫米）。'
-            : '图中比较整个解的欧氏误差。λ = s² 时第二路增益减半，第一路也有轻微收缩。把惩罚强度调到 0，两种解应当重合。'}</p>
+          <p className="svd-note" aria-live="polite">
+            竖直探头把位移乘以 {fmt(s)}。还原同一读数时，直接反演乘 {fmt(directGain)}，岭估计乘 {fmt(ridgeGain)}。
+            {penaltyRatio === 0 ? '惩罚为零，两种解重合。'
+              : penaltyRatio === 1 ? 'λ = s²，第二路反演增益减半，第一路也有轻微收缩。' : '只调惩罚强度，探头读数不变。'}
+            {penaltyRatio > 0 && <>竖向偏差由两项相加得到。收缩造成 {fmt(ridgeGain * s - 1, 5)} 毫米，噪声贡献 {fmt(ridgeGain * noise, 5)} 毫米，合计 {fmt(xRidge[1] - 1, 5)} 毫米。</>}
+            {Math.abs(noise) > 0.001 && '这次模拟的噪声已超出开头的误差范围（±0.001 毫米）。'}
+          </p>
         </div>
       </div>
     </section>
@@ -170,6 +176,7 @@ export function ConditionLab() {
 export function ProbeBudgetLab() {
   const [angle, setAngle] = useState(22);
   const [three, setThree] = useState(false);
+  const [shifted, setShifted] = useState(true);
   const rad = (three ? 45 : angle) * Math.PI / 180;
   const minRate = three ? 1 : Math.SQRT2 * Math.sin(rad / 2);
   const tiltGain = three ? 0.5 : 1 / Math.sin(rad);
@@ -178,8 +185,11 @@ export function ProbeBudgetLab() {
   const general = base + angleBound / minRate;
   const specific = base + angleBound * tiltGain;
   const witness = 0.01 / minRate;
+  // Second probe tilted by 0.1°, with opposing readout errors, as constructed in A5.6.7.
+  const probeY = (10 * Math.sin(Math.PI / 1800) + 0.013 * (1 + Math.cos(rad)) / Math.SQRT2) / Math.sin(rad);
+  const trialY = probeY + (shifted ? 0.002 : 0);
   const verdict = specific <= 0.1 ? '逐路估计可保证达标' :
-    witness > 0.1 ? '仅噪声就能构造超限反例' : '上界仍超限，现有两项检查不足以判定';
+    witness > 0.1 ? '仅噪声就能构造超限反例' : '上界仍超限，尚不足以判定';
   const probes = three ? [0,rad,Math.PI/2] : [0,rad];
   return (
     <section className="svd-lab vector-lab" aria-labelledby="probe-budget-title">
@@ -222,8 +232,20 @@ export function ProbeBudgetLab() {
               <div><dt>统一上界 / mm</dt><dd>{fmt(general,5)}</dd></div>
               <div><dt>逐路上界 / mm</dt><dd>{fmt(specific,5)}</dd></div>
             </dl>
-            <p className="svd-note"><strong>{verdict}</strong>。第二路的误差增益为 {fmt(tiltGain,4)}，整组最大增益为 {fmt(1/minRate,4)}。</p>
+            <p className="svd-note">只看逐路上界与单计噪声两项，<strong>{verdict}</strong>。第二路的误差增益为 {fmt(tiltGain,4)}，整组最大增益为 {fmt(1/minRate,4)}。</p>
           </div>
+          {!three && <>
+            <p className="svd-note">试一次名义角反推。第二只探头多转 0.1°，第一路少报、第二路多报 0.013/√2 mm，按节末的位移方向，竖直位置多算 {probeY.toFixed(5)} mm。</p>
+            <div className="vector-presets">
+              {[false, true].map(b => <button type="button" key={String(b)} aria-pressed={shifted === b}
+                className={shifted === b ? 'active' : ''} onClick={() => setShifted(b)}>
+                {b ? '基准上偏 0.002 mm' : '基准无偏移'}
+              </button>)}
+            </div>
+            <p className="svd-note" aria-live="polite">本次竖直误差 {probeY.toFixed(5)} + {shifted ? '0.002' : '0'} = {trialY.toFixed(5)} mm。
+              {trialY > 0.1 ? '竖直分量就已超限，按名义角度反推不合格。' : '这一个分量没超限。能否保证所有测量的总误差达标，还得看上界。'}
+            </p>
+          </>}
         </div>
       </div>
     </section>

@@ -97,7 +97,7 @@ export function PcaLab() {
 const firstSD = Math.sqrt(6);
 const secondSD = Math.sqrt(2 / 3);
 const frames = ['中心化', '换到主轴', '白化'];
-const pairs: Array<[number,number]> = [[5, 4], [3, 6], [5, 5], [5, 1], [3, 3]];
+const pairs: Array<[number,number]> = [[5, 4], [3, 6], [2, 1], [5, 5], [5, 1], [1, 5], [3, 3]];
 
 export function WhiteningLab() {
   const [frame, setFrame] = useState(0);
@@ -224,7 +224,11 @@ export function InspectionLab() {
               <div><dt>T² 上限 1</dt><dd>{fmt(tSquared)}</dd></div>
               <div><dt>SPE 上限 2</dt><dd>{fmt(spe)}</dd></div>
             </dl>
-            <p className="svd-note">记录器发送第一得分，另发一位 {spe > 2 ? 1 : 0}，表示 SPE {spe > 2 ? '超过' : '未超过'} 2。接收端重构为 ({fmt(mean)}, {fmt(mean)})。<strong>{verdict}</strong>，{spe > 2 || tSquared > 1 ? '按演练规则复查。' : '按演练规则通过。'}</p>
+            <p className="svd-note">
+              {diff === 0 ? '两项格数相同' : (diff > 0 ? '温度比压力' : '压力比温度') + '多 ' + fmt(Math.abs(diff)) + ' 格'}。
+              分别减去各自的历史均值 3 格，温度和压力的偏差为 ({fmt(a - 3)}, {fmt(b - 3)})。
+            </p>
+            <p className="svd-note">记录器先算出残差 ({fmt(a - mean)}, {fmt(b - mean)})，再发送第一得分，另发一位 {spe > 2 ? 1 : 0}，表示 SPE {spe > 2 ? '超过' : '未超过'} 2。接收端重构为 ({fmt(mean)}, {fmt(mean)})。{spe === 2 && "SPE 正好等于上限，残差这一关通过。"}<strong>{verdict}</strong>，{spe > 2 || tSquared > 1 ? '按演练规则复查。' : '按演练规则通过。'}</p>
           </div>
         </div>
       </div>

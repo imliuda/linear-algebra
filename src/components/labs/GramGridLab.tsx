@@ -8,10 +8,11 @@ const ticks = Array.from({length: 20}, (_, i) => i - 9);
 
 export function GramGridLab() {
   const [k, setK] = useState(1);
+  const [weighted, setWeighted] = useState(false);
   const s = 3 - 2 * k;
   const diagonal = s * s + 4 * (1 + k * k);
   const cross = 4 * s * k;
-  const label = '第二步为 (' + fmt(k) + ', 1)，先横走 ' + fmt(s) + '，再走两次第二步，到达固定终点 (3, 2)。';
+  const label = '斜步为 (' + fmt(k) + ', 1)，先横走 ' + fmt(s) + '，再走两次斜步，到达固定终点 (3, 2)。';
   return (
     <section className="svd-lab vector-lab" aria-labelledby="gram-grid-title">
       <div className="svd-lab-head">
@@ -44,7 +45,7 @@ export function GramGridLab() {
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
-            <label>第二步的水平分量 k <b>{fmt(k)}</b>
+            <label>斜步的水平分量 k <b>{fmt(k)}</b>
               <input type="range" min="-1" max="2" step="0.25" value={k} onChange={e=>setK(Number(e.target.value))} />
             </label>
           </div>
@@ -54,7 +55,7 @@ export function GramGridLab() {
             )}
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>第二步</dt><dd>({fmt(k)}, 1)</dd></div>
+            <div><dt>斜步</dt><dd>({fmt(k)}, 1)</dd></div>
             <div><dt>坐标 (s, t)</dt><dd>({fmt(s)}, 2)</dd></div>
             <div><dt>两段长度平方和</dt><dd>{fmt(diagonal)}</dd></div>
             <div><dt>交叉项 2kst</dt><dd>{fmt(cross)}</dd></div>
@@ -62,6 +63,12 @@ export function GramGridLab() {
               <dd>{fmt(diagonal)} {cross < 0 ? '−' : '+'} {fmt(Math.abs(cross))} = {fmt(diagonal+cross)}</dd>
             </div>
           </dl>
+          <label style={{display: 'block', marginTop: '0.75rem'}}>
+            <input type="checkbox" checked={weighted} onChange={e => setWeighted(e.target.checked)} /> 竖直偏差的平方计四份
+          </label>
+          <p aria-live="polite" style={{fontVariantNumeric: 'tabular-nums'}}>
+            {weighted ? '评分 3² + 4 × 2² = 25。直线长度平方仍是 13。' : '评分 3² + 2² = 13。移动滑块，看看评分会不会变。'}
+          </p>
           <p className="svd-note">{s===0 ? '横步为零，只走两次斜步就够了。' : k===0 ? '两段互相垂直，可以直接用勾股定理。' : cross>0 ? '两段的横向分量同向，交叉项为正。' : '两段的横向分量相反，交叉项为负。'}</p>
         </div>
       </div>

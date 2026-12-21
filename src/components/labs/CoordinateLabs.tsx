@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 type V = [number, number];
 const W = 500;
-const H = 380;
+const H = 410;
 const XMIN = -1;
 const XMAX = 9;
 const YMIN = -1;
@@ -43,6 +43,54 @@ const BASES = [
     second: { name: 'e₂', vector: [0, 1], count: 3, color: 'var(--orange)' } },
   { label: '交换斜基顺序', first: horizontal, second: slant },
 ];
+
+export function PhotoOffsetLab() {
+  const [i, setI] = useState(0);
+  const inputs: V[] = [[6, 2], [7, 2], [6, 3], [0, 0]];
+  const [a, b] = inputs[i];
+  const x = a + b;
+  const y = a - b;
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="photo-offset-title">
+      <div className="svd-lab-head">
+        <h3 id="photo-offset-title">只看改动，能分清两个读图程序吗？</h3>
+        <p>原记录为 (6, 2)。甲画成 (8, 4)，乙画成 (9, 5)。方格下标出当前亮度。</p>
+      </div>
+      <div className="vector-presets">
+        {['原记录', '第一栏加 1', '第二栏加 1', '送入 (0, 0)'].map((label, j) =>
+          <button type="button" key={label} className={i===j ? 'active' : ''} aria-pressed={i===j} onClick={() => setI(j)}>{label}</button>)}
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 320 124" role="img" aria-label={'甲的亮度为 ' + x + ' 和 ' + y + '，乙为 ' + (x+1) + ' 和 ' + (y+1)}>
+            {['甲','乙'].map((title, j) => (
+              <g key={title} transform={'translate(' + (160*j) + ' 0)'} textAnchor="middle" fill="currentColor" fontSize="15">
+                <text x="80" y="18">{title}</text>
+                {[x+j, y+j].map((level, c) => {
+                  const gray = Math.round(255 * level/12);
+                  return <g key={c}>
+                    <rect x={20+60*c} y="29" width="60" height="60" fill={'rgb(' + [gray,gray,gray].join(',') + ')'} />
+                    <text x={50+60*c} y="111">{level}</text>
+                  </g>;
+                })}
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <dl className="svd-readout">
+            <div><dt>本次送入</dt><dd>({a}, {b})</dd></div>
+            <div><dt>甲画出</dt><dd>({x}, {y})</dd></div>
+            <div><dt>乙画出</dt><dd>({x+1}, {y+1})</dd></div>
+          </dl>
+          <p role="status" className="svd-note">{i === 0 ? '比较两次试画各自相对原图的变化。' : i === 3
+            ? '甲得到全黑，乙还留有 (1, 1)。单靠两次改动拼不出这层底色。'
+            : '和各自的原图相比，两个程序都改变了 (' + fmt(x-8) + ', ' + fmt(y-4) + ')。'}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
   const [left, setLeft] = useState(unequal ? 10 : 8);
@@ -110,29 +158,52 @@ export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
             </>}
           </dl>
           {unequal && <p className="svd-note">虚线把初始合计除以总份数。改变份数只会移动这条参考线，两格仍按原规则更新。</p>}
+          {unequal && <details>
+            <summary>换成两桶水，只比较第一轮</summary>
+            <p className="svd-note" role="status">
+              初值都是 ({left}, {right})。若左桶倒出一半、右桶倒出原有的四分之一互换，得到 ({left/2+right/4}, {left/2+3*right/4})，共 {left+right} 升。
+              照片取样得到 ({(left+right)/2}, {(left+3*right)/4})，两格直接相加得 {(3*left+5*right)/4}。
+              {left===right ? '这次总和碰巧一样，调动一格再试。' : '试把两格初值调成相等，观察两边的总和和各自的分配。'}
+            </p>
+          </details>}
+          {!unequal && <p className="svd-note" aria-live="polite">用平均值和半差核对读数。两者相加得到左格 {current[0]}，相减得到右格 {current[1]}。{left===right?'原来的半差就是零，左右从一开始就一样亮。':round>0?'从第 0 轮算起，半差已经连续减半 '+round+' 次。':'先记下原来的半差，再多走一轮。'}</p>}
         </div>
       </div>
     </section>
   );
 }
 
-export function CoordinateBasisLab() {
+export function CoordinateBasisLab({ measure = false }: { measure?: boolean }) {
   const [i, setI] = useState(0);
-  const { first, second } = BASES[i];
-  const v: V = [8, 3];
+  const choices = measure ? [
+    { label: '斜步在前', first: slant, second: horizontal },
+    { label: '只换坐标', first: { ...slant, count: 5 }, second: { ...horizontal, count: 3 } },
+    { label: '连表头一起换', first: horizontal, second: slant },
+  ] : BASES;
+  const title = measure ? 'gram-order-title' : 'coord-title';
+  const { first, second } = choices[i];
   const corner: V = [first.count * first.vector[0], first.count * first.vector[1]];
-  const firstTerm = first.count + first.name;
-  const secondTerm = second.count + second.name;
+  const v: V = [corner[0] + second.count * second.vector[0], corner[1] + second.count * second.vector[1]];
+  const isSlant = (step: typeof first) => step.name === slant.name;
+  const label = (step: typeof first) => measure ? (isSlant(step) ? '斜步' : '横步') : step.name;
+  const term = (step: typeof first) => measure
+    ? (isSlant(step) ? '斜走 ' : '横走 ') + step.count + ' 步'
+    : step.count + step.name;
+  const firstTerm = term(first);
+  const secondTerm = term(second);
+  const secondHorizontal = second.vector[1] === 0;
+  const target = '(' + v.join(', ') + ')';
 
   return (
-    <section className="svd-lab vector-lab" aria-labelledby="coord-title">
+    <section className="svd-lab vector-lab" aria-labelledby={title}>
       <div className="svd-lab-head">
-        <h3 id="coord-title">同一段位移，三组有序基下的坐标</h3>
-        <p>按基向量的排列次序走两段，终点都是 (8, 3)。斜基的两种排法里，斜步都叫 b₁，横步都叫 b₂。交换顺序后，哪一段仍走了三步？</p>
+        <h3 id={title}>{measure ? '只把两个步数对调，量的还是同一段吗？' : '同一段位移，三组有序基下的坐标'}</h3>
+        {measure ? <p>斜步向右、向上各走一格，横步只向右走一格。先把 (3, 5) 改成 (5, 3)，再调换两列的表头，看看哪一次回到原来的终点。</p> :
+          <p>按基向量的排列次序走两段，终点都是 (8, 3)。斜基的两种排法里，斜步都叫 b₁，横步都叫 b₂。交换顺序后，哪一段仍走了三步？</p>}
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`先走 ${firstTerm} 到 (${corner.join(', ')})，再走 ${secondTerm} 到 (8, 3)`}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`先走 ${firstTerm} 到 (${corner.join(', ')})，再走 ${secondTerm} 到 ${target}`}>
             <defs>
               <marker id="coord-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill={first.color} /></marker>
               <marker id="coord-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill={second.color} /></marker>
@@ -142,26 +213,39 @@ export function CoordinateBasisLab() {
             <Arrow from={[0, 0]} to={v} color="var(--blue)" marker="coord-v" />
             <Arrow from={[0, 0]} to={corner} color={first.color} marker="coord-a" />
             <Arrow from={corner} to={v} color={second.color} marker="coord-b" />
-            <text x={px(corner[0] / 2)} y={py(corner[1] / 2) + (first === slant ? -18 : 25)}
+            <text x={px(corner[0] / 2)} y={py(corner[1] / 2) + (isSlant(first) ? -22 : 25)}
               textAnchor="middle" fill={first.color} fontSize={19}>{firstTerm}</text>
-            <text x={px((corner[0] + v[0]) / 2) + (second === horizontal ? 0 : 13)}
-              y={py((corner[1] + v[1]) / 2) + (second === horizontal ? -12 : 10)}
-              fill={second.color} fontSize={19}>{secondTerm}</text>
-            <text x={px(8) + 7} y={py(3) - 7} fill="var(--blue)" fontSize={16} fontWeight={600}>(8,3)</text>
+            <text x={px((corner[0] + v[0]) / 2) + (secondHorizontal ? 0 : 13)}
+              y={py((corner[1] + v[1]) / 2) + (secondHorizontal ? -12 : 10)}
+              textAnchor={secondHorizontal ? 'middle' : 'start'} fill={second.color} fontSize={19}>{secondTerm}</text>
+            <text x={px(8) + 7} y={py(v[1]) - 7} fill="var(--blue)" fontSize={16} fontWeight={600}>{target}</text>
           </svg>
         </div>
         <div className="svd-panel">
           <div className="vector-presets">
-            {BASES.map((b, j) => (
+            {choices.map((b, j) => (
               <button key={b.label} type="button" className={i === j ? 'active' : ''} aria-pressed={i === j} onClick={() => setI(j)}>{b.label}</button>
             ))}
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>{first.name}</dt><dd>({first.vector.join(', ')})</dd></div>
-            <div><dt>{second.name}</dt><dd>({second.vector.join(', ')})</dd></div>
+            <div><dt>{label(first)}</dt><dd>({first.vector.join(', ')})</dd></div>
+            <div><dt>{label(second)}</dt><dd>({second.vector.join(', ')})</dd></div>
             <div><dt>坐标</dt><dd>({first.count}, {second.count})</dd></div>
+            {measure && <>
+              <div><dt>终点</dt><dd>{target}</dd></div>
+              <div><dt>长度平方</dt><dd>8² + {v[1]}² = {64 + v[1] ** 2}</dd></div>
+              <div><dt>内积表 G</dt><dd>
+                <span className="svd-matrix" style={{width:'fit-content',margin:0}}>
+                  <span>{isSlant(first) ? 2 : 1}　1<br/>1　{isSlant(second) ? 2 : 1}</span>
+                </span>
+              </dd></div>
+            </>}
           </dl>
-          <p className="svd-note">{firstTerm} + {secondTerm} = (8, 3)</p>
+          {measure ? <p role="status" className="svd-note">{[
+            '斜步在前，长度平方是 2 × 3² + 2 × 3 × 5 + 5² = 73。',
+            '表头仍是斜、横，斜走五步就到了第五行。2 × 5² + 2 × 5 × 3 + 3² = 89。',
+            '斜步移到第二列，它的平方项也跟着换位。5² + 2 × 5 × 3 + 2 × 3² = 73。',
+          ][i]}</p> : <p className="svd-note">{firstTerm} + {secondTerm} = {target}</p>}
         </div>
       </div>
     </section>
@@ -395,7 +479,7 @@ export function OneSidedInverseLab() {
         <div className="svd-panel">
           <div className="vector-controls">
             <label>横坐标 u（毫米） <b>{fmt(u)}</b>
-              <input type="range" min="-2" max="8" step="0.5" value={u} onChange={e=>setU(Number(e.target.value))} />
+              <input type="range" min="-2" max="8" step="0.25" value={u} onChange={e=>setU(Number(e.target.value))} />
             </label>
             <label>纵坐标 v（毫米） <b>{fmt(v)}</b>
               <input type="range" min="-4" max="16" step="0.5" value={v} onChange={e=>setV(Number(e.target.value))} />
@@ -406,12 +490,20 @@ export function OneSidedInverseLab() {
               </select>
             </label>
           </div>
+          <div className="vector-presets" role="group" aria-label="比较两份尺边记录">
+            <button type="button" onClick={()=>{setU(3); setV(6);}}>尺边的 (3, 6)</button>
+            <button type="button" onClick={()=>{setU(3); setV(8);}}>线外的 (3, 8)</button>
+            <button type="button" onClick={()=>{setU(c); setV(2*c);}}>用笔尖位置重抄一遍</button>
+          </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>收到的记录</dt><dd>{pair(u,v)}</dd></div>
             <div><dt>还原的横坐标 z</dt><dd>{fmt(c)}</dd></div>
             <div><dt>笔尖位置 D(z)</dt><dd>{pair(c,2*c)}</dd></div>
             <div><dt>两项能否同时复现</dt><dd>{consistent ? '可以' : '不能'}</dd></div>
           </dl>
+          <p className="svd-note" aria-live="polite">{consistent
+            ? '这份记录就在尺边，两种还原规则都能找回同一个横坐标。'
+            : <>两种规则分别得到横坐标 {fmt(u)} 和 {fmt(v/2)}。当前笔尖离抄录点 {fmt(Math.hypot(u-c,v-2*c))} 毫米。重抄时会保留{rule==='first' ? '横坐标' : '纵坐标'}。先猜一猜另一项会变成多少，再重抄。</>}</p>
         </div>
       </div>
     </section>

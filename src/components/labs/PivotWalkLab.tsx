@@ -91,6 +91,8 @@ export function PivotWalkLab() {
         <tbody>{current.rows.map((row,i)=><tr key={current.basis[i]}><th scope="row">{variables[current.basis[i]]} = {expression(row)}</th>
           <td>{entering === null ? '—' : Number.isFinite(bounds[i]) ? row[0] + ' / ' + -row[entering+1] + ' = ' + bounds[i] : '不限制'}</td></tr>)}</tbody></table>
       <p>z = {expression(current.objective)}</p>
+      {capacity === 6 && entering === 2 && values[0] === 4 && values[1] === 2 &&
+        <p>甲少装一份，包装容量留给乙。甲少赚 2 元，乙多赚 3 元。乙只剩两份可装。</p>}
       {entering !== null && <p className="pivot-step" aria-live="polite">
         {variables[entering]} 每增加 1，净收益增加 {current.objective[1+entering]} 元。{limit===0 ?
           '有一项已为零，再减就会变负。这次只能换基，不能移动。' :
@@ -101,7 +103,13 @@ export function PivotWalkLab() {
         <div><dt>收益</dt><dd>{current.objective[0]}</dd></div>
         <div><dt>基变量</dt><dd>{current.basis.map(j=>variables[j]).join('、')}</dd></div>
         <div><dt>非基变量</dt><dd>{nonbasic.map(j=>variables[j]).join('、')}</dd></div>
-      </dl></div><div className="svd-panel">
+      </dl>
+      <p>包装每份按 2 元、乙的限额每份再按 1 元计，总报价 {capacity * 2 + 4} 元。
+        {current.objective[0] === capacity * 2 + 4
+          ? '当前收益已达到这份上界。'
+          : '当前排程还差 ' + (capacity * 2 + 4 - current.objective[0]) + ' 元。'}
+      </p>
+      </div><div className="svd-panel">
       {choices.length > 0 ? <>
         <p>选择进基变量</p><div className="vector-presets">{choices.map(j=><button key={j} type="button" aria-pressed={entering===j} onClick={()=>{setEntering(j);setFeedback('');}}>{variables[j]} 进入</button>)}</div>
         {entering !== null && <><p>选择离基变量</p><div className="vector-presets">{current.basis.map((j,i)=><button key={j} type="button" onClick={()=>chooseLeaving(i)}>{variables[j]} 离开</button>)}</div></>}

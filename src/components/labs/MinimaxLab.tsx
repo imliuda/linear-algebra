@@ -8,8 +8,9 @@ export function MinimaxLab() {
   const [p, setP] = useState(50);
   const [q, setQ] = useState(50);
   const [row, setRow] = useState(true);
-  const left = 100 + 3*p, right = 200 - 2*p;
-  const up = 4*q, down = 200 - q;
+  const [changed, setChanged] = useState(false);
+  const left = 100 + 3*p, right = changed ? 200 + p : 200 - 2*p;
+  const up = changed ? 300 + q : 4*q, down = 200 - q;
   const lower = Math.min(left, right);
   const upper = Math.max(up, down);
   const percent = row ? p : q;
@@ -17,9 +18,12 @@ export function MinimaxLab() {
   const other = row ? upper : lower;
   const color = row ? 'var(--green)' : 'var(--orange)';
   const values = row ? [left, right] : [up, down];
-  const lines = row ? [[100,400],[200,0]] : [[0,400],[200,100]];
-  const corner = row ? 20 : 40;
-  const ends = row ? [100,0] : [200,400];
+  const topRight = changed ? 300 : 0;
+  const lines = row ? [[100,400],[200,topRight]] : [[topRight,400],[200,100]];
+  const envelope = Array.from({ length: 101 }, (_, i) => {
+    const amounts = lines.map(([start, end]) => start + (end - start) * i / 100);
+    return x(i) + ',' + y(row ? Math.min(...amounts) : Math.max(...amounts));
+  });
   const labels = row ? ['乙只选左','乙只选右'] : ['甲只选上','甲只选下'];
   const active = row ? '甲的保底收益' : '乙的支付上限';
   const reference = row ? '乙的支付上限' : '甲的保底收益';
@@ -28,6 +32,12 @@ export function MinimaxLab() {
     <div className="svd-lab-head">
       <h3 id="minimax-title">混合策略的收益下界与上界</h3>
       <p>细线表示对方固定选一项时甲的期望收益。粗线描出{active}，水平虚线标出{reference}。换到另一方时保留两人的选择。</p>
+    </div>
+    <div className="vector-presets" role="group" aria-label="甲选上行、乙选右列时的金额">
+      {[false, true].map(mode => <button key={String(mode)} type="button" aria-pressed={changed === mode}
+        className={changed === mode ? 'active' : ''} onClick={() => {
+          setChanged(mode); setRow(true); setP(50); setQ(50);
+        }}>右上角 {mode ? 3 : 0} 元</button>)}
     </div>
     <div className="vector-presets" role="group" aria-label="选择要调整的策略">
       {[true,false].map(isRow => <button key={String(isRow)} type="button" aria-pressed={row===isRow}
@@ -44,7 +54,7 @@ export function MinimaxLab() {
           </g>)}
           {[0,20,40,60,80,100].map(n=><text key={n} x={x(n)} y="247" fontSize="16" fill="var(--ink)" textAnchor="middle">{n}%</text>)}
           {lines.map(([start,end],i)=><line key={i} x1={x(0)} x2={x(100)} y1={y(start)} y2={y(end)} stroke="var(--muted)" strokeWidth="1.6"/>)}
-          <polyline points={[x(0)+','+y(ends[0]),x(corner)+','+y(160),x(100)+','+y(ends[1])].join(' ')} stroke={color} strokeWidth="4" fill="none"/>
+          <polyline points={envelope.join(' ')} stroke={color} strokeWidth="4" fill="none"/>
           <line x1={x(0)} x2={x(100)} y1={y(other)} y2={y(other)} stroke="var(--ink)" strokeDasharray="6 4" strokeWidth="1.8"/>
           <line x1={x(percent)} x2={x(percent)} y1={y(0)} y2={y(400)} stroke="var(--muted)"/>
           <circle cx={x(percent)} cy={y(row ? Math.max(...values) : Math.min(...values))} r="4" fill="var(--muted)"/>
@@ -64,7 +74,7 @@ export function MinimaxLab() {
           <div><dt>乙上限（q = {q}%）</dt><dd>{money(upper)} 元</dd></div>
         </dl>
         <p className="svd-note" aria-live="polite">{upper===lower?'上下界相遇，双方都能保证期望金额为 '+money(lower)+' 元。':
-          '上下界还差 '+money(upper-lower)+' 元。'+(row?'甲要把较低的一条线抬高。':'乙要把较高的一条线压低。')}</p>
+          '上下界还差 '+money(upper-lower)+' 元。'+(changed && row && p === 50 ? '两列都给 2.50 元。把 p 调大，较低的那条线会下降吗？' : row?'甲要把较低的一条线抬高。':'乙要把较高的一条线压低。')}</p>
       </div>
     </div>
   </section>;

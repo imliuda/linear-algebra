@@ -33,7 +33,9 @@ export function NetworkStepLab() {
           <line x1={x(eta)} x2={x(eta)} y1={y(4)} y2={y(prediction)} stroke="var(--ink)" strokeWidth="2.5"/>
           <circle cx={x(eta)} cy={y(prediction)} r="5" fill="var(--orange)" stroke="var(--ink)" strokeWidth="1.5"/>
         </svg>
-        <p className="svd-note">新权重为 ({fmt(a)}, {fmt(b)}) 和 {fmt(c)}，中间值为 {fmt(z)}。</p>
+        <p className="svd-note" aria-live="polite">新权重为 ({fmt(a)}, {fmt(b)}) 和 {fmt(c)}，中间值为 {fmt(z)}。
+          {eta > 0 && <>只按起点斜率估计，预测值为 {fmt(12-488*eta)}。两层同时改动，多出的乘积项为 {fmt(3840*eta*eta)}。</>}
+        </p>
       </div>
       <div className="svd-panel">
         <div className="vector-presets" role="group" aria-label="学习率示例">{[0,0.01,0.02,0.10,0.20].map(t=>

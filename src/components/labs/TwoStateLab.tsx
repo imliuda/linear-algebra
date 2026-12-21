@@ -76,5 +76,6 @@ export function TwoStateLab() {
     <p className="experiment-observation">{ticks===200 ?
       '两边每步都转出总量的 1/15。转移一直在发生，但两边交换的量相等，份额保持不变。' :
       '甲转出的量比收到的量'+(delta>0?'多':'少')+'，所以下一步甲的份额从 '+pct(a)+(delta>0?' 降':' 升')+'到 '+pct(next)+'。'}</p>
+    <p className="svd-note" aria-live="polite">另作比较。两位访问者分别从甲、乙出发，第 {steps} 步在甲的概率相差 {Number((0.7 ** steps).toFixed(5))}。这个差值只随步数改变。</p>
   </section>;
 }

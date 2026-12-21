@@ -120,6 +120,15 @@ try {
   check('前言尺边实验先比较距离，不要求内积', (await ruler.locator('dd').allTextContents()).join('|')==='(2.5, 5)|(0.5, −1)|1.25');
   await setRange(ruler.getByRole('slider'),2.2);
   check('前言和第九章的笔尖位置一致', (await ruler.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(0.8, −0.4)|0.8');
+  await page.getByText('把两条消息分别画成直线',{exact:true}).click();
+  const photoSystem = page.locator('#equations [aria-labelledby="sys-title"]');
+  await photoSystem.scrollIntoViewIfNeeded();
+  await photoSystem.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
+  await setRange(photoSystem.getByRole('slider').last(),11);
+  check('实数交点超出照片亮度范围',await photoSystem.locator('dd').last().innerText()==='(6, −1)' &&
+    (await photoSystem.getByRole('status').innerText()).includes('交点落在粗线段以外。右格亮度为负'));
+  await setRange(photoSystem.getByRole('slider').first(),2);
+  check('平行时方程组本身无解',(await photoSystem.getByRole('status').innerText()).includes('连实数解都没有'));
   await page.locator('#block-towers > summary').click();
   const towerLab = page.locator('#block-towers [aria-labelledby="tower-lab"]');
   await towerLab.scrollIntoViewIfNeeded();
@@ -127,10 +136,18 @@ try {
   const towerPredictions = async () => (await towerLab.locator('dd').allTextContents()).join('|');
   check('积木塔的第一次猜测符合第一座的测量', (await towerLab.innerText()).includes('5、5、3') &&
     await towerPredictions()==='算得 28 厘米');
+  await towerLab.getByRole('button',{name:'加上第二座'}).click();
+  check('新塔排除初猜，空圈保留旧位置',await towerLab.locator('circle[fill="none"]').count()===1 &&
+    (await towerLab.getByRole('status').innerText()).includes('第二座高 28 厘米，比实测的 26 厘米高 2 厘米') &&
+    (await towerLab.innerText()).includes('5.8、3.8、3'));
+  await towerLab.getByRole('button',{name:'加上第三座'}).click();
+  check('第三座排除上一次猜测',(await towerLab.getByRole('status').innerText()).includes('第三座高 22.4 厘米，比实测的 20 厘米高 2.4 厘米'));
+  await towerLab.getByRole('button',{name:'复原'}).click();
   await setRange(towerLab.getByRole('slider').nth(1),3);
   check('沿第一个平面移动仍高 28 厘米', !(await towerLab.innerText()).includes('5、5、3') &&
     await towerPredictions()==='算得 28 厘米');
   await towerLab.getByRole('button',{name:'加上第二座'}).click();
+  check('移动后保留读者的猜测',(await towerLab.getByRole('status').innerText()).includes('24.5 厘米，比实测的 26 厘米低 1.5 厘米'));
   await setRange(towerLab.getByRole('slider').first(),4);
   check('沿交线移动时前两座的高度都不变',await towerPredictions()==='算得 28 厘米|算得 26 厘米');
   await towerLab.getByRole('button',{name:'加上第三座'}).click();
@@ -200,7 +217,7 @@ try {
   await page.getByRole('link',{name:'选读路线'}).click();
   check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&
     await page.locator('.path ol').count() === 4 &&
-    await page.getByRole('link',{name:/调整两项预测/}).getAttribute('href')==='/book/core/12/05/#screen-return');
+    await page.getByRole('link',{name:/预测.*残差/}).getAttribute('href')==='/book/core/12/05/#screen-return');
 
   await page.goto(base + '/book/core/01/');
   await page.locator('summary').filter({ hasText: /^本章目录$/ }).click();
@@ -316,6 +333,17 @@ try {
     (await screens.first().innerText()).includes('原来的点 (1.5, 1.5)') &&
     (await lab.innerText()).includes('输入长度平方 4.5') && (await lab.innerText()).includes('长度平方最小'));
 
+  lab = await openExperiment('/book/core/09/05/#fifth-tower','fifth-tower-title');
+  check('甲乙丙各一块分不清两种猜测',(await lab.getByRole('status').innerText()).includes('分不清'));
+  await setRange(lab.getByRole('slider').first(),2);
+  check('多放一块甲便有差别',(await lab.getByRole('status').innerText()).includes('矮 1 毫米'));
+  for(const name of ['一','二','三','四']) {
+    await lab.getByRole('button',{name:'照第'+name+'座搭'}).click();
+    check('单独检出第二座的误差 · '+name,(await lab.getByRole('status').innerText()).includes(name==='二'?'高 3 毫米':'分不清'));
+  }
+  for (const slider of await lab.getByRole('slider').all()) await setRange(slider,0);
+  check('空塔不提供信息',(await lab.getByRole('status').innerText()).includes('还没放积木'));
+
   lab = await openExperiment('/book/core/12/05/#screen-return', 'screen-lab');
   const score = lab.locator('.checks b');
   check('三格记录照抄前两格仍有误差', await score.first().innerText()==='1' && await score.last().innerText()==='(1, 1)');
@@ -325,6 +353,8 @@ try {
     (await lab.getByRole('status').innerText()).includes('−1/3、−1/3、1/3'));
   await lab.getByRole('button',{name:/丙 ·/}).click();
   check('沿法向改记录，最优分项不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
+  check('丙的实测与共同的预测分别标明',(await lab.locator('figcaption').innerText()).includes('实测值 2、1、7') &&
+    (await lab.locator('figcaption').innerText()).includes('10/3、7/3、17/3') && (await lab.getByRole('status').innerText()).includes('甲和丙共用'));
   await lab.getByRole('button',{name:/乙 ·/}).click();
   await lab.getByRole('button',{name:'照抄前两格'}).click();
   check('第三章的记录乙可以完全复现',await score.first().innerText()==='0');
@@ -375,7 +405,7 @@ try {
   await lab.getByRole('button', { name: '第三段多一次' }).click();
   await setRange(lab.getByRole('slider').first(), 4.25);
   check('改变一格后达到最小平方误差', (await lab.innerText()).includes('0.75。已经最近了'));
-  await page.getByRole('navigation', { name: '按问题选读' }).getByRole('link', { name: /检验拟合/ }).click();
+  await page.getByRole('navigation', { name: '按问题选读' }).getByRole('link', { name: /第三段多租一次/ }).click();
   check('租车记录定位到投影迁移题', new URL(page.url()).hash === '#exercise-9.13' && await page.locator('[id="exercise-9.13"]').count() === 1);
 
   lab = await openExperiment('/book/core/03/', 'corner-trial-title');
@@ -926,6 +956,12 @@ try {
     if (rank===2 && hour===8 && [1,6].includes(day))
       check('周一与周六早八点差距 · '+day,(await lab.innerText()).includes('高估 20.39 次'));
   }
+  await lab.getByRole('combobox').selectOption('6');
+  await setRange(lab.getByRole('slider').first(),3);
+  const saturday=await lab.locator('dd').allTextContents();
+  check('周六八点多存一项，全表改善而单格误差变大',saturday[1]==='108.17' &&
+    saturday[4]==='0.56 → 7.36' && saturday[5]==='9.31 → 4.48' &&
+    (await lab.innerText()).includes('168 格中却有 64 格的绝对误差变大'));
   lab = await openExperiment('/book/topics/a/06/04/', 'forecast-gap-title');
   for (const [date,format,hidden,shown] of [
     ['2 日周一','2 项','+20.95','+20.95|−215.91|−194.96|64'],
@@ -975,6 +1011,9 @@ try {
       Math.abs(ellipse[0]-(label==='白化'?1:3))<1e-5);
   }
   lab = await openExperiment('/book/topics/a/04/06/', 'inspection-title');
+  await lab.getByRole('button',{name:'(2, 1)',exact:true}).click();
+  check('两项低于中心时第二得分仍可为正',(await lab.locator('dd').allTextContents()).join('|')==='−2.12|0.71|0.75|0.5' &&
+    (await lab.innerText()).includes('温度比压力多 1 格') && (await lab.innerText()).includes('偏差为 (−1, −2)'));
   for (const [pair,values,verdict] of [
     ['(5, 4)','2.12|0.71|0.75|0.5','两项均未超限'],['(3, 6)','2.12|−2.12|0.75|4.5','仅 SPE 超限'],
     ['(5, 5)','2.83|0|1.33|0','仅 T² 超限'],['(5, 1)','0|2.83|0|8','仅 SPE 超限'],['(3, 3)','0|0|0|0','两项均未超限']
@@ -1003,6 +1042,7 @@ try {
     check('误差方向与反演增益 '+[s,theta],(await lab.locator('dd').allTextContents()).join('|')===vals);
   }
   lab = await openExperiment('/book/topics/a/05/04/', 'ridge-lab-title');
+  check('分清探头倍率与反演倍率',(await lab.innerText()).includes('直接反演乘 1000，岭估计乘 500'));
   for(const [noise,ratio,values] of [[0.001,1,'0.002|0.000001|(1, 2)|(0.999999, 1)'],
     [-0.001,1,'0|0.000001|(1, 0)|(0.999999, 0)'],[0,1,'0.001|0.000001|(1, 1)|(0.999999, 0.5)'],[0,0,'0.001|0|(1, 1)|(1, 1)']]){
     await setRange(lab.getByRole('slider',{name:/读数噪声/}),noise);
@@ -1192,6 +1232,37 @@ try {
     check('按水平误差分箱 · '+[shift, faults, group], fields.slice(1).join('|') === [position,distance,halfWidth,residual,decision].join('|') &&
       Math.abs(dot - (38+(x-1.6)*76)) < 0.001);
   }
+  lab = await openExperiment('/book/core/14/06/', 'sort-boundary-title');
+  const handoverReadings = await lab.locator('dd').first().innerText();
+  for (const [group, expected] of [
+    ['三只全用', '(4.95, 2.15)|0.05|0.173|0.1|先复测'],
+    ['水平＋竖直', '(5, 2.2)|0|0.2|0（两路恰好求解）|先复测'],
+    ['水平＋斜向', '(5, 2)|0|0.2|0（两路恰好求解）|先复测'],
+    ['斜向＋竖直', '(4.8, 2.2)|0.2|0.346|0（两路恰好求解）|先复测'],
+  ]) {
+    await lab.getByRole('button', {name:group, exact:true}).click();
+    const [readings, ...decision] = await lab.locator('dd').allTextContents();
+    check('交接时保持读数，按边界复测 · '+group, readings===handoverReadings && decision.join('|')===expected);
+  }
+
+  lab = await openExperiment('/book/core/03/05/', 'weights-title');
+  const scoreCredits = async () => (await lab.locator('tbody tr td:last-child').allTextContents()).join('|');
+  check('两种题目的分值', await scoreCredits()==='2|7');
+  await setRange(lab.getByRole('slider').nth(1),0);
+  check('不计奖章时仍有积分', await scoreCredits()==='2|4');
+  await setRange(lab.getByRole('slider').first(),0);
+  check('两项权重都为零', await scoreCredits()==='0|0');
+
+  lab = await openExperiment('/book/topics/a/03/03/', 'landscape-budget-title');
+  await setRange(lab.getByRole('slider'),6);
+  await lab.getByRole('button',{name:'看得清',exact:true}).click();
+  for (const [budget, expected] of [[5000,'5016|5|超出 16'],[6000,'5016|7|984']]) {
+    await lab.getByRole('button',{name:budget+' 字节'}).click();
+    check('换预算时保留白帆的辨认结果 · '+budget,
+      (await lab.locator('dd').allTextContents()).join('|')===expected &&
+      (await lab.getByRole('status').innerText()).includes('最少用 6 层')===(budget===6000));
+  }
+
   lab = await openExperiment('/book/core/13/', 'pump-reading-title');
   for (const [time, tolerance, reading, interval, passes] of [
     ['0.99', '0.01', '9.98', '[0, 4]', false],
@@ -1238,6 +1309,21 @@ try {
   await lab.getByRole('button',{name:'反向等量'}).click();
   check('反向水量偏差', (await lab.locator('dd').allTextContents()).join('|')==='(1, −1)|(−3, 4)|4|4');
 
+  lab = await openExperiment('/book/core/13/summary/#test-contrast','photo-trial-title');
+  for (const [name,notice] of [
+    ['前言 (3, 2)','恰好在端点相接'],['精确读取','只读左格'],['纯灰 (2, 2)','完全相同'],
+    ['误差至多 0.01','完全相同'],['试片 (4, 0)','只读左格'],
+  ]) {
+    await lab.getByRole('button',{name,exact:true}).click();
+    check('试片对比 · '+name,(await lab.getByRole('status').innerText()).includes(notice));
+  }
+  check('试片两区间的端点',(await lab.locator('svg').textContent()).includes('[2.03, 2.05]') &&
+    (await lab.locator('svg').textContent()).includes('[1.95, 1.97]'));
+  await setRange(lab.getByRole('slider').first(),1);
+  for(const [y,result] of [[1.9,'一段重叠'],[2,'恰好在端点相接'],[2.1,'只读左格']]) {
+    await setRange(lab.getByRole('slider').last(),y);
+    check('右格较亮时的界限 · '+y,(await lab.getByRole('status').innerText()).includes(result));
+  }
   lab = await openExperiment('/book/core/13/04/', 'ridge-estimate-title');
   for (const [truth,steps,index] of [[1,0,2],[1,-10,2],[1,10,2],[2,0,2],[0,-10,0],[2,10,4]]) {
     await lab.getByRole('button',{name:'真值 '+truth,exact:true}).click();
@@ -1300,7 +1386,7 @@ try {
     const tuple=(...values)=>'('+values.map(fmt).join(', ')+')';
     const dots=await lab.locator('svg circle').evaluateAll(els=>els.slice(1).map(el=>[el.cx.baseVal.value,el.cy.baseVal.value]));
     check('屏幕的两根像轴与左核 · '+[deg,offset],
-      fields.join('|')===[tuple(x,y),fmt(Math.sqrt(1+2*s*s)),tuple(x-d,y-d,x+y+d),tuple(Math.sqrt(3)*s,t,offset)].join('|') &&
+      fields.join('|')===[tuple(x,y),fmt(Math.sqrt(1+2*s*s)),tuple(x-d,y-d,x+y+d),tuple(Math.sqrt(3)*s,t,offset),tuple(2*x+y,x+2*y)].join('|') &&
       dots[0][0]===dots[1][0] && Math.abs(dots[0][1]-dots[1][1]-66*offset*Math.cos(34*Math.PI/180))<0.001);
   }
   const savedTarget=await lab.locator('dd').allTextContents();
@@ -1308,7 +1394,7 @@ try {
   check('改变观察位置保持目标读数', (await lab.locator('dd').allTextContents()).join()===savedTarget.join());
   await lab.getByRole('button',{name:'目标回到平面'}).click();
   await lab.getByRole('button',{name:'沿 v₂'}).click();
-  check('沿屏幕第二轴的单位读数', await lab.locator('dd').last().innerText()==='(0, 1, 0)');
+  check('沿屏幕第二轴的单位读数', await lab.locator('dd').nth(3).innerText()==='(0, 1, 0)');
 
   lab = await openExperiment('/book/core/12/06/', 'sample-axis-title');
   for (const [name,cov] of [['同向配对',3],['反向配对',-3],['交换后两次',1.5]]) {
@@ -1754,6 +1840,276 @@ try {
         readings.every((v, i) => v === values[i]+' mm · '+(values[i] <= limit ? '合格' : '超限')));
     }
   }
+  {
+    const clickEarly = name => lab.getByRole('button', { name, exact: true }).click();
+    const earlyReadings = (selector = 'dd') => lab.locator(selector).allTextContents().then(values => values.join('|'));
+    lab = await openExperiment('/book/core/01/04/', 'dep-title');
+    await clickEarly('k = 0.95');
+    for (const [value, expected] of [
+      ['1.05', '−17|19|(2, 1.05)'], ['both', '−17.95|20|(2.05, 1.05)'],
+    ]) {
+      await lab.getByRole('combobox').selectOption(value);
+      check('轻微改动目标时两段步数的变化 · ' + value, await earlyReadings() === '唯一一组|' + expected);
+    }
+
+    lab = await openExperiment('/book/core/03/03/', 'column-move-title');
+    await setRange(lab.getByRole('slider').first(), 2);
+    await setRange(lab.getByRole('slider').last(), -1);
+    check('先消去高度', await earlyReadings() === '(2, −1)|(3, 0)');
+    await clickEarly('一起除以 3');
+    check('整体缩短得到横步', await earlyReadings() === '(2/3, −1/3)|(1, 0)');
+    await clickEarly('向上一格');
+    await setRange(lab.getByRole('slider').first(), -1);
+    await setRange(lab.getByRole('slider').last(), 2);
+    check('交换两份系数得到竖步', await earlyReadings() === '(−1/3, 2/3)|(0, 1)' &&
+      (await lab.getByRole('status').innerText()).includes('恰好一格'));
+
+    lab = await openExperiment('/book/core/03/04/', 'compose-title');
+    await clickEarly('改用剪切');
+    for (const [step, first, second] of [['试横步', '(2, 0)', '(2, 0)'], ['试竖步', '(1, 1)', '(2, 1)']]) {
+      await clickEarly(step);
+      await clickEarly('先拉伸再剪切');
+      const firstOutput = await lab.locator('dd').last().innerText();
+      await clickEarly('先剪切再拉伸');
+      check('只核对一列可能漏掉工序差异 · ' + step, firstOutput === first && await lab.locator('dd').last().innerText() === second);
+    }
+
+    lab = await openExperiment('/book/core/05/01/', 'photo-offset-title');
+    for (const [name, expected] of [
+      ['第一栏加 1', '(7, 2)|(9, 5)|(10, 6)'], ['第二栏加 1', '(6, 3)|(9, 3)|(10, 4)'],
+      ['送入 (0, 0)', '(0, 0)|(0, 0)|(1, 1)'],
+    ]) {
+      await clickEarly(name);
+      check('从试画辨认底色 · ' + name, await earlyReadings() === expected);
+    }
+
+    lab = await openExperiment('/book/core/05/06/', 'pixel-weight-title');
+    await lab.locator('summary').click();
+    const firstRound = await lab.getByRole('status').innerText();
+    await setRange(lab.getByRole('slider').first(), 4);
+    const sameLevel = await lab.getByRole('status').innerText();
+    check('取样和转移只比较第一轮，初值改变时同步计算', firstRound.includes('(6, 8)') && firstRound.includes('(7, 5.5)') &&
+      firstRound.includes('12.5') && sameLevel.includes('(3, 5)') && sameLevel.includes('总和碰巧一样'));
+
+    lab = await openExperiment('/book/core/06/03/', 'score-solutions-title');
+    for (const [medals, t, answer, note] of [
+      [1, .5, '(1.5, 0.5, 0.5)', '整数'], [1, 1, '(1, 0, 1)', '可以填进'],
+      [0, 1, '(3, −1, 1)', '挑战题数'], [0, 0, '(4, 0, 0)', '可以填进'], [3, 0, '(−2, 3, 0)', '基础题数'],
+    ]) {
+      await clickEarly(medals + ' 枚奖章');
+      await setRange(lab.getByRole('slider'), t);
+      check('成绩相同，检查实际题数 · ' + [medals,t], await earlyReadings() === answer + '|(4, 8, ' + medals + ')' &&
+        (await lab.getByRole('status').innerText()).includes(note));
+    }
+    lab = await openExperiment('/book/core/06/04/', 'header-check-title');
+    const scoreCheck = async () => (await lab.getByRole('status').innerText()).split('。')[0];
+    check('合计便条错用在积分表上', await scoreCheck() === '−4 − 8 + 1 = −11');
+    await clickEarly('用 (−2, 1, 0)');
+    check('积分表核对折分', await scoreCheck() === '−2 × 4 + 8 = 0');
+    await clickEarly('小问统计表');
+    await clickEarly('用 (−1, −1, 1)');
+    check('同一答卷改用小问统计表', await scoreCheck() === '−2 − 1 + 3 = 0');
+
+    lab = await openExperiment('/book/core/07/02/', 'cut-height-title');
+    for (const [button, values] of [
+      ['原位', '(0, 0, 0)|(2, −1)|2/3'], ['升高 1 格', '(0, 0, 1)|(1, −2)|1/3'],
+      ['升高 2 格', '(0, 0, 2)|(0, −3)|0'], ['降低 1 格', '(0, 0, −1)|(3, 0)|1'],
+    ]) {
+      await clickEarly(button);
+      check('移动切面时从面内重新量位移 · ' + button, await earlyReadings('.experiment-values b') === values);
+    }
+
+    lab = await openExperiment('/book/core/07/04/', 'triangle-order-title');
+    for (const [name, values, same] of [
+      ['原次序', '(2/5, 1/5)|选中|(1, 1)', true], ['只换两项数', '(1/5, 2/5)|选中|(4/5, 7/5)', false],
+      ['UV 中点', '(0.5, 0.5)|选中|(1.5, 2)', true], ['顶点 U', '(0, 1)|选中|(1, 3)', false],
+      ['连边一起换', '(0, 1)|选中|(2, 1)', true], ['(3, −1)', '(−1, 2)|未选中|(3, −1)', true],
+    ]) {
+      await clickEarly(name);
+      const drawnSame = await lab.locator('svg circle').evaluateAll(([point, ring]) =>
+        point.cx.baseVal.value === ring.cx.baseVal.value && point.cy.baseVal.value === ring.cy.baseVal.value);
+      check('原边重画才查得出坐标错配 · ' + name, await earlyReadings('.experiment-values b') === values && drawnSame === same);
+    }
+  }
+
+  lab = await openExperiment('/book/topics/a/01/', 'stretch-turn-title');
+  await lab.getByRole('button', { name: '对照先伸两次再转两次' }).click();
+  for (const [angle, actual, grouped] of [[90,'(0, −2)','(0, −4)'],[0,'(−2, 0)','(−1, 0)']]) {
+    await setRange(lab.getByRole('slider').first(), angle);
+    check('交换伸缩与转向的次序 · '+angle+'°', await lab.locator('dd').first().innerText()===actual &&
+      (await lab.locator('.svd-note').last().innerText()).includes(grouped) && await lab.locator('svg rect').count()===1);
+  }
+  lab = await openExperiment('/book/topics/a/02/03/', 'plate-iteration-title');
+  await lab.getByRole('button', { name: '左列整体平衡' }).click();
+  await lab.getByRole('button', { name: '比较两种误差上界' }).click();
+  for (const [k, first, second] of [[1,60,33.75],[0,160,90]]) {
+    await setRange(lab.getByRole('slider'),k);
+    const bounds = await lab.locator('.svd-note').last().innerText();
+    check('九点板同一份残差的两种上界 · 第 '+k+' 步',bounds.includes('≈ '+first+' °C') && bounds.includes('≈ '+second+' °C'));
+  }
+  lab = await openExperiment('/book/topics/a/05/06/', 'probe-budget-title');
+  await lab.getByRole('button', { name:'21°', exact:true }).click();
+  for (const [name, delta, verdict] of [['基准无偏移','0.09830','没超限'],['基准上偏 0.002 mm','0.10030','已超限']]) {
+    await lab.getByRole('button', { name, exact:true }).click();
+    const trial = await lab.locator('.svd-note').last().innerText();
+    check('21° 名义角反推 · '+name,trial.includes('= '+delta+' mm') && trial.includes(verdict) &&
+      await lab.locator('dd').last().innerText()==='0.10124');
+  }
+  lab = await openExperiment('/book/topics/a/06/04/', 'compact-calendar-title');
+  for (const [day, year, first] of [['周一',2012,5],['周二',2011,7],['周六',2012,15]]) {
+    await lab.getByRole('button', { name: day, exact:true }).click();
+    await lab.getByRole('button', { name: year+' 年', exact:true }).click();
+    const row = await lab.locator('[data-calendar-column]').evaluateAll(cells=>cells.map(el=>el.querySelector('b')?.textContent ?? '0'));
+    const expected = Array(16).fill('0');
+    expected[0]='1'; expected[1]=String(year-2011); expected[first-1]='0.32731'; expected[first]='−0.46128';
+    check('紧凑日历回归的 16 列 · '+year+' 年'+day+'八点',row.join('|')===expected.join('|'));
+  }
+  lab = await openExperiment('/book/topics/c/01/02/', 'gradient-direction-title');
+  await lab.getByRole('button', { name:'对照等值线上的点' }).click();
+  for(const t of [0.4,0.2]) {
+    await setRange(lab.getByRole('slider'),t);
+    const s=t/Math.sqrt(73), x=1+3*s, y=2-8*s, corrected=y+63*s*s/(3*x);
+    const marker=await lab.locator('svg g rect').evaluate(el=>[el.x.baseVal.value+7,el.y.baseVal.value+7]);
+    check('沿切线后调回等值线 · '+t,Math.abs(marker[0]-202-264*(x-1))<0.001 &&
+      Math.abs(marker[1]-193+264*(corrected-2))<0.001 && (await lab.innerText()).includes((corrected-y).toFixed(6)));
+  }
+  await lab.getByRole('button', { name:'沿梯度', exact:true }).click();
+  check('切换方向后隐藏切线对照',await lab.locator('svg g rect').count()===0);
+  lab = await openExperiment('/book/topics/c/02/02/', 'curvature-step-title');
+  await lab.getByRole('button', { name:'分轴走牛顿步' }).click();
+  for (const k of [0,1,4]) {
+    await setRange(lab.getByRole('slider'),k);
+    const values = await lab.locator('dd').allTextContents();
+    check('两轴分别除以曲率 · 第 '+k+' 步',values.join('|')===(k===0?'0|0|1|1|11':'0|0|0|0|0'));
+  }
+  await lab.getByRole('button',{name:'0.05',exact:true}).click();
+  await setRange(lab.getByRole('slider'),1);
+  check('回到共同步长只消去一项',(await lab.locator('dd').allTextContents()).join('|')==='0.9|0|0.9|0|0.81');
+
+  {
+    const bcButton = name => lab.getByRole('button', { name, exact: true });
+    const bcValues = async () => (await lab.locator('dd').allTextContents()).join('|');
+
+    lab = await openExperiment('/book/topics/b/02/04/', 'packaging-limit-title');
+    for (const [h,x,y,gap] of [[3,0,3,1],[4,0,4,0],[6.5,2.5,4,0],[8,4,4,0],[9,4,4,2]]) {
+      await setRange(lab.getByRole('slider'), h);
+      check('包装容量与旧报价 · '+h, await bcValues() === '('+x+', '+y+')|'+(4+2*h)+' 元|'+(2*x+3*y)+' 元|'+gap+' 元');
+    }
+
+    lab = await openExperiment('/book/topics/b/02/05/', 'minimax-title');
+    await bcButton('右上角 3 元').click();
+    check('收益交点不一定最优', await bcValues() === '2.50 元|2.50 元|2.50 元|3.50 元');
+    await setRange(lab.getByRole('slider'), 100);
+    await bcButton('乙选列').click();
+    await setRange(lab.getByRole('slider'), 0);
+    check('端点处保证金额相等', await bcValues() === '3.00 元|2.00 元|3.00 元|3.00 元');
+    await bcButton('右上角 0 元').click();
+    check('换回原收益表', await bcValues() === '2.50 元|1.00 元|1.00 元|2.00 元');
+
+    lab = await openExperiment('/book/topics/b/03/03/', 'water-alarm-title');
+    for (const [m,first,peak] of [[1,'11.09','11.09'],[2,'7.25','7.25'],[4,'6.27','6.48'],[8,'5.88','6.16']]) {
+      await bcButton('每分 '+m+' 步').click();
+      check('下箱第一分钟、峰值和警报 · '+m+' 步',
+        await bcValues() === '5.55 升|'+first+' 升|'+peak+' 升|'+(m<=2?'报警':'未报警') &&
+        await lab.locator('svg circle').count() === 3*m+1);
+    }
+
+    lab = await openExperiment('/book/topics/b/05/04/', 'cart-arrival-title');
+    for (const [limit,t,trips,rest] of [[1,24,6,0],[1,28,7,0],[0.5,28,4,4],[0.5,30,5,0]]) {
+      await bcButton('输入上限 '+limit).click();
+      await bcButton('回仓期限 '+t+' 拍').click();
+      check('最长配送时间与完整趟数 · '+[limit,t],
+        (await lab.locator('.svd-note').textContent()).includes(t+' 拍最多跑 '+trips+' 趟，剩 '+rest+' 拍'));
+    }
+
+    lab = await openExperiment('/book/topics/c/03/04/', 'trust-disk-title');
+    await bcButton('第二项权重 1').click();
+    check('等权时圆内最优步与按比例缩短重合',
+      (await bcValues()).endsWith('|1.5|(0.8, 0.4)|(0.8, 0.4)|0.9|0.9'));
+    await bcButton('第二项权重 16').click();
+    check('改回权重 16 后最优方向改变', (await bcValues()).endsWith('|4|(0.8, 0.4)|(0.4, 0.8)|3.6|1.6'));
+
+    lab = await openExperiment('/book/topics/c/03/06/', 'blind-forecast-title');
+    check('新动画预报须先选模型', await bcButton('提交预报并揭晓').isDisabled() && !(await lab.innerText()).includes('8.5 厘米'));
+    await bcButton('每分钟增加相同长度').click();
+    check('新动画直线预报', await bcValues() === '6.90000 厘米|未揭晓');
+    await bcButton('每分钟乘同一个倍数').click();
+    await bcButton('更新 1 次').click();
+    check('新动画第一轮指数预报', await bcValues() === '8.62812 厘米|未揭晓');
+    await bcButton('更新 3 次').click();
+    await bcButton('提交预报并揭晓').click();
+    check('揭晓后不能回选模型和轮次', await bcValues() === '8.43723 厘米|8.5 厘米' &&
+      (await lab.innerText()).includes('本次达标') && await lab.locator('button:enabled').count() === 0);
+
+    lab = await openExperiment('/book/topics/c/04/04/', 'midpoint-sign-title');
+    for (const [mode,record,deg] of [['第二帧整体换号','(1, 0, 0, 0)',0],['沿用连续记录','(0, 0, 0, 1)',180]]) {
+      await bcButton(mode).click();
+      check('同一终帧的两种记法 · '+mode, (await bcValues()).endsWith('|'+record) &&
+        (await lab.locator('svg').getAttribute('aria-label')).includes('中间箭头指向 '+deg+' 度'));
+    }
+
+    lab = await openExperiment('/book/topics/c/06/05/', 'frame-interval-title');
+    for (const [dt,errors] of [[0.5,'20 → 10 → 5 → 2.5'],[1,'20 → 0 → 0 → 0'],[1.5,'20 → −10 → 5 → −2.5'],[2,'20 → −20 → 20 → −20'],[3,'20 → −40 → 80 → −160']]) {
+      await bcButton('间隔 '+dt+' 秒').click();
+      check('帧间匀速的横向误差 · '+dt+' 秒', (await bcValues()).endsWith('|'+errors));
+    }
+  }
+
+
+  {
+    const press = name => lab.getByRole('button',{name,exact:true}).click();
+    const entries = async () => (await lab.locator('dd').allTextContents()).join('|');
+    lab = await openExperiment('/book/core/08/01/', 'arch-adjust-title');
+    for (const w of [1,2,3]) {
+      await press('各计 '+w+' 份');
+      check('只改两端权重 · '+w, await entries() === '4|'+2*w);
+    }
+    await press('按甲图调整');
+    check('调整从甲图等权计分开始', await entries() === '0，2，0|4');
+    await setRange(lab.getByRole('slider').first(),-2);
+    check('整体下调三分之二厘米达到最小值', await entries() === '−2/3，4/3，−2/3|8/3');
+    await setRange(lab.getByRole('slider').last(),1);
+    check('继续倾斜会增大偏差平方和', await entries() === '−1，4/3，−1/3|26/9');
+    lab = await openExperiment('/book/core/09/02/', 'projection-test-title');
+    await press('(2, 0)');
+    check('横轴上两次检验都通过', await entries()==='落点 (2, 0)，残差 (0, 0)|落点 (2, 0)，残差 (0, 0)');
+    await press('(0, 1)');
+    check('第二个独立方向排除斜投影', await entries()==='落点 (0, 0)，残差 (0, 1)|落点 (1, 0)，残差 (−1, 1)');
+    lab = await openExperiment('/book/core/09/05/', 'ls-lab-title');
+    await press('甲 · 末次加权');
+    check('末次计四份的水平线', (await entries()).includes('y = 3.857') && await lab.locator('dd').last().innerText()==='0');
+    await setRange(lab.getByRole('slider'),1);
+    check('恢复水平均值', (await entries()).startsWith('10|y = 3|'));
+    await press('丙 · 斜率计分');
+    check('只罚斜率 2m²', (await entries()).startsWith('1|y = x + 1.5|') && (await entries()).endsWith('|3|0|2'));
+    await setRange(lab.getByRole('slider'),0);
+    check('取消惩罚还原乙的直线', (await entries()).startsWith('0.2|y = 1.4x + 0.9|'));
+    lab = await openExperiment('/book/core/12/06/', 'axis-choice-title');
+    check('横轴保留常见点，丢失上下之别',await entries()==='3|18/22 ≈ 0.82|0，0');
+    await press('保留纵轴');
+    check('纵轴缩小最坏误差',await entries()==='2|80/22 ≈ 3.64|3，−3');
+    await setRange(lab.getByRole('slider'),2);
+    check('只改样本次数，最坏误差不变',await entries()==='2|16/6 ≈ 2.67|3，−3');
+  }
+
+  lab = await openExperiment('/book/core/08/01/', 'slot-distance-title');
+  const positionReadings = async () => (await lab.locator('dd').allTextContents()).join('|');
+  check('斜槽 · 起点', await positionReadings() === '(3, −4)|25|5');
+  for (const [action, readings] of [
+    ['走一步', '(4, −3)|25|5'],
+    ['走半步', '(3.5, −3.5)|24.5|4.95'],
+    ['走两步', '(5, −2)|29|5.385'],
+  ]) {
+    await lab.getByRole('button', {name:action, exact:true}).click();
+    check('斜槽 · '+action, await positionReadings() === readings);
+    if (action==='走半步') {
+      await lab.getByRole('button', {name:'从这里再走 h 步'}).click();
+      check('在垂足两边再走相同距离', (await lab.locator('.svd-note').last().innerText()).includes('24.5 + 2h²。一次项消失'));
+    }
+  }
+  await setRange(lab.getByRole('slider'), -1);
+  check('越过起点后一次项重现', await positionReadings() === '(2, −5)|29|5.385' &&
+    (await lab.locator('.svd-note').last().innerText()).includes('29 − 6h + 2h²'));
   lab = await openExperiment('/book/core/08/02/', 'dot-title');
   for (const [deg, cosine, sign] of [[0, 1, '正'], [60, 0.5, '正'], [90, 0, '零'], [120, -0.5, '负'], [180, -1, '负']]) {
     await setRange(lab.getByRole('slider'), deg);
@@ -1789,6 +2145,16 @@ try {
   for (const [name,k] of [['正方格',0],['第一章的斜格',1],['横步后退',2]]) {
     await lab.getByRole('button', {name, exact:true}).click();
     check('换格纸 · ' + name, Number(await lab.getByRole('slider').inputValue()) === k);
+  }
+  lab = await openExperiment('/book/core/08/04/#gram-order','gram-order-title');
+  for (const [name,coord,end,square] of [
+    ['只换坐标','(5, 3)','(8, 5)',89], ['连表头一起换','(5, 3)','(8, 3)',73], ['斜步在前','(3, 5)','(8, 3)',73],
+  ]) {
+    await lab.getByRole('button',{name,exact:true}).click();
+    const values=await lab.locator('dd').allTextContents();
+    check('格拉姆矩阵与表头 · '+name, values[2]===coord && values[3]===end &&
+      values[4].endsWith('= '+square) && values[5].replace(/\s/g,'')===(name==='连表头一起换'?'1112':'2111') &&
+      await lab.locator('svg text').last().textContent()===end);
   }
   lab = await openExperiment('/book/core/08/05/', 'projection-lab-title');
   for (const [deg, dot, coeff, projected, residual] of [
@@ -1943,14 +2309,15 @@ try {
     check('矩阵方括号 · '+s, /^\[[^\]]+\] 和 \[[^\]]+\]$/.test(read[0]));
     check('特征直线随参数合并 · ' + s,
       read[1] === (s ? (2+s) + '，' + (2-s) : '2（二重根）') && read[2] === (s ? '两条直线' : '仅横轴') &&
+      read[3] === '(1, 0)' && read[4] === '(0, '+Number((s*s).toFixed(4))+')' &&
       lines.length === (s ? 2 : 1) && Math.abs(lines[0]+129*s)<1e-4 && (!s || Math.abs(lines[1]-129*s)<1e-4));
   }
   await lab.getByRole('button', {name:'换成 2I'}).click();
   const scalarRows = await lab.locator('dd').allTextContents();
   check('标量矩阵元素', scalarRows[0].match(/\d+/g)?.join() === '2,0,0,2');
-  check('二重根保留整个平面', scalarRows.slice(1).join('|') === '2（二重根）|整个平面');
+  check('二重根保留整个平面', scalarRows.slice(1).join('|') === '2（二重根）|整个平面|(0, 0)|(0, 0)');
   await lab.getByRole('button', {name:'几乎重合'}).click();
-  check('从标量矩阵回到独立特征方向', (await lab.locator('dd').last().innerText()) === '两条直线');
+  check('从标量矩阵回到独立特征方向', (await lab.locator('dd').nth(2).innerText()) === '两条直线');
 
   lab = await openExperiment('/book/core/11/', 'direction-score-title');
   for (const [name, b] of [['丙单', 2.25], ['甲单', 1], ['乙单', 2]]) {
@@ -2016,6 +2383,26 @@ try {
   lab = page.locator('[aria-labelledby="svd-lab-title"]');
   await lab.scrollIntoViewIfNeeded();
   await lab.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({ state: 'attached' });
+  await lab.getByRole('button',{name:'遮住新图'}).click();
+  check('两幅图有相同的三次长度读数，看不到输出方向',
+    (await lab.locator('tbody td').allTextContents()).join('|') === '√5|√5|√5|√5|2√2|2√2' &&
+    await lab.locator('.svd-pairs').count() === 0);
+  await lab.getByRole('button',{name:'揭开乙图'}).click();
+  check('揭开乙图后短轴上的箭头向下', (await lab.locator('.svd-pairs').innerText()).includes('沿（0，−1）'));
+  for (const [preset, major, minor] of [
+    ['书中矩阵','沿（1，0）','沿（0，1）'],
+    ['新图上下翻面','沿（1，0）','沿（0，−1）'],
+    ['新图逆时针转 90°','沿（0，1）','沿（−1，0）'],
+    ['只留水平输出','沿（1，0）','落到原点'],
+  ]) {
+    await lab.getByRole('button',{name:preset,exact:true}).click();
+    const [long,short] = await lab.locator('.svd-pairs > div').allTextContents();
+    check('单位圆上两个输入与输出配对 · '+preset,
+      long.includes('v₁（0.707，0.707）') && long.includes(major) &&
+      short.includes('v₂（0.707，−0.707）') && short.includes(minor) &&
+      (await lab.locator('dd').allTextContents()).join(',') ===
+        (minor==='落到原点' ? '2.828,0,1,∞' : '2.828,1.414,2,2'));
+  }
   await lab.getByRole('button', { name: '竖直翻转' }).click();
   check('反射的两个奇异值均为一', (await lab.locator('dd').allTextContents()).join(',') === '1,1,2,1');
   await lab.getByRole('button', { name: '秩 1' }).click();
@@ -2288,6 +2675,13 @@ try {
     check('循环卷积与交替倍率 '+[source,weights],fields[0]===reading && fields[2]===gain);
   }
   lab = await openExperiment('/book/topics/b/04/06/', 'window-spectrum-title');
+  for (const [wave,a,b] of [['余弦起步','0.6336','0.6397'],['正弦起步','0.6397','0.6336']]) {
+    for(const name of ['实录 1 秒','矩形窗',wave]) await lab.getByRole('button',{name,exact:true}).click();
+    for(const [hz,value] of [[50,a],[51,b]]) {
+      await setRange(lab.getByRole('slider'),hz);
+      check('半格频率的起点 · '+wave+hz,await lab.locator('dd').nth(3).innerText()===value);
+    }
+  }
   let oneSecondCurve;
   for(const [record,windowName,hz,expected,dots] of [
     ['实录 1 秒','矩形窗',50,'1|50|1000|0.6397',10],
@@ -2486,6 +2880,16 @@ try {
   }
 
   lab = await openExperiment('/book/topics/c/03/03/', 'damped-trial-title');
+  const acceptStep=lab.getByRole('button',{name:'接受这一步',exact:true});
+  check('拒绝的试算不能当作新起点',await acceptStep.isDisabled());
+  await setRange(lab.getByRole('slider').last(),3);
+  for (const x of [1.4375,1.9309552704576975]) {
+    await acceptStep.click();
+    const start=Number(await lab.getByRole('slider').first().inputValue());
+    check('按未舍入的起点重画切线 '+x,Math.abs(start-x)<1e-12 &&
+      Math.abs(Number(await lab.locator('dd').nth(5).innerText())-2*x)<1e-6 && await lab.getByRole('slider').last().inputValue()==='3');
+  }
+  await lab.getByRole('button',{name:'复位',exact:true}).click();
   for (const [x, mu, predicted, actual, ratio, decision] of [
     [0.5,0,7.03125,-91.845703125,-13.0625,'拒绝'],[0.5,3,3.076171875,5.161857605,1.67801339,'接受'],
     [1,2,4,4.5,1.125,'接受'],[0,0,0,0,null,'切线水平'],[0,12,0,0,null,'切线水平'],[2,0,0,0,null,'达到目标'],
@@ -2669,6 +3073,14 @@ try {
   await setRange(lab.getByRole('slider'),2);
   for (const name of ['正转 1 rad/s','转过 30°','标记点 A']) await lab.getByRole('button',{name,exact:true}).click();
   check('标记点跟着透明片转动',await lab.locator('dd').last().innerText()==='(1, −1.732)' && (await lab.innerText()).includes('相机轴 (−2, 0)'));
+  const markerPosition=()=>lab.locator('svg circle').last().evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value].join(','));
+  const atThirty=await markerPosition();
+  await lab.getByRole('button',{name:'反转 1 rad/s',exact:true}).click();
+  check('相机原地反转，标记位置不动而速度反号',await markerPosition()===atThirty &&
+    await lab.locator('dd').last().innerText()==='(−1, 1.732)' && (await lab.innerText()).includes('相机轴 (2, 0)'));
+  await lab.getByRole('button',{name:'转过 −30°',exact:true}).click();
+  check('切换姿态后标记点才移动',await markerPosition()!==atThirty && await lab.locator('dd').last().innerText()==='(1, 1.732)');
+  for(const name of ['转过 30°','正转 1 rad/s']) await lab.getByRole('button',{name,exact:true}).click();
   await setRange(lab.getByRole('slider'),1);
   check('改变光心位置后重新标记起步时盖住十字的点',await lab.locator('dd').last().innerText()==='(0.5, −0.866)' &&
     (await lab.innerText()).includes('相机轴 (−1, 0)') && (await lab.innerText()).includes('重新标出 A'));
@@ -3024,9 +3436,30 @@ try {
     ['/book/core/07/04/', 'minor-lab-title'],
     ['/book/core/07/06/', 'det-parameter-title'],
     ['/book/core/08/', 'tolerance-title'],
+    ['/book/core/03/03/', 'column-move-title'],
+    ['/book/core/03/04/', 'compose-title'],
+    ['/book/core/05/01/', 'photo-offset-title'],
+    ['/book/core/06/03/', 'score-solutions-title'],
+    ['/book/core/06/04/', 'header-check-title'],
+    ['/book/core/07/02/', 'cut-height-title'],
+    ['/book/core/07/04/', 'triangle-order-title'],
+    ['/book/topics/a/06/04/', 'compact-calendar-title'],
+    ['/book/topics/b/02/04/', 'packaging-limit-title'],
+    ['/book/topics/b/03/03/', 'water-alarm-title'],
+    ['/book/topics/c/03/06/', 'blind-forecast-title'],
+    ['/book/topics/c/04/04/', 'midpoint-sign-title'],
+    ['/book/topics/c/06/05/', 'frame-interval-title'],
+    ['/book/core/08/01/', 'arch-adjust-title'],
+    ['/book/core/09/02/', 'projection-test-title'],
+    ['/book/core/09/05/', 'ls-lab-title'],
+    ['/book/core/12/06/', 'axis-choice-title'],
+    ['/book/core/08/01/', 'slot-distance-title'],
     ['/book/core/08/02/', 'dot-title'],
     ['/book/core/08/03/', 'unit-chord-title'],
     ['/book/core/08/04/', 'gram-grid-title'],
+    ['/book/core/08/04/', 'gram-order-title'],
+    ['/book/core/09/05/', 'fifth-tower-title'],
+    ['/book/core/13/summary/', 'photo-trial-title'],
     ['/book/core/08/05/', 'projection-lab-title'],
     ['/book/core/08/05/', 'face-shear-title'],
     ['/book/core/09/', 'speed-readings-title'],
@@ -3051,6 +3484,9 @@ try {
     ['/book/core/14/', 'probe-bands-title'],
     ['/book/core/14/04/', 'probe-residual-title'],
     ['/book/core/14/05/', 'sort-boundary-title'],
+    ['/book/core/14/06/', 'sort-boundary-title'],
+    ['/book/core/03/05/', 'weights-title'],
+    ['/book/topics/a/03/03/', 'landscape-budget-title'],
     ['/book/topics/a/01/', 'stretch-turn-title'],
     ['/book/topics/a/01/04/', 'probe-qr-title'],
     ['/book/topics/a/02/', 'plate-row-title'],

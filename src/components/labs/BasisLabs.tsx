@@ -217,6 +217,6 @@ export function CoordinatesLab() {
       </div>
     </div>
     <p className="svd-note feedback" role="status">{k === 0 ? '两边都是横三步、竖两步。把竖步改成斜步，哪边得先调整横步数？'
-      : '左图的横步数要改成 '+fmt(3-2*k)+' 才能到达 P。右图仍向右走 3 步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
+      : '左图的横步数要改成 '+fmt(3-2*k)+' 才能到达 P。把斜步的水平分量加回，'+fmt(3-2*k)+(k>0?' + ':' − ')+fmt(2*Math.abs(k))+' = 3。右图仍向右走 3 步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
   </section>;
 }

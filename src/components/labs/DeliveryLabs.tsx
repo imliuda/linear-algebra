@@ -57,6 +57,9 @@ const number = (v: number) => String(Number(v.toFixed(4))).replace('-', '−');
 export function CartArrivalLab() {
   const [policy,setPolicy] = useState(0);
   const [limit,setLimit] = useState(1);
+  const [deadline, setDeadline] = useState(24);
+  const roundTrip = limit === 1 ? 4 : 6;
+  const trips = Math.floor(deadline / roundTrip);
   const [step,setStep] = useState(2);
   const positions = [0], speeds = [0];
   const requested: number[] = [], applied: number[] = [];
@@ -85,7 +88,15 @@ export function CartArrivalLab() {
         <polyline fill="none" stroke="var(--green)" strokeWidth="2" points={positions.map((p,k) => left(k)+','+top(p)).join(' ')}/>
         {positions.map((p,k) => <circle key={k} cx={left(k)} cy={top(p)} r="3" fill="var(--green)"/>)}
         <circle cx={left(step)} cy={top(positions[step])} r="7" fill="none" stroke="var(--ink)" strokeWidth="2"/>
-      </svg></div><div className="svd-panel">
+      </svg>
+      <div className="vector-presets" role="group" aria-label="回仓期限">
+        {[24, 28, 30].map(t => <button key={t} type="button" aria-pressed={t === deadline} className={t === deadline ? 'active' : ''} onClick={() => setDeadline(t)}>回仓期限 {t} 拍</button>)}
+      </div>
+      <p className="svd-note" aria-live="polite">
+        单算运力，假定货已备齐，另选最快方案。上限 {limit}，往返最快 {roundTrip} 拍。{deadline} 拍最多跑 {trips} 趟，剩 {deadline % roundTrip} 拍。
+        {deadline % roundTrip > 0 && '再给 ' + (roundTrip - deadline % roundTrip) + ' 拍才能多跑一趟。'}
+      </p>
+      </div><div className="svd-panel">
         <div className="vector-presets" role="group" aria-label="控制方案">{programs.map((name,i) => <button key={name} type="button" aria-pressed={policy===i} className={policy===i?'active':''} onClick={() => setPolicy(i)}>{name}</button>)}</div>
         <div className="vector-presets" role="group" aria-label="每拍速度变化上限">{[1,0.5].map(u => <button key={u} type="button" aria-pressed={limit===u} className={limit===u?'active':''} onClick={() => setLimit(u)}>输入上限 {u}</button>)}</div>
         <label>观察第 {step} 拍<input type="range" min="0" max="8" step="1" value={step} onChange={e => setStep(Number(e.target.value))}/></label>

@@ -86,7 +86,8 @@ export function PageRankLab() {
             <div><dt>相邻步之差</dt><dd>{number(delta)}</dd></div>
             <div><dt>相邻差小于 10⁻⁸</dt><dd>{smallChange?'是':'否'}</dd></div>
           </dl>
-          <p className="svd-note">{verdict}。{sixPlaces?'六位小数已能确定。':'六位小数还需核对。'}判断使用未舍入的数值。</p>
+          <p className="svd-note">{verdict}。{sixPlaces?'六位小数已能确定。':'六位小数还需核对。'}判断使用未舍入的数值。<br />
+          {!ranked ? '先核对顺序。较小分差须超过总误差上界，才够把两组先后都定下来。' : !sixPlaces ? '可以先公布名次。仍有分数的误差区间跨过了六位小数的舍入边界。' : '这一步可以同时公布名次和各页的六位小数。相邻差规则另行判断。'}</p>
         </div>
       </div>
     </div>

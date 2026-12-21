@@ -97,7 +97,7 @@ $$
 
 ### 07　“同样的两个读数，哪边原来更亮？”　补齐第 7、12、13 章的负号
 
-[附录推荐](../src/content/book/appendix/04.mdx#L364)追踪一个负号。[第七章](../src/content/book/core/07/summary.md#L72)和[第十二章](../src/content/book/core/12/summary.md#L63)对照 25% 与 75%，[第十三章](../src/content/book/core/13/summary.md#L92)只给 49%。最后一步即使忘掉符号也能拿到正确的误差界。
+[附录推荐](../src/content/book/appendix/04.mdx#L364)追踪一个负号。[第七章](../src/content/book/core/07/summary.md#L72)和[第十二章](../src/content/book/core/12/summary.md#L63)对照 25% 与 75%，[第十三章](../src/content/book/core/13/summary.mdx#L94)只给 49%。最后一步即使忘掉符号也能拿到正确的误差界。
 
 建议保留第十三章的两个客户，添一个 51% 档。两台分别给出同样的读数 $(2.04,1.96)$，先按精确读数倒推，再考虑每格至多 $0.01$ 的误差。
 

@@ -56,6 +56,12 @@ export function DirectionScoreLab() {
             <div><dt>当前位移</dt><dd>(1, {display(s)})</dd></div>
             <div><dt>当前分数</dt><dd>{display(value)}</dd></div>
           </dl>
+          <p className="svd-note" aria-live="polite">沿这个方向只走一毫米，得分为
+            {' '}{display(Number((value / (1 + s*s)).toFixed(4)))}。
+            {setting === 0 && s === -3
+              ? '这条线斜率为 −3，已经走到滑块尽头。有没有更低的单位得分？到 11.4 沿整个单位圆找一遍。'
+              : '位移的长度平方是 '+display(1+s*s)+'。把当前得分除以这个数，再比较各方向的单位位移得分。'}
+          </p>
         </div>
       </div>
     </section>

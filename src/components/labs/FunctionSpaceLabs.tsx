@@ -303,8 +303,9 @@ export function InterpolationBasisLab() {
 export function PolynomialSplitLab() {
   const [leftLinear, setLeftLinear] = useState(1);
   const [sharedLinear, setSharedLinear] = useState(true);
+  const [bridge, setBridge] = useState(false);
   const rightLinear = 3 - leftLinear;
-  const valid = sharedLinear || rightLinear === 0;
+  const valid = bridge ? rightLinear === 1 : sharedLinear || rightLinear === 0;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="poly-split-title">
@@ -319,10 +320,12 @@ export function PolynomialSplitLab() {
               onChange={(event) => setLeftLinear(Number(event.target.value))} />
           </label>
           <div className="vector-presets" role="group" aria-label="第二张允许填写的项">
-            <button type="button" aria-pressed={sharedLinear} className={sharedLinear ? 'active' : ''}
-              onClick={() => setSharedLinear(true)}>第二张可写一次、二次项</button>
-            <button type="button" aria-pressed={!sharedLinear} className={sharedLinear ? '' : 'active'}
-              onClick={() => setSharedLinear(false)}>第二张只写二次项</button>
+            <button type="button" aria-pressed={!bridge && sharedLinear} className={!bridge && sharedLinear ? 'active' : ''}
+              onClick={() => {setBridge(false);setSharedLinear(true)}}>第二张可写一次、二次项</button>
+            <button type="button" aria-pressed={!bridge && !sharedLinear} className={!bridge && !sharedLinear ? 'active' : ''}
+              onClick={() => {setBridge(false);setSharedLinear(false)}}>第二张只写二次项</button>
+            <button type="button" aria-pressed={bridge} className={bridge ? 'active' : ''}
+              onClick={() => setBridge(true)}>第二张在两端为零</button>
           </div>
         </div>
         <table className="calc-table" aria-label="两张记录单和总和的系数">
@@ -334,7 +337,8 @@ export function PolynomialSplitLab() {
           </tbody>
         </table>
       </div>
-      <p className="svd-note" aria-live="polite">{valid
+      <p className="svd-note" aria-live="polite">{bridge ?
+        <>第二张在左端为 0，在右端为 {fmt(rightLinear-1)}。{valid?'这份拆法符合约定。第一张正是连接两端的细绳，第二张在中间多出 0.25 米。':'总和没变，但第一张直线在右端没有穿过指定的点。'}</> : valid
         ? (sharedLinear ? '这份拆法符合约定。试着再挪半份一次项，观察总和。' : '这份拆法符合约定。再挪任意非零份数的一次项，第二张就会超出范围。')
         : '总和正确，但第二张仍有一次项。要符合约定，这一格必须归零。'}</p>
     </section>
@@ -348,6 +352,7 @@ export function SampleFreedomLab() {
   const curve = (t: number) => linear(t) + k * t * (t - 1);
   const reading = curve(sample);
   const repeated = sample === 0 || sample === 1;
+  const sensitivity = sample * (sample - 1);
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="sample-freedom-title">
@@ -357,13 +362,14 @@ export function SampleFreedomLab() {
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="经过固定两点的多项式，以及可移动的第三个采样点">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`在 ${fmt(sample)} 处，曲线的高度是 ${fmt(reading)}，直线的高度是 ${fmt(linear(sample))}。`}>
             <Grid />
             <path d={path(linear)} fill="none" stroke="var(--orange)" strokeWidth={2} strokeDasharray="6 4" />
             <path d={path(curve)} fill="none" stroke="var(--ink)" strokeWidth={2.5} />
             <line x1={px(sample)} y1={py(YMIN)} x2={px(sample)} y2={py(YMAX)} stroke="var(--red)" strokeWidth={1} strokeDasharray="4 4" />
             <circle cx={px(0)} cy={py(1)} r={4} fill="var(--green)" />
             <circle cx={px(1)} cy={py(2)} r={4} fill="var(--green)" />
+            <line x1={px(sample)} x2={px(sample)} y1={py(linear(sample))} y2={py(reading)} stroke="var(--red)" strokeWidth={3} />
             <circle cx={px(sample)} cy={py(reading)} r={7} fill="none" stroke="var(--red)" strokeWidth={2} />
           </svg>
         </div>
@@ -380,9 +386,15 @@ export function SampleFreedomLab() {
             <div><dt>原有读数 p(0), p(1)</dt><dd>({fmt(curve(0))}, {fmt(curve(1))})</dd></div>
             <div><dt>第三次读数 p(s)</dt><dd>{fmt(reading)}</dd></div>
           </dl>
+          <div className="vector-presets">
+            <button type="button" onClick={() => setSample(0.5)}>在两点正中量</button>
+            <button type="button" onClick={() => setSample(-1)}>在左侧延长线上量</button>
+            <button type="button" onClick={() => setSample(1)}>重测右端</button>
+          </div>
           <p className="svd-note" aria-live="polite">{repeated
-            ? '这里重复了原有采样点。无论怎样改变 k，这一处的读数都相同。'
-            : '这个位置与前两处都不同。保持 s 不动，试着调节 k，观察新增读数怎样区分曲线。'}</p>
+            ? '这里重复了原有采样点。s(s−1) 等于零，怎样改变 k，读数都不变。'
+            : <>这一处与两端不同。k 每增加 1，读数就{sensitivity > 0 ? '升高' : '降低'} {fmt(Math.abs(sensitivity))}，因为 s(s−1) = {fmt(sensitivity)}。
+              {k===0 ? '眼下 k 为零，曲线暂时与直线重合。试着移动 k。' : '看空心圈与虚线相隔多远。'}</>}</p>
         </div>
       </div>
     </section>

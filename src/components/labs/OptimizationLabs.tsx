@@ -108,6 +108,15 @@ export function TrialStepLab({ damping = false }) {
   const modelDrop = (r * r - predicted * predicted) / 2;
   const realDrop = (r * r - actual * actual) / 2;
   const ratio = modelDrop > 0 ? realDrop / modelDrop : null;
+  const accepted = ratio !== null && ratio > 0.1 && trial !== x;
+  // Only manual edits snap to the slider grid. An accepted iterate keeps its full precision.
+  const display = (v: number, digits = 4) =>
+    damping && v !== 0 && Math.abs(v) < 10 ** -digits
+      ? v.toExponential(2).replace(/^-/, '−')
+      : fmt(v, digits);
+  const position = (v: number) => damping && Math.abs(residual(v)) < 0.0001
+    ? String(v).replace('-', '−')
+    : fmt(v, damping ? 6 : 4);
   const title = damping ? 'damped-trial-title' : 'gn-lab-title';
 
   const left = Math.min(-2.5, x - 0.3, trial - 0.3);
@@ -125,7 +134,7 @@ export function TrialStepLab({ damping = false }) {
     <div className="svd-lab-head"><h3 id={title}>{damping ? '阻尼、预测下降与真实下降' : '切线上的预测与曲线上的真实残差'}</h3>
     <p>方板目标面积为 4 平方米。横轴是边长 x（米），纵轴是面积偏差 x² − 4（平方米）。负半轴只看函数，裁板只取正边长。实线是原函数，虚线是切线。方块是起点，空心圆按切线预测，实心圆按原式重算。</p></div>
     <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
-      <svg viewBox="0 0 420 260" role="img" aria-label={'从 '+fmt(x)+' 到 '+fmt(trial,4)+'，预测残差 '+fmt(predicted,4)+'，实际残差 '+fmt(actual,4)}>
+      <svg viewBox="0 0 420 260" role="img" aria-label={'从 '+position(x)+' 到 '+position(trial)+'，预测残差 '+display(predicted)+'，实际残差 '+display(actual)}>
         <g stroke="var(--line)"><line x1="42" x2="392" y1={sy(0)} y2={sy(0)}/>
           <line x1={sx(0)} x2={sx(0)} y1="38" y2="216"/></g>
         <text x="12" y="23" fill="var(--ink)" fontSize="13">残差（平方米）</text>
@@ -143,24 +152,30 @@ export function TrialStepLab({ damping = false }) {
       <div className="vector-presets" role="group" aria-label="起点示例">{(damping?[0.5,1,0,2]:[3,1,0.1,0,2]).map(v=>
         <button key={v} type="button" className={x===v?'active':''} aria-pressed={x===v} onClick={()=>setX(v)}>x = {v}</button>)}</div>
       <div className="vector-controls">
-        <label>起点 x = {fmt(x)}<input type="range" min="-3" max="3" step="0.05" value={x} onChange={e => setX(Number(e.target.value))}/></label>
+        <label>起点 x = {position(x)}<input type="range" min="-3" max="3" step={damping?'any':0.05} value={x} onChange={e => setX(Math.round(Number(e.target.value)*20)/20)}/></label>
         {damping && <label>阻尼 μ = {fmt(mu)}<input type="range" min="0" max="12" step="0.25" value={mu} onChange={e => setMu(Number(e.target.value))}/></label>}
       </div>
       <dl className="svd-readout trial-values" aria-live="polite">
-        <div><dt>候选步 h</dt><dd>{fmt(h,4)}</dd></div>
-        <div><dt>新点 x+h</dt><dd>{fmt(trial,4)}</dd></div>
-        <div><dt>预测残差 / 实际残差</dt><dd>{fmt(predicted,4)} / {fmt(actual,4)}</dd></div>
+        <div><dt>候选步 h</dt><dd>{display(h)}</dd></div>
+        <div><dt>新点 x+h</dt><dd>{position(trial)}</dd></div>
+        <div><dt>预测残差 / 实际残差</dt><dd>{display(predicted)} / {display(actual)}</dd></div>
         {damping && <>
-          <div><dt>预测下降 / 实际下降</dt><dd>{fmt(modelDrop,5)} / {fmt(realDrop,5)}</dd></div>
+          <div><dt>预测下降 / 实际下降</dt><dd>{display(modelDrop,5)} / {display(realDrop,5)}</dd></div>
           <div><dt>增益比 ρ</dt><dd>{ratio === null ? '无预测下降' : fmt(ratio,4)}</dd></div>
+          <div><dt>起点处的斜率 2x</dt><dd>{fmt(slope,6)}</dd></div>
         </>}
       </dl>
       <p className="svd-note" aria-live="polite">{x < 0 && r !== 0 && '负半轴只看函数，新点不能用作裁板尺寸。'}
         {x === 0 ? '切线水平，任何步长都给出相同的线性预测。取最短步 0，实际残差仍为 −4。' :
         x === -2 ? '在 x = −2 处，方程成立，残差和步长都是零。要裁一块板，请选正边长 2 米。' :
         r === 0 ? 'x² = 4，达到目标。步长和残差都为零。' :
-        damping ? (ratio !== null && ratio > 0.1 ? '按本节阈值接受。下次从新点重新计算斜率。' : '按本节阈值拒绝。保留当前点，加大阻尼后重算。') :
+        damping ? (accepted ? '可以接受。点下按钮，保留当前阻尼，在新起点重画切线。' : '按本节阈值拒绝。保留当前点，加大阻尼后重算。') :
         '两枚圆点的纵向差恰好等于 h²。试试把起点移到 0.1，再移到 0。'}</p>
+      {damping && <div className="vector-presets" role="group" aria-label="更新起点">
+        <button type="button" disabled={!accepted} className={accepted?'active':''}
+          style={accepted?undefined:{opacity:0.55,cursor:'not-allowed'}} onClick={()=>setX(trial)}>接受这一步</button>
+        <button type="button" onClick={()=>{ setX(0.5); setMu(0); }}>复位</button>
+      </div>}
     </div></div>
   </section>;
 }

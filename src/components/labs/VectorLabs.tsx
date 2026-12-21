@@ -3,6 +3,7 @@ import { type V, W, H, Arrow, Grid, Markers, fmt, makePlot, pair } from './Vecto
 
 export function ArrowOriginLab() {
   const [shiftArrow, setShiftArrow] = useState(false);
+  const [covered, setCovered] = useState(false);
   const [origin, setOrigin] = useState<V>([0,0]);
   const shiftOrigin = origin[0] === 1;
   const start: V = shiftArrow ? [-1, 0] : [2, 1];
@@ -18,7 +19,7 @@ export function ArrowOriginLab() {
       <div className="svd-lab-head"><h3 id="origin-title">挪动箭头，还是挪动原点？</h3>
         <p>按“移动原点”看两个端点的读数。再按“复原”，改按“平移箭头”。哪一行始终没变？</p></div>
       <div className="svd-lab-grid"><div className="svd-plot-wrap">
-        <svg viewBox="0 0 520 400" role="img" aria-label={'相对原点，P 在 ' + difference(start, origin) + '，Q 在 ' + difference(end, origin)}>
+        <svg viewBox="0 0 520 400" role="img" aria-label={(covered ? '已遮住 P 的读数' : '相对原点，P 在 ' + difference(start, origin)) + '，Q 在 ' + difference(end, origin)}>
           <Markers colors={{ 'origin-arrow': 'var(--blue)' }} />
           <Grid plot={plot} origin={origin} />
           <Arrow plot={plot} from={start} to={end} marker="origin-arrow" color="var(--blue)" label="Q" />
@@ -32,14 +33,17 @@ export function ArrowOriginLab() {
           <button type="button" aria-pressed={shiftOrigin} onClick={() => setOrigin(shiftOrigin ? [0,0] : [1,-1])}>移动原点</button>
           <button type="button" onClick={() => setOrigin(start)}>原点放到 P</button>
           <button type="button" aria-pressed={shiftArrow} onClick={() => setShiftArrow(!shiftArrow)}>平移箭头</button>
-          <button type="button" onClick={() => { setOrigin([0,0]); setShiftArrow(false); }}>复原</button>
+          <button type="button" onClick={() => setCovered(!covered)}>{covered?'揭开起点读数':'遮住起点读数'}</button>
+          <button type="button" onClick={() => { setOrigin([0,0]); setShiftArrow(false); setCovered(false); }}>复原</button>
         </div>
         <dl className="svd-readout" aria-live="polite">
-          <div><dt>P 相对 O 的坐标</dt><dd>{difference(start, origin)}</dd></div>
+          <div><dt>P 相对 O 的坐标</dt><dd>{covered?'已遮住':difference(start, origin)}</dd></div>
           <div><dt>Q 相对 O 的坐标</dt><dd>{difference(end, origin)}</dd></div>
-          <div><dt>位移 Q − P</dt><dd>{difference(end, start)}</dd></div>
+          <div><dt>位移 Q − P</dt><dd>{covered?'先猜一猜':difference(end, start)}</dd></div>
         </dl>
-        <p className="svd-note" role="status">{atTail ? '现在 P 就在原点。读出 Q 的位置，也就读出了位移。' : '只用 Q 的两栏分别减去 P 的两栏。原点的改动会留下来吗？'}</p>
+        <p className="svd-note" role="status">{atTail ? '现在 P 就在原点。读出 Q 的位置，也就读出了位移。' : covered ?
+          '只抄下 Q 的读数。假如从 O 出发，和从 P 出发，走出的位移相同吗？试着把原点放到 P。'
+          : '只用 Q 的两栏分别减去 P 的两栏。原点的改动会留下来吗？'}</p>
       </div></div>
     </section>
   );
@@ -57,7 +61,9 @@ export function ScaleLab() {
   const plot = makePlot(-3.5, 4.5, -3.5, 4.5);
   const message = hit ? '碰到了！两栏都等于 ' + fmt(k) + '。换一个目标再试试。'
     : !touched ? '拖动滑块，让箭尖落在目标圈的圆心。' : goal[0] !== goal[1]
-      ? '试着先对准横坐标，再对准纵坐标。两次需要的倍数一样吗？'
+      ? k===goal[0] ? '横坐标对了，箭尖高了一格。往回走一步能同时对准两栏吗？'
+        : k===goal[1] ? '高度刚好，横向还少一格。能让横向多走一格又不改变高度吗？'
+        : '试着先对准横坐标，再对准纵坐标。两次需要的倍数一样吗？'
       : k === 0 ? '现在停在原点。要去另一边，可以让倍数变成负数。' : '两栏一起变，看看还差多少。';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="scale-title">
     <div className="svd-lab-head">
@@ -117,6 +123,8 @@ export function VectorAdditionLab() {
   const difference = aMul === 1 && bMul === -1;
   const comparison = difference ? '另画出原来的 b。蓝色虚箭头从 b 的尖端指向 a 的尖端，位移也是 '+pair(sum)+'。'
     : aMul === 0 || bMul === 0 ? '倍数为零的那一段没有位移。'
+    : sum[1] === 0 ? '竖直方向的 '+fmt(av[1])+' 和 '+fmt(bv[1])+' 恰好抵消。只把 a 的倍数减半，还能水平走吗？'
+    : sum[0] === 0 ? '水平方向的 '+fmt(av[0])+' 和 '+fmt(bv[0])+' 恰好抵消。两项同时减半，终点仍在纵轴上吗？'
     : '交换先后，比较终点有没有移动。';
   const plot = makePlot(-7, 7, -7, 7);
 
@@ -161,6 +169,8 @@ export function VectorAdditionLab() {
             <button type="button" aria-pressed={reverse} onClick={() => setReverse(!reverse)}>交换先后</button>
             <button type="button" onClick={() => { setAMul(1); setBMul(1); setReverse(false); }}>回到初值</button>
             <button type="button" onClick={() => { setAMul(1); setBMul(-1); setReverse(false); }}>反向一步</button>
+            <button type="button" onClick={() => { setAMul(2); setBMul(-1); setReverse(false); }}>两份 a 减一份 b</button>
+            <button type="button" onClick={() => { setAMul(1); setBMul(2); setReverse(false); }}>一份 a 加两份 b</button>
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>第一段</dt><dd>{pair(turn)}</dd></div>
@@ -249,15 +259,17 @@ export function SpanLab() {
 
 export function DependenceLab() {
   const [k, setK] = useState(0);
-  const [targetY, setTargetY] = useState(1);
+  const [goal, setGoal] = useState('1');
+  const targetX = goal === 'both' ? 2.05 : 2;
+  const targetY = goal === 'both' ? 1.05 : Number(goal);
   const [freeT, setFreeT] = useState(0);
-  const target: V = [2, targetY];
+  const target: V = [targetX, targetY];
   const [zoom, setZoom] = useState(false);
   const coincident = k === 1;
   const many = coincident && targetY === 2;
   const hasSolution = !coincident || many;
-  const t = coincident ? freeT : (targetY - 2) / (k - 1);
-  const s = 2 - t;
+  const t = coincident ? freeT : (targetX - targetY) / (1 - k);
+  const s = targetX - t;
   const outside = hasSolution && (s < -2 || s > 4);
   const close = zoom && outside;
   const low = outside && !close ? Math.min(-2.5,s-1) : -2.5;
@@ -286,15 +298,18 @@ export function DependenceLab() {
               <Arrow plot={plot} from={[s, s]} to={target} color="var(--orange)" marker="dep-v" />
               <circle cx={plot.x(s)} cy={plot.y(s)} r={4} fill="var(--green)" />
             </>}
-            <circle cx={plot.x(2)} cy={plot.y(targetY)} r={7} fill="none" stroke="var(--red)" strokeWidth="2" />
-            <text x={plot.x(2)} y={plot.y(targetY) - 12} textAnchor="middle" fill="var(--red)" fontSize={17}>目标 (2,{targetY})</text>
+            <circle cx={plot.x(targetX)} cy={plot.y(targetY)} r={7} fill="none" stroke="var(--red)" strokeWidth="2" />
+            <text x={Math.min(plot.x(targetX),W-87)} y={plot.y(targetY) - 12} textAnchor="middle" fill="var(--red)" fontSize={17}>目标 ({targetX},{targetY})</text>
           </svg>
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
             <label>目标点
-              <select value={targetY} onChange={e => setTargetY(Number(e.target.value))}>
-                <option value="1">(2,1)</option><option value="2">(2,2)</option>
+              <select value={goal} onChange={e => {setGoal(e.target.value); setZoom(false);}}>
+                <option value="1">(2,1)</option>
+                <option value="1.05">(2,1.05)</option>
+                <option value="both">(2.05,1.05)</option>
+                <option value="2">(2,2)</option>
               </select>
             </label>
             <label>第二个方向的纵坐标 k <b>{fmt(k)}</b>
@@ -321,6 +336,9 @@ export function DependenceLab() {
             {many ? '改变第二步的份数，标出转折处的实心点跟着变。只要两步合计为 2，终点就留在目标圈。'
               : coincident ? '每一步的横向和纵向位移都相等，合起来无法到达横纵坐标不同的目标圈。'
               : targetY === 2 ? '两份第一步就能到达目标。此时两方向仍不共线，这是唯一走法。'
+              : goal === 'both' ? '从 (2,1) 向右、向上各加 0.05，只要多走 0.05 份 u。横纵坐标之差仍是 1，t 没变。'
+              : goal === '1.05' ? '只把 (2,1) 的高度加 0.05，横纵坐标之差降到 0.95。' + (k===.95 ? '每份 v 贡献 0.05，正好少用一整份。' : '用 0.95 除以 1 − k，就得到了 t。')
+              : k === .95 ? '步数到了 −18 和 20，方向仍然不同。两步的系数都唯一，不能改成一份更短的记录。'
               : '两份系数的和固定为 2。方向越接近重合，越需要沿两支箭头一正一反地抵消，才能留下所需的高度差。'}
           </p>
         </div>

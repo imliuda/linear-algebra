@@ -94,6 +94,10 @@ export function PlateFillLab() {
           <div><dt>下三角累计位置</dt><dd>{21+total}</dd></div>
         </dl>
         <p className="svd-note">每步新增数为 {history.length?history.join('、'):'空'}。消完九个点时，下三角累计位置就是乔莱斯基因子的非零项数。</p>
+        <p className="svd-note" aria-live="polite">只给数值留 26 个位置。{total>5
+          ? '已经超出 '+(total-5)+' 个，后面的消元收不回这些位置。'
+          : step===9 ? '刚好够用。另存行号和列号还要占空间。'
+          : '还允许增加 '+(5-total)+' 个。要走到最后才知道够不够。'}</p>
       </div>
     </div>
   </section>;

@@ -3,7 +3,6 @@ import { useState } from 'react';
 type Point=[number,number];
 const fmt=(v:number)=>String(+v.toFixed(5)).replace('-', '−');
 const show=([a,b]:Point)=>'('+fmt(a)+', '+fmt(b)+')';
-const loss=([a,b]:Point)=>((a-2)**2+16*(b-1)**2)/2;
 const step=(mu:number):Point=>[2/(1+mu),16/(16+mu)];
 const norm=(v:Point)=>Math.hypot(...v);
 function minimize(radius:number) {
@@ -27,11 +26,13 @@ export function TrustDiskLab() {
   const radius=Math.sqrt(5)*scale;
   const ratio=Math.min(scale,1);
   const ray:Point=[2*ratio,ratio];
-  const {point,mu}=minimize(radius);
+  const [weight, setWeight] = useState(16);
+  const loss=([a,b]:Point)=>((a-2)**2+weight*(b-1)**2)/2;
+  const {point,mu}=weight === 1 ? {point:ray, mu:1/ratio-1} : minimize(radius);
   const level=Math.sqrt(2*loss(point));
   return <section className="svd-lab vector-lab" aria-labelledby="trust-disk-title">
     <div className="svd-lab-head"><h3 id="trust-disk-title">同一个半径，缩短原步与重新选步</h3>
-      <p>图中只画第一象限。十字是无约束最优步 (2, 1)。方块沿原方向缩短，圆点在浅色区域里重新选取。椭圆上各点的模型损失相同。</p></div>
+      <p>图中只画第一象限。十字是无约束最优步 (2, 1)。方块沿原方向缩短，圆点在浅色区域里重新选取。以十字为中心的{weight === 1 ? '圆' : '椭圆'}上，各点的模型损失相同。</p></div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">
         <svg viewBox="0 0 420 410" role="img" aria-label={'半径 '+fmt(radius)+'，按比例缩短得到 '+show(ray)+'，圆内最优为 '+show(point)}>
@@ -40,7 +41,7 @@ export function TrustDiskLab() {
               <circle cx={X(0)} cy={Y(0)} r={131*radius} fill="var(--green-soft)" stroke="var(--green)" strokeWidth="2"/>
               {[1,2].map(v=><g key={v} stroke="var(--line-strong)" strokeDasharray="2 4">
                 <line x1={X(v)} x2={X(v)} y1="10" y2="365"/><line x1="38" x2="396" y1={Y(v)} y2={Y(v)}/></g>)}
-              {level>1e-8 && <ellipse cx={X(2)} cy={Y(1)} rx={131*level} ry={131*level/4} fill="none" stroke="var(--orange)" strokeWidth="2"/>}
+              {level>1e-8 && <ellipse cx={X(2)} cy={Y(1)} rx={131*level} ry={131*level/Math.sqrt(weight)} fill="none" stroke="var(--orange)" strokeWidth="2"/>}
               <line x1="38" y1="365" x2={X(2)} y2={Y(1)} strokeDasharray="6 4" stroke="var(--blue)" strokeWidth="2"/>
               <line x1="38" y1="365" x2={X(point[0])} y2={Y(point[1])} stroke="var(--green)" strokeWidth="2"/>
             </g>
@@ -57,6 +58,9 @@ export function TrustDiskLab() {
         </svg>
       </div>
       <div className="svd-panel">
+        <div className="vector-presets" role="group" aria-label="第二项的权重">
+          {[16,1].map(w => <button key={w} type="button" className={weight === w ? 'active' : ''} aria-pressed={weight === w} onClick={() => setWeight(w)}>第二项权重 {w}</button>)}
+        </div>
         <div className="vector-presets" role="group" aria-label="半径与原步长之比">{[0.2,0.4,0.8,1,1.2].map(t=>
           <button key={t} type="button" aria-pressed={t===scale} className={t===scale?'active':''} onClick={()=>change(t)}>{Math.round(100*t)}%</button>)}</div>
         <div className="vector-controls"><label>半径为原步长的 {Math.round(100*scale)}%
@@ -67,7 +71,7 @@ export function TrustDiskLab() {
           <div style={{gridColumn:'1 / -1'}}><dt>圆内最优步</dt><dd>{show(point)}</dd></div>
           <div><dt>原方向损失</dt><dd>{fmt(loss(ray))}</dd></div><div><dt>圆内最小损失</dt><dd>{fmt(loss(point))}</dd></div>
         </dl>
-        <p className="svd-note">{mu===0?'原来的最低点已在允许范围内，两种方案重合。':'圆点处，模型等值线与圆周相切。优先修正第二项能更快压低模型损失。'}</p>
+        <p className="svd-note">{mu===0?'原来的最低点已在允许范围内，两种方案重合。':weight===1?'两项权重相同。沿原方向走到圆周，离十字最近，损失也最小。':'圆点处，模型等值线与圆周相切。优先修正第二项能更快压低模型损失。'}</p>
       </div>
     </div>
   </section>;

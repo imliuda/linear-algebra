@@ -166,6 +166,12 @@ export function TurningPathLab() {
         <p className="svd-note">{degrees===360 ? '走满一圈，里程表增加 100 米，车回到起点。' : degrees===0 ?
           '全程直行，离起点的距离始终等于已走的路程。' :
           compare ? '方块是折线终点，圆点是弯道终点。两条路线的全长都等于图上的 1 厘米。' : '选取分段数，可以比较折线与弯道的终点。'}</p>
+        <p className="svd-note" aria-live="polite">
+          {degrees===360 ? '停车不动、绕一圈、绕两圈，终点和车头朝向相同，里程却依次是 0、100、200 米。'
+            : degrees===0 ? '要从位移读出里程，还需知道全程沿一条直线向前。'
+            : <>用弦长 {Number((100*Math.hypot(x,y)).toFixed(2))} 米除以 2sin({degrees/2}°)，得半径约 {Number((100/theta).toFixed(2))} 米。
+              沿同一圆再走一圈，总转角为 {degrees+360}°，里程变为 {Number((100+36000/degrees).toFixed(2))} 米。终点和朝向都不变。</>}
+        </p>
       </div>
     </div>
   </section>;

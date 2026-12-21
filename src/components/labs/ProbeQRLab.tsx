@@ -73,6 +73,11 @@ export function ProbeQRLab() {
           <div><dt>残差长度</dt><dd>{fmt(Math.hypot(...residual))}</dd></div>
         </dl>
         <p className="svd-note">{notes[stage]}</p>
+        {final && <p className="svd-note" role="status">
+          {offset === 0 ? '四只探头都恰好符合拟合平面。' :
+            '第一只探头在平面上的预测值是 1 毫米，实测'+fmt(1+offset/2)+' 毫米，'+
+            (offset>0?'高':'低')+'了 '+fmt(Math.abs(offset)/2)+' 毫米。把 t 改成相反数，比较偏差方向和残差长度。'}
+        </p>}
       </div>
     </div>
   </section>;

@@ -44,13 +44,28 @@ const broken = [];
 const seen = new Set();
 const bookIds = new Map();
 const bookAnchors = new Map();
+const { chapters } = JSON.parse(fs.readFileSync(path.join(root, 'src/data/book.json'), 'utf8'));
+const lessons = new Set(chapters.flatMap(chapter => chapter.sections.map(s => s.route)));
 const readingPage = pathname => /^\/(?:book|review|preface)\//.test(pathname);
 
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   const $ = cheerio.load(html);
   const pageDir = path.dirname(file);
-  const inBook = readingPage('/' + path.relative(dist, file).split(path.sep).join('/'));
+  const pathname = '/' + path.relative(dist, file).split(path.sep).join('/');
+  const route = pathname.replace(/index\.html$/, '');
+  // The lead and conclusion belong to the whole lesson. Hidden objectives,
+  // exercise answers and prose inside the first subsection don't qualify.
+  if (lessons.delete(route)) {
+    const headings = $('.article-body > h2');
+    const prose = 'p:not([hidden], [data-pagefind-ignore], .report)';
+    const lead = headings.first().prevAll(prose);
+    const close = headings.last().nextAll('hr').last().nextAll(prose);
+    if (!lead.text().trim() || !close.text().trim()) {
+      throw Error(route + ' 缺少首个小标题之前的引入或整节结尾的正文');
+    }
+  }
+  const inBook = readingPage(pathname);
   if (inBook) {
     const ids = new Set();
     $('[id]').each((_,el) => {
@@ -98,6 +113,7 @@ for (const file of files) {
   }
 }
 
+if (lessons.size) throw Error('未检查到以下正文页 ' + [...lessons].join(', '));
 for (const { file, raw, page, fragment } of bookAnchors.values()) {
   if (!bookIds.get(page)?.has(fragment)) {
     broken.push({ page: path.relative(dist, file), href: raw, target: path.relative(dist, page) + '#' + fragment });

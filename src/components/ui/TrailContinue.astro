@@ -1,0 +1,40 @@
+---
+import { trails } from '@/data/journey';
+import { basePath } from '@/scripts/site';
+
+// A page can serve two routes. Match the entry anchor as well as the path in that case.
+interface Props { from?: string }
+const { from } = Astro.props;
+const path = Astro.url.pathname.slice(basePath.length);
+const stops = trails.flatMap(trail => {
+  const i = trail.stops.findIndex(s => s.inline && s.path === path && (from === undefined || s.href === path + (from ? '#' + from : '')));
+  return i < 0 ? [] : [{ trail, i, next: trail.stops[i + 1] }];
+});
+if (stops.length !== 1) throw new Error('选读停点需要对应一条路线 ' + path + '#' + (from ?? ''));
+const { trail, i, next } = stops[0];
+---
+<nav class="trail-continue" aria-label={'选读停点 · ' + trail.name} data-pagefind-ignore>
+  <div class="prompt">离开前想一想　{trail.stops[i].check}</div>
+
+  <span>{trail.name}　{i+1} / {trail.stops.length}</span>
+  <a href={next?.href ?? '/paths/#trails'}>{next ? '下一站 · ' + next.task : '读完这条路线，换一个问题'} →</a>
+</nav>
+
+<style>
+  .trail-continue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 1.35rem 0 2rem;
+    padding-block: .65rem;
+    border-block: 1px solid var(--line);
+    font: .88rem/1.65 var(--font-ui);
+    color: var(--muted);
+  }
+  .prompt { flex-basis: 100%; color: var(--ink); }
+
+  .trail-continue a { color: var(--green); text-decoration: underline; text-underline-offset: .22em; }
+  @media print { .trail-continue { display: none; } }
+</style>

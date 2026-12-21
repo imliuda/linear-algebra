@@ -61,8 +61,65 @@ export function ResourceQuoteLab() {
             <div><dt>产品定价超出收益</dt><dd>{over} 元</dd></div>
             <div><dt>上界与利润之差</dt><dd>{upper - profit} 元</dd></div>
           </dl>
+          <p className="svd-note" aria-live="polite">
+            {profit === upper
+              ? '每种产品都算足了价，十六元又确实赚得到。两条线在这里相遇，两边都已最优。'
+              : packaging === 2
+                ? '报价已经最低，虚线仍低两元。保留这个包装价格，试试把两份甲换成两份乙。'
+                : planIndex === 1
+                  ? '这份排程已经赚到十六元。固定虚线，试着把报价降到它的高度。'
+                  : '先别改排程。沿实线找最低点，看看只靠改报价能否让两条线相遇。'}
+          </p>
         </div>
       </div>
     </section>
   );
+}
+
+export function PackagingLimitLab() {
+  const [capacity, change] = useState(6);
+  const y = Math.min(4, capacity);
+  const x = Math.min(4, capacity - y);
+  const quote = 4 + 2 * capacity;
+  const profit = 2 * x + 3 * y;
+  const X = (h: number) => 34 + 31 * h;
+  const Y = (v: number) => 221 - v * 8;
+  return <section className="svd-lab vector-lab" aria-labelledby="packaging-limit-title">
+    <div className="svd-lab-head">
+      <h3 id="packaging-limit-title">包装线还能按每份两元计价吗？</h3>
+      <p>甲、乙各限四份。虚线按旧单价算总报价，实线按实际能赚到的最高利润画出。把容量调到两条线刚要分开的地方。</p>
+    </div>
+    <div className="svd-lab-grid geometry-grid">
+      <div className="svd-plot-wrap">
+        <svg viewBox="0 0 376 265" role="img" aria-label={'包装容量 ' + capacity + ' 份，旧报价比最高收益高 ' + (quote - profit) + ' 元'}>
+          <text x="8" y="17" fontSize="15" fill="currentColor">金额（元）</text>
+          {[0,4,8,12,16,20,24].map(v => <g key={v}>
+            <line x1={X(0)} x2={X(10)} y1={Y(v)} y2={Y(v)} stroke="var(--line-strong)"/>
+            <text x="27" y={Y(v)+5} textAnchor="end" fontSize="14" fill="currentColor">{v}</text>
+          </g>)}
+          {[0,2,4,6,8,10].map(h => <text key={h} x={X(h)} y="240" textAnchor="middle" fill="currentColor" fontSize="14">{h}</text>)}
+          <text x={X(10)} y="258" textAnchor="end" fontSize="15" fill="currentColor">包装容量（份）</text>
+          <polyline points={[[0, 0], [4, 12], [8, 20], [10, 20]].map(([h, v]) => X(h) + ',' + Y(v)).join(' ')} stroke="var(--green)" strokeWidth="4" fill="none"/>
+          <line x1={X(0)} y1={Y(4)} x2={X(10)} y2={Y(24)} stroke="var(--orange)" strokeWidth="2" strokeDasharray="6 4"/>
+          <line x1={X(capacity)} y1={Y(0)} x2={X(capacity)} y2={Y(quote)} stroke="var(--muted)"/>
+          <circle cx={X(capacity)} cy={Y(profit)} r="5" fill="var(--green)"/>
+          <circle cx={X(capacity)} cy={Y(quote)} r="8" stroke="var(--orange)" strokeWidth="2" fill="none"/>
+        </svg>
+      </div>
+      <div className="svd-panel">
+        <div className="vector-controls"><label>包装总量 <b>{capacity} 份</b>
+          <input type="range" min="0" max="10" step="0.5" value={capacity} onChange={e => change(Number(e.target.value))}/>
+        </label></div>
+        <dl className="svd-readout" aria-live="polite">
+          <div><dt>最优产量（甲，乙）</dt><dd>({x}, {y})</dd></div>
+          <div><dt>旧报价</dt><dd>{quote} 元</dd></div>
+          <div><dt>最高收益</dt><dd>{profit} 元</dd></div>
+          <div><dt>还差</dt><dd>{quote - profit} 元</dd></div>
+        </dl>
+        <p className="svd-note" aria-live="polite">{capacity < 4 ? '即使只做收益更高的乙，也还剩 ' + (4 - y) + ' 份乙的限额，每份按旧价算了一元。' :
+          capacity > 8 ? '两种茶都做到上限，闲置的 ' + (capacity - 8) + ' 份包装每份仍按两元计了价。' :
+          '先给乙四份包装，余下的给甲。乙的限额和包装容量刚好都用完了。'}</p>
+      </div>
+    </div>
+  </section>;
 }

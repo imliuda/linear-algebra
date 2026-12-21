@@ -78,9 +78,10 @@ export function ScreenAxesLab() {
             <div><dt>输出长度</dt><dd>{fmt(Math.hypot(a,b))}</dd></div>
             <div style={{gridColumn:'1 / -1'}}><dt>目标记录（第一项、第二项、合计）</dt><dd>{target}</dd></div>
             <div style={{gridColumn:'1 / -1'}}><dt>目标在 u₁、u₂、u₃ 上的坐标</dt><dd>{coords(a,b,offset)}</dd></div>
+            <div style={{gridColumn:'1 / -1'}}><dt>目标经 Mᵀ 回传的两项</dt><dd>{coords(2*x+y,x+2*y)}</dd></div>
           </dl>
           <p className="svd-note">{offset===0?'此时目标就在平面内，第三格等于前两格之和。':
-            '目标到平面的距离为 '+fmt(Math.abs(offset))+'。所有合格记录在 u₃ 上的坐标都为零。'} 数值显示到小数点后三位。</p>
+            '目标到平面的距离为 '+fmt(Math.abs(offset))+'。所有合格记录在 u₃ 上的坐标都为零。'} 回传时把第三格分别加到前两格。只动 u₃，回传不变。数值显示到小数点后三位。</p>
         </div>
       </div>
     </section>

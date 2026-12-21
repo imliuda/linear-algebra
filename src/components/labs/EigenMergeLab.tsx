@@ -65,8 +65,10 @@ export function EigenMergeLab() {
             <div><dt>矩阵的两行</dt><dd>{rows}</dd></div>
             <div><dt>特征值</dt><dd>{roots}</dd></div>
             <div><dt>特征向量与原点</dt><dd>{count}</dd></div>
+            <div><dt>(A − 2I)e₂</dt><dd>{scalar ? '(0, 0)' : '(1, 0)'}</dd></div>
+            <div><dt>再作用一次 (A − 2I)</dt><dd>(0, {format(s*s)})</dd></div>
           </dl>
-          <p className="svd-note">{scalar ? '右上角的 1 也去掉了。减去 2I 后，两个坐标都可以自由取值。'
+          <p className="svd-note">{scalar ? '右上角的 1 也去掉了。要使 (A − 2I)v = 0，输入 v 的两个坐标都可以任取。'
             : s === 0 ? '两根轴合为一根。减去 2I 后，方程还要求 y = 0。'
             : '两列 (1, s)、(1, −s) 组成的行列式为 ' + format(-2*s) + '，仍能构成一组基。'}</p>
         </div>

@@ -25,7 +25,10 @@ export function ArmLab({ differential = false }) {
   const px = ex + l2 * Math.cos(q1 + q2);
   const py = ey + l2 * Math.sin(q1 + q2);
 
-  const scale = 73;
+  const [target, changeTarget] = useState(0);
+  const [circles,draw] = useState(false);
+  const [tx,ty] = !differential && circles && target ? [target,0] : [1,1];
+  const scale = tx===1 ? 73 : 64;
   const cx = W / 2;
   const cy = H / 2;
   const sx = (x: number) => cx + x * scale;
@@ -39,7 +42,6 @@ export function ArmLab({ differential = false }) {
 
   const col = [J[0][joint], J[1][joint]];
   const [h,step] = useState(0.1);
-  const [circles,draw] = useState(false);
   const [preview,showPreview] = useState(false);
   const twist = q1 + q2 + 5 * Math.PI / 180;
   const peekX = ex + Math.cos(twist), peekY = ey + Math.sin(twist);
@@ -70,7 +72,7 @@ export function ArmLab({ differential = false }) {
             </g>
             {!differential && circles && <g fill="none" strokeWidth="2" strokeDasharray="6 4">
               <circle cx={sx(0)} cy={sy(0)} r={scale} stroke="var(--green)" />
-              <circle cx={sx(1)} cy={sy(1)} r={scale} stroke="var(--orange)" />
+              <circle cx={sx(tx)} cy={sy(ty)} r={scale} stroke="var(--orange)" />
             </g>}
             <line x1={sx(0)} y1={sy(0)} x2={sx(ex)} y2={sy(ey)} stroke="var(--green)" strokeWidth={7} strokeLinecap="round" />
             <line x1={sx(ex)} y1={sy(ey)} x2={sx(px)} y2={sy(py)} stroke="var(--orange)" strokeWidth={7} strokeLinecap="round" />
@@ -81,8 +83,8 @@ export function ArmLab({ differential = false }) {
             <circle cx={sx(0)} cy={sy(0)} r={6} fill="var(--ink)" />
             <circle cx={sx(ex)} cy={sy(ey)} r={5} fill="var(--orange)" />
             <circle cx={sx(px)} cy={sy(py)} r={6} fill="var(--green)" />
-            <circle cx={sx(1)} cy={sy(1)} r={9} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />
-            {!differential && <text x={sx(1) - 10} y={sy(1) - 14} textAnchor="end" fontSize={16} fill="var(--muted)">目标 (1,1)</text>}
+            <circle cx={sx(tx)} cy={sy(ty)} r={9} fill="none" stroke="var(--muted)" strokeDasharray="4 3" />
+            {!differential && <text x={sx(tx) - 10} y={sy(ty) - 14} textAnchor="end" fontSize={16} fill="var(--muted)">目标 ({tx},{ty})</text>}
             {differential && speed > 1e-6 &&
               <g transform={'translate('+sx(px)+' '+sy(py)+') rotate('+columnAngle+')'} fill="var(--blue)">
                 <line x2={speed*scale/4} y2="0" stroke="var(--blue)" strokeWidth="3"/>
@@ -107,6 +109,12 @@ export function ArmLab({ differential = false }) {
                 onClick={()=>showPreview(!preview)}>试转肘部 5°</button>
             </div>}
             {!differential && <label><input type="checkbox" checked={circles} onChange={e=>draw(e.target.checked)}/>画出肘要同时落在的两个圆</label>}
+            {!differential && circles && <>
+              <label>移动目标<select value={target} onChange={e=>changeTarget(Number(e.target.value))}>
+                <option value={0}>(1, 1)</option><option value={2}>(2, 0)</option><option value={2.2}>(2.2, 0)</option>
+              </select></label>
+              <p className="svd-note" aria-live="polite">{target===0?'两个圆相交于两点，选“肘上”和“肘下”各试一次。':target===2?'两圆恰好相切，只剩一个肘位。选“伸直”检查指尖的位置。':'两圆之间有间隙。手臂完全伸直还差 0.2 格。'}{Math.hypot(px-tx,py-ty)<1e-8?'当前指尖已到目标。':'当前指尖没有碰到目标。'}</p>
+            </>}
           </div>
           {differential && <div className="vector-controls"><label>单独转动的关节<select value={joint} onChange={e=>setJoint(Number(e.target.value))}>
             <option value="0">肩关节</option><option value="1">肘关节</option></select></label></div>}

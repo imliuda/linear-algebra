@@ -101,6 +101,7 @@ export function TwoMachines({stage}: {stage: Stage}) {
       <input type="range" min="-2" max="2" step="0.25" value={offset} onChange={e=>setOffset(+e.target.value)}/>
       <span>{offset}</span>
     </label>
+    {stage==='shortest' && <p aria-live="polite">输入纸上 {pair(input)}，长度平方 {input[0]**2+input[1]**2}。输出纸上 ({sum}, 0)，离目标仍有 1 格。</p>}
     <div className="result" role="status">
       {stage==='image' ? '保持总和不动，试两种分法。再换一个目标，哪幅图能画到它？'
         : stage==='nearest' ? '先在甲图找最近点，记下总和。再在乙图找一次。两边可以用不同的输入。'

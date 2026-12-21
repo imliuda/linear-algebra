@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>读完一节，能说清刚弄懂了什么吗？｜理解线性代数 · 逐节审查</title>
+<style>
+:root{--paper:#f8f8f5;--ink:#212520;--line:#d9dbd4;--faint:#636861;--rule:#464e45;--active:#84421c;--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#abaea4}
+a:hover,.source a:hover{color:var(--active);text-decoration-color:currentColor}
+button,input,select{color:inherit;background:white;font:inherit;min-width:0;padding:7px 9px;border:1px solid #b8bdb2;border-radius:4px}
+button,select,summary{cursor:pointer}
+button:hover{background:#eeefe8}
+:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+body>div{display:grid;grid-template-columns:286px minmax(0,1fr);max-width:1270px;margin:0 auto}
+aside{height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:28px 20px 0;border-right:1px solid var(--line);font-size:14px}
+aside>a:first-child{font-weight:bold;text-decoration:none;letter-spacing:.08em;font-size:16px}
+nav{overflow:auto;margin:12px -6px 0;padding:0 6px 28px;scrollbar-width:thin}
+nav a{display:block;text-decoration:none;line-height:1.6;color:#474c43;padding:5px 2px}
+nav a[aria-current]{color:var(--active);font-weight:700;text-decoration:underline}
+nav h3{font-size:13px;letter-spacing:.12em;padding:16px 0 4px;margin-top:9px;border-top:1px solid var(--line)}
+#controls{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px;line-height:1.5}
+input,output,.buttons{grid-column:span 2;width:100%}
+.buttons{display:flex;gap:6px}
+button{padding:5px 9px;font-size:13px;flex:1}
+output{color:var(--faint);font-size:13px;padding-top:2px}
+main{background:white;padding:48px clamp(24px,5vw,73px) 80px;min-width:0}
+.eyebrow,.count,.source,.fine,.by{color:var(--faint);font-size:14px}
+.by{font-size:13px;letter-spacing:.12em}
+h1,h2,.mainq{font-family:var(--serif);line-height:1.43;text-wrap:pretty}
+h1{font-size:clamp(27px,3vw,38px);margin:15px 0 18px}
+h2{font-size:clamp(24px,2.3vw,31px);margin:14px 0 16px}
+.mainq{font-size:20px;font-weight:600;margin-bottom:22px}
+#intro{padding-bottom:38px}
+#intro p{max-width:46em}
+ul{padding:0;margin:22px 0;list-style:none;border-top:1px solid var(--line)}
+li{padding:11px 0;display:grid;grid-template-columns:40px 85px 1fr;align-items:baseline;border-bottom:1px solid var(--line);font-size:15px;gap:8px}
+li b{font:600 24px Georgia,serif;font-variant-numeric:tabular-nums}
+.jump{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 10px;font-size:15px}
+article{border-top:2px solid var(--rule);padding:30px 0 60px}
+article,details{scroll-margin-top:8px}
+article:target>header h2{color:var(--active)}
+dl{display:grid;grid-template-columns:84px minmax(0,1fr);row-gap:10px}
+dt{font-size:14px;padding-top:2px;color:var(--faint)}
+.source{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;font-size:13px}
+.anchor{margin-left:auto}
+.count{display:flex;align-items:baseline;justify-content:space-between;background:#f1f2ec;padding:10px 14px;margin-top:30px;gap:6px;flex-wrap:wrap}
+.count strong{color:var(--ink);font-size:15px}
+details{border-bottom:1px solid var(--line)}
+details[open]{padding-bottom:22px;background:#fafaf8}
+details:target{box-shadow:inset 3px 0 var(--active);background:#fdfaf5}
+summary{display:grid;grid-template-columns:1fr auto 18px;align-items:center;gap:6px 12px;padding:17px 14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#f8f8f4}
+summary:after{grid-column:3;grid-row:1;content:'＋';color:var(--faint)}
+details[open] summary:after{content:'−'}
+.name{font-weight:600;font-size:17px;line-height:1.5}
+.name b{font-family:Georgia,serif;margin-right:6px}
+.question{grid-column:1/-1;font-size:16px}
+.answer{padding:2px 14px 0}
+.level{font-size:13px;font-weight:500;white-space:nowrap;border-bottom:1px solid;letter-spacing:.04em}
+.g1{color:#8a3716}.g2{color:#4a534e}.g3{color:#57685b;border-bottom-style:dotted}
+#mobile{display:none}
+#none{padding:30px 0}
+@media(max-width:840px){
+ body>div{display:block}
+ aside{position:static;border:0;height:auto;padding:18px 18px 0}
+ nav{display:none;max-height:43vh;margin-bottom:8px}
+ nav.shown{display:block}
+ #mobile{display:block;position:absolute;top:14px;right:18px}
+ #controls{margin:13px 0 14px}
+ input,select{font-size:16px}
+ main{padding:24px 18px 85px}
+ #intro{padding-bottom:26px}
+ article{padding:24px 0 42px}
+ .mainq{font-size:19px}
+ .name{font-size:16px}
+ summary{padding:15px 8px;gap:8px}
+ .answer{padding:0 9px}
+ .count{padding:10px;font-size:13px}
+ .source{gap:6px 15px}
+ dl{grid-template-columns:1fr;row-gap:2px}
+ dt{margin-top:8px;font-weight:600;font-size:13px}
+ li{grid-template-columns:32px 69px 1fr;gap:4px;font-size:14px}
+ .up{position:fixed;bottom:15px;right:12px;border:1px solid #b8bdb2;background:white;padding:5px 12px;text-decoration:none;border-radius:4px;z-index:1}
+}
+@media print{
+ body,main{background:white;font-size:11pt} body>div{display:block}
+ aside,.source,.jump,.up,.fine{display:none}
+ main{padding:0}article{break-before:page;padding:12px 0}
+ details{break-inside:avoid}summary:after{display:none}
+ h2{font-size:18pt}
+}
+</style></head>
+<body id="top"><div>
+<aside>
+<a href="#top">理解线性代数　/　审查</a>
+<button id="mobile" aria-controls="toc" aria-expanded="false">章节目录</button>
+<div id="controls">
+<input id="query" type="search" placeholder="搜节号、原文标题或批注" aria-label="搜节号、原文标题或批注">
+<select id="volume" aria-label="分册"><option value="">全书</option><option>核心册</option><option>专题 A</option><option>专题 B</option><option>专题 C</option><option>附录</option><option>前言与回望</option></select>
+<select id="grade" aria-label="节的调整幅度"><option value="">全部建议</option><option value="1">重排主线</option><option value="2">局部补强</option><option value="3">保留结构</option></select>
+<div class="buttons"><button id="expand">展开</button><button id="close">收起</button><button id="reset">重置</button></div>
+<output id="result" aria-live="polite">191 节　·　前言与回望 15 段</output>
+</div>
+<nav id="toc" aria-label="章节目录"><section><h3>前言</h3><a href="#ch-preface">九个问题</a></section><section><h3>核心册</h3><a href="#ch-1">1　从一支向量到整个平面</a><a href="#ch-2">2　矩阵与线性映射</a><a href="#ch-3">3　线性方程组与高斯消元</a><a href="#ch-4">4　向量空间与子空间</a><a href="#ch-5">5　坐标、换基与相似</a><a href="#ch-6">6　秩与四个基本子空间</a><a href="#ch-7">7　行列式</a><a href="#ch-8">8　内积、范数与正交</a><a href="#ch-9">9　投影、QR 与最小二乘</a><a href="#ch-10">10　特征值与特征向量</a><a href="#ch-11">11　对称矩阵、二次型与正定</a><a href="#ch-12">12　奇异值、伪逆与低秩近似</a><a href="#ch-13">13　矩阵范数、条件数与数值计算</a><a href="#ch-14">14　综合案例：从测量到决策</a></section><section><h3>专题 A</h3><a href="#ch-A1">A1　矩阵分解的统一视角</a><a href="#ch-A2">A2　结构化矩阵与大规模计算</a><a href="#ch-A3">A3　低秩、压缩与推荐</a><a href="#ch-A4">A4　统计几何与主成分分析</a><a href="#ch-A5">A5　数值稳定性与误差分析</a><a href="#ch-A6">A6　共享单车的周表压缩与小时预测</a></section><section><h3>专题 B</h3><a href="#ch-B1">B1　仿射空间与凸几何</a><a href="#ch-B2">B2　线性规划与对偶</a><a href="#ch-B3">B3　线性动态系统</a><a href="#ch-B4">B4　复数空间、傅里叶与信号</a><a href="#ch-B5">B5　应用：网络流、投入产出、排期、控制</a></section><section><h3>专题 C</h3><a href="#ch-C1">C1　矩阵微分与迹技巧</a><a href="#ch-C2">C2　自动微分与反向传播</a><a href="#ch-C3">C3　非线性最小二乘与优化</a><a href="#ch-C4">C4　三维旋转与 SO(3)</a><a href="#ch-C5">C5　刚体的位置与运动</a><a href="#ch-C6">C6　机器人运动学、视觉与综合项目</a></section><section><h3>附录</h3><a href="#ch-app">附录：符号、术语与资源</a></section><section><h3>全书回望</h3><a href="#ch-review">重新认识线性代数</a></section></nav>
+</aside>
+<main>
+<div id="intro">
+<div class="by">全书逐章逐节审查　 /　 2026.12.21</div>
+<h1>读完一节，能说清刚弄懂了什么吗？</h1>
+<p>翻到 6.5，记分员报两个数，四栏就都能填出来。读者正想追问“只报一个行不行”，书里先换了表头，又去查抄错的数。这样的地方，值得先把读者等着看的下一步挪回来。</p>
+<ul>
+<li><b>51</b><span class="g1">重排主线</span><span>把分散的推理接起来，给扩展内容另找位置。</span></li>
+<li><b>84</b><span class="g2">局部补强</span><span>补上读者得自己猜的条件、转折或最后一个判断。</span></li>
+<li><b>56</b><span class="g3">保留结构</span><span>原有顺序已经有效，微调建议供选用。</span></li>
+</ul>
+<p>以上统计覆盖 32 章的 191 节，含附录。章评单独判断，建议整体重排的有第 12 章和专题 B4。前言九问、全书回望六节另列。每节标题下是建议用来带读的问题，展开可以对照阅读感受、具体改法和读完后应能解释的结论。</p>
+<div class="jump"><a href="#s-6-5">6.5　怎样起头</a><a href="#s-12-2">12.2　怎样转折</a><a href="#s-14-6">14.6　怎样收尾</a><a href="#s-9-1">9.1　值得保留</a><a href="#ch-B4">B4　全章串读</a></div>
+<p class="fine"><a href="./teaching-narrative-review.md">总评、跨章衔接与三段改写示范</a>　·　按本轮书稿模拟试读。筛选针对节，章评保留作上下文。“读原文”使用本机 4323 端口，“源稿”指向仓库文件。</p>
+</div>
+<p id="none" hidden>没有找到相应内容。试试一小段文字，或重置筛选。</p>
+<article id="ch-preface" data-vol="前言与回望" data-extra="1">
+<header><div class="eyebrow">前言与回望　/　总评　<span class="level g2">局部补强</span></div>
+<h2>前言</h2>
+<div class="mainq">两张不同的照片经过同样处理，什么时候会彻底分不清？</div>
+<dl><dt>原文读感</dt><dd>照片让九问互相照应。中间积木和直尺可以独立成课，后面又出现底图存储量，若逐个展开，第一句的疑问容易被盖住。</dd>
+<dt>建议调整</dt><dd>把“各给一半”作为首次阅读的中点，明确这里已经解答开篇。后半只沿“找不回时，哪些东西还值得留”前进，其他实验按兴趣展开。</dd>
+<dt>合书之后</dt><dd>处理结果能否区分两份原稿，要看原稿的差别是否还留在输出里。保留哪些差别，取决于接下来想做什么。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#ch-preface">定位</a></div></header>
+<div class="count"><strong>分段审查</strong><span>共 9 段　重排 0　补强 4　保留 5</span></div>
+<details class="row" id="s-preface1" data-grade="3" data-key="前1">
+<summary><span class="name"><b>前1</b> 照片与向量</span><span class="level g3">保留结构</span><span class="question">照片怎么变成图上的一个点？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从左格 3、右格 2 到左右互换，按钮和点的移动在说同一件事。最后才扩展到向量。</dd>
+<dt>可选微调</dt><dd>保留第一次互换，让读者在看到点移动之前先指出哪一项会改变横坐标。</dd>
+<dt>合书之后</dt><dd>先约定顺序，一对数就能同时表示两格亮度和图上的一点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#photo">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface1">定位</a></div></div>
+</details><details class="row" id="s-preface2" data-grade="3" data-key="前2">
+<summary><span class="name"><b>前2</b> 拼出一张照片</span><span class="level g3">保留结构</span><span class="question">给两张底图就一定能拼出想要的照片吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>换掉乙图后份数变了，再让两张图都只亮左格便失败。同样两张底图的反差足够清楚。</dd>
+<dt>可选微调</dt><dd>保留最后一次失败，让读者先指出怎么改份数都不变的那一格，再给张成这个名称。</dd>
+<dt>合书之后</dt><dd>两张底图若只能改变同一格，份数再多也补不出另一格的亮度。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#span">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface2">定位</a></div></div>
+</details><details class="row" id="s-preface3" data-grade="3" data-key="前3">
+<summary><span class="name"><b>前3</b> 换一种记法</span><span class="level g3">保留结构</span><span class="question">同一张照片为什么能记成两份不同的步数？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>底图换成格纸，横走一步斜走两步接上前一问的拼法。图没变和记录变了可以同时看到。</dd>
+<dt>可选微调</dt><dd>在换纸前后都让读者复原左格 3、右格 2，点明下一问才开始动图上的点。</dd>
+<dt>合书之后</dt><dd>步数随基本步改变，给定一组基之后，同一个点才有唯一一份步数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#coordinates">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface3">定位</a></div></div>
+</details><details class="row" id="s-preface4" data-grade="2" data-key="前4">
+<summary><span class="name"><b>前4</b> 矩阵与变换</span><span class="level g2">局部补强</span><span class="question">知道两种基本步变成什么，能画出其余所有点吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>图上按线性规则操作容易让人误以为这是所有画法的共同性质。第四个角的反例线索在展开内容中。</dd>
+<dt>建议调整</dt><dd>把“还得答应保留相加和缩放”放在主文完成第一次重画时。留下第四角作为第二章要检验的承诺。</dd>
+<dt>合书之后</dt><dd>一旦约定保留线性组合，两种基本步的去向就决定整张图怎样重画。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#transform">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface4">定位</a></div></div>
+</details><details class="row" id="s-preface5" data-grade="3" data-key="前5">
+<summary><span class="name"><b>前5</b> 消失的差别</span><span class="level g3">保留结构</span><span class="question">交换得越多，两张照片就越难分辨吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从一半继续推到全部交换，先重合再分开，读者亲手推翻了一个自然的猜测。</dd>
+<dt>可选微调</dt><dd>保留越过一半的操作。在介绍秩之前先让读者用亮暗次序解释为什么全部交换仍能倒回去。</dd>
+<dt>合书之后</dt><dd>各给一半抹去差别，全部交换却只换了位置。变化大不等于丢得多。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#loss">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface5">定位</a></div></div>
+</details><details class="row" id="s-preface6" data-grade="2" data-key="前6">
+<summary><span class="name"><b>前6</b> 寻找原图</span><span class="level g2">局部补强</span><span class="question">已知混合规则和目标图，究竟能找回几张原图？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三种解在照片上已经讲完。若再展开亮度限制、三维积木塔和按列组合，读者会几次改换想求的东西。</dd>
+<dt>建议调整</dt><dd>先用两张目标图把唯一、多解和无解放到一起。将可用亮度作为一条边界提醒，积木另给“换个例子再试”的入口。</dd>
+<dt>合书之后</dt><dd>同一条规则下，先问目标能不能出现，再问可能的原图是否只有一张。还要检查数字是否在允许范围内。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#equations">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface6">定位</a></div></div>
+</details><details class="row" id="s-preface7" data-grade="2" data-key="前7">
+<summary><span class="name"><b>前7</b> 最近的答案</span><span class="level g2">局部补强</span><span class="question">两格必须一样亮，怎样选出离目标照片最近的一张？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>对角线上的中点很直观。展开后换成斜尺，垂足与取平均的区别容易被连续的新坐标淹没。</dd>
+<dt>建议调整</dt><dd>先把照片的中点和垂足指到同一点。直尺只留下“换条斜线，平均还灵吗”，完整的试算可以引到 9.1。</dd>
+<dt>合书之后</dt><dd>在这里按两格误差平方和挑选，最近点就是垂足。取平均是对角线这一个情形的结果。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#nearest">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface7">定位</a></div></div>
+</details><details class="row" id="s-preface8" data-grade="3" data-key="前8">
+<summary><span class="name"><b>前8</b> 重复一百次</span><span class="level g3">保留结构</span><span class="question">每轮只给对方四分之一，第一百轮真会一样亮吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>屏幕分不清与算式中差值仍为正发生冲突，总量不变与差值减半都能用来解释同一现象。</dd>
+<dt>可选微调</dt><dd>保留精确差值，让读者用各给一半作唯一一次对照，特征向量的名称放在结论之后。</dd>
+<dt>合书之后</dt><dd>差值反复减半会越来越小，有限轮后仍不为零。跟踪和与差就能跳过中间的计算。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#eigen">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface8">定位</a></div></div>
+</details><details class="row" id="s-preface9" data-grade="2" data-key="前9">
+<summary><span class="name"><b>前9</b> 分解与压缩</span><span class="level g2">局部补强</span><span class="question">一幅山水只留下几层，轮廓还在，哪些细节却找不回来了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>由复原转为近似是好转折，最后讨论每层存几个数、文件有多大，容易把全篇的落点变成算存储量。</dd>
+<dt>建议调整</dt><dd>保留同一处细节的前后比较。把每层 209 个数的推算留在折叠里，末句请读者决定辨认轮廓和复原细节是否该留同样多层。</dd>
+<dt>合书之后</dt><dd>压缩能否接受，要先说清接收者希望辨认什么。保留轮廓和精确重现每个亮度是两种要求。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/preface/#compression">读原文 ↗</a><a href="../src/pages/preface.astro">源稿</a><a class="anchor" href="#s-preface9">定位</a></div></div>
+</details>
+</article>
+<article id="ch-1" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g3">保留结构</span></div>
+<h2>1　从一支向量到整个平面</h2>
+<div class="mainq">一张透明纸上的箭头，怎样用两个数说清楚，让别人原样画回来？</div>
+<dl><dt>原文读感</dt><dd>开头换了格纸，章末反过来拿纸条重画，贯穿得好。自测后又有函数和第四个角，两次换题会冲淡最后的印象。</dd>
+<dt>可选微调</dt><dd>保留原顺序。在函数选读之前让读者用自己的话给收信人写张说明，标明用哪两步、按什么顺序、为何没有第二种走法。第四个角单作下章预告。</dd>
+<dt>合书之后</dt><dd>固定一组有序基，每支箭头恰有一份坐标。换一组基，同一支箭头就可能换一份记录。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/">读原文 ↗</a><a href="../src/content/book/core/01/index.mdx">源稿</a><a href="../src/content/book/core/01/summary.md">小结</a><a href="../src/content/book/core/01/exercises.mdx">章末习题</a><a class="anchor" href="#ch-1">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 7 节　重排 0　补强 4　保留 3</span></div>
+<details class="row" id="s-1-1" data-grade="3" data-key="1.1">
+<summary><span class="name"><b>1.1</b> 位移、向量与坐标</span><span class="level g3">保留结构</span><span class="question">两人从不同地点出发，为什么仍然可以说他们走出了同一段位移？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从两人走路，到挪原点、平移箭头，再到算回程，读者始终能用同一件事检验自己的判断。</dd>
+<dt>可选微调</dt><dd>保留两次平移实验。让读者先遮住箭尾坐标，判断能不能只报箭尖，再把原点挪到箭尾验一次。</dd>
+<dt>合书之后</dt><dd>位移取决于终点与起点之差。只有在起点坐标为零时，终点坐标才直接给出位移。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/01/">读原文 ↗</a><a href="../src/content/book/core/01/01.mdx">源稿</a><a class="anchor" href="#s-1-1">定位</a></div></div>
+</details><details class="row" id="s-1-2" data-grade="2" data-key="1.2">
+<summary><span class="name"><b>1.2</b> 向量的数乘与长度</span><span class="level g2">局部补强</span><span class="question">沿一条斜线，只报一个数，能否同时说清往哪走、走多远？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从倒退半步讲到单位向量很顺，临末独立练习却先考从第二项起求和，容易把求和下标当成今天的难点。</dd>
+<dt>建议调整</dt><dd>把求和记号的试算紧贴符号初次出现处。末题先让学生沿原箭头反向画出两倍长，再问来回缩放能否走到斜线外。</dd>
+<dt>合书之后</dt><dd>倍数的正负决定朝向，绝对值决定长度放大几倍。非零箭头的所有倍数恰好铺满一条直线。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/scale/">读原文 ↗</a><a href="../src/content/book/core/01/scale.mdx">源稿</a><a class="anchor" href="#s-1-2">定位</a></div></div>
+</details><details class="row" id="s-1-3" data-grade="2" data-key="1.3">
+<summary><span class="name"><b>1.3</b> 向量的加减与线性组合</span><span class="level g2">局部补强</span><span class="question">斜走已经到了正确高度，还差的横向一格怎么补？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头这一格自然引出相加，减法和运算法则随后占据篇幅。末题同时缩放两项，初学者容易忘了它和补路的关系。</dd>
+<dt>建议调整</dt><dd>在减法处明确写出“目标减去已走的路就是还差的那一步”。让纵轴末题先画出需要抵消的水平分量，再用分配律解释。</dd>
+<dt>合书之后</dt><dd>先给每种步子选倍数再相加，就得到线性组合。向量相减能告诉我们还缺哪一段。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/02/">读原文 ↗</a><a href="../src/content/book/core/01/02.mdx">源稿</a><a class="anchor" href="#s-1-3">定位</a></div></div>
+</details><details class="row" id="s-1-4" data-grade="3" data-key="1.4">
+<summary><span class="name"><b>1.4</b> 向量组的张成空间</span><span class="level g3">保留结构</span><span class="question">能走到指定的一个点，怎样才能断定整个平面都走得到？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先算一对步数，再把目标换成任意点，末题用直线检验两个方向的论证，结尾添第三步自然引出唯一性。</dd>
+<dt>可选微调</dt><dd>保留直线题。把“走不出这条线”和“线上哪里都能到”并排，让学生指出缺了哪一半还不能说张成空间就是这条线。</dd>
+<dt>合书之后</dt><dd>张成空间收集所有能拼出的结果。说它等于某个集合，既要排除外面，也要走遍里面。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/03/">读原文 ↗</a><a href="../src/content/book/core/01/03.mdx">源稿</a><a class="anchor" href="#s-1-4">定位</a></div></div>
+</details><details class="row" id="s-1-5" data-grade="2" data-key="1.5">
+<summary><span class="name"><b>1.5</b> 线性相关与表示的唯一性</span><span class="level g2">局部补强</span><span class="question">一个终点有两套走法，其他走得到的终点也会这样吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>把两套步数相减很有说服力，后面插入接近共线，容易把算出的步数很大和步数不唯一混起来。</dd>
+<dt>建议调整</dt><dd>先让读者把同一趟抵消的走法加到任意一份记录上，答完开头。近共线另作追问，明确只要还不共线，记录即便很大也仍唯一。</dd>
+<dt>合书之后</dt><dd>有一组不全为零的步数能回到原点，就能把它加到任一已有走法上，制造同一终点的另一份表示。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/04/">读原文 ↗</a><a href="../src/content/book/core/01/04.mdx">源稿</a><a class="anchor" href="#s-1-5">定位</a></div></div>
+</details><details class="row" id="s-1-6" data-grade="3" data-key="1.6">
+<summary><span class="name"><b>1.6</b> 基与维数</span><span class="level g3">保留结构</span><span class="question">要把每个点都写出来，又不许有两份写法，究竟需要几种基本步？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头把前两节的存在与唯一并在一起，三栏合计又拆穿了“写几栏就是几维”的误解，结尾回到两张格纸。</dd>
+<dt>可选微调</dt><dd>保留把合计改报差的题。进入三栏记录时先问收信人能否自己补最后一栏，让学生在计算前预判答案。</dd>
+<dt>合书之后</dt><dd>一组基既张成空间又线性无关。维数数的是一份坐标里可以独立决定的数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/05/">读原文 ↗</a><a href="../src/content/book/core/01/05.mdx">源稿</a><a class="anchor" href="#s-1-6">定位</a></div></div>
+</details><details class="row" id="s-1-7" data-grade="2" data-key="1.7">
+<summary><span class="name"><b>1.7</b> 同一向量在不同基下的坐标</span><span class="level g2">局部补强</span><span class="question">给几百个点换一套坐标，怎样一次写好通用的换算办法？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头说换格纸，后半已经在按规则重画箭头。两种计算都用到两支基向量，初学者容易把两件事当成同一个动作。</dd>
+<dt>建议调整</dt><dd>先用通式把章首的点换过去再换回来。接着在同一幅图上固定格纸、移动终点，明确从这里开始为第二章准备另一个问题。</dd>
+<dt>合书之后</dt><dd>换基时同一支箭头换了记录。给定新基的每一步在旧基下怎样走，就能把所有新坐标换回旧坐标。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/01/06/">读原文 ↗</a><a href="../src/content/book/core/01/06.mdx">源稿</a><a class="anchor" href="#s-1-7">定位</a></div></div>
+</details>
+</article>
+<article id="ch-2" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>2　矩阵与线性映射</h2>
+<div class="mainq">只看两支基本箭头被画到哪里，什么时候就能重画整张图？</div>
+<dl><dt>原文读感</dt><dd>章首第四个角很有吸引力，章末也有回扣。中途从列转到计分、外积、迹，突然要记好几套运算，原问题逐渐隐去。</dd>
+<dt>建议调整</dt><dd>先让同一幅图完成三次任务，判定能否由两列决定、连续重画、遮住原图看能否找回。把计分放在“若只读结果中的一个数”下面，迹单列延伸。</dd>
+<dt>合书之后</dt><dd>线性保证知道基向量的去向就能画出一切。要从新图找回原图，还得看不同的点有没有重合。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/">读原文 ↗</a><a href="../src/content/book/core/03/index.mdx">源稿</a><a href="../src/content/book/core/03/summary.md">小结</a><a href="../src/content/book/core/03/exercises.mdx">章末习题</a><a class="anchor" href="#ch-2">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 3　保留 2</span></div>
+<details class="row" id="s-2-1" data-grade="3" data-key="2.1">
+<summary><span class="name"><b>2.1</b> 从函数到线性映射</span><span class="level g3">保留结构</span><span class="question">三角位置相同，第四个角凭什么一定补成平行四边形？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两轴上完全相同的两种画法，在第四角才露出差别。先让人猜再用乘积项推翻猜测，定义有了用处。</dd>
+<dt>可选微调</dt><dd>保留甲乙两图。把末尾高度被抹去的例子明确作为下一问，先用一句话交代第四个角怎样由相加确定。</dd>
+<dt>合书之后</dt><dd>在一组基上给定去向，保持线性组合的画法只有一种。只核对两条坐标轴还不能保证处处线性。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/01/">读原文 ↗</a><a href="../src/content/book/core/03/01.mdx">源稿</a><a class="anchor" href="#s-2-1">定位</a></div></div>
+</details><details class="row" id="s-2-2" data-grade="2" data-key="2.2">
+<summary><span class="name"><b>2.2</b> 核、像与原像的唯一性</span><span class="level g2">局部补强</span><span class="question">一个点落在横轴上，它原来可能在哪儿？什么结果根本画不出来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>投影提出了两个明白的问题，末段单射、满射、同构和系数映射接连出现，两个问题与这些名词的对应要读者自己找。</dd>
+<dt>建议调整</dt><dd>把投影的输出范围先定为整个平面，再定为横轴。分别问有无原像、是否唯一，然后才给名称。同构用两问都通过的坐标映射收尾。</dd>
+<dt>合书之后</dt><dd>像决定哪些目标有解，核决定有解时还能怎样改动输入。目标空间改小可能改变满射性，却没有找回丢掉的高度。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/02/">读原文 ↗</a><a href="../src/content/book/core/03/02.mdx">源稿</a><a class="anchor" href="#s-2-2">定位</a></div></div>
+</details><details class="row" id="s-2-3" data-grade="2" data-key="2.3">
+<summary><span class="name"><b>2.3</b> 线性映射的矩阵表示</span><span class="level g2">局部补强</span><span class="question">一条重画规则，为什么只抄两列就够了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从走一步到按列拼图很清楚，接着转到按行、尺寸、列空间、换基，末题又要求判断合计有没有错。</dd>
+<dt>建议调整</dt><dd>用同一张三栏表串起后半。按列看改一个输入会牵动哪几栏，按行看每栏怎么算，再用组合解释为什么多出的 1 拼不出来。换基记号留作回读。</dd>
+<dt>合书之后</dt><dd>矩阵的每列是一支输入基向量的像。输入坐标给出各列的份数，能拼出的全部结果就是列空间。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/03/">读原文 ↗</a><a href="../src/content/book/core/03/03.mdx">源稿</a><a class="anchor" href="#s-2-3">定位</a></div></div>
+</details><details class="row" id="s-2-4" data-grade="2" data-key="2.4">
+<summary><span class="name"><b>2.4</b> 映射的复合与矩阵乘法</span><span class="level g2">局部补强</span><span class="question">先拉宽再旋转，一百个点能否都只算一次？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两道工序给乘法顺序提供了理由。讲到分块后，结尾改算计算表的一列，容易只剩下行乘列的口诀。</dd>
+<dt>建议调整</dt><dd>两支基向量各走完两道工序后，立即拿原图任一点验算。再交换工序看同一点落在哪里。分块放在“整批点一起算”的延伸里。</dd>
+<dt>合书之后</dt><dd>乘积的第几列就是第几支基向量走完全部工序的结果。先做的那步写在右边。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/04/">读原文 ↗</a><a href="../src/content/book/core/03/04.mdx">源稿</a><a class="anchor" href="#s-2-4">定位</a></div></div>
+</details><details class="row" id="s-2-5" data-grade="1" data-key="2.5">
+<summary><span class="name"><b>2.5</b> 左乘、右乘、转置与外积</span><span class="level g1">重排主线</span><span class="question">知道积分和奖章怎样折成总分，能否直接说出每多答对一道题值几分？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>计分足以说明行、列与权重回传。转到一条分数画两根长条后又接迹和循环性，读者要先后解决几个彼此独立的问题。</dd>
+<dt>建议调整</dt><dd>把“从总分追到每道题”作为首读终点，用第二栏不计分验算。另起一问“若只传总分能画出什么”引出外积，迹和循环性放在独立延伸里。</dd>
+<dt>合书之后</dt><dd>一项输出的权重可以沿计算过程往回算。转置把输出端的权重换成每个输入增加一个单位时总分的变化量。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/05/">读原文 ↗</a><a href="../src/content/book/core/03/05.mdx">源稿</a><a class="anchor" href="#s-2-5">定位</a></div></div>
+</details><details class="row" id="s-2-6" data-grade="3" data-key="2.6">
+<summary><span class="name"><b>2.6</b> 平面变换中的两个独立方向</span><span class="level g3">保留结构</span><span class="question">两列一直靠近，什么时候才真的分不清原来的点？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>在参数为 2 和负 2 时都压成线段，第二次两列根本没碰到，迫使读者放弃只看列是否相同的猜法。</dd>
+<dt>可选微调</dt><dd>保留两次压平，先让读者说出各自丢的是和还是差。连续做两次变换的计算用来验证同一方向上的倍率能连乘。</dd>
+<dt>合书之后</dt><dd>和与差沿各自的方向独立伸缩。某个倍率恰好变成零，对应的分量才从输出中完全消失。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/03/06/">读原文 ↗</a><a href="../src/content/book/core/03/06.mdx">源稿</a><a class="anchor" href="#s-2-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-3" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g3">保留结构</span></div>
+<h2>3　线性方程组与高斯消元</h2>
+<div class="mainq">遮住原图，只给一个落点，怎样找回所有可能的起点，还能保证没漏？</div>
+<dl><dt>原文读感</dt><dd>章首擦掉一行、账单相减、阶梯形和电路接得上。小结用原图重做了一次，但随后又有整篇综合题，层次容易混在一起。</dd>
+<dt>可选微调</dt><dd>把章末原图的解整理成一份能当场查验的答复，分别标出解存在的证据、没漏解的理由。第一篇综合题另给阅读停点。</dd>
+<dt>合书之后</dt><dd>消元把共同条件改写成容易读的形式。矛盾行排除所有解，没有矛盾时自由变量告诉我们还有多少选择。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/">读原文 ↗</a><a href="../src/content/book/core/02/index.mdx">源稿</a><a href="../src/content/book/core/02/summary.md">小结</a><a href="../src/content/book/core/02/exercises.mdx">章末习题</a><a class="anchor" href="#ch-3">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 0　补强 4　保留 2</span></div>
+<details class="row" id="s-3-1" data-grade="3" data-key="3.1">
+<summary><span class="name"><b>3.1</b> 线性方程组的三种读法</span><span class="level g3">保留结构</span><span class="question">两张账单上同一杯饮料价格不变，怎样在两张图上认出同一组单价？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从 8 元、5 元两笔消费开始，末题仍用同一笔涨价检查两张纸上的变化。例子给输入、输出各自的意义。</dd>
+<dt>可选微调</dt><dd>保留涨价题。把“单价在哪张图上、总价在哪张图上”留作画图前的第一问，两幅图都标上单位。</dd>
+<dt>合书之后</dt><dd>在单价平面找两条线的交点，和在总价平面用两列拼出账单，求的是同一组数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/01/">读原文 ↗</a><a href="../src/content/book/core/02/01.mdx">源稿</a><a class="anchor" href="#s-3-1">定位</a></div></div>
+</details><details class="row" id="s-3-2" data-grade="2" data-key="3.2">
+<summary><span class="name"><b>3.2</b> 等价方程组与初等行变换</span><span class="level g2">局部补强</span><span class="question">账单相减能读出果汁的价钱，为什么不能把两张原单全扔掉？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>可撤销这个标准很清楚，初等矩阵放到右边后问题变成了行空间与列空间各保留什么，容易误记为任何可逆改动都保留原解。</dd>
+<dt>建议调整</dt><dd>先用错误草稿做一次倒放，分清改整行与漏改右端，再讲初等矩阵。右乘用换了未知量含义的反例另作辨析。</dd>
+<dt>合书之后</dt><dd>对整条等式做可逆的行操作，原来合格的单价仍合格，也不会添进新的单价。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/02/">读原文 ↗</a><a href="../src/content/book/core/02/02.md">源稿</a><a class="anchor" href="#s-3-2">定位</a></div></div>
+</details><details class="row" id="s-3-3" data-grade="2" data-key="3.3">
+<summary><span class="name"><b>3.3</b> 高斯消元与阶梯形</span><span class="level g2">局部补强</span><span class="question">每一步都合法，怎样保证刚消掉的未知量不会又跑回来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>前节结尾问了次序，开头却给出已经容易回代的方程。到简化形唯一性时，读者可能以为每次求解都必须化到底。</dd>
+<dt>建议调整</dt><dd>在第一组容易回代的方程旁放上消元前的样子，说明这就是目标。回代一次后标明求解可以停，再用两份不同草稿引出唯一性。</dd>
+<dt>合书之后</dt><dd>阶梯形让每轮在更小的范围内消元，回代就能解题。继续化到简化形，才得到统一的核对形式。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/03/">读原文 ↗</a><a href="../src/content/book/core/02/03.mdx">源稿</a><a class="anchor" href="#s-3-3">定位</a></div></div>
+</details><details class="row" id="s-3-4" data-grade="3" data-key="3.4">
+<summary><span class="name"><b>3.4</b> 解的存在性、唯一性与通解</span><span class="level g3">保留结构</span><span class="question">多告诉我一条等式，会定下答案、什么也没多说，还是让原条件互相冲突？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一个左端换一处数就改变解的情形，随后用两份答案的差找出变化方向，最后保留同一系数换右端。推进完整。</dd>
+<dt>可选微调</dt><dd>保留三种结果并排出现的次序。请读者每次先圈出决定结论的那一行或那一列，最后再把全部解写出来。</dd>
+<dt>合书之后</dt><dd>先找矛盾行，再看自由列。只要有一个解，其余解恰好是它加上齐次方程的所有解。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/04/">读原文 ↗</a><a href="../src/content/book/core/02/04.mdx">源稿</a><a class="anchor" href="#s-3-4">定位</a></div></div>
+</details><details class="row" id="s-3-5" data-grade="2" data-key="3.5">
+<summary><span class="name"><b>3.5</b> 同一组系数，多组右端</span><span class="level g2">局部补强</span><span class="question">每天买的杯数没变，换了一叠总价单，哪些步骤可以只做一次？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>并排做消元已经回答复用问题，末段突然把每天账单改成一行，读者容易以为还要学另一套解法。</dd>
+<dt>建议调整</dt><dd>先用两天账单勾出完全相同的行操作和必须分开看的右端。横排版本只用一天的数据向回核对，作为表格读法补充。</dd>
+<dt>合书之后</dt><dd>系数固定就能共用一套行操作。各张账单能否成立，要分别检查变换后的右端。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/05/">读原文 ↗</a><a href="../src/content/book/core/02/05.md">源稿</a><a class="anchor" href="#s-3-5">定位</a></div></div>
+</details><details class="row" id="s-3-6" data-grade="2" data-key="3.6">
+<summary><span class="name"><b>3.6</b> 两节点电路的电流平衡与电压求解</span><span class="level g2">局部补强</span><span class="question">调大送入的电流和拆掉一条通向地的支路，哪一种会让原先的解法失效？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开场问电流走哪条路，结束却谈只能知道电压差。电路新手得自己发现本节其实在检验前两节的判断。</dd>
+<dt>建议调整</dt><dd>开场并排放两幅只差接地支路的图。先算完整电路的三组右端，再拆支路，把新增的相容条件和自由量分别指给读者看。</dd>
+<dt>合书之后</dt><dd>接法不变时可以重用系数。只剩中间电阻时，电流必须有进有出，电压差确定，两个电位仍可一起平移。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/02/06/">读原文 ↗</a><a href="../src/content/book/core/02/06.mdx">源稿</a><a class="anchor" href="#s-3-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-4" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>4　向量空间与子空间</h2>
+<div class="mainq">桥拱两端的高度都量准了，为什么中间仍能画出不同的曲线？</div>
+<dl><dt>原文读感</dt><dd>章首很吸引人，也已经演完更正单、插值基和绳子离桥拱的两个高度。正文再从逐点加法开始，读者容易觉得开了第二次头。</dd>
+<dt>建议调整</dt><dd>章首先停在 25 厘米和 12.5 厘米两种预测都对得上。让正文一步步解释它们的差、全部可能和第三次测量，章末让测量员决定补量哪里。</dd>
+<dt>合书之后</dt><dd>在至多二次的模型里，两处高度留下一个可自由改变的方向。再量第三个不同位置，曲线才由数据唯一确定。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/">读原文 ↗</a><a href="../src/content/book/core/04/index.mdx">源稿</a><a href="../src/content/book/core/04/summary.md">小结</a><a href="../src/content/book/core/04/exercises.mdx">章末习题</a><a class="anchor" href="#ch-4">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 3　保留 2</span></div>
+<details class="row" id="s-4-1" data-grade="2" data-key="4.1">
+<summary><span class="name"><b>4.1</b> 函数与矩阵的线性组合</span><span class="level g2">局部补强</span><span class="question">两张桥拱图两端一样，纸上把一张减去另一张，得到的究竟是什么？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开场先解释同一横坐标处怎样相加，章首“桥拱改了多少”的需要稍后才回来。结尾再换矩阵，像第三种材料重新起讲。</dd>
+<dt>建议调整</dt><dd>先叠两张桥图，指着同一横坐标问高度差，再定义逐点运算。矩阵只用一次逐格相减对照，收回哪些位置不受改动。</dd>
+<dt>合书之后</dt><dd>两条曲线的差仍是一条函数，记录每个位置改了多少。固定的测点上，这条差曲线取零。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/01/">读原文 ↗</a><a href="../src/content/book/core/04/01.mdx">源稿</a><a class="anchor" href="#s-4-1">定位</a></div></div>
+</details><details class="row" id="s-4-2" data-grade="2" data-key="4.2">
+<summary><span class="name"><b>4.2</b> 向量空间的定义与基本性质</span><span class="level g2">局部补强</span><span class="question">连研究的是箭头、函数还是矩阵都不知道，哪些等式仍然敢用？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头的盲算能引出公理。公理清单、逐条验证、换标量三段连读，很难分清哪些该先接受、哪些可以推出来。</dd>
+<dt>建议调整</dt><dd>把开头等式的证明放在清单旁，标出实际用过哪几条。用“恰好二次”的失败结束首次阅读，换标量留作对条件的追问。</dd>
+<dt>合书之后</dt><dd>向量空间公理让同一套推理适用于不同对象。先核对允许运算和标量，才能放心沿用这些结论。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/02/">读原文 ↗</a><a href="../src/content/book/core/04/02.md">源稿</a><a class="anchor" href="#s-4-2">定位</a></div></div>
+</details><details class="row" id="s-4-3" data-grade="3" data-key="4.3">
+<summary><span class="name"><b>4.3</b> 子空间的判定与齐次条件</span><span class="level g3">保留结构</span><span class="question">把经过原点改成经过某个固定的非零点，允许的曲线还能组成子空间吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从过原点的曲线，到只改等号右边，再到求一组基，判断和计算沿着同一条约束展开。</dd>
+<dt>可选微调</dt><dd>保留只改右端的题。讲“同时”和“任选”时用两条满足不同条件的曲线试加一次，然后回到固定测点上。</dd>
+<dt>合书之后</dt><dd>齐次线性条件允许叠加和缩放。相容的非齐次条件给出一份特解加上所有允许的改动。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/03/">读原文 ↗</a><a href="../src/content/book/core/04/03.md">源稿</a><a class="anchor" href="#s-4-3">定位</a></div></div>
+</details><details class="row" id="s-4-4" data-grade="3" data-key="4.4">
+<summary><span class="name"><b>4.4</b> 坐标映射与向量空间的同构</span><span class="level g3">保留结构</span><span class="question">一张表写系数，一张表写三个位置的高度，怎样确认它们记录的是同一条曲线？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从两张记录单到一个位置上的误差，同构有了能核对的作用。末尾追问能否只用两个数，正好给下一节留下任务。</dd>
+<dt>可选微调</dt><dd>保留两张单互相恢复的过程。收尾让读者分别说出改一栏后哪条曲线变了，以及仅换记录方式时哪条曲线没变。</dd>
+<dt>合书之后</dt><dd>线性且能唯一往返的记录方式保留线性组合，因而可以在记录单上判断张成和无关。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/04/">读原文 ↗</a><a href="../src/content/book/core/04/04.mdx">源稿</a><a class="anchor" href="#s-4-4">定位</a></div></div>
+</details><details class="row" id="s-4-5" data-grade="2" data-key="4.5">
+<summary><span class="name"><b>4.5</b> 基、维数与基交换</span><span class="level g2">局部补强</span><span class="question">三个系数能记一条二次以内的曲线，有人说他换个记法只要两个数，可能吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>幂基换成插值基的步骤很具体，但连续几次换入换出容易让人专注于操作，忘了为什么要保护已经换进去的项。</dd>
+<dt>建议调整</dt><dd>先假设对方的两个数够用，让读者试着安放三支独立向量。每次交换注明已安放几支、剩几个位置，再把失败归纳成交换引理。</dd>
+<dt>合书之后</dt><dd>每换入一支独立向量就占去一个位置。两组基互相比，谁都不能比对方长，维数才有确定含义。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/05/">读原文 ↗</a><a href="../src/content/book/core/04/05.md">源稿</a><a class="anchor" href="#s-4-5">定位</a></div></div>
+</details><details class="row" id="s-4-6" data-grade="1" data-key="4.6">
+<summary><span class="name"><b>4.6</b> 子空间的和、交与直和</span><span class="level g1">重排主线</span><span class="question">只量两点，怎样把曲线拆成读数确定的一部分和量不出来的一部分？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头拆一次项与二次项，随后算和、交、维数、不同基下的交，直到最后才看出直和与桥拱的关系。</dd>
+<dt>建议调整</dt><dd>把末段两点连线提前。先用直线加一条两端为零的曲线，问拆法何时唯一，再用有公共方向的反例引出交和维数。异基求交另列计算训练。</dd>
+<dt>合书之后</dt><dd>选定一个互补空间后，读数决定其中的代表，剩下的改动落在核里。连成直线是额外的选择。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/04/06/">读原文 ↗</a><a href="../src/content/book/core/04/06.mdx">源稿</a><a class="anchor" href="#s-4-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-5" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>5　坐标、换基与相似</h2>
+<div class="mainq">同一张照片混合一百次，能不能一开始换个记法，到最后才换回来？</div>
+<dl><dt>原文读感</dt><dd>章首平均与半差已经揭示捷径，5.2 至 5.5 换成相机、逆矩阵与折痕，回到第一百轮之前缺少持续的检验。小结重做一次混合很有用。</dd>
+<dt>建议调整</dt><dd>章首先留下一份“只在两端换算”的草稿。5.2 判别谁变了，5.3 查能否还原，5.4 写换算，5.5 验中间能否抵消，5.6 最后算第一百轮。</dd>
+<dt>合书之后</dt><dd>同一个变换换成合适的坐标，反复作用就能分开计算。每轮的还原和下一轮的换入互相抵消。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/">读原文 ↗</a><a href="../src/content/book/core/05/index.mdx">源稿</a><a href="../src/content/book/core/05/summary.md">小结</a><a href="../src/content/book/core/05/exercises.mdx">章末习题</a><a class="anchor" href="#ch-5">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 2　保留 3</span></div>
+<details class="row" id="s-5-1" data-grade="3" data-key="5.1">
+<summary><span class="name"><b>5.1</b> 有序基与坐标</span><span class="level g3">保留结构</span><span class="question">保存两格亮度和保存平均、半差，怎样查出两份记录说的是同一张照片？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先拆分再合成，斜步交换的实验把次序的意义画出来，最后只改平均和半差又回到照片。</dd>
+<dt>可选微调</dt><dd>保留往返核对。切到走路图时让读者先给照片的两栏写好表头，明确哪一次只换行走顺序，哪一次换了记录顺序。</dd>
+<dt>合书之后</dt><dd>坐标的每个数都对应基中指定的一支向量。数和表头要一起读，才知道表示的对象。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/01/">读原文 ↗</a><a href="../src/content/book/core/05/01.mdx">源稿</a><a class="anchor" href="#s-5-1">定位</a></div></div>
+</details><details class="row" id="s-5-2" data-grade="3" data-key="5.2">
+<summary><span class="name"><b>5.2</b> 主动变换与被动换基</span><span class="level g3">保留结构</span><span class="question">记录从朝东改成朝北，究竟是箭头动了，还是读数的轴动了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一支箭头分别转动、换轴、一起转，末题遮掉栏名逼读者交代参照系，比背旋转正负号有效。</dd>
+<dt>可选微调</dt><dd>保留三次操作，要求每次先指明桌上哪个点固定，再写换算方向。相机例子沿用同样的判别动作。</dd>
+<dt>合书之后</dt><dd>转动物体会改变实际方向。固定物体而转动坐标轴，要用反方向的换算读出新坐标。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/02/">读原文 ↗</a><a href="../src/content/book/core/05/02.mdx">源稿</a><a class="anchor" href="#s-5-2">定位</a></div></div>
+</details><details class="row" id="s-5-3" data-grade="1" data-key="5.3">
+<summary><span class="name"><b>5.3</b> 逆矩阵与单侧逆</span><span class="level g1">重排主线</span><span class="question">从相机读数回到工作台，来回走两遍，两边都能回到原处吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>可逆判据、二阶求逆、并排消元、矩阵方程和单侧逆各有任务。走到尺边的两种读法时，读者早已把本节认作求逆算法课。</dd>
+<dt>建议调整</dt><dd>先用一对可逆坐标和尺边记录对照，明确还原输入与复现输出两种要求。把二阶公式和矩阵方程归入算法段，回到线外点解释为何能有多种读法。</dd>
+<dt>合书之后</dt><dd>左逆要求每个输入都能找回，右逆要求每个目标都能产生。可逆方阵两件事同时做得到。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/03/">读原文 ↗</a><a href="../src/content/book/core/05/03.mdx">源稿</a><a class="anchor" href="#s-5-3">定位</a></div></div>
+</details><details class="row" id="s-5-4" data-grade="2" data-key="5.4">
+<summary><span class="name"><b>5.4</b> 换基矩阵与对偶基</span><span class="level g2">局部补强</span><span class="question">同一段路，基本步改成原来的两倍，记录为什么反而减半？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从米数转到两套基的方向很自然，后面的对偶基突然把基本步换成读数函数，初读容易记成又一个矩阵公式。</dd>
+<dt>建议调整</dt><dd>算出换算矩阵后遮住第二行，问“只拿第一行能知道哪一步走了多少”。用它读两支基本步的结果，引出对偶基。</dd>
+<dt>合书之后</dt><dd>基向量把系数组成实际向量，对偶基把每个系数单独读出来。两种动作互相核对。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/04/">读原文 ↗</a><a href="../src/content/book/core/05/04.mdx">源稿</a><a class="anchor" href="#s-5-4">定位</a></div></div>
+</details><details class="row" id="s-5-5" data-grade="2" data-key="5.5">
+<summary><span class="name"><b>5.5</b> 线性映射的换基与相似矩阵</span><span class="level g2">局部补强</span><span class="question">同一个变换换了矩阵，什么时候能把新矩阵接连用两次？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先讲两端各换各的，再讲相似。两套公式只差一个符号时，很难体会为什么值得专门给相似起名字。</dd>
+<dt>建议调整</dt><dd>在同步换基前让学生把亮度输入、平均与半差输出直接再用一次，发现栏名接不上。再让两端统一，拿折痕或左右交换核对。</dd>
+<dt>合书之后</dt><dd>同一空间上的变换在两端使用同一套新基，矩阵就以相似方式改变，输出的坐标可以直接送入下一轮。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/05/">读原文 ↗</a><a href="../src/content/book/core/05/05.mdx">源稿</a><a class="anchor" href="#s-5-5">定位</a></div></div>
+</details><details class="row" id="s-5-6" data-grade="3" data-key="5.6">
+<summary><span class="name"><b>5.6</b> 相似变换与反复混合</span><span class="level g3">保留结构</span><span class="question">从两格亮度 8 和 4 出发，第一百轮还剩多少明暗差？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>反复混合兑现章首承诺，倒推一轮又检验了哪些量可逆。最后由不变读数反找基，可以让学过的人再往前走一步。</dd>
+<dt>可选微调</dt><dd>在反找基之前先写出第一百轮仍保留的平均值和半差，再问没有人提示取平均时，怎样自己找到这组坐标。</dd>
+<dt>合书之后</dt><dd>各给对方四分之一时，平均值一直是 6，半差从 2 起每轮减半。第一百轮的差很小，仍没有精确消失。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/05/06/">读原文 ↗</a><a href="../src/content/book/core/05/06.mdx">源稿</a><a class="anchor" href="#s-5-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-6" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>6　秩与四个基本子空间</h2>
+<div class="mainq">小周的成绩单有三栏，究竟能据此确定哪几件事？还能补问什么？</div>
+<dl><dt>原文读感</dt><dd>章首两种答法、自测用一次消元重建全章，首尾很强。中途同一场比赛改用小问统计和第四栏，读者容易把前后两张表当作同一台记分器。</dd>
+<dt>建议调整</dt><dd>换表前把旧表和新表并排，让读者在两张表上各圈出一条可省的读数和一种分不清的答法。章末再决定补查哪一个原始题数。</dd>
+<dt>合书之后</dt><dd>秩数出保留下来的独立信息。要知道具体丢了什么、怎样补回来，还得找出哪些输入改动不会改变成绩。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/">读原文 ↗</a><a href="../src/content/book/core/06/index.mdx">源稿</a><a href="../src/content/book/core/06/summary.md">小结</a><a href="../src/content/book/core/06/exercises.mdx">章末习题</a><a class="anchor" href="#ch-6">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-6-1" data-grade="2" data-key="6.1">
+<summary><span class="name"><b>6.1</b> 矩阵的秩与主元</span><span class="level g2">局部补强</span><span class="question">三栏成绩删去哪一栏还能原样恢复？这个判断和主元有什么关系？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从折分可由积分补出到行秩等于列秩很自然，后段换基、相加与跳到再存一栏，把“数出两个”的根据隔开了。</dd>
+<dt>建议调整</dt><dd>先让学生各选两条独立的行、两列独立的贡献，说明一次消元为什么同时数出二。相加对秩的影响挪到首次核对后。</dd>
+<dt>合书之后</dt><dd>独立的输出读数有几项，输入能产生的独立输出方向就有几个，消元时两者都由主元数给出。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/01/">读原文 ↗</a><a href="../src/content/book/core/06/01.mdx">源稿</a><a class="anchor" href="#s-6-1">定位</a></div></div>
+</details><details class="row" id="s-6-2" data-grade="2" data-key="6.2">
+<summary><span class="name"><b>6.2</b> 秩－零度定理</span><span class="level g2">局部补强</span><span class="question">答对的题分三类，成绩只保留两个独立的数，消失的那个自由度在哪儿？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头能实际换掉一道组合题，接着是两种取基办法、满秩和复合，读者容易把一条守恒关系看成几条维数公式。</dd>
+<dt>建议调整</dt><dd>在两种取基方法中始终标出哪一支被送到零、哪两支的像独立。答完三怎样分成一加二，再问第二道处理还会损失多少。</dd>
+<dt>合书之后</dt><dd>输入空间的一组基可以从核的基补起，补入的向量在输出端留下独立方向。核的维数加秩就是输入维数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/02/">读原文 ↗</a><a href="../src/content/book/core/06/02.md">源稿</a><a class="anchor" href="#s-6-2">定位</a></div></div>
+</details><details class="row" id="s-6-3" data-grade="3" data-key="6.3">
+<summary><span class="name"><b>6.3</b> 方程的相容性与解集的结构</span><span class="level g3">保留结构</span><span class="question">只有小周的三栏成绩，能不能断定他答对了组合题？找回答卷后该查哪一格？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先看记录是否可能，再列答法，最后补查一项，读者每次都知道新证据排除了什么。商空间选读有明确边界。</dd>
+<dt>可选微调</dt><dd>保留答卷后出现的次序。揭晓前让读者在原成绩单上圈出多查一次也无用的栏，和补查原始题数作对照。</dd>
+<dt>合书之后</dt><dd>相容只保证存在一种答法。要从一族答法中认出真实那份，补查的量必须能区分仍然可能的改动。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/03/">读原文 ↗</a><a href="../src/content/book/core/06/03.mdx">源稿</a><a class="anchor" href="#s-6-3">定位</a></div></div>
+</details><details class="row" id="s-6-4" data-grade="1" data-key="6.4">
+<summary><span class="name"><b>6.4</b> 四个基本子空间与相容条件</span><span class="level g1">重排主线</span><span class="question">同样三个数，为什么加到题数上能隐藏变化，拿去核对成绩却能发现错误？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开场已经抓住输入和输出的区别。一次消元随即交出四组基，其间又有补塔、纠错，直到 6.4.5 的两行表才重新看出四者的分工。</dd>
+<dt>建议调整</dt><dd>把末尾两行表提前，只写“输入能改什么、输出能查什么”，做完一问再填相应的空间。先在同一张四栏表上闭合，再用搭塔迁移。</dd>
+<dt>合书之后</dt><dd>核列出不改变读数的改动，行空间给出可恢复的线性量。列空间装着所有合格记录，左零空间给出它们必须通过的线性核对。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/04/">读原文 ↗</a><a href="../src/content/book/core/06/04.mdx">源稿</a><a class="anchor" href="#s-6-4">定位</a></div></div>
+</details><details class="row" id="s-6-5" data-grade="1" data-key="6.5">
+<summary><span class="name"><b>6.5</b> 秩分解与矩阵等价</span><span class="level g1">重排主线</span><span class="question">四栏成绩都要还原，发送和接收都只做线性计算，最少传几个数？够数就一定能还原吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头只问能否传两个数，下一段就答完。经过换表头、一次抄反才证明一个数不够，后面又计算存储量、标准形和相似，最有用的结论埋在中段。</dd>
+<dt>建议调整</dt><dd>把末题接错的两条线路移到前面，仍用这四栏来检验。依次证明两个够、一个不够、两个还得选对。用标准形展示这两项，抄反放回 6.4 之后的习题，存储量另读。</dd>
+<dt>合书之后</dt><dd>秩给出精确传递所需的最少中间数目，秩分解给出一套传法。两端分别选好基，留下的独立坐标便一目了然。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/05/">读原文 ↗</a><a href="../src/content/book/core/06/05.md">源稿</a><a class="anchor" href="#s-6-5">定位</a></div></div>
+</details><details class="row" id="s-6-6" data-grade="3" data-key="6.6">
+<summary><span class="name"><b>6.6</b> 参数矩阵的秩与补充测量</span><span class="level g3">保留结构</span><span class="question">两幅图都压成了线，补记同样一个数就都能找回每个点原来的位置吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两个参数值的秩相同，保留的量不同。随后再让像不同而核相同，三箱货把“该测什么”从画图推广到一般条件。</dd>
+<dt>可选微调</dt><dd>保留这两轮对照。进入多个自由方向前让学生故意补测一次已经知道的量，再看为何增加读数条数仍不够。</dd>
+<dt>合书之后</dt><dd>新增读数要能分清原来所有混在一起的输入。检验时只需看它们能否区分原来的核中各个向量。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/06/06/">读原文 ↗</a><a href="../src/content/book/core/06/06.mdx">源稿</a><a class="anchor" href="#s-6-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-7" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>7　行列式</h2>
+<div class="mainq">把整张地图拉斜重画，量一个方格能否预报每块绿地的面积和绕行方向？</div>
+<dl><dt>原文读感</dt><dd>地图和参数方格把符号、面积与压平串起来，章中切模型、点三角形、解方程却像三门新用途，章末换成斜格才综合。</dd>
+<dt>建议调整</dt><dd>给同一方格留三笔记录，分别记面积变了几倍、是否翻面、能否倒推。每次换场景点明这次只用其中哪一笔。章末先替地图作答再作篇末回望。</dd>
+<dt>合书之后</dt><dd>行列式把方阵的有向体积变化记成一个数。绝对值给倍率，非零时符号辨定向，为零时至少丢掉一个方向。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/">读原文 ↗</a><a href="../src/content/book/core/07/index.mdx">源稿</a><a href="../src/content/book/core/07/summary.md">小结</a><a href="../src/content/book/core/07/exercises.mdx">章末习题</a><a class="anchor" href="#ch-7">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 1　保留 2</span></div>
+<details class="row" id="s-7-1" data-grade="3" data-key="7.1">
+<summary><span class="name"><b>7.1</b> 从有向面积到二阶行列式</span><span class="level g3">保留结构</span><span class="question">地图上边界弯弯曲曲，为什么只测一个方格就能知道绿地面积的变化？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从平行四边形沿底滑动到二阶公式，再回到整张图，保留面积却可能翻面的练习也贴题。</dd>
+<dt>可选微调</dt><dd>保留地图回扣。走向三维前请读者分别给出绿地的新面积和绕行方向，避免把负号也乘进实际面积。</dd>
+<dt>合书之后</dt><dd>同一个平面线性变换对每块图形使用同一面积倍率。行列式的正负另外记录两条有序边的定向。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/01/">读原文 ↗</a><a href="../src/content/book/core/07/01.mdx">源稿</a><a class="anchor" href="#s-7-1">定位</a></div></div>
+</details><details class="row" id="s-7-2" data-grade="1" data-key="7.2">
+<summary><span class="name"><b>7.2</b> 行列式的定义、存在性与乘法公式</span><span class="level g1">重排主线</span><span class="question">画不出高维方格时，能否只用几条运算规则认出有向体积？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>斜面切棱的问题很早就能靠符号解决。转入排列、逆序和存在唯一性后，练习只要求替 312 找同伴，乘法公式更像又加的一条性质。</dd>
+<dt>建议调整</dt><dd>切棱给出三条规则的来历。先解释为何这些规则至多允许一个答案，再用 312 的抵消验证造出的公式确实可用。末尾用连续重画检验倍率相乘。</dd>
+<dt>合书之后</dt><dd>对各列线性、交换两列变号、单位方格取一，这些要求唯一确定行列式。连续变换的有向体积倍率相乘。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/02/">读原文 ↗</a><a href="../src/content/book/core/07/02.mdx">源稿</a><a class="anchor" href="#s-7-2">定位</a></div></div>
+</details><details class="row" id="s-7-3" data-grade="2" data-key="7.3">
+<summary><span class="name"><b>7.3</b> 余子式展开与消元计算</span><span class="level g2">局部补强</span><span class="question">切面固定而顶点成千上万，哪些计算能只做一次？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>按一行展开正好回答批量问题，随后消元、倍率修正和三对角递推连着来，读者不知道该在几种算法间怎样选。</dd>
+<dt>建议调整</dt><dd>用同一个三阶式先固定两列，再把整张表换掉，分别比较预存余子式和重新消元。三对角递推放到“矩阵还有特殊结构时”处理。</dd>
+<dt>合书之后</dt><dd>仅一行或一列反复改变时，可以共用展开系数。一般矩阵消元较方便，换行与缩放必须记账。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/03/">读原文 ↗</a><a href="../src/content/book/core/07/03.mdx">源稿</a><a class="anchor" href="#s-7-3">定位</a></div></div>
+</details><details class="row" id="s-7-4" data-grade="1" data-key="7.4">
+<summary><span class="name"><b>7.4</b> 可逆性、克莱姆法则与经典伴随矩阵</span><span class="level g1">重排主线</span><span class="question">怎样用有向面积判断鼠标点有没有落在三角形里？三角形压扁以后还读得出坐标吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>选点足以引出面积比。克莱姆法则、伴随、低阶子式判秩连续出现，中间已经有一次独立练习，读者会遇到两个像结尾的地方。</dd>
+<dt>建议调整</dt><dd>在二阶逆矩阵之后让读者交回一次选点判断。把分母等于零单列成第二问“确定丢了几维”，将跳列练习与子式判秩一起读。</dd>
+<dt>合书之后</dt><dd>分母非零时，替换一列的有向体积比读出相应坐标。分母为零只说明无法唯一倒推，剩几维还要看较小的子式。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/04/">读原文 ↗</a><a href="../src/content/book/core/07/04.mdx">源稿</a><a class="anchor" href="#s-7-4">定位</a></div></div>
+</details><details class="row" id="s-7-5" data-grade="3" data-key="7.5">
+<summary><span class="name"><b>7.5</b> 分块三角矩阵的行列式</span><span class="level g3">保留结构</span><span class="question">把立体推斜，体积不变，为什么反求原来的步数却会变？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头并列两个观察，遮住一块再修改的练习把行列式与逆矩阵的不同依赖落到同一处数字。</dd>
+<dt>可选微调</dt><dd>保留遮挡。揭开右上角前先让学生分别给体积和回代结果投票，再用一组改变的数核对两次预测。</dd>
+<dt>合书之后</dt><dd>分块三角矩阵的行列式只需相乘对角块的行列式，回代时还可能用到对角线外的那一块。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/05/">读原文 ↗</a><a href="../src/content/book/core/07/05.md">源稿</a><a class="anchor" href="#s-7-5">定位</a></div></div>
+</details><details class="row" id="s-7-6" data-grade="1" data-key="7.6">
+<summary><span class="name"><b>7.6</b> 参数矩阵的面积倍率与定向</span><span class="level g1">重排主线</span><span class="question">方格穿过两个压平位置，在哪些时刻翻了面，哪些时刻真找不回原图？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>和差倍率、面积符号与能否消元已回答章首问题。最后转向第三测点和范德蒙德，学生合书前做的是插值题。</dd>
+<dt>建议调整</dt><dd>在参数轴上一次标完两个零点及各段定向，回到地图交卷。把移动第三测点作为转场，点明现在保留“会不会为零”，改问接近零时有多可靠。</dd>
+<dt>合书之后</dt><dd>这族矩阵的两个方向分别乘 2 加参数、2 减参数。乘积为负仍能还原，只有某个倍率为零才真正丢失信息。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/07/06/">读原文 ↗</a><a href="../src/content/book/core/07/06.mdx">源稿</a><a class="anchor" href="#s-7-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-8" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>8　内积、范数与正交</h2>
+<div class="mainq">两台定位台都偏了五毫米，为什么走的路不同，校正后剩下的误差也不同？</div>
+<dl><dt>原文读感</dt><dd>章首和章末的定位台能够对上。中间从量长度转到格拉姆矩阵、面积和正交化，读者要隔很久才知道为什么需要这些轴。</dd>
+<dt>建议调整</dt><dd>章首把验收和校正分开。前三节判多远，8.4 分清换刻度和换量法，8.5 为槽道挑轴，8.6 交回剩余误差。小结保留原来的两台比较。</dd>
+<dt>合书之后</dt><dd>度量标准决定多远。选定内积和允许移动的方向后，偏差能唯一分成可消去的部分与垂直留下的部分。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/">读原文 ↗</a><a href="../src/content/book/core/08/index.mdx">源稿</a><a href="../src/content/book/core/08/summary.md">小结</a><a href="../src/content/book/core/08/exercises.mdx">章末习题</a><a class="anchor" href="#ch-8">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-8-1" data-grade="3" data-key="8.1">
+<summary><span class="name"><b>8.1</b> 从长度平方到内积与正交</span><span class="level g3">保留结构</span><span class="question">两段路各有多长都知道了，为什么还算不出直达距离？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同向与反向的例子说明缺了一项，末尾三边长为 3、4、5 让读者反着找这一项，接着问角度自然。</dd>
+<dt>可选微调</dt><dd>保留反向读三条边。给抽象定义前先问这项什么时候不用算，让正交成为一个能检验的条件。</dd>
+<dt>合书之后</dt><dd>和的长度平方比两个长度平方之和多出两倍内积。内积为零时才可以直接用勾股定理。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/01/">读原文 ↗</a><a href="../src/content/book/core/08/01.mdx">源稿</a><a class="anchor" href="#s-8-1">定位</a></div></div>
+</details><details class="row" id="s-8-2" data-grade="2" data-key="8.2">
+<summary><span class="name"><b>8.2</b> 夹角与柯西–施瓦茨不等式</span><span class="level g2">局部补强</span><span class="question">知道内积是 15，能否报出两支箭头的夹角？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>长度归一和垂足都为夹角服务。转到余弦相似度和中心化后，对象从原向量换成去均值后的起伏，悄悄多了一次选择。</dd>
+<dt>建议调整</dt><dd>先用一支箭头加倍的试验说明除以长度的理由，再用不等式保证结果能当余弦。中心化另问“两条记录都加底数会怎样”。</dd>
+<dt>合书之后</dt><dd>非零向量的内积除以两者长度之积才给出夹角余弦。先减均值比较的是偏离各自平均水平的方向。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/02/">读原文 ↗</a><a href="../src/content/book/core/08/02.mdx">源稿</a><a class="anchor" href="#s-8-2">定位</a></div></div>
+</details><details class="row" id="s-8-3" data-grade="2" data-key="8.3">
+<summary><span class="name"><b>8.3</b> 范数、度量与单位球</span><span class="level g2">局部补强</span><span class="question">直线距离同为五毫米，按总行程或最大单轴偏差验收，两台还一样吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>定位台和末尾只保存一个数前后相接。范数、距离、单位球、平行四边形恒等式逐个引入，初读不易分清每一步在检查什么。</dd>
+<dt>建议调整</dt><dd>先让同一对误差接受三种检验，画三块合格区域。三角不等式解释区域形状，平行四边形只在追问“还能定义配套的角吗”时出场。</dd>
+<dt>合书之后</dt><dd>同一误差按不同范数可能有不同大小。范数可以量距离，只有满足额外条件的范数才来自内积。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/03/">读原文 ↗</a><a href="../src/content/book/core/08/03.mdx">源稿</a><a class="anchor" href="#s-8-3">定位</a></div></div>
+</details><details class="row" id="s-8-4" data-grade="1" data-key="8.4">
+<summary><span class="name"><b>8.4</b> 格拉姆矩阵、加权内积与伴随映射</span><span class="level g1">重排主线</span><span class="question">同一支箭头换成斜格坐标，怎样仍量出原来的长度？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从漏掉交叉项到只换坐标算成 89 已有完整发现。接着讲正定、体积平方、改权、积分与伴随，容易把换表示和改标准混在一起。</dd>
+<dt>建议调整</dt><dd>把错配坐标与内积表后从 73 变成 89 的实验和加权例直接相邻，分辨“换了记录”和“改了量尺”。体积平方随 8.5 展开。先用斜坐标题收束，积分与伴随保留为选读。</dd>
+<dt>合书之后</dt><dd>同一内积换基，坐标和内积表要配套变化，长度不变。若在同一坐标下换了权重，比较远近的标准也会改变。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/04/">读原文 ↗</a><a href="../src/content/book/core/08/04.mdx">源稿</a><a class="anchor" href="#s-8-4">定位</a></div></div>
+</details><details class="row" id="s-8-5" data-grade="1" data-key="8.5">
+<summary><span class="name"><b>8.5</b> 格拉姆–施密特正交化与正交矩阵</span><span class="level g1">重排主线</span><span class="question">怎样造一组轴，让每个坐标都能只做一次内积读出来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>扣去已有方向和单位化已经解决开头。随后体积、三张投影、正交矩阵、反射又各有一套目的，读者很晚才回到坐标。</dd>
+<dt>建议调整</dt><dd>正交化结束立即用新轴读出系数，再反向拼回原箭头。把正交矩阵接在这次核对之后，体积与三张投影作为解释第七章旧问题的第二段。</dd>
+<dt>合书之后</dt><dd>逐步扣去已有分量并单位化，得到标准正交基。每个坐标直接由内积读出，合成时各方向不会互相干扰。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/05/">读原文 ↗</a><a href="../src/content/book/core/08/05.mdx">源稿</a><a class="anchor" href="#s-8-5">定位</a></div></div>
+</details><details class="row" id="s-8-6" data-grade="3" data-key="8.6">
+<summary><span class="name"><b>8.6</b> 正交补与四个基本子空间</span><span class="level g3">保留结构</span><span class="question">定位台只能沿槽移动，原来的五毫米偏差里有多少无论如何消不掉？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先沿槽分解，后面把同一动作移到输入和输出两侧，末题“还需补上”和“已经偏了”又查清方向。</dd>
+<dt>可选微调</dt><dd>保留末题的两种说法。四空间出场时给每个箭头标明画在输入纸还是输出纸上，最后只问哪一支误差留下。</dd>
+<dt>合书之后</dt><dd>允许的调整构成子空间时，误差在其中的分量可以消去，垂直分量必然留下。正交分解使这两部分唯一。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/08/06/">读原文 ↗</a><a href="../src/content/book/core/08/06.md">源稿</a><a class="anchor" href="#s-8-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-9" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>9　投影、QR 与最小二乘</h2>
+<div class="mainq">两只速度表报60和64，为什么取62？取到最合适的数，就能相信它是真车速吗？</div>
+<dl><dt>原文读感</dt><dd>章首比较两种误差，车速差又引出从垂足找参数。小结先问两袋米该改哪一栏，却隔着纯坐标题、照片和六道自测，才在篇末给出答案。</dd>
+<dt>建议调整</dt><dd>小结直接用车速的62、60.4和共同偏移讲清要求的变化。把称重悬问并入第三篇回望，接着用三种修法引出投影保留的方向。</dd>
+<dt>合书之后</dt><dd>将观测正交投到列空间，最佳预测便唯一。能否推回唯一参数、能否测准真值，还各有条件。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/">读原文 ↗</a><a href="../src/content/book/core/09/index.mdx">源稿</a><a href="../src/content/book/core/09/summary.md">小结</a><a href="../src/content/book/core/09/exercises.mdx">章末习题</a><a class="anchor" href="#ch-9">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 4　保留 1</span></div>
+<details class="row" id="s-9-1" data-grade="3" data-key="9.1">
+<summary><span class="name"><b>9.1</b> 正交投影与最佳逼近</span><span class="level g3">保留结构</span><span class="question">笔尖沿尺边滑到与目标一样高，还能再靠近一点吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先实测两种对齐，再试着挪动笔尖，垂直条件有了来由。末题换成点（5，5），让读者自己推翻横坐标对齐的办法。</dd>
+<dt>可选微调</dt><dd>保留两次停笔的对照。高差多出三厘米时，让读者先指认这回哪一组改动相当于沿尺边滑动。</dd>
+<dt>合书之后</dt><dd>只要残差沿允许的方向还有分量，就能再靠近。残差垂直于所有允许的方向，才到了最近点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/01/">读原文 ↗</a><a href="../src/content/book/core/09/01.mdx">源稿</a><a class="anchor" href="#s-9-1">定位</a></div></div>
+</details><details class="row" id="s-9-2" data-grade="2" data-key="9.2">
+<summary><span class="name"><b>9.2</b> 投影矩阵与正交分解</span><span class="level g2">局部补强</span><span class="question">给一批点找垂足，能否共用一个矩阵？怎么验它找得准？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>固定直尺引出投影矩阵很顺。刚说完投两次不动，矩阵方程的中间解占去一段，读者要等到斜投影才看见这项检验的不足。</dd>
+<dt>建议调整</dt><dd>把（0，1）斜投到（1，0）的图紧跟幂等性质。中间解改为验完正交性的应用题，末段保留重复计算分量的反例。</dd>
+<dt>合书之后</dt><dd>同一子空间可以复用投影矩阵。按通常内积，幂等再加对称，才能保证投到最近点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/02/">读原文 ↗</a><a href="../src/content/book/core/09/02.mdx">源稿</a><a class="anchor" href="#s-9-2">定位</a></div></div>
+</details><details class="row" id="s-9-3" data-grade="2" data-key="9.3">
+<summary><span class="name"><b>9.3</b> 从正交基到 QR 分解</span><span class="level g2">局部补强</span><span class="question">山顶明明更冷，算出的第一个坐标为什么是正的？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>把三项读数投到第一根轴得3√2，回代才得到温差负2度。换基后又算出负7，辨别坐标的用意很清楚，后面面积、近相关和算法误差接连换题。</dd>
+<dt>建议调整</dt><dd>把负7怎样还原为负2留作主问的验收。再问回代何时失灵，把三角阵与小对角元连讲，单位方格的面积另作看图选读。</dd>
+<dt>合书之后</dt><dd>Q 帮助读出垂足的正交坐标，解上三角方程才能换回原参数。对角元很小时，换算可能放大误差。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/03/">读原文 ↗</a><a href="../src/content/book/core/09/03.mdx">源稿</a><a class="anchor" href="#s-9-3">定位</a></div></div>
+</details><details class="row" id="s-9-4" data-grade="2" data-key="9.4">
+<summary><span class="name"><b>9.4</b> 最小二乘与正规方程</span><span class="level g2">局部补强</span><span class="question">三座塔的高度对不上，怎样知道两种积木的估计已经调到最好？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三塔从单块高度出发列正规方程，末尾四塔却靠拆塔重搭直接改读数。两种求法凭什么都有效，还有一步可让读者验证。</dd>
+<dt>建议调整</dt><dd>算出四塔的修正量后，用三列块数依次与残差作内积。保留第二座为何没动的追问，再换精度更高的尺。</dd>
+<dt>合书之后</dt><dd>每种积木调高一点，塔高就沿对应列改变。残差与各列都垂直，便没有一种调法能降低平方和。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/04/">读原文 ↗</a><a href="../src/content/book/core/09/04.mdx">源稿</a><a class="anchor" href="#s-9-4">定位</a></div></div>
+</details><details class="row" id="s-9-5" data-grade="1" data-key="9.5">
+<summary><span class="name"><b>9.5</b> 加权最小二乘、线性回归与岭正则化</span><span class="level g1">重排主线</span><span class="question">第四座塔换了更准的尺，为什么另外两座反倒要多改？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>第四项从减4/9变为减1/6已有答案。接着查错报、校准速度表、拟合直线、惩罚参数，末题又回到重复行的权重。</dd>
+<dt>建议调整</dt><dd>把补测辨错移至9.6，重复行题紧跟校准。用同一辆车分清改读数权重和允许速度随时间变，最后单列给参数计价的选读。</dd>
+<dt>合书之后</dt><dd>加权改变对偏差的计价，改拟合曲线会改变可选的预测，岭惩罚还要衡量参数大小。三种改动各有依据。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/05/">读原文 ↗</a><a href="../src/content/book/core/09/05.mdx">源稿</a><a class="anchor" href="#s-9-5">定位</a></div></div>
+</details><details class="row" id="s-9-6" data-grade="2" data-key="9.6">
+<summary><span class="name"><b>9.6</b> 拟合检验、探头标定与重复测量</span><span class="level g2">局部补强</span><span class="question">两条曲线都穿过旧读数，下一秒却分别报4和6，该补测什么？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>试车、探头、水槽各排查什么疑点，到末表才清楚。水槽还从一支表读三次换成了三支表。</dd>
+<dt>建议调整</dt><dd>先给末表的疑点一栏，逐例补上检验办法。水槽始终用同一支温度计，问它每次都多报两度，平均能消掉吗？</dd>
+<dt>合书之后</dt><dd>要分辨两条曲线，去预测不同的地方测。要查共同偏移，需要独立标准，原地重复只能帮助估计波动。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/09/06/">读原文 ↗</a><a href="../src/content/book/core/09/06.mdx">源稿</a><a class="anchor" href="#s-9-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-10" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g3">保留结构</span></div>
+<h2>10　特征值与特征向量</h2>
+<div class="mainq">只把输入的横坐标多写0.001，为什么原来的箭头每两步回来一次，偏差却越滚越大？</div>
+<dl><dt>原文读感</dt><dd>章首找反向的箭头，中段追问能否找齐一组轴，章末又用同一程序找出两步后复原的所有输入。最后用两组轴算内积，引出下一章。</dd>
+<dt>可选微调</dt><dd>保留这两次返回原题。小结把最长链和最小多项式继续标为选读，让只读主文的人用交换、剪切和加倍三个动作判断长期变化。</dd>
+<dt>合书之后</dt><dd>能找到整组特征向量时，各分量按自己的倍率迭代。缺少独立方向时，分量间逐步累积的影响也得算进去。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/">读原文 ↗</a><a href="../src/content/book/core/10/index.mdx">源稿</a><a href="../src/content/book/core/10/summary.md">小结</a><a href="../src/content/book/core/10/exercises.mdx">章末习题</a><a class="anchor" href="#ch-10">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 3　保留 2</span></div>
+<details class="row" id="s-10-1" data-grade="3" data-key="10.1">
+<summary><span class="name"><b>10.1</b> 不变方向与特征值</span><span class="level g3">保留结构</span><span class="question">照片两格互相分出三分之一的亮度，平均亮度和明暗差各会怎样变？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一灰底让负号有了直观含义。翻转实验再比较45度和90度，读者能亲眼排除长度相等就够了的误解。</dd>
+<dt>可选微调</dt><dd>保留灰底和翻转。先让读者用照片核对平均值不变、差缩成三分之一，再摆出重画方格的对照，减少除以3的来回换算。</dd>
+<dt>合书之后</dt><dd>只要非零输入的各分量能用同一倍率得到输出，就找到了特征向量。倍率也可为负数或零。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/01/">读原文 ↗</a><a href="../src/content/book/core/10/01.mdx">源稿</a><a class="anchor" href="#s-10-1">定位</a></div></div>
+</details><details class="row" id="s-10-2" data-grade="2" data-key="10.2">
+<summary><span class="name"><b>10.2</b> 特征多项式、特征空间与重数</span><span class="level g2">局部补强</span><span class="question">怎样找全反复迭代后仍有界的初始误差？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>除以可能为零的数差点漏掉负1，特征方程出现得很及时。两张矩阵各自的有界误差已找全，此后转去算迹、数重根、证直和，第二问来得稍晚。</dd>
+<dt>建议调整</dt><dd>把二重根能否给两支独立箭头提前到两张矩阵的对照表后。迹与行列式留作验根工具，末题继续检验重根。</dd>
+<dt>合书之后</dt><dd>行列式找全倍率，代回求核才知道各有几个独立方向。不同倍率的独立方向数可以相加。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/02/">读原文 ↗</a><a href="../src/content/book/core/10/02.md">源稿</a><a class="anchor" href="#s-10-2">定位</a></div></div>
+</details><details class="row" id="s-10-3" data-grade="3" data-key="10.3">
+<summary><span class="name"><b>10.3</b> 特征基与对角化</span><span class="level g3">保留结构</span><span class="question">竖直方向多了0.03，为什么把横向偏差调成负0.01反而更稳？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>一百步的位置章首已经算过。此处比较横向调零和故意留偏差，前者十步后偏了10.23，才看出换基能指导实际调整。通式又算回了章首的点。</dd>
+<dt>可选微调</dt><dd>让纠偏问题领起本节，保留两条计算路线的图。求出任意步的通式后，用它检验哪种调法能一直有效。</dd>
+<dt>合书之后</dt><dd>该消掉的是沿加倍方向的坐标。找到整组特征向量后，只要首尾换基，中间把各倍率乘方即可。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/03/">读原文 ↗</a><a href="../src/content/book/core/10/03.md">源稿</a><a class="anchor" href="#s-10-3">定位</a></div></div>
+</details><details class="row" id="s-10-4" data-grade="2" data-key="10.4">
+<summary><span class="name"><b>10.4</b> 剪切、若尔当块与最小多项式</span><span class="level g2">局部补强</span><span class="question">箭头每步加倍，还把原高度加进横坐标，四步后多向右走了多少？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>四次各贡献8，算出32，五步练习和选读分界都已清楚。选读末句却称现在才回答开头，实际回答的是最长链怎样决定幂次。</dd>
+<dt>建议调整</dt><dd>先列四步落点再拖动合并特征轴的图，50和负50的数值问题可后读。选读开头另问为何有时还会多出步数的平方，末段专答这一问。</dd>
+<dt>合书之后</dt><dd>两轴同样加倍，每一步传入横轴的量到最后贡献相同，累加就多出步数这个因子。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/04/">读原文 ↗</a><a href="../src/content/book/core/10/04.mdx">源稿</a><a class="anchor" href="#s-10-4">定位</a></div></div>
+</details><details class="row" id="s-10-5" data-grade="1" data-key="10.5">
+<summary><span class="name"><b>10.5</b> 差分方程、稳定性与 PageRank</span><span class="level g1">重排主线</span><span class="question">看见一条轨迹越来越小，就能断定任意微小的初始误差都会消失吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>刚用纵坐标区分看不见和没发生，便转去算斐波那契的增长率。网页跳转后又回到误差题，最后转到连续振动。</dd>
+<dt>建议调整</dt><dd>把谱半径同为1的三条轨迹接在反例后，再做千分之一误差题。斐波那契另读。网页单问总量不变，初值影响为何能消失？</dd>
+<dt>合书之后</dt><dd>一条轨迹只反映它含有的分量。所有初始误差都衰减，要求每个特征值的模都小于1。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/05/">读原文 ↗</a><a href="../src/content/book/core/10/05.mdx">源稿</a><a class="anchor" href="#s-10-5">定位</a></div></div>
+</details><details class="row" id="s-10-6" data-grade="2" data-key="10.6">
+<summary><span class="name"><b>10.6</b> 参数矩阵 A(t) 的同时对角化</span><span class="level g2">局部补强</span><span class="question">每一轮混合比例都换，为什么还能沿用平均值和半差？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两张原图都能变成（7，5），交换对称也解释了共用坐标。接着问夹角会不会超过直角，末题却回头考两次重画的顺序。</dd>
+<dt>建议调整</dt><dd>把两次重画的练习移到可交换的乘积之后，用半差从2到1再到0.8核对首问。最后单独问若两根轴斜交，还能这样算内积吗？</dd>
+<dt>合书之后</dt><dd>共用特征基便能逐方向连乘各轮倍率。若还想用新坐标直接点乘求内积，这组基须标准正交。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/10/06/">读原文 ↗</a><a href="../src/content/book/core/10/06.md">源稿</a><a class="anchor" href="#s-10-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-11" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>11　对称矩阵、二次型与正定</h2>
+<div class="mainq">定位台在四个方向都测到正分，为什么偏得很远还可能不报警？哪张校准单能用？</div>
+<dl><dt>原文读感</dt><dd>丙单从半分滑到负1分，章首立刻说明试几个方向不够。小结已判甲合格、乙丙淘汰，也讨论了报警线，却没有带回最后一节的刻度误差。</dd>
+<dt>建议调整</dt><dd>把验收分成两步。先选甲单，再写明报警线定在1分仍能漏到约1.20毫米。另列可调的新单，让读者解释刻度1.7为何过不了。</dd>
+<dt>合书之后</dt><dd>正定保证沿每个方向走远都会报警。要保证多远就报警，还须检查最小特征值，并为刻度偏差留出余量。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/">读原文 ↗</a><a href="../src/content/book/core/11/index.mdx">源稿</a><a href="../src/content/book/core/11/summary.md">小结</a><a href="../src/content/book/core/11/exercises.mdx">章末习题</a><a class="anchor" href="#ch-11">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 2　保留 1</span></div>
+<details class="row" id="s-11-1" data-grade="2" data-key="11.1">
+<summary><span class="name"><b>11.1</b> 实对称矩阵与谱定理</span><span class="level g2">局部补强</span><span class="question">只测水平和竖直不够，为什么测两根特征轴就够？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>乙单漏掉整条直线，转轴图和甲单检出两毫米紧扣报警。中间却绕过照片、奇偶函数和一般直和才回到校准单。</dd>
+<dt>建议调整</dt><dd>先平分交叉项，算清反对称部分为何不贡献分数。把三种做两次复原的操作移到谱分解后的对照阅读。</dd>
+<dt>合书之后</dt><dd>评分可用实对称矩阵表示。它有标准正交的特征基，在这组轴上交叉项消失，逐轴检查就能覆盖全部方向。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/01/">读原文 ↗</a><a href="../src/content/book/core/11/01.mdx">源稿</a><a class="anchor" href="#s-11-1">定位</a></div></div>
+</details><details class="row" id="s-11-2" data-grade="1" data-key="11.2">
+<summary><span class="name"><b>11.2</b> 复内积、埃尔米特与正规矩阵</span><span class="level g1">重排主线</span><span class="question">旋转和剪切的特征值模都是1，为什么剪切能越走越远？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头比较四步轨迹，讲完复谱定理又看长度在2和1间交替的例子。剪切没再回来，末题只考提出虚数单位。</dd>
+<dt>建议调整</dt><dd>把提出虚数单位的练习放回共轭内积段。末尾并排比较等长、长度交替和不断增长，再接第11.3题。</dd>
+<dt>合书之后</dt><dd>正规矩阵有标准正交复特征基，若各倍率模为1就保长。剪切缺少独立特征方向，逐步累积的偏移会被漏算。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/02/">读原文 ↗</a><a href="../src/content/book/core/11/02.md">源稿</a><a class="anchor" href="#s-11-2">定位</a></div></div>
+</details><details class="row" id="s-11-3" data-grade="1" data-key="11.3">
+<summary><span class="name"><b>11.3</b> 二次型、合同变换与惯性定律</span><span class="level g1">重排主线</span><span class="question">第一根轴伸长为两倍，同样的坐标（1，0）为什么从1分变成4分？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头用3分和5分解释要先限定公式。讲完合同、相似和惯性，又比较四种关系、三张电路图，末题才用单位矩阵辨别两种换基。</dd>
+<dt>建议调整</dt><dd>用末题作开场，三次读数用于确定评分矩阵。四种关系表留作查阅，电路与11.4合读，接第11.8题练换基。</dd>
+<dt>合书之后</dt><dd>换基后追踪输出用相似，计算同一位移的得分用合同。合同保留正负零各有几项，却可能改变系数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/03/">读原文 ↗</a><a href="../src/content/book/core/11/03.md">源稿</a><a class="anchor" href="#s-11-3">定位</a></div></div>
+</details><details class="row" id="s-11-4" data-grade="1" data-key="11.4">
+<summary><span class="name"><b>11.4</b> 主轴变换、瑞利商与正定判据</span><span class="level g1">重排主线</span><span class="question">偏离一毫米，最低能得几分？没报警时最远可能偏到哪里？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>试出0.7，算到约0.697，就差找准方向。此时三节点电路又要求反推最短电位，等回到定位台，接着还有主子式、多个极值和海森矩阵。</dd>
+<dt>建议调整</dt><dd>把瑞利商紧接0.7，先给出斜率约负3.303和上限约1.20毫米。电路与11.3合读，主子式转入11.5解释消元，保留两段选读。</dd>
+<dt>合书之后</dt><dd>单位得分是特征值的加权平均。沿最小特征值对应的方向走，同样远得分最低，离中心最远才会报警。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/04/">读原文 ↗</a><a href="../src/content/book/core/11/04.mdx">源稿</a><a class="anchor" href="#s-11-4">定位</a></div></div>
+</details><details class="row" id="s-11-5" data-grade="2" data-key="11.5">
+<summary><span class="name"><b>11.5</b> 对称消元、LDLᵀ 与乔莱斯基分解</span><span class="level g2">局部补强</span><span class="question">尺子不动，读数全换，哪一步计算能省下来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>第四栏从3改到4，复用三角因子把（1，2）改成（1，3）。后面又接普通消元、换主元、舍入和岭回归，末题只考从配方读因子。</dd>
+<dt>建议调整</dt><dd>把读因子题前移到分解处。用第11.15题核对同一因子怎样从QR得到。换主元与舍入另作计算提醒。</dd>
+<dt>合书之后</dt><dd>测量方式和权重不变，正定系数矩阵的三角分解可以复用。每组新读数只需更新右端并做两次三角求解。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/05/">读原文 ↗</a><a href="../src/content/book/core/11/05.md">源稿</a><a class="anchor" href="#s-11-5">定位</a></div></div>
+</details><details class="row" id="s-11-6" data-grade="3" data-key="11.6">
+<summary><span class="name"><b>11.6</b> 参数矩阵 A(t) 的正定区间与评分下界</span><span class="level g3">保留结构</span><span class="question">刻度1.7时最低有0.3分，超过要求的0.2分，为什么还不能验收？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先在正负2看等值线变形，再把刻度误差推到最坏的一端。实际值1.85只得0.15分，读者能指出哪条轴漏检。最后用反向箭头引出长度问题。</dd>
+<dt>可选微调</dt><dd>保留正负两端的核验。把验收范围写在两种临界图旁，重画箭头前明说校准已结束，下面只量输出长度。</dd>
+<dt>合书之后</dt><dd>刻度误差至多0.15时，面板值须在负1.65到正1.65之间，才保证每个单位方向至少得0.2分。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/11/06/">读原文 ↗</a><a href="../src/content/book/core/11/06.md">源稿</a><a class="anchor" href="#s-11-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-12" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g1">重排主线</span></div>
+<h2>12　奇异值、伪逆与低秩近似</h2>
+<div class="mainq">把圆画成椭圆的那两对方向，能不能同时告诉我用多大的纸、怎样倒推、只留哪个数？</div>
+<dl><dt>原文读感</dt><dd>章首把三个问题都问到了，12.2 尚未配好第一对轴就先数一般维数，12.5 和 12.6 又分别扩成多项任务。章末的计算表很有用，却主要对照正向、转置和伪逆，压缩另放在后段。</dd>
+<dt>建议调整</dt><dd>从 12.2 起保留一张两行的配对表。12.4 标哪一行容易放大误差，12.5 从右往左读，12.6 遮掉一行算损失。先把三问答在同一张图上，再进入第四篇回望。</dd>
+<dt>合书之后</dt><dd>沿配好的方向，正向计算看倍率，倒推看哪些倍率能除、除后误差多大，近似重画看舍去哪一对损失最小。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/">读原文 ↗</a><a href="../src/content/book/core/12/index.mdx">源稿</a><a href="../src/content/book/core/12/summary.md">小结</a><a href="../src/content/book/core/12/exercises.mdx">章末习题</a><a class="anchor" href="#ch-12">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 3　保留 0</span></div>
+<details class="row" id="s-12-1" data-grade="2" data-key="12.1">
+<summary><span class="name"><b>12.1</b> 单位圆的像与两组正交方向</span><span class="level g2">局部补强</span><span class="question">沿水平和竖直都没越界，怎么找到最先碰到纸边的那支箭头？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>画纸半径 2.5 的问题在 12.1.1 已有精确答案。接下来另举特征轴不伸长的例子，读者容易以为椭圆一题已讲完。</dd>
+<dt>建议调整</dt><dd>在算出 0.88 可用、0.89 越界后，追问“换一个矩阵还得把椭圆方程解出来吗”。让特征轴的失败引出直接研究长度平方的办法。</dd>
+<dt>合书之后</dt><dd>最怕越界，要找单位输入中伸长最多的方向。研究 AᵀA 能找到它，单看 A 的特征方向可能漏掉它。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/01/">读原文 ↗</a><a href="../src/content/book/core/12/01.md">源稿</a><a class="anchor" href="#s-12-1">定位</a></div></div>
+</details><details class="row" id="s-12-2" data-grade="1" data-key="12.2">
+<summary><span class="name"><b>12.2</b> 奇异值、左右奇异向量与两端换基</span><span class="level g1">重排主线</span><span class="question">三次量长能告诉我们哪支箭头伸得最多，能不能也告诉我们它最后指向哪里？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>翻面例子刚说明任意多次量长也分不出上下，12.2.2 就改谈一般矩阵最多配几对轴。等读完定义，才查到原矩阵并真的画出两支输出。</dd>
+<dt>建议调整</dt><dd>先把“现在假设可以查到装置内部的矩阵”与两次代入提到翻面之后。填完方向、长度、方向三栏再命名，用一支斜箭头走完三步。一般配对数交给 12.3。</dd>
+<dt>合书之后</dt><dd>每支没被压成零的主轴单位箭头，都能配上一支输出单位箭头和一个正倍率。把这些配对并排写，便是奇异值分解的核心。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/02/">读原文 ↗</a><a href="../src/content/book/core/12/02.md">源稿</a><a class="anchor" href="#s-12-2">定位</a></div></div>
+</details><details class="row" id="s-12-3" data-grade="2" data-key="12.3">
+<summary><span class="name"><b>12.3</b> 奇异值分解的存在性与四个基本子空间</span><span class="level g2">局部补强</span><span class="question">两个分项填出三栏记录，第三根输出轴没有对应的输入，它是多余的吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三格表让多出的一根轴有了用处，随后一般证明、四个空间、四种分解和复矩阵接在一起，容易把最后的任务记成分辨术语。</dd>
+<dt>建议调整</dt><dd>把第三根轴先用作验错，再指给读者看完整分解保留它、紧分解省掉它，重建矩阵为何仍然精确。把舍掉正倍率的情形单独留给 12.6 对照。</dd>
+<dt>合书之后</dt><dd>正倍率配起有效输入与可达输出，其余输入方向不留痕迹，其余输出方向可核对读数。省略零项和舍弃有效方向后果不同。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/03/">读原文 ↗</a><a href="../src/content/book/core/12/03.mdx">源稿</a><a class="anchor" href="#s-12-3">定位</a></div></div>
+</details><details class="row" id="s-12-4" data-grade="2" data-key="12.4">
+<summary><span class="name"><b>12.4</b> 秩、测量精度与条件数</span><span class="level g2">局部补强</span><span class="question">两幅图都把纵坐标记成 0.00，能断定竖直方向已经丢了吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>把输入从 1 改为 10 很能说明问题。后面相对误差、参数临界点和投影接连换了判断标准，末尾给出配题时还缺一次读数判决。</dd>
+<dt>建议调整</dt><dd>临界图之后回到两张 0.00 的单据。请读者分别回答数学上能不能逆、现有精度能不能分清，再用刚好相切的末题检查“保证”二字。</dd>
+<dt>合书之后</dt><dd>严格为零的倍率会抹掉信息。很小的正倍率仍保留信息，能否读出来取决于输入差别和测量精度。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/04/">读原文 ↗</a><a href="../src/content/book/core/12/04.mdx">源稿</a><a class="anchor" href="#s-12-4">定位</a></div></div>
+</details><details class="row" id="s-12-5" data-grade="1" data-key="12.5">
+<summary><span class="name"><b>12.5</b> 伪逆与最小范数最小二乘解</span><span class="level g1">重排主线</span><span class="question">目标够不到，最近的落点又有许多原像，凭什么选其中这一个？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两条垂线已经说明两次选择，随后在称重前插进两侧矩阵方程。做完独立练习又开始四条件和秩改变，首读终点很难辨认。</dd>
+<dt>建议调整</dt><dd>串起两幅压平图、逐轴反推和称重，先让读者指出最短输入与最近输出各是哪一点。随后分开安排唯一性证明、两侧矩阵方程和接近零的风险。</dd>
+<dt>合书之后</dt><dd>先把目标投到可达范围内，再从产生这个落点的输入中选最短的。伪逆交回输入，把它正向算一次才得到最近输出。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/05/">读原文 ↗</a><a href="../src/content/book/core/12/05.mdx">源稿</a><a class="anchor" href="#s-12-5">定位</a></div></div>
+</details><details class="row" id="s-12-6" data-grade="1" data-key="12.6">
+<summary><span class="name"><b>12.6</b> 最佳低秩近似与主成分分析</span><span class="level g1">重排主线</span><span class="question">只准保留一个数，为了重画得像和为了知道左右谁更亮，会选同一个数吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>椭圆、两种误差、定理证明、样本与协方差、白化接续展开。到主成分时，衡量误差的对象已由任意箭头换成一批真实样本。</dd>
+<dt>建议调整</dt><dd>在 12.6.3 后先交回一张只留一个数的图。另起“这次手里有一批点”，说清减均值和按样本合计误差的理由。用左右谁亮收束，白化另读。</dd>
+<dt>合书之后</dt><dd>给定重构误差标准，保留领先的奇异方向有最优性。若任务是辨别明暗顺序，重构时可舍掉的差值反而必须留下。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/12/06/">读原文 ↗</a><a href="../src/content/book/core/12/06.mdx">源稿</a><a class="anchor" href="#s-12-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-13" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>13　矩阵范数、条件数与数值计算</h2>
+<div class="mainq">乙泵算出来每分钟供水 2 升，这个数够不够签字验收？</div>
+<dl><dt>原文读感</dt><dd>章首和小结的三次同解对照很强。中间转到缩图、账单和金属杆后，读者可能把重新设计测量、改变估计规则、改善计算当成同一种补救。</dd>
+<dt>建议调整</dt><dd>用验收单上的三问贯穿。能重测时改什么，只剩旧记录时愿牺牲什么，方程已经固定时怎样查计算。每次转场只标明这次允许改哪一项。</dd>
+<dt>合书之后</dt><dd>同一个解可以对应完全不同的可信范围。缩小测量误差、抑制反演波动和减小计算误差各解决不同的问题。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/">读原文 ↗</a><a href="../src/content/book/core/13/index.mdx">源稿</a><a href="../src/content/book/core/13/summary.mdx">小结</a><a href="../src/content/book/core/13/exercises.mdx">章末习题</a><a class="anchor" href="#ch-13">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-13-1" data-grade="3" data-key="13.1">
+<summary><span class="name"><b>13.1</b> 唯一解与测量误差的范围</span><span class="level g3">保留结构</span><span class="question">两次读数刚好够列出唯一解，为什么仍不能保证乙泵达标？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从两次开泵时间到允许的真实流量区间，再到练习里的严格不等号，问题始终是验收能否签字。</dd>
+<dt>可选微调</dt><dd>保留“一个等号的差别”。列误差类别时让读者在量杯、开泵时长、求解步骤上分别标出误差进入的地方，再报一次能保证的下限。</dd>
+<dt>合书之后</dt><dd>方程给记录对应的解，限差给可能真值的范围。要求严格超过门槛时，下端恰好碰线还不够。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/01/">读原文 ↗</a><a href="../src/content/book/core/13/01.md">源稿</a><a class="anchor" href="#s-13-1">定位</a></div></div>
+</details><details class="row" id="s-13-2" data-grade="2" data-key="13.2">
+<summary><span class="name"><b>13.2</b> 矩阵范数与误差的最大放大倍数</span><span class="level g2">局部补强</span><span class="question">每次读数最多差 0.01 升，两台泵的流量最多各算错多少？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>允许误差的形状很具体。改成总量限制再到欧氏长度与元素平方和，问题切换太密，读者容易把几条范数公式当成同一道题的可选算法。</dd>
+<dt>建议调整</dt><dd>沿用同一台泵，分别发“每次限差”和“两次合计限差”两张规格单，先构造各自最坏的读数，再总结行和、列和。把元素平方和单列对照。</dd>
+<dt>合书之后</dt><dd>允许的误差集合决定怎样取最坏情形。逐项受限时最大绝对行和给出相应放大倍数，合计受限时要换标准。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/02/">读原文 ↗</a><a href="../src/content/book/core/13/02.mdx">源稿</a><a class="anchor" href="#s-13-2">定位</a></div></div>
+</details><details class="row" id="s-13-3" data-grade="1" data-key="13.3">
+<summary><span class="name"><b>13.3</b> 条件数、残差与误差传播</span><span class="level g1">重排主线</span><span class="question">把算出的流量代回去几乎一滴不差，能保证真实流量也很准吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从固定右端到所有输入，再讲残差、仪器限差、时钟偏差，符号相近却先后换了参照答案。最后读者容易把条件数直接当实际误差。</dd>
+<dt>建议调整</dt><dd>先分两次验收，第一张单查算出的解离记录对应的解多远，第二张查记录对应的解离真值多远。把计时问题放到两张单都假定系数准确之后。</dd>
+<dt>合书之后</dt><dd>小残差先说明方程吻合。要保证输入精度，还要看反推的放大作用，以及方程里的数据和系数本身有多可靠。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/03/">读原文 ↗</a><a href="../src/content/book/core/13/03.md">源稿</a><a class="anchor" href="#s-13-3">定位</a></div></div>
+</details><details class="row" id="s-13-4" data-grade="3" data-key="13.4">
+<summary><span class="name"><b>13.4</b> 截断奇异值分解与岭正则化</span><span class="level g3">保留结构</span><span class="question">竖直方向缩成千分之一，只剩这张缩图，放大、放弃和少放大一些，该怎样选？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一条轴反复代入信号和偏差，最后把真值换到零附近，刚才落后的办法可能反而占优。选法有代价也有检验。</dd>
+<dt>可选微调</dt><dd>保留真值改变前后的两轮比较。调参数前先让学生说最怕丢掉真实细节还是放大波动，再看哪一项确实变小。</dd>
+<dt>合书之后</dt><dd>截断直接舍去某些方向，岭估计把反推的倍率压低。减少波动可能引入偏差，利弊要放回任务中比较。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/04/">读原文 ↗</a><a href="../src/content/book/core/13/04.mdx">源稿</a><a class="anchor" href="#s-13-4">定位</a></div></div>
+</details><details class="row" id="s-13-5" data-grade="2" data-key="13.5">
+<summary><span class="name"><b>13.5</b> 消元、LU 分解与数值稳定性</span><span class="level g2">局部补强</span><span class="question">昨天的消元步骤今天能不能再用？如果第一步就要除以一个极小的数呢？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>账单解释了为何保存消元，换主元却在回答算得准不准。两件事靠同一个 LU 记号连接，动机没有同样紧密。</dd>
+<dt>建议调整</dt><dd>先交付一份可重用的三角求解单。再用小主元使它在有限位数下失手，要求把换行顺序也写进交给明天的单子，最后检查代回误差。</dd>
+<dt>合书之后</dt><dd>分解让多个右端共用消元。换行改变计算次序，改善舍入表现，却不会消除原问题对数据的敏感。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/05/">读原文 ↗</a><a href="../src/content/book/core/13/05.mdx">源稿</a><a class="anchor" href="#s-13-5">定位</a></div></div>
+</details><details class="row" id="s-13-6" data-grade="1" data-key="13.6">
+<summary><span class="name"><b>13.6</b> 稀疏矩阵与迭代法初步</span><span class="level g1">重排主线</span><span class="question">内点多到存不下两个三角因子，只看左右邻居，怎样一步步算到足够准？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>金属杆说明了稀疏性。停止练习之后虽已标选读，却又接最陡下降、共轭方向、递推和预条件四个长段，第一条解题线容易被盖住。</dd>
+<dt>建议调整</dt><dd>让首读在 13.6.4 用杆上一次实算结束，交代存什么、怎样更新、凭什么停止。把后四段组成“为何还能少走几步”的连续选读，给单独入口。</dd>
+<dt>合书之后</dt><dd>局部联系允许只存非零项并反复计算矩阵作用。能否停要把残差换成任务要求的精度，单看迭代次数不够。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/13/06/">读原文 ↗</a><a href="../src/content/book/core/13/06.mdx">源稿</a><a class="anchor" href="#s-13-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-14" data-vol="核心册" data-extra="0">
+<header><div class="eyebrow">核心册　/　章评　<span class="level g2">局部补强</span></div>
+<h2>14　综合案例：从测量到决策</h2>
+<div class="mainq">分拣台拿到三路读数，接班人凭什么决定分箱还是复测？</div>
+<dl><dt>原文读感</dt><dd>固定工位把标定、估计和验收接起来了。但标准件、未知零件和方案比较轮换出现，章末又从报告延伸到排程，最后的动作不够突出。</dd>
+<dt>建议调整</dt><dd>从章首先留一张空白交接单，区分已知真值的标定件与待分箱零件。各节只添一项证据。把最终处置和条件写完再开专题分支。</dd>
+<dt>合书之后</dt><dd>决定分箱既需要位置估计，也需要它离边界多远、估计有多不稳，以及当前配置能否独立验错。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/">读原文 ↗</a><a href="../src/content/book/core/14/index.mdx">源稿</a><a href="../src/content/book/core/14/summary.md">小结</a><a href="../src/content/book/core/14/exercises.mdx">章末习题</a><a class="anchor" href="#ch-14">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 1　保留 2</span></div>
+<details class="row" id="s-14-1" data-grade="3" data-key="14.1">
+<summary><span class="name"><b>14.1</b> 从水平位移到三路读数的相容条件</span><span class="level g3">保留结构</span><span class="question">同一零件从两条路各算一次水平位移，为什么得到两个数？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两条直线的交点和读数空间多出的一项核对互相解释。另一张记录让读者意识到能报警未必能定位故障。</dd>
+<dt>可选微调</dt><dd>保留末题。让读者在两张图上分别指出“不相交”和“不在平面上”，再写一句现在不能指认哪只探头。</dd>
+<dt>合书之后</dt><dd>三路读数受同一条相容条件约束。违反条件说明不能同时成立，仅凭这条差额还不能找出故障来源。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/01/">读原文 ↗</a><a href="../src/content/book/core/14/01.md">源稿</a><a class="anchor" href="#s-14-1">定位</a></div></div>
+</details><details class="row" id="s-14-2" data-grade="2" data-key="14.2">
+<summary><span class="name"><b>14.2</b> 测量模型与探头方向的标定</span><span class="level g2">局部补强</span><span class="question">斜探头实际朝哪儿，拿标准件怎样测出来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先把方向当未知量，装好后又把位移当未知量。临末再讨论方向独立与误差独立，三个“独立”很容易互相代替。</dd>
+<dt>建议调整</dt><dd>把标定与实际测量并成两行，交换已知和未知。用一去一回的失败说明还缺横向以外的信息，再单问两次噪声是否相关。</dd>
+<dt>合书之后</dt><dd>标定用已知位移估计探头的系数，测量用固定系数估计未知位移。反向再走同一直线仍缺一个独立方向。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/02/">读原文 ↗</a><a href="../src/content/book/core/14/02.md">源稿</a><a class="anchor" href="#s-14-2">定位</a></div></div>
+</details><details class="row" id="s-14-3" data-grade="3" data-key="14.3">
+<summary><span class="name"><b>14.3</b> 三路读数的最小二乘估计与伪逆</span><span class="level g3">保留结构</span><span class="question">斜探头与另两路对不上，它能帮我们修正水平和竖直的和，还是差？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从一条斜向读数实际含有什么，到读数平面上的投影，再到下一张记录的重复计算，三种算法始终有同一组数可核对。</dd>
+<dt>可选微调</dt><dd>保留“换一种分箱条件”。给出伪逆矩阵后，让学生圈出两行中斜探头系数相同的位置，并用相减解释为何差不变。</dd>
+<dt>合书之后</dt><dd>等权拟合时，斜探头提供的是和方向的信息。水平与竖直得到相同的修正，二者之差保持原值。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/03/">读原文 ↗</a><a href="../src/content/book/core/14/03.md">源稿</a><a class="anchor" href="#s-14-3">定位</a></div></div>
+</details><details class="row" id="s-14-4" data-grade="1" data-key="14.4">
+<summary><span class="name"><b>14.4</b> 残差、位置误差与测量精度</span><span class="level g1">重排主线</span><span class="question">三只探头都报错，位置却算对了。反过来，读数完全相容就能放心吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头的反例很强，随后换刻度、条件数、误差椭圆、安装角、逐路限差轮番出现。读者可能把拟合得好、估计准确和符合限差看作同一结论。</dd>
+<dt>建议调整</dt><dd>把末题的相容错单与开头标准件并排，先讲完残差能发现什么。再分开处理重复测量的波动、安装偏差和硬性限差，各用一句能否验收结束。</dd>
+<dt>合书之后</dt><dd>残差看见的是读数偏离可达平面的部分。沿平面移动可以改变估计位置而不报警，判断准确性仍需独立信息。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/04/">读原文 ↗</a><a href="../src/content/book/core/14/04.mdx">源稿</a><a class="anchor" href="#s-14-4">定位</a></div></div>
+</details><details class="row" id="s-14-5" data-grade="1" data-key="14.5">
+<summary><span class="name"><b>14.5</b> 探头选择、复测规则与异常处理</span><span class="level g1">重排主线</span><span class="question">同样估成 4.81 毫米，为什么一套配置能分箱，另一套要复测？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>选择探头与复测规则足以支撑一次完整决策。临近结尾又研究近共线、正则化和异常读数，读者离开了最初的配置选择。</dd>
+<dt>建议调整</dt><dd>把“拆掉斜探头的代价”放到三种方案之后，当场用边界距离投票。随后把近共线和异常读数分成两个规则可能失灵的案例。</dd>
+<dt>合书之后</dt><dd>是否复测取决于边界距离和该配置下的水平估计精度。估计值相同，精度和验错能力仍可能不同。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/05/">读原文 ↗</a><a href="../src/content/book/core/14/05.mdx">源稿</a><a class="anchor" href="#s-14-5">定位</a></div></div>
+</details><details class="row" id="s-14-6" data-grade="1" data-key="14.6">
+<summary><span class="name"><b>14.6</b> 从分箱报告到独立验证实验</span><span class="level g1">重排主线</span><span class="question">水平探头正好报 5.00 毫米，交接报告第一行该写什么？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>新零件得到“复测”，下一份报告却写“进中箱”。后一件是已知位置的标准件。两种结论之间还没来得及对照，接下来又换成反向标定，末段在证明排程上界是 39 件。</dd>
+<dt>建议调整</dt><dd>并排标出新零件与标准件的估计值、离界距离和动作，再把连续少报引到反向标定。把转动、相机、排程分别作为通往专题的可选入口，正文最后仍让接班人复算这一次。</dd>
+<dt>合书之后</dt><dd>按本题规则，离界 0.05 毫米小于约 0.173 毫米的阈值，应复测。停用斜探头仍要复测，还少了一项核对证据。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/core/14/06/">读原文 ↗</a><a href="../src/content/book/core/14/06.mdx">源稿</a><a class="anchor" href="#s-14-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A1" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g2">局部补强</span></div>
+<h2>A1　矩阵分解的统一视角</h2>
+<div class="mainq">板换了，探头没挪，昨天的计算能省下哪些？明天还想查误差，今天得多存什么？</div>
+<dl><dt>原文读感</dt><dd>四路高度从章首贯穿到小结，第四行的 2 把三种分解串得很好。章首又算了两次转向，读者却要到 A1.5 才知道为何另起一题。</dd>
+<dt>建议调整</dt><dd>先把金属板的交接单写完，再把连续转向作为第二个任务。章末让读者给两个任务各圈出一项丢了就补不回的信息。</dd>
+<dt>合书之后</dt><dd>重复解方程要保留消元过程，查拟合要留残差信息，连续作用还得知道输出方向怎样接回输入。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/">读原文 ↗</a><a href="../src/content/book/topics/a/01/index.mdx">源稿</a><a href="../src/content/book/topics/a/01/summary.md">小结</a><a href="../src/content/book/topics/a/01/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A1">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 4　保留 1</span></div>
+<details class="row" id="s-A1-1" data-grade="2" data-key="A1.1">
+<summary><span class="name"><b>A1.1</b> 从原始读数到正规方程与矩阵分解</span><span class="level g2">局部补强</span><span class="question">正规方程一条不差，为什么四个探头却各差一毫米？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>把同一残差分量从零改到一百，三个数仍不变，原因已经显出来。随后存在性、唯一性和换行稳定性打断了保存记录的决定。</dd>
+<dt>建议调整</dt><dd>把只存残差平方的练习紧接在丢失一个数之后。分解的三种要求拆到后两节遇到相应障碍时再问。</dd>
+<dt>合书之后</dt><dd>三项组合够算最佳平面，再存带符号的第四坐标才能复原四个读数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/01/">读原文 ↗</a><a href="../src/content/book/topics/a/01/01.md">源稿</a><a class="anchor" href="#s-A1-1">定位</a></div></div>
+</details><details class="row" id="s-A1-2" data-grade="3" data-key="A1.2">
+<summary><span class="name"><b>A1.2</b> 消元乘数、行置换与 LU 分解</span><span class="level g3">保留结构</span><span class="question">昨天留下上三角矩阵，今天只换右端，能直接回代吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>最后一个 10 经过消元变成 4，读者能亲眼看见直接回代会错。中途改看饮料账单后，还会回到两天的计算量。</dd>
+<dt>可选微调</dt><dd>保留开头的错算和百日算账。把饮料账单收进“为什么把乘数加回去”的可展开推导，换行后仍让读者核对第一列。</dd>
+<dt>合书之后</dt><dd>上三角矩阵只记录消完的结果。保存乘数和行序，才能给新右端做同样的变换。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/02/">读原文 ↗</a><a href="../src/content/book/topics/a/01/02.mdx">源稿</a><a class="anchor" href="#s-A1-2">定位</a></div></div>
+</details><details class="row" id="s-A1-3" data-grade="2" data-key="A1.3">
+<summary><span class="name"><b>A1.3</b> 对称消元、舒尔补与乔莱斯基分解</span><span class="level g2">局部补强</span><span class="question">只更新右下角的一半能算到底吗？每一步的平方根都取得出来吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>镜像两项都变成 2 回答了第一问。后面分块补救、由三角因子认出 QR 和第二主元练习接连换了三次目标。</dd>
+<dt>建议调整</dt><dd>把主元分界练习挪到开平方之后，用零主元引出分块选读。最后单独用前代的三个数衔接正交坐标。</dd>
+<dt>合书之后</dt><dd>对称性省掉重复更新，正定性保证每轮主元为正，两者合起来才有正对角乔莱斯基分解。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/03/">读原文 ↗</a><a href="../src/content/book/topics/a/01/03.md">源稿</a><a class="anchor" href="#s-A1-3">定位</a></div></div>
+</details><details class="row" id="s-A1-4" data-grade="2" data-key="A1.4">
+<summary><span class="name"><b>A1.4</b> 正交消元与 QR 分解的数值实现</span><span class="level g2">局部补强</span><span class="question">消元时出现矛盾行，右边的数能直接当作拟合误差吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从 3 和 5 的和差到第四行的 2 很清楚。旋转、整列反射、薄分解和近共线接连展开，末题又回到两次数值同升。</dd>
+<dt>建议调整</dt><dd>每种消元只追问它消去哪些项、保住哪个长度。把共同偏差题提到和差之后，末尾让读者给四路偏差选保存方案。</dd>
+<dt>合书之后</dt><dd>正交变换保住残差长度。薄分解给出拟合参数，追查每路偏差还须原读数或余下坐标与相应的轴。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/04/">读原文 ↗</a><a href="../src/content/book/topics/a/01/04.mdx">源稿</a><a class="anchor" href="#s-A1-4">定位</a></div></div>
+</details><details class="row" id="s-A1-5" data-grade="1" data-key="A1.5">
+<summary><span class="name"><b>A1.5</b> 极分解、舒尔形与连续作用的坐标</span><span class="level g1">重排主线</span><span class="question">一次最多伸长两倍，连续两次为什么可能只伸长两倍？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>竖直箭头转到水平方向已解释两轮结果。后面剪切的极分解、舒尔形、若尔当块和 QR 迭代逐一展开，直到末题才重新比较两次增益。</dd>
+<dt>建议调整</dt><dd>让同倍率却得到 4 和 16 的练习先收住两次作用。再用“换成同一套轴能省哪一步”引出舒尔形，迭代求谱独立成选读。</dd>
+<dt>合书之后</dt><dd>连续作用还要看前一次把箭头送到了哪儿。两端共用一组基，就可以直接在这组坐标里连乘。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/05/">读原文 ↗</a><a href="../src/content/book/topics/a/01/05.md">源稿</a><a class="anchor" href="#s-A1-5">定位</a></div></div>
+</details><details class="row" id="s-A1-6" data-grade="2" data-key="A1.6">
+<summary><span class="name"><b>A1.6</b> 分解方法的选择与误差检验</span><span class="level g2">局部补强</span><span class="question">电压读数只差百万分之一伏，程序能承诺两根线各准到 0.1 伏吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先区分测量与算法误差，接着回到平板选保存方案。末段转入五千阶矩阵的填充量，两个委托都没有放在一起验收。</dd>
+<dt>建议调整</dt><dd>用一张交接单收尾，分别写清能报的总电压、无法保证的分量精度和只报坡度该存的权重。填充量单作下一章引子。</dd>
+<dt>合书之后</dt><dd>先判读数能否支持要求的精度，再按所求的量和可用空间选择分解。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/01/06/">读原文 ↗</a><a href="../src/content/book/topics/a/01/06.mdx">源稿</a><a class="anchor" href="#s-A1-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A2" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g3">保留结构</span></div>
+<h2>A2　结构化矩阵与大规模计算</h2>
+<div class="mainq">不用存下一百万阶的矩阵，怎样算出全板温度，还能保证每点都准到 0.1 度？</div>
+<dl><dt>原文读感</dt><dd>章首从四次旋转得到中心 20 度，小结抓住第三步中心已对、右上角仍差约 2.53 度。这正好串起求解和验收。</dd>
+<dt>可选微调</dt><dd>保留这个反例。把 A2.6 的百万点误差上界也带回小结，同列“这一点对了”和“全板有保证”各凭什么。</dd>
+<dt>合书之后</dt><dd>邻居关系足够做乘法。把近似解代回原方程，再用边界给出的误差界，才知道全板可否交付。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/">读原文 ↗</a><a href="../src/content/book/topics/a/02/index.mdx">源稿</a><a href="../src/content/book/topics/a/02/summary.md">小结</a><a href="../src/content/book/topics/a/02/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A2">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-A2-1" data-grade="3" data-key="A2.1">
+<summary><span class="name"><b>A2.1</b> 从热平衡方程到稀疏正定矩阵</span><span class="level g3">保留结构</span><span class="question">每行最多只用五个数，怎么还能唯一决定百万个温度？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从杆到网格、从边差平方和到唯一性，补上了章首旋转论证缺的前提。末题回到左下角，恰能检验边界写法。</dd>
+<dt>可选微调</dt><dd>保留左下角题，做完让读者再指出下边升温后，矩阵的秩会不会变。</dd>
+<dt>合书之后</dt><dd>定温边界排除了整板同升同降的自由。矩阵可以很稀疏，同时仍然满秩。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/01/">读原文 ↗</a><a href="../src/content/book/topics/a/02/01.mdx">源稿</a><a class="anchor" href="#s-A2-1">定位</a></div></div>
+</details><details class="row" id="s-A2-2" data-grade="2" data-key="A2.2">
+<summary><span class="name"><b>A2.2</b> 稀疏存储、矩阵向量乘与消元填充</span><span class="level g2">局部补强</span><span class="question">九个点只有 33 个非零位置，消元要另外预留多少？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>最精彩的是先消中心第一步填得多，最后却比按列少。末题退回单条边的正负号，没让读者用图作决定。</dd>
+<dt>建议调整</dt><dd>把单边题提前到装配后。末题给 26 个位置的预算，让读者拿 29、27、26 三种结果选择顺序。</dd>
+<dt>合书之后</dt><dd>原矩阵的非零数不能直接当作因子的存储量，第一步的填充也不能代表全程。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/02/">读原文 ↗</a><a href="../src/content/book/topics/a/02/02.mdx">源稿</a><a class="anchor" href="#s-A2-2">定位</a></div></div>
+</details><details class="row" id="s-A2-3" data-grade="1" data-key="A2.3">
+<summary><span class="name"><b>A2.3</b> 从局部残差到克雷洛夫子空间</span><span class="level g1">重排主线</span><span class="question">只动左列三个点，为什么有人升到 30 度，有人只升到 25.6 度？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头问步长，直到独立练习之后才出现两种答案。刚看清评分标准不同，末段又铺开重启和其他求解器。</dd>
+<dt>建议调整</dt><dd>把两种算法的第一步并排放到能量定义前。再追问怎样保住上一步的成果，沿共轭方向讲到搜索空间。其他算法另列选读。</dd>
+<dt>合书之后</dt><dd>邻点乘法决定本轮能在哪些方向上找解，共轭梯度在其中选能量最低的点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/03/">读原文 ↗</a><a href="../src/content/book/topics/a/02/03.mdx">源稿</a><a class="anchor" href="#s-A2-3">定位</a></div></div>
+</details><details class="row" id="s-A2-4" data-grade="1" data-key="A2.4">
+<summary><span class="name"><b>A2.4</b> 特征值分布、收敛界与预条件共轭梯度</span><span class="level g1">重排主线</span><span class="question">九个温度为何五步算完？把方程全除以四也会更快吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>五步的解释清楚。随后收敛界推导、预条件递推、四种方法和耗时比较连续出现，最直观的原地缩放反例埋在递推之后。</dd>
+<dt>建议调整</dt><dd>先做五步和两步练习，再拿全除以四作失败尝试。把多项式界的证明与方法清单列作深读，以单次和两次耗时收尾。</dd>
+<dt>合书之后</dt><dd>精确步数受初始误差涉及的不同特征值制约。等比缩放不加速，真正的提速还要算准备成本。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/04/">读原文 ↗</a><a href="../src/content/book/topics/a/02/04.md">源稿</a><a class="anchor" href="#s-A2-4">定位</a></div></div>
+</details><details class="row" id="s-A2-5" data-grade="2" data-key="A2.5">
+<summary><span class="name"><b>A2.5</b> 克罗内克积、向量化与网格的特征方向</span><span class="level g2">局部补强</span><span class="question">把六个温度排成一列，与在原图横竖各算一遍，结果怎样对齐？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两行三列能揭穿编号错误。刚验完编号，正文转向正弦模式和条件数，隔了一段才回到实际乘法。</dd>
+<dt>建议调整</dt><dd>把直接乘法和移动亮点的练习接在编号之后。再借同一张图追问，哪些起伏经两次差分后几乎看不见？</dd>
+<dt>合书之后</dt><dd>横竖差分相加既给出免存矩阵的算法，也解释了二维特征值为何能从两根杆相加得到。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/05/">读原文 ↗</a><a href="../src/content/book/topics/a/02/05.mdx">源稿</a><a class="anchor" href="#s-A2-5">定位</a></div></div>
+</details><details class="row" id="s-A2-6" data-grade="3" data-key="A2.6">
+<summary><span class="name"><b>A2.6</b> 百万点温度场的求解方案与逐点误差界</span><span class="level g3">保留结构</span><span class="question">逐行最大残差只有百万分之一，可不可以签字？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先算出 0.12525 度的界，又用四边把界压到 0.094 度以下，温度图一步没动。末段还给了实现检查和交付要求。</dd>
+<dt>可选微调</dt><dd>保留四边证明的折叠方式。两次判断旁注明第一次证据不足，避免误读成第一次的温度图已经超差。</dd>
+<dt>合书之后</dt><dd>在同一份离散方程上，利用更多边界信息就可能证明达标，无须再迭代。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/02/06/">读原文 ↗</a><a href="../src/content/book/topics/a/02/06.md">源稿</a><a class="anchor" href="#s-A2-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A3" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g3">保留结构</span></div>
+<h2>A3　低秩、压缩与推荐</h2>
+<div class="mainq">超过 99% 的平方能量都留下了，怎么连甲乙都认不出？压的是整张图、缺失的评分表，还是前后两张图的差？</div>
+<dl><dt>原文读感</dt><dd>章首的四格标记在小结承担三份任务。末尾减去共同灰底，原来最弱的一层恰好解释全部样本变化，接 A4 尤佳。</dd>
+<dt>可选微调</dt><dd>把小结的三份任务各留一个空格，让读者先写出哪张矩阵受秩限制，再对照平台的 4、8、4 三个选择。</dd>
+<dt>合书之后</dt><dd>秩限制能独立表示的方向数。方向值不值得留，取决于最后要辨认、预测还是修改什么。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/">读原文 ↗</a><a href="../src/content/book/topics/a/03/index.md">源稿</a><a href="../src/content/book/topics/a/03/summary.md">小结</a><a href="../src/content/book/topics/a/03/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A3">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 4　保留 1</span></div>
+<details class="row" id="s-A3-1" data-grade="2" data-key="A3.1">
+<summary><span class="name"><b>A3.1</b> 外积、秩与截断奇异值分解</span><span class="level g2">局部补强</span><span class="question">一列样本配一排倍数就能重画整张图吗？画不出时至少要几层？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从成比例的列推到最少层数很自然。末尾算过存储成本，练习又只问最后一格能否改成 3。</dd>
+<dt>建议调整</dt><dd>保留改格题，再问按刚才的存法，三行两列只留一层省了几个数？把相同奇异值的甲乙两图留给下节判断辨认。</dd>
+<dt>合书之后</dt><dd>精确重建至少需要秩那么多层。按两支向量加一个倍率存，三行两列的一层也要六个数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/01/">读原文 ↗</a><a href="../src/content/book/topics/a/03/01.md">源稿</a><a class="anchor" href="#s-A3-1">定位</a></div></div>
+</details><details class="row" id="s-A3-2" data-grade="2" data-key="A3.2">
+<summary><span class="name"><b>A3.2</b> 最佳低秩近似的两种误差与唯一性</span><span class="level g2">局部补强</span><span class="question">两种评分标准会选出不同方案，为什么截断奇异值分解却能同时得第一？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头的误差 1 和 1.2 有冲突。正文给出统一下界后又谈唯一性，尚须点明任意两方案的排名为何仍可相反。</dd>
+<dt>建议调整</dt><dd>定理后立即回看开场，再把首项从 3 调到 5，观察最坏误差和总误差各怎么变。标记识别作下一节的试题。</dd>
+<dt>合书之后</dt><dd>存在共同最优解，不代表两种标准给所有候选同样的次序，也不保证最优矩阵唯一。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/02/">读原文 ↗</a><a href="../src/content/book/topics/a/03/02.mdx">源稿</a><a class="anchor" href="#s-A3-2">定位</a></div></div>
+</details><details class="row" id="s-A3-3" data-grade="1" data-key="A3.3">
+<summary><span class="name"><b>A3.3</b> 图像压缩的重建误差、辨认要求与字节预算</span><span class="level g1">重排主线</span><span class="question">要把山水图压到规定字节，船帆还得看得见，怎样选层数？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>船帆只在开场出现。四格标记、放大图样和分块预算接连换了对象，末题只算省了几个字节。</dd>
+<dt>建议调整</dt><dd>沿用山水图实验。先说清怎样才算辨得出帆，记下观察到的最少层数，再用图像尺寸和编码方式算预算容许的最多层数。</dd>
+<dt>合书之后</dt><dd>识别要求和字节预算要分别核对。全图误差再小，也不能替指定细节作保证。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/03/">读原文 ↗</a><a href="../src/content/book/topics/a/03/03.mdx">源稿</a><a class="anchor" href="#s-A3-3">定位</a></div></div>
+</details><details class="row" id="s-A3-4" data-grade="2" data-key="A3.4">
+<summary><span class="name"><b>A3.4</b> 缺失评分、矩阵补全与交替最小二乘</span><span class="level g2">局部补强</span><span class="question">预测达到 3 分就推荐，已知两格、三格和四格时，给甲的决定各有多可靠？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>第三格让预测唯一，第四格却把 2 分推翻，悬念很强。接着扩表、讨论因子换基、拟合与冷启动，甲的决定淡出。</dd>
+<dt>建议调整</dt><dd>先让读者填三次决定。用第四格的失败引出容许误差，再讲交替拟合。把换基自由单列为解释因子的旁题。</dd>
+<dt>合书之后</dt><dd>给定模型能算出唯一分数，模型本身仍可能有错。要用没参与选择的数据查推荐是否可靠。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/04/">读原文 ↗</a><a href="../src/content/book/topics/a/03/04.mdx">源稿</a><a class="anchor" href="#s-A3-4">定位</a></div></div>
+</details><details class="row" id="s-A3-5" data-grade="2" data-key="A3.5">
+<summary><span class="name"><b>A3.5</b> LoRA 与线性映射的低秩改动</span><span class="level g2">局部补强</span><span class="question">两幅图各要两层，怎么只加一层就能从甲改成乙？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>标记和两支测试向量已讲清最低秩。练习以后，训练初值和部署成本又各开一道题，和原先的改图任务有些远。</dd>
+<dt>建议调整</dt><dd>在训练前明说此刻只拿到了任务样本，没人给出目标改动。让读者比较从零改动起步的两种初值，再算要存几个数。</dd>
+<dt>合书之后</dt><dd>改动所需的秩取决于独立的输出变化方向。选对容量还得让训练能从初值迈出第一步。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/05/">读原文 ↗</a><a href="../src/content/book/topics/a/03/05.md">源稿</a><a class="anchor" href="#s-A3-5">定位</a></div></div>
+</details><details class="row" id="s-A3-6" data-grade="3" data-key="A3.6">
+<summary><span class="name"><b>A3.6</b> 按任务选择秩与验证低秩方案</span><span class="level g3">保留结构</span><span class="question">封面留三项、推荐用十二维、提示模型改动秩取四，这份提案能通过吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三个具体预算各自筛选，最后一张表把原提案改为 4、8、4。两处同为 4 却含义不同，正好检验是否读懂。</dd>
+<dt>可选微调</dt><dd>保留三项并列。把老用户与新用户留出题贴到推荐部分，最后遮住结果表，让读者按三项证据重填。</dd>
+<dt>合书之后</dt><dd>给图像限秩、给评分因子限维和给模型改动限秩，分别要看解码效果、未来评分和新旧题表现。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/03/06/">读原文 ↗</a><a href="../src/content/book/topics/a/03/06.md">源稿</a><a class="anchor" href="#s-A3-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A4" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g3">保留结构</span></div>
+<h2>A4　统计几何与主成分分析</h2>
+<div class="mainq">记录器只传一个数，既要还原温度和压力，又要发现两者关系异常，能兼顾吗？</div>
+<dl><dt>原文读感</dt><dd>租车的三天记录给出一次成功压缩，巡检反过来揭示只传平均值的损失。小结让同一对得分接受四种任务的检验，收得住。</dd>
+<dt>可选微调</dt><dd>在换例处请读者预判，租车时一个数能精确复原，巡检的四个点还能落在同一直线上吗？让复查决定贯穿全章。</dd>
+<dt>合书之后</dt><dd>最能重建正常波动的方向，可能恰好漏掉最值得复查的差异。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/">读原文 ↗</a><a href="../src/content/book/topics/a/04/index.md">源稿</a><a href="../src/content/book/topics/a/04/summary.md">小结</a><a href="../src/content/book/topics/a/04/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A4">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 3　保留 2</span></div>
+<details class="row" id="s-A4-1" data-grade="2" data-key="A4.1">
+<summary><span class="name"><b>A4.1</b> 数据中心化与协方差</span><span class="level g2">局部补强</span><span class="question">温度和压力各自一项都没丢，分开排序后为什么不能判断它们是否一起升高？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>配对问题在末题用反序后协方差变号得到回应。样本分母的长推导夹在内积和方向方差之间，容易把主问换成除几。</dd>
+<dt>建议调整</dt><dd>先固定用样本分母，连讲配对、偏差内积与沿对角线的方差。把分母的无偏性留作第二遍读。</dd>
+<dt>合书之后</dt><dd>协方差记录同次观测的偏差怎样配合。单列的均值、方差相同，配对不同也能让协方差变号。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/01/">读原文 ↗</a><a href="../src/content/book/topics/a/04/01.md">源稿</a><a class="anchor" href="#s-A4-1">定位</a></div></div>
+</details><details class="row" id="s-A4-2" data-grade="3" data-key="A4.2">
+<summary><span class="name"><b>A4.2</b> 最大投影方差与主成分方向</span><span class="level g3">保留结构</span><span class="question">只能发一个数，直接发温度还是合并两项更能保住四次巡检的变化？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>转尺实验能同时看见点沿尺分散和垂距缩短，后面的特征值与反号练习各有用途。</dd>
+<dt>可选微调</dt><dd>实验后先报出 18 与 2 的分配，再追问换别的角度能否留得更多。保留两套程序的正负号核对。</dd>
+<dt>合书之后</dt><dd>偏差平方总量固定，投影保留得越多，丢掉的就越少。轴和得分同时反号不改变重构。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/02/">读原文 ↗</a><a href="../src/content/book/topics/a/04/02.mdx">源稿</a><a class="anchor" href="#s-A4-2">定位</a></div></div>
+</details><details class="row" id="s-A4-3" data-grade="2" data-key="A4.3">
+<summary><span class="name"><b>A4.3</b> 主成分重构、解释方差与降维</span><span class="level g2">局部补强</span><span class="question">只收到一个得分，接收端怎样还原？“保留九成”能保证每次都准吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两份记录都还原成 (4.5,4.5)，非常直观。读完一次独立练习，又换刻度、讨论选维，直到末段才看见新记录误差为 8。</dd>
+<dt>建议调整</dt><dd>给出训练总误差 2 后，马上拿 (5,1) 挑战它。把换刻度另作一问，说明为何连误差的计价都变了。</dd>
+<dt>合书之后</dt><dd>解释方差约束的是选定刻度下的训练集总误差，不能担保某次新记录。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/03/">读原文 ↗</a><a href="../src/content/book/topics/a/04/03.md">源稿</a><a class="anchor" href="#s-A4-3">定位</a></div></div>
+</details><details class="row" id="s-A4-4" data-grade="3" data-key="A4.4">
+<summary><span class="name"><b>A4.4</b> 白化与马氏距离</span><span class="level g3">保留结构</span><span class="question">两份记录离中心一样远，为什么其中一份更反常？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两条对角线先用格数比，再用各自标准差比。零方差的反例之后回看 (5,5) 与 (5,1)，开场得到回答。</dd>
+<dt>可选微调</dt><dd>保留两把尺的练习。结束时请读者指出，若正常记录始终两数相等，第二把尺在哪一步失效。</dd>
+<dt>合书之后</dt><dd>相对正常波动量距离，第二份偏离是第一份的三倍。零方差方向要另查，不能除以零。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/04/">读原文 ↗</a><a href="../src/content/book/topics/a/04/04.mdx">源稿</a><a class="anchor" href="#s-A4-4">定位</a></div></div>
+</details><details class="row" id="s-A4-5" data-grade="1" data-key="A4.5">
+<summary><span class="name"><b>A4.5</b> 重构误差与分类所需的方向</span><span class="level g1">重排主线</span><span class="question">第一主成分已保留 99.99% 的方差，为什么分类还会碰壁？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>只多传一位已回答谁的格数多。随后换四点推导判别方向，再转连续响应的偏最小二乘，最初的标签渐渐消失。</dd>
+<dt>建议调整</dt><dd>让四点的横轴和纵轴分别接受重构、分类两次判分，再推导判别准则。连续响应单列选读，结尾回到那一位的用途。</dd>
+<dt>合书之后</dt><dd>方差衡量样本的总体散开，分类要看类别能否分开。丢掉的方向可能独自决定标签。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/05/">读原文 ↗</a><a href="../src/content/book/topics/a/04/05.md">源稿</a><a class="anchor" href="#s-A4-5">定位</a></div></div>
+</details><details class="row" id="s-A4-6" data-grade="2" data-key="A4.6">
+<summary><span class="name"><b>A4.6</b> 主成分监测中的得分、残差与阈值</span><span class="level g2">局部补强</span><span class="question">重构都在 (4.5,4.5)，怎么只叫其中一份回来复查？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两份报告和传一位的实验回答了单次判断。随后校准、误报和更新模型把问题扩大到整套规则，末题只核对等号。</dd>
+<dt>建议调整</dt><dd>把等号题贴在图后。用 200 次中 6 次误报收尾，再问缺少故障记录能否承诺检出率。</dd>
+<dt>合书之后</dt><dd>得分与残差分别查两类异常。能给单次记录判定，还需用独立时段检验规则的表现。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/04/06/">读原文 ↗</a><a href="../src/content/book/topics/a/04/06.mdx">源稿</a><a class="anchor" href="#s-A4-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A5" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g2">局部补强</span></div>
+<h2>A5　数值稳定性与误差分析</h2>
+<div class="mainq">装配误差不能超过 0.1 毫米，应当多留几位数、改程序，还是挪探头？</div>
+<dl><dt>原文读感</dt><dd>验收要求开得好，照片和根式也能分出信息在哪里丢失。但章首已经走完好几次计算，读者一时分不清在替哪份报告作决定。小结对三种夹角的判词很有力。</dd>
+<dt>建议调整</dt><dd>把 2°、21°、22° 的判定先留空。每节只添一条能据此作判断的证据，到 A5.6 才签字。</dd>
+<dt>合书之后</dt><dd>原始信息尚在时能改算法。不同位置已给出同一读数时，要看相容范围是否允许作保证。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/">读原文 ↗</a><a href="../src/content/book/topics/a/05/index.md">源稿</a><a href="../src/content/book/topics/a/05/summary.md">小结</a><a href="../src/content/book/topics/a/05/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A5">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 2　保留 3</span></div>
+<details class="row" id="s-A5-1" data-grade="3" data-key="A5.1">
+<summary><span class="name"><b>A5.1</b> 浮点间距、舍入误差与相消</span><span class="level g3">保留结构</span><span class="question">两个很近的数一减成了零，还能把小差值找回来吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从六位计算器到双精度再到测量，反复追问小增量是否还在。末题换成 4 附近的根式，能检验读者是否只记住了乘共轭式。</dd>
+<dt>可选微调</dt><dd>保留末题，先把原始增量遮住，只给舍入后的和，再揭开它重算一次。</dd>
+<dt>合书之后</dt><dd>改写公式能用上保留的原始增量。若手里只剩同一舍入结果，就无法由它恢复精确差值。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/01/">读原文 ↗</a><a href="../src/content/book/topics/a/05/01.mdx">源稿</a><a class="anchor" href="#s-A5-1">定位</a></div></div>
+</details><details class="row" id="s-A5-2" data-grade="3" data-key="A5.2">
+<summary><span class="name"><b>A5.2</b> 误差规格与矩阵的诱导范数</span><span class="level g3">保留结构</span><span class="question">规格只写误差至多 0.01 毫米，能担保间距误差不超过 0.015 毫米吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从正方形和圆盘到求最坏误差，再把作差换成平均，始终有可检验的承诺。中间行和列和公式较集中。</dd>
+<dt>可选微调</dt><dd>讲完多步传播，先让读者给开场两份规格签字，再用平均题让他们重选最坏的角。</dd>
+<dt>合书之后</dt><dd>先看误差集合再算最坏输出。逐路限差可差到 0.02 毫米，整组长度受限时至多约 0.01414 毫米。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/02/">读原文 ↗</a><a href="../src/content/book/topics/a/05/02.md">源稿</a><a class="anchor" href="#s-A5-2">定位</a></div></div>
+</details><details class="row" id="s-A5-3" data-grade="2" data-key="A5.3">
+<summary><span class="name"><b>A5.3</b> 反演的条件数与到奇异矩阵的距离</span><span class="level g2">局部补强</span><span class="question">把两路信号同时放大十倍，反推精度改善了，为什么条件数没动？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>这一矛盾在节中练习才显现。后面转到矩阵何时奇异，再讲系数与读数同时受扰，读者要重新分辨误差落在哪。</dd>
+<dt>建议调整</dt><dd>用共同放大先分清绝对与相对误差，随后让千分之一倍率那只探头的标定也有误差，追问它能否降到零。</dd>
+<dt>合书之后</dt><dd>最短轴决定固定绝对噪声的放大，也给出谱范数下到奇异矩阵的距离。轴长比衡量相对敏感性。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/03/">读原文 ↗</a><a href="../src/content/book/topics/a/05/03.mdx">源稿</a><a class="anchor" href="#s-A5-3">定位</a></div></div>
+</details><details class="row" id="s-A5-4" data-grade="2" data-key="A5.4">
+<summary><span class="name"><b>A5.4</b> 弱方向的反演、岭估计与截断</span><span class="level g2">局部补强</span><span class="question">读数 0.002 毫米没动，把还原乘数从 1000 降到 500，估计就更准吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>未知件的范围和标准件三次试验已有对照。末段又从不对称扣分转回增广方程，容易混淆改评分与改算法。</dd>
+<dt>建议调整</dt><dd>把低估罚得更重的练习移到相容区间之后。结尾固定同一估计规则，只换求解算法，问哪种偏差仍在。</dd>
+<dt>合书之后</dt><dd>收缩能减小波动，也会压低真实信号。换一种分解精确求出同一估计，收缩偏差仍在。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/04/">读原文 ↗</a><a href="../src/content/book/topics/a/05/04.mdx">源稿</a><a class="anchor" href="#s-A5-4">定位</a></div></div>
+</details><details class="row" id="s-A5-5" data-grade="1" data-key="A5.5">
+<summary><span class="name"><b>A5.5</b> 后向误差与算法稳定性</span><span class="level g1">重排主线</span><span class="question">代回去只差一亿分之一毫米，为什么报告的位置还可能差一毫米？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从一份报告到整类算法的区别至关重要。两边扰动公式、三项求和、有效位表、希尔伯特矩阵和选法表把这层区别隔开了。</dd>
+<dt>建议调整</dt><dd>先让读者改读数使报告恰好成立，再问这一次能否替程序担保。三项求和作一般性示范，希尔伯特矩阵和选法表移作查阅。</dd>
+<dt>合书之后</dt><dd>小后向误差说明算准了一道相近的题。原题的解能差多远还看条件数，一次核对也证明不了整类输入都稳定。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/05/">读原文 ↗</a><a href="../src/content/book/topics/a/05/05.md">源稿</a><a class="anchor" href="#s-A5-5">定位</a></div></div>
+</details><details class="row" id="s-A5-6" data-grade="3" data-key="A5.6">
+<summary><span class="name"><b>A5.6</b> 传感器反演的误差预算与布局验收</span><span class="level g3">保留结构</span><span class="question">上界超过 0.1 毫米就该否决吗？被否决的是程序还是布局？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>21° 从证据不足到找到 0.10030 毫米的反例，恰能与 2° 的同读数反例、22° 的保证对照。最后又回到根式，首尾相应。</dd>
+<dt>可选微调</dt><dd>保留逐项算预算的过程。让读者在展开 21° 的构造前后各写一次判词，尤其圈出反例针对的算法。</dd>
+<dt>合书之后</dt><dd>2° 排除仅凭这两路读数作保证，21° 的反例否定指定反演法，22° 在给定条件下可达标。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/05/06/">读原文 ↗</a><a href="../src/content/book/topics/a/05/06.mdx">源稿</a><a class="anchor" href="#s-A5-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-A6" data-vol="专题 A" data-extra="0">
+<header><div class="eyebrow">专题 A　/　章评　<span class="level g3">保留结构</span></div>
+<h2>A6　共享单车的周表压缩与小时预测</h2>
+<div class="mainq">七点五十九分要报下个小时的租借次数，手上的历史周表能替这次预报担保吗？</div>
+<dl><dt>原文读感</dt><dd>开场遮住 568 次，末尾重新遮住它，增加了哪些数何时才能知道的判断。报告、复算和假日实验之间仍可划清交班范围。</dd>
+<dt>可选微调</dt><dd>保留周一早班的时钟，在报告上把七点五十九分能报、九点能核、季度结束才能比较的数各放一行。</dd>
+<dt>合书之后</dt><dd>还原历史、预测未来和事后计算能力下限是三件事。数字都用次来计，能使用的数据不同。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/">读原文 ↗</a><a href="../src/content/book/topics/a/06/index.md">源稿</a><a href="../src/content/book/topics/a/06/summary.md">小结</a><a href="../src/content/book/topics/a/06/exercises.mdx">章末习题</a><a class="anchor" href="#ch-A6">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 4　保留 1</span></div>
+<details class="row" id="s-A6-1" data-grade="3" data-key="A6.1">
+<summary><span class="name"><b>A6.1</b> 小时记录、报数时刻与评分标准</span><span class="level g3">保留结构</span><span class="question">早上七点五十九分，这一行记录里哪些格子可以填？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从遮住当班记录到发现六月底的均值也可能用早了，时间线很清楚。误差指标集中出现时，原来的填表任务稍远。</dd>
+<dt>可选微调</dt><dd>把两小时总数没错却报反忙闲的题放在指标定义前，先让调度员说清最怕哪种错。</dd>
+<dt>合书之后</dt><dd>能拿来核账的字段未必能提前报数，合计报准也可能把忙闲时段完全弄反。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/01/">读原文 ↗</a><a href="../src/content/book/topics/a/06/01.md">源稿</a><a class="anchor" href="#s-A6-1">定位</a></div></div>
+</details><details class="row" id="s-A6-2" data-grade="2" data-key="A6.2">
+<summary><span class="name"><b>A6.2</b> 时刻核对与分组均值的正交投影</span><span class="level g2">局部补强</span><span class="question">凌晨四点的下一行是六点，缺了五点，整张周表的分母该怎么定？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先找空位，再用周一凌晨的 71 条记录推到分组投影，层次清楚。加入其他特征后，更新旧均值的题又折回分母。</dd>
+<dt>建议调整</dt><dd>把旧均值 300 的更新题接在计数矩阵后，先交付周表和各格样本数。其他特征的处理移到日历回归前。</dd>
+<dt>合书之后</dt><dd>每格均值是在实际观测上做的最小二乘投影。补入新记录要知道旧均值代表多少次观测。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/02/">读原文 ↗</a><a href="../src/content/book/topics/a/06/02.md">源稿</a><a class="anchor" href="#s-A6-2">定位</a></div></div>
+</details><details class="row" id="s-A6-3" data-grade="2" data-key="A6.3">
+<summary><span class="name"><b>A6.3</b> 平均一周的奇异值分解与主成分</span><span class="level g2">局部补强</span><span class="question">周六八点已重构得很准，再多存一项会更好吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从周一和周六差距到第三项令单格误差从 0.56 升到 7.36，反例有力。原表与中心化表转换后，末题又回到原表的误差。</dd>
+<dt>建议调整</dt><dd>把单格错 26 次的题贴在预算判断之后。接着另问“若只想分清七天有何不同”，再减均值，让两张表各自收尾。</dd>
+<dt>合书之后</dt><dd>多留一项能降低全表平方误差，却可能推远某一格。要研究各天差异，先去掉共同水平。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/03/">读原文 ↗</a><a href="../src/content/book/topics/a/06/03.mdx">源稿</a><a class="anchor" href="#s-A6-3">定位</a></div></div>
+</details><details class="row" id="s-A6-4" data-grade="1" data-key="A6.4">
+<summary><span class="name"><b>A6.4</b> 从周表的重构误差到日历回归</span><span class="level g1">重排主线</span><span class="question">两台终端同样只能存 64 个数，为什么一台能更像历史，另一台却可能更会预报？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>周一、周五和交叉项已解释预报为何有时更准。随后推年份修正和岭惩罚，读者到后面才知道完整方案要 170 个数。</dd>
+<dt>建议调整</dt><dd>把两台终端的 48 加 16 预算提前。先用早班说明为何值得改报，再推年份修正。把 170 个数的方案标为不限存储时的对照。</dd>
+<dt>合书之后</dt><dd>同样两条曲线，按历史均值还是按逐时记录拟合权重，得到的报数可以不同，胜负要到未来检验。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/04/">读原文 ↗</a><a href="../src/content/book/topics/a/06/04.mdx">源稿</a><a class="anchor" href="#s-A6-4">定位</a></div></div>
+</details><details class="row" id="s-A6-5" data-grade="2" data-key="A6.5">
+<summary><span class="name"><b>A6.5</b> 时间验证、分组误差与预测下界</span><span class="level g2">局部补强</span><span class="question">只看年份、星期和小时，再调参数能把这批测试记录的均方根误差压到 100 次以下吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头核对公平比较，读者先后遇到验证排名、补做对照和天气分组，直到两个周二晚班才看到模型能力的限制。</dd>
+<dt>建议调整</dt><dd>先亮出 100 次的目标，在原测试结果旁放两份周二记录。由同一报数推出下界，再把天气和假日归入下一轮假设。</dd>
+<dt>合书之后</dt><dd>即便事后填入每格最佳常数，误差仍约 106.87 次。要越过此界，模型须能分辨同格的不同日期。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/05/">读原文 ↗</a><a href="../src/content/book/topics/a/06/05.mdx">源稿</a><a class="anchor" href="#s-A6-5">定位</a></div></div>
+</details><details class="row" id="s-A6-6" data-grade="2" data-key="A6.6">
+<summary><span class="name"><b>A6.6</b> 预报报告、复算与假日对照实验</span><span class="level g2">局部补强</span><span class="question">报告写每小时误差不到 10 次，明早的调度员敢照此安排吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>9.31 与 118.65 的比较能直接纠正误读。文件版本和复算细节之后，又开假日规则、曲线混合与权重题，交班结论被冲淡。</dd>
+<dt>建议调整</dt><dd>给出一行早班复算后先签署报告，完整程序供查阅。把假日实验标作尚待验证的新建议，保留共同权重题衔接 B1。</dd>
+<dt>合书之后</dt><dd>9.31 衡量历史周表重构。测试期的预报还有另一份误差，假日规则更要等新节日检验。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/a/06/06/">读原文 ↗</a><a href="../src/content/book/topics/a/06/06.md">源稿</a><a class="anchor" href="#s-A6-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-B1" data-vol="专题 B" data-extra="0">
+<header><div class="eyebrow">专题 B　/　章评　<span class="level g2">局部补强</span></div>
+<h2>B1　仿射空间与凸几何</h2>
+<div class="mainq">怎样用地标的加权平均，判断一份排程做不做得到？</div>
+<dl><dt>原文读感</dt><dd>从两张地图到地板、车间，正方形的意义变了。章末又加运费，容易只记住题材。</dd>
+<dt>建议调整</dt><dd>把地板的四角改读成四份产量方案，用包装限制切掉一个角。小结先给出区域内外各一份证明，再读运费。</dd>
+<dt>合书之后</dt><dd>权重和为一保证换图后地点不变，再要求非负就圈出凸包。配比能证明可达，突破共同上界能证明不可达。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/">读原文 ↗</a><a href="../src/content/book/topics/b/01/index.mdx">源稿</a><a href="../src/content/book/topics/b/01/summary.md">小结</a><a href="../src/content/book/topics/b/01/exercises.mdx">章末习题</a><a class="anchor" href="#ch-B1">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 2　保留 3</span></div>
+<details class="row" id="s-B1-1" data-grade="3" data-key="B1.1">
+<summary><span class="name"><b>B1.1</b> 点、位移与仿射组合</span><span class="level g3">保留结构</span><span class="question">把地图原点挪开，同一条算式还能把朋友领到同一个路口吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从直线编号到平移检验，再到台面上两个孔的中点，先看地点怎样跟着平移，再看位移怎样抵消，前后吻合。</dd>
+<dt>可选微调</dt><dd>保留越过终点半步的练习，让读者同时圈出负系数和系数和，带着两者各管什么进入下一节。</dd>
+<dt>合书之后</dt><dd>系数和为一，平移恰好算一次，得到地点。系数和为零，平移抵消，得到位移。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/01/">读原文 ↗</a><a href="../src/content/book/topics/b/01/01.md">源稿</a><a class="anchor" href="#s-B1-1">定位</a></div></div>
+</details><details class="row" id="s-B1-2" data-grade="2" data-key="B1.2">
+<summary><span class="name"><b>B1.2</b> 仿射包、仿射无关与重心坐标</span><span class="level g2">局部补强</span><span class="question">同一测温点搬到另一张图上，三个角的权重能唯一确定吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>原点那一项能不能删是好问题。连讲方向空间、仿射包和维数后才拿出共线反例，末段又要审核温度计误差。</dd>
+<dt>建议调整</dt><dd>搬点后立刻试共线中点的两种表示，逼出差向量无关的条件。温度误差留给仿射假设的验证题。</dd>
+<dt>合书之后</dt><dd>从一个角出发的边彼此独立，位移的系数就唯一，基点的权重由总和补足。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/02/">读原文 ↗</a><a href="../src/content/book/topics/b/01/02.mdx">源稿</a><a class="anchor" href="#s-B1-2">定位</a></div></div>
+</details><details class="row" id="s-B1-3" data-grade="2" data-key="B1.3">
+<summary><span class="name"><b>B1.3</b> 凸组合、凸集与凸包</span><span class="level g2">局部补强</span><span class="question">同一块地板的中心，怎么会算出 24 度和 26 度？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>估温问题在第一段就有答案，接着转凸包和删点定理。把四角减成两角时，读者容易误以为估温也不变。</dd>
+<dt>建议调整</dt><dd>四角各占四分之一时先算出 25 度，再分别删到两条对角线，核对估温后再证明一般删点定理。</dd>
+<dt>合书之后</dt><dd>减少参与配比的角能保住位置。要让估温也不变，四角温度还须符合同一仿射函数。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/03/">读原文 ↗</a><a href="../src/content/book/topics/b/01/03.mdx">源稿</a><a class="anchor" href="#s-B1-3">定位</a></div></div>
+</details><details class="row" id="s-B1-4" data-grade="3" data-key="B1.4">
+<summary><span class="name"><b>B1.4</b> 多面体的顶点判据与顶点表示</span><span class="level g3">保留结构</span><span class="question">作坊已把六份包装用完，为什么排程还可以挪动？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>斜边中点、向两侧各走一步和独立练习围着同一个反例。开头重推三角形的不等式，稍慢。</dd>
+<dt>可选微调</dt><dd>先标出（3，3）和（4，2），追问同样用满包装，谁还走得动。三角形换表压成前情提示。</dd>
+<dt>合书之后</dt><dd>可行点处取等的约束得挡住所有双向移动，才是顶点。在非空有界多面体上，查顶点就能找出最大线性收益。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/04/">读原文 ↗</a><a href="../src/content/book/topics/b/01/04.mdx">源稿</a><a class="anchor" href="#s-B1-4">定位</a></div></div>
+</details><details class="row" id="s-B1-5" data-grade="1" data-key="B1.5">
+<summary><span class="name"><b>B1.5</b> 分离超平面与支撑超平面</span><span class="level g1">重排主线</span><span class="question">三种原液配不出目标，怎样一次比较就说服客户？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>找到最近点已能算出要让步多少。独立练习后又接边界支撑、两个凸集和弱分离反例，主问题渐远。</dd>
+<dt>建议调整</dt><dd>提前拿出允许浮动半克的验收矩形，先凭色素总量拒单，再另列进阶证明，讲清何时只能弱分离。</dd>
+<dt>合书之后</dt><dd>闭凸集外的目标与最近点之差给出一把尺。所有配方都不超过一道界，订单越过了它。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/05/">读原文 ↗</a><a href="../src/content/book/topics/b/01/05.mdx">源稿</a><a class="anchor" href="#s-B1-5">定位</a></div></div>
+</details><details class="row" id="s-B1-6" data-grade="3" data-key="B1.6">
+<summary><span class="name"><b>B1.6</b> 排程的最优面与收益上界</span><span class="level g3">保留结构</span><span class="question">同样用完六份包装，为什么有的排程赚 14 元，有的能赚 16 元？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>五个顶点算一遍，再把限制相加，末尾两行兑现了章首的 16 元。整袋合同和旋转坐标也能回到原账。</dd>
+<dt>可选微调</dt><dd>把最后两行提前到改合同前也读一次，让读者判断合同改变后哪一句可能失效。</dd>
+<dt>合书之后</dt><dd>排程（2，4）能赚 16 元。总包装限额算两次、乙的限额算一次，又证明谁都赚不到更多。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/01/06/">读原文 ↗</a><a href="../src/content/book/topics/b/01/06.mdx">源稿</a><a class="anchor" href="#s-B1-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-B2" data-vol="专题 B" data-extra="0">
+<header><div class="eyebrow">专题 B　/　章评　<span class="level g2">局部补强</span></div>
+<h2>B2　线性规划与对偶</h2>
+<div class="mainq">不画可行域，怎样从赚 14 元走到 16 元，还能证明已经到顶？</div>
+<dl><dt>原文读感</dt><dd>散茶贯穿章首和小结。中间先找到最优点，又找起点、处理空转、改讲两人对局，容易忘记报价为了证明什么。</dd>
+<dt>建议调整</dt><dd>让利润和报价并列贯穿 B2.2 至 B2.5。没起点和走不动各分一段，章末用整件交货检验两边还能否碰上。</dd>
+<dt>合书之后</dt><dd>可行排程给下界，可行报价给上界。两数相等，找方案和证明最优就都完成了。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/">读原文 ↗</a><a href="../src/content/book/topics/b/02/index.md">源稿</a><a href="../src/content/book/topics/b/02/summary.md">小结</a><a href="../src/content/book/topics/b/02/exercises.mdx">章末习题</a><a class="anchor" href="#ch-B2">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-B2-1" data-grade="2" data-key="B2.1">
+<summary><span class="name"><b>B2.1</b> 线性规划的等式形式、基与顶点</span><span class="level g2">局部补强</span><span class="question">只看两项余量，怎样还原排程并找出增收的办法？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头还能不能添乙当场就能答。基和顶点证明出来前，读者还没体会到余量必须选对。</dd>
+<dt>建议调整</dt><dd>算出 12 元后，改让人仅凭甲的产量和甲的余量找回乙。失败后再解释选基。</dd>
+<dt>合书之后</dt><dd>选对自由量，其余各项和利润都由它们决定。把自由量置零，解得的基变量非负，才得到可行顶点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/01/">读原文 ↗</a><a href="../src/content/book/topics/b/02/01.mdx">源稿</a><a class="anchor" href="#s-B2-1">定位</a></div></div>
+</details><details class="row" id="s-B2-2" data-grade="3" data-key="B2.2">
+<summary><span class="name"><b>B2.2</b> 单纯形法的沿边改进与换基</span><span class="level g3">保留结构</span><span class="question">一份甲换成乙能多赚一元，一次最多能换几份？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从最多换两份到消元给出 16 元上界，再让两条路线汇合。包装改为四份，恰好检验只看正系数的误判。</dd>
+<dt>可选微调</dt><dd>保留四份包装的反例。把符号旁的变化率和步长分别标回图里的每份一元和最多两份。</dd>
+<dt>合书之后</dt><dd>收益行告诉人往哪走划算，资源行决定能走多远。算出正的单位收益，仍可能一步都迈不出。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/02/">读原文 ↗</a><a href="../src/content/book/topics/b/02/02.mdx">源稿</a><a class="anchor" href="#s-B2-2">定位</a></div></div>
+</details><details class="row" id="s-B2-3" data-grade="1" data-key="B2.3">
+<summary><span class="name"><b>B2.3</b> 退化、有限终止与两阶段法</span><span class="level g1">重排主线</span><span class="question">排程不动，换基有用吗？没有可行起点又怎样开工？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>前半要防止在同一顶点打转，布兰德规则证明之后转向最低交付合同。七份订单只答了后一问。</dd>
+<dt>建议调整</dt><dd>分成走不动和没起点两段。用两组基各读一次收益行，证明放进选读。再用合同最多六份的证据收笔。</dd>
+<dt>合书之后</dt><dd>零步长可以换掉一组不方便的坐标。找起点则先让人工变量之和最小，降不到零才说明合同不可行。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/03/">读原文 ↗</a><a href="../src/content/book/topics/b/02/03.md">源稿</a><a class="anchor" href="#s-B2-3">定位</a></div></div>
+</details><details class="row" id="s-B2-4" data-grade="2" data-key="B2.4">
+<summary><span class="name"><b>B2.4</b> 线性规划对偶、强对偶定理与影子价格</span><span class="level g2">局部补强</span><span class="question">三条限制相加也得 14，凭什么管不住赚 16 元的排程？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>漏算乙的单价引出最低报价和最终基读价格。影子价格的适用范围插在证明与廉价报价练习之间，换了问题。</dd>
+<dt>建议调整</dt><dd>总价 15 元的练习紧接弱对偶，先判报价合不合格。再问哪组价格贴住 16 元，影子价格留给 B2.6。</dd>
+<dt>合书之后</dt><dd>非负报价必须逐种覆盖产品收益，才给出利润上界。等于可行排程利润的报价就已经最低。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/04/">读原文 ↗</a><a href="../src/content/book/topics/b/02/04.mdx">源稿</a><a class="anchor" href="#s-B2-4">定位</a></div></div>
+</details><details class="row" id="s-B2-5" data-grade="1" data-key="B2.5">
+<summary><span class="name"><b>B2.5</b> 互补松弛、鞍点与极小极大定理</span><span class="level g1">重排主线</span><span class="question">报价 17 元，实际赚 14 元，店里还能多赚三元吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三行表已看清只赚得回两元。独立练习后又推鞍点、混合策略和极小极大定理，末尾再点到 KKT。</dd>
+<dt>建议调整</dt><dd>用逐项互补的条件结清三元账。把对局另作迁移，拿双方能保证的金额对照报价和利润，定理推导另读。</dd>
+<dt>合书之后</dt><dd>差额既可能来自排程，也可能来自报价。双方都可行且每一项互补乘积都为零，就不必再换排程或压价。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/05/">读原文 ↗</a><a href="../src/content/book/topics/b/02/05.mdx">源稿</a><a class="anchor" href="#s-B2-5">定位</a></div></div>
+</details><details class="row" id="s-B2-6" data-grade="3" data-key="B2.6">
+<summary><span class="name"><b>B2.6</b> 工时定价、配比约束与整件交付</span><span class="level g3">保留结构</span><span class="question">加班费三元，怎么会有人算出赔一元，有人算出赚一元？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一工时表，整件交货改变了起点，价格区间练习收住争论。加配比合同后算出了增收，没扣费。</dd>
+<dt>可选微调</dt><dd>新合同下把分批增收 2.5 元与整件增收 4 元各减去 3 元，解释决定为何没变。</dd>
+<dt>合书之后</dt><dd>连续排程的影子价格只在相应条件下有效。整件交付要比较加班前后真正能交的两份最优排程。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/02/06/">读原文 ↗</a><a href="../src/content/book/topics/b/02/06.mdx">源稿</a><a class="anchor" href="#s-B2-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-B3" data-vol="专题 B" data-extra="0">
+<header><div class="eyebrow">专题 B　/　章评　<span class="level g2">局部补强</span></div>
+<h2>B3　线性动态系统</h2>
+<div class="mainq">下箱连续两次读到八升，为什么下一分钟的警报可能不同？</div>
+<dl><dt>原文读感</dt><dd>章首问交班该记什么，章末对照三种运行方式。中途切到网页访问，要分辨何时在追水量，何时在追一滴水。</dd>
+<dt>建议调整</dt><dd>将章末对照表放一份在 B3.3 后，把排走的水填进第三格。总量守恒时还会消失的是什么？用起点差异串起后半章。</dd>
+<dt>合书之后</dt><dd>能预报下一步要先记全状态。反复更新后，两份起始记录的差异会不会留下来，取决于更新规则。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/">读原文 ↗</a><a href="../src/content/book/topics/b/03/index.mdx">源稿</a><a href="../src/content/book/topics/b/03/summary.md">小结</a><a href="../src/content/book/topics/b/03/exercises.mdx">章末习题</a><a class="anchor" href="#ch-B3">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 2　保留 1</span></div>
+<details class="row" id="s-B3-1" data-grade="1" data-key="B3.1">
+<summary><span class="name"><b>B3.1</b> 状态、一步转移与矩阵幂</span><span class="level g1">重排主线</span><span class="question">上箱表坏了，读两次下箱的表还能预报下一轮吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>调换排放次序、数水在哪轮下来，终于解释八升之后的八升和六升。独立练习后又换平均数列与旋转。</dd>
+<dt>建议调整</dt><dd>用交班问题串起前四段。把平均递推和旋转放到 B3.2 开头，比较差异会衰减还是保留。</dd>
+<dt>合书之后</dt><dd>先排再收时，一次下箱读数漏了上箱存量。相邻两次能反推存量并预报下一轮。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/01/">读原文 ↗</a><a href="../src/content/book/topics/b/03/01.mdx">源稿</a><a class="anchor" href="#s-B3-1">定位</a></div></div>
+</details><details class="row" id="s-B3-2" data-grade="2" data-key="B3.2">
+<summary><span class="name"><b>B3.2</b> 特征值、谱半径与稳定性</span><span class="level g2">局部补强</span><span class="question">只看到一条轨迹越来越小，能宣布系统稳定吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>末题用一条趋零、一条交替的轨迹答得准。中间转向短期放大，再换互送水的装置，判断对象从水量变成偏差。</dd>
+<dt>建议调整</dt><dd>先让两位观察者各报一条轨迹。判据后分开问会不会暂时报警、总量固定时哪些差异会消失。</dd>
+<dt>合书之后</dt><dd>所有初值都趋零要求每个特征值的模都小于一。一条轨迹可能从未碰到危险方向，长期衰减也不排除短期放大。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/02/">读原文 ↗</a><a href="../src/content/book/topics/b/03/02.md">源稿</a><a class="anchor" href="#s-B3-2">定位</a></div></div>
+</details><details class="row" id="s-B3-3" data-grade="1" data-key="B3.3">
+<summary><span class="name"><b>B3.3</b> 外部输入、矩阵指数与时间离散化</span><span class="level g1">重排主线</span><span class="question">每轮补一升，为什么两箱的水量反而能稳定下来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>前半找到各两升的平衡点。后半关泵、改连续流动、再用欧拉法算出负值，补水问题已换成模型与算法的判断。</dd>
+<dt>建议调整</dt><dd>用先补还是后补的练习收住第一问。再问三种装置上箱都剩八升，哪种会报警？对比峰值后另读欧拉法。</dd>
+<dt>合书之后</dt><dd>先排再收再补一升时，两箱都趋向两升。减掉平衡量后，偏差仍按无泵的矩阵更新。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/03/">读原文 ↗</a><a href="../src/content/book/topics/b/03/03.mdx">源稿</a><a class="anchor" href="#s-B3-3">定位</a></div></div>
+</details><details class="row" id="s-B3-4" data-grade="2" data-key="B3.4">
+<summary><span class="name"><b>B3.4</b> 马尔可夫链的转移与稳态分布</span><span class="level g2">局部补强</span><span class="question">给箱外留一格，能否预报一滴水的去向和长期比例？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>转到晴雨表后，概率行的写法与稳态存在性一起压来，到末尾网页预加载才看出为什么还不够。</dd>
+<dt>建议调整</dt><dd>把两页交替访问挪到平均分布证明前。先猜一百次各去几次，再猜第一百次在哪页，指出取平均解了哪一问。</dd>
+<dt>合书之后</dt><dd>有限链至少有一份更新后不变的分布。找到它，仍不能断言每一步的分布都会走近它。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/04/">读原文 ↗</a><a href="../src/content/book/topics/b/03/04.mdx">源稿</a><a class="anchor" href="#s-B3-4">定位</a></div></div>
+</details><details class="row" id="s-B3-5" data-grade="1" data-key="B3.5">
+<summary><span class="name"><b>B3.5</b> 有限链的收敛与佩龙–弗罗贝尼乌斯定理</span><span class="level g1">重排主线</span><span class="question">两页互相跳转，稳态明明只有一份，为什么永远走不近它？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>可达性、返回周期和缩小差异已经能回答。独立练习后再讲种群比例、非负矩阵定理和幂迭代，重心转移。</dd>
+<dt>建议调整</dt><dd>先让其中一页可以停留，验算起点差异如何消退。将种群与幂迭代另作总量变化的进阶段，保留 B5 所需定理。</dd>
+<dt>合书之后</dt><dd>有限不可约链的稳态唯一。要从每个起点都收敛到它，还要排除周期性的往返。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/05/">读原文 ↗</a><a href="../src/content/book/topics/b/03/05.md">源稿</a><a class="anchor" href="#s-B3-5">定位</a></div></div>
+</details><details class="row" id="s-B3-6" data-grade="3" data-key="B3.6">
+<summary><span class="name"><b>B3.6</b> PageRank 的链接模型与排名误差界</span><span class="level g3">保留结构</span><span class="question">网页名次看起来不再变了，什么时候可以放心公布？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>补去向、加随机跳转、核对剩余误差各有用途。四页图第七步能确认，三页图第五步却会报反，实验确实改变判断。</dd>
+<dt>可选微调</dt><dd>保留这组反例。请读者在图上分两次签字，先批名次，再批六位小数，让两种停止理由更显眼。</dd>
+<dt>合书之后</dt><dd>分差超过剩余误差能造成的最大改动，名次才有保证。要报小数，还得核对舍入边界。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/03/06/">读原文 ↗</a><a href="../src/content/book/topics/b/03/06.mdx">源稿</a><a class="anchor" href="#s-B3-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-B4" data-vol="专题 B" data-extra="0">
+<header><div class="eyebrow">专题 B　/　章评　<span class="level g1">重排主线</span></div>
+<h2>B4　复数空间、傅里叶与信号</h2>
+<div class="mainq">振幅没变，为什么一次读到零，另一次只读到 0.64？</div>
+<dl><dt>原文读感</dt><dd>章首两次误读很抓人。中间接复谱定理、卷积与采样，容易混淆相位偏移、频率没对准与滤波丢失。</dd>
+<dt>建议调整</dt><dd>用章末倒查表串起录音流程。每步圈出手中是声波、样本、平均后的样本还是频率坐标，最后给两次误读各开一张复查单。</dd>
+<dt>合书之后</dt><dd>完整傅里叶坐标保留样本。要找回原音，还得查采样能否分辨、滤波是否抹掉、读数是否对准。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/">读原文 ↗</a><a href="../src/content/book/topics/b/04/index.mdx">源稿</a><a href="../src/content/book/topics/b/04/summary.md">小结</a><a href="../src/content/book/topics/b/04/exercises.mdx">章末习题</a><a class="anchor" href="#ch-B4">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 3　保留 1</span></div>
+<details class="row" id="s-B4-1" data-grade="2" data-key="B4.1">
+<summary><span class="name"><b>B4.1</b> 复数乘法、平面旋转与相位</span><span class="level g2">局部补强</span><span class="question">低音推迟两格才到波峰，为什么起始箭头要从负虚轴出发？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>平分半圈引出虚数单位很自然。后段最能说明相位的正负号，最后却只练了复数除法。</dd>
+<dt>建议调整</dt><dd>在半圈旁标出晚两格的箭头，做完除法把同一次顺时针直角转动用到起点 1 上，再读第 0 格与第 2 格。</dd>
+<dt>合书之后</dt><dd>复数乘法把伸缩和转角合在一起。要让波峰晚到，就先把起始箭头往回转。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/01/">读原文 ↗</a><a href="../src/content/book/topics/b/04/01.md">源稿</a><a class="anchor" href="#s-B4-1">定位</a></div></div>
+</details><details class="row" id="s-B4-2" data-grade="2" data-key="B4.2">
+<summary><span class="name"><b>B4.2</b> 复内积、酉换基与复谱定理</span><span class="level g2">局部补强</span><span class="question">一支箭头在自己方向上的投影怎么会算不出来？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>用（1，i）发现普通点积的问题，末尾认出旋转的特征基。中间转入伴随与谱定理时，还不知道要找什么基。</dd>
+<dt>建议调整</dt><dd>酉换基后立即问循环右移会不会混合各个坐标，再用左右移互为伴随引出正规性。证明与模板验算分开。</dd>
+<dt>合书之后</dt><dd>取共轭让自内积成为长度平方。循环移位是酉的，因此能在一组正交复坐标里逐项记录相位变化。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/02/">读原文 ↗</a><a href="../src/content/book/topics/b/04/02.mdx">源稿</a><a class="anchor" href="#s-B4-2">定位</a></div></div>
+</details><details class="row" id="s-B4-3" data-grade="1" data-key="B4.3">
+<summary><span class="name"><b>B4.3</b> 循环移位的特征基与离散傅里叶变换</span><span class="level g1">重排主线</span><span class="question">录音挪一格，怎样选一组坐标，让各个音只改变相位？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从四点移位到八点录音已能答完章首。随后又进租车、周期函数和常量归一化练习，主结论被推远。</dd>
+<dt>建议调整</dt><dd>用四个样本对照移位前后，回到八点说清高低音为何不混。常量练习紧跟定义，租车和积分另作选读。</dd>
+<dt>合书之后</dt><dd>傅里叶坐标就是对一组正交旋转模板的投影。循环移位时各坐标各转自己的角度，彼此不混合。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/03/">读原文 ↗</a><a href="../src/content/book/topics/b/04/03.mdx">源稿</a><a class="anchor" href="#s-B4-3">定位</a></div></div>
+</details><details class="row" id="s-B4-4" data-grade="2" data-key="B4.4">
+<summary><span class="name"><b>B4.4</b> 循环卷积的对角化与快速傅里叶变换</span><span class="level g2">局部补强</span><span class="question">循环录音的相邻两项取平均，整圈样本还能找回来吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>换一份含有交替分量的录音，很有说服力。奇偶长度练习后插入快速算法，运算量抢走了还原条件。</dd>
+<dt>建议调整</dt><dd>对照三格与四格平均全为零的试算，区分循环和静音边界，再单列怎样算得更快。</dd>
+<dt>合书之后</dt><dd>循环平均消去首尾相接的正负交替分量，偶数格会丢信息，奇数格可逆。加速换基也找不回已丢的分量。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/04/">读原文 ↗</a><a href="../src/content/book/topics/b/04/04.mdx">源稿</a><a class="anchor" href="#s-B4-4">定位</a></div></div>
+</details><details class="row" id="s-B4-5" data-grade="1" data-key="B4.5">
+<summary><span class="name"><b>B4.5</b> 采样、混叠、带限重建与观察窗</span><span class="level g1">重排主线</span><span class="question">每秒取八个横坐标，能看出标记每秒转几圈吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两种转速撞出相同样本，后半又谈 800 点预算、补零和窗函数。样本相同与频率没对准容易混淆。</dd>
+<dt>建议调整</dt><dd>用限频和额外取样收住混叠问题。另用 800 点比较采得密和看得久。窗函数推导随下节半格实验选读。</dd>
+<dt>合书之后</dt><dd>混叠使不同信号在采样时刻相同，补零分不开。观察时间有限导致的泄漏也会发生在没有混叠时。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/05/">读原文 ↗</a><a href="../src/content/book/topics/b/04/05.mdx">源稿</a><a class="anchor" href="#s-B4-5">定位</a></div></div>
+</details><details class="row" id="s-B4-6" data-grade="3" data-key="B4.6">
+<summary><span class="name"><b>B4.6</b> 频谱测量、振幅校准与滤波验证</span><span class="level g3">保留结构</span><span class="question">已知振幅为一，换成 50.5 赫兹怎么只测到 0.64？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>相位、实录与补零都能动手核对。撤掉已知公式再问能否认定 300 赫兹，恰好检验本章三层倒推。</dd>
+<dt>可选微调</dt><dd>混合振动之前先用一行解释 0.64，再说清实录两秒和补到同样格距差在哪。</dd>
+<dt>合书之后</dt><dd>50.5 赫兹落在相邻两格之间。最高一格偏低不足以说明振幅变小。补零可以多算几个频率，却没有多听一秒。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/04/06/">读原文 ↗</a><a href="../src/content/book/topics/b/04/06.mdx">源稿</a><a class="anchor" href="#s-B4-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-B5" data-vol="专题 B" data-extra="0">
+<header><div class="eyebrow">专题 B　/　章评　<span class="level g3">保留结构</span></div>
+<h2>B5　应用：网络流、投入产出、排期、控制</h2>
+<div class="mainq">客户多订一箱，花两元租箱位就能按时交货、净增四元吗？</div>
+<dl><dt>原文读感</dt><dd>章首先给五箱运单，章末回到同一订单，分批到仓还会改变答复。生产、运输与控制都要交回一个供下一步核验的数。</dd>
+<dt>可选微调</dt><dd>保留最后的一句答复。把小结核对表放在章首订单背面，每节填一个结论和条件，结完账再读水箱题。</dd>
+<dt>合书之后</dt><dd>各环节过关还要排得出交接时刻。标准配货、按时就绪且小车四拍往返一次，扩跨接线才够，净增四元。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/">读原文 ↗</a><a href="../src/content/book/topics/b/05/index.md">源稿</a><a href="../src/content/book/topics/b/05/summary.md">小结</a><a href="../src/content/book/topics/b/05/exercises.mdx">章末习题</a><a class="anchor" href="#ch-B5">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 3　保留 1</span></div>
+<details class="row" id="s-B5-1" data-grade="2" data-key="B5.1">
+<summary><span class="name"><b>B5.1</b> 从节点守恒到最大流最小割定理</span><span class="level g2">局部补强</span><span class="question">两头各空一箱位，为什么重排也送不出第六箱？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>起点与中转仓合并记账就有上限。讲秩和生成树时还不知道改道为何要看核，直到增广路才见撤回。</dd>
+<dt>建议调整</dt><dd>先标出改道时哪条边运量会减少，引出守恒允许的改动。生成树证明另读，保留五份扩容报价。</dd>
+<dt>合书之后</dt><dd>圈住起点和中转仓 a，三条出边合起来只容五箱。现有运单已送五箱，重排无法突破。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/01/">读原文 ↗</a><a href="../src/content/book/topics/b/05/01.mdx">源稿</a><a class="anchor" href="#s-B5-1">定位</a></div></div>
+</details><details class="row" id="s-B5-2" data-grade="2" data-key="B5.2">
+<summary><span class="name"><b>B5.2</b> 投入产出平衡与列昂惕夫逆矩阵</span><span class="level g2">局部补强</span><span class="question">客户只多要甲乙各一单位，两厂为什么各要多做两单位？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>逐层补料解释得清，末箱换货又逼出一般算法。再谈折算、谱半径和百单位订单，容易把算得出和做得到混在一起。</dd>
+<dt>建议调整</dt><dd>判据后对照两张订单。先撤掉产能限制问能否补完，再把每天各 12 单位放回。大单核算作练习。</dd>
+<dt>合书之后</dt><dd>总产量要覆盖交货和内部领用。标准六箱各做 12 单位，末箱换货后乙厂要做 122/9 单位，超限。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/02/">读原文 ↗</a><a href="../src/content/book/topics/b/05/02.mdx">源稿</a><a class="anchor" href="#s-B5-2">定位</a></div></div>
+</details><details class="row" id="s-B5-3" data-grade="1" data-key="B5.3">
+<summary><span class="name"><b>B5.3</b> 生产计划、整数约束与关键路径</span><span class="level g1">重排主线</span><span class="question">甲乙两厂各报六小时，应留六小时还是十二小时？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头问完工时刻，中途换成设备选产量赚利润，又换成按天改造产线。都在算时间，却混淆了工作总量与经过时间。</dd>
+<dt>建议调整</dt><dd>共用线后马上试专线并行。再加前置任务，最后让两项任务共用一班人。设备选产量另列给 B5.5。</dd>
+<dt>合书之后</dt><dd>合计十二个机器小时。共用线要顺次做，各有专线且能同时开工才可能六小时完成。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/03/">读原文 ↗</a><a href="../src/content/book/topics/b/05/03.mdx">源稿</a><a class="anchor" href="#s-B5-3">定位</a></div></div>
+</details><details class="row" id="s-B5-4" data-grade="2" data-key="B5.4">
+<summary><span class="name"><b>B5.4</b> 离散系统的可达性、状态反馈与观测</span><span class="level g2">局部补强</span><span class="question">小车两端都要停稳，四拍一趟能不能承诺？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>用时表已答完订单，也明确允许跳到报价。继续读要跨过极点配置的长证明，才回到只有位置表怎样纠偏。</dd>
+<dt>建议调整</dt><dd>保留停点。接着给 0.1 格起步偏差，用两次位置和指令算速度，再讲反馈。极点配置证明独立展开。</dd>
+<dt>合书之后</dt><dd>上限为 1 时四拍足够，降到 0.5 要六拍。能控不保证限幅后能按时到达。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/04/">读原文 ↗</a><a href="../src/content/book/topics/b/05/04.mdx">源稿</a><a class="anchor" href="#s-B5-4">定位</a></div></div>
+</details><details class="row" id="s-B5-5" data-grade="1" data-key="B5.5">
+<summary><span class="name"><b>B5.5</b> 对偶价格、扩容收益与完全成本</span><span class="level g1">重排主线</span><span class="question">产线、通道和配送时间都紧，多买哪一项才能多交一箱？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>工时价格、跨接边扩容和每件乙的完全成本都用到加权，却问不同金额。末句才提醒六元已扣日常成本。</dd>
+<dt>建议调整</dt><dd>跨接容量从 1 加到 2 再加到 3，对照工时从 8 增到 9。完全成本独立核账，注明六元已扣什么。</dd>
+<dt>合书之后</dt><dd>扩容看前后能兑现的利润差，完全成本追溯每件货耗费的资源，不能重复扣。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/05/">读原文 ↗</a><a href="../src/content/book/topics/b/05/05.md">源稿</a><a class="anchor" href="#s-B5-5">定位</a></div></div>
+</details><details class="row" id="s-B5-6" data-grade="3" data-key="B5.6">
+<summary><span class="name"><b>B5.6</b> 订单决策中的容量上界、交接时刻与报价</span><span class="level g3">保留结构</span><span class="question">生产、运输和小车各能处理六箱，就能保证按时交齐吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先给运单和发车表，再变配货和到仓时刻。三箱练习亲自找出空等的一拍，结尾回到客户原话。</dd>
+<dt>可选微调</dt><dd>保留简短答复。并列标准订单和迟到订单最后回仓的时刻，在报价旁标明时钟何时开始。</dd>
+<dt>合书之后</dt><dd>各环节容量的最小值只给出上界，还得有一张衔接得上的时间表。按章首条件，第六箱能交，净增四元。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/b/05/06/">读原文 ↗</a><a href="../src/content/book/topics/b/05/06.mdx">源稿</a><a class="anchor" href="#s-B5-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C1" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g2">局部补强</span></div>
+<h2>C1　矩阵微分与迹技巧</h2>
+<div class="mainq">把一张权重表同时改几格，怎样预报损失会变多少，又怎样查出行列写反？</div>
+<dl><dt>原文读感</dt><dd>章首画错一格很具体，承诺的两张表验错也在 C1.6.4 兑现。小结又从换起点讲起，容易漏掉这次验算的意义。</dd>
+<dt>建议调整</dt><dd>每次换题都问谁在改、给谁计分。小结对照两次试验，为何改左上角分不清两表，交叉改两项却能分清？</dd>
+<dt>合书之后</dt><dd>微分给一次改动估价，梯度把各格的单价排回原位。只要一笔预测方向错了，就能否定这张表。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/">读原文 ↗</a><a href="../src/content/book/topics/c/01/index.mdx">源稿</a><a href="../src/content/book/topics/c/01/summary.md">小结</a><a href="../src/content/book/topics/c/01/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C1">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-C1-1" data-grade="2" data-key="C1.1">
+<summary><span class="name"><b>C1.1</b> 局部线性近似、余项与可微性</span><span class="level g2">局部补强</span><span class="question">水平线的误差也会趋于零，凭什么只认斜率为 6 的那条线？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>平方函数开头很强，练完一次命中的斜率，又接偏导反例、连续偏导与整张权重表，检验标准渐渐隐去。</dd>
+<dt>建议调整</dt><dd>把一次猜中的练习紧接两条线。再拿同一条标准检验乙图和权重表，连续偏导的充分条件证明单列选读。</dd>
+<dt>合书之后</dt><dd>误差除以步长后，沿所有趋近方式都趋于零，才是可靠的一阶近似。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/01/">读原文 ↗</a><a href="../src/content/book/topics/c/01/01.mdx">源稿</a><a class="anchor" href="#s-C1-1">定位</a></div></div>
+</details><details class="row" id="s-C1-2" data-grade="2" data-key="C1.2">
+<summary><span class="name"><b>C1.2</b> 梯度、方向导数与等值线</span><span class="level g2">局部补强</span><span class="question">只有 0.01 的步长，全用在系数最大的权重上好吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两种试走和最优分配已有答案。后半改看弯曲等值线、旋钮刻度和驻点，末题只问切线。</dd>
+<dt>建议调整</dt><dd>在最优分配后圈出两个前提，步长按什么量、比较的是哪一刻。用大步和换旋钮各推翻一次直觉，驻点作边界情形。</dd>
+<dt>合书之后</dt><dd>按欧氏长度比较，非零梯度的反向在起步时降得最快，整步的收益还要看路上的变化。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/02/">读原文 ↗</a><a href="../src/content/book/topics/c/01/02.mdx">源稿</a><a class="anchor" href="#s-C1-2">定位</a></div></div>
+</details><details class="row" id="s-C1-3" data-grade="3" data-key="C1.3">
+<summary><span class="name"><b>C1.3</b> 从逐格偏导到矩阵内积与迹</span><span class="level g3">保留结构</span><span class="question">把四个权重同时改动，怎样从一张表直接读出损失的一阶变化？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从逐格试算到外积，再用迹一次求和，末尾同一参数的两格各填 0.5，能检验读者是否真懂了表的用途。</dd>
+<dt>可选微调</dt><dd>保留共享参数的追问，布局术语放旁注。让读者拿 0.01 的同一改动，分别用一个系数和两个表格位置核账。</dd>
+<dt>合书之后</dt><dd>每个独立参数的导数要合计它影响的各格，两种写法对同一步的预报应相等。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/03/">读原文 ↗</a><a href="../src/content/book/topics/c/01/03.md">源稿</a><a class="anchor" href="#s-C1-3">定位</a></div></div>
+</details><details class="row" id="s-C1-4" data-grade="1" data-key="C1.4">
+<summary><span class="name"><b>C1.4</b> 矩阵乘积、逆与行列式的微分</span><span class="level g1">重排主线</span><span class="question">同一个矩阵用了两遍，只改右上角一格，为什么终点横坐标多出 5t？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>2t 和 3t 的来历讲清后，逆矩阵、行列式、体积和逐格运算接连出现，练习在中途，末尾只剩公式清单。</dd>
+<dt>建议调整</dt><dd>把交换因子的练习放在乘积后，用逆矩阵乘回原矩阵检验同一法则。体积另成一段选读，逐格求导紧靠 C1.16 题。</dd>
+<dt>合书之后</dt><dd>追踪每个出现位置，分别只改一处再相加，就能得到乘积的一阶变化，因子顺序必须保留。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/04/">读原文 ↗</a><a href="../src/content/book/topics/c/01/04.md">源稿</a><a class="anchor" href="#s-C1-4">定位</a></div></div>
+</details><details class="row" id="s-C1-5" data-grade="1" data-key="C1.5">
+<summary><span class="name"><b>C1.5</b> 最小二乘、投入产出与矩阵梯度检验</span><span class="level g1">重排主线</span><span class="question">同样把一格配方调高 0.01，为什么一处估多花 3 元，另一处要 18 元？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从山顶温度转到工厂，结完补产差额又另设逆矩阵的迹算差分。三次都要重新辨认输入和评分。</dd>
+<dt>建议调整</dt><dd>用温度计示范怎样从评分往回算，接着拿领料单算两格，最后直接对调两格做差分验错。迹函数作第二次独立练习。</dd>
+<dt>合书之后</dt><dd>一格配方的变化率等于领料厂产量乘所领产品的完全成本。调错行列，预报就会不同。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/05/">读原文 ↗</a><a href="../src/content/book/topics/c/01/05.mdx">源稿</a><a class="anchor" href="#s-C1-5">定位</a></div></div>
+</details><details class="row" id="s-C1-6" data-grade="3" data-key="C1.6">
+<summary><span class="name"><b>C1.6</b> 两层线性网络的梯度与反向传播</span><span class="level g3">保留结构</span><span class="question">同样把 1 变成 6，先乘 2 再乘 3 和先乘 1 再乘 6，调第一层会一样吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头的 0.03 与 0.06 引出中间量，手算后又把 2.5 拆回两条路径，结尾自然引到下一章。</dd>
+<dt>可选微调</dt><dd>保留这条次序，把程序和批量样本标成复核材料。让读者先预测改动第二层后，旧反馈中哪一项已经过期。</dd>
+<dt>合书之后</dt><dd>总倍率能给出预测，各层的梯度还要用到当次的中间结果和后续各层传回的评分。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/01/06/">读原文 ↗</a><a href="../src/content/book/topics/c/01/06.mdx">源稿</a><a class="anchor" href="#s-C1-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C2" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g3">保留结构</span></div>
+<h2>C2　自动微分与反向传播</h2>
+<div class="mainq">图纸上两个尺寸各多一厘米，新增的费用能从尺寸往前算，也能从单价往回算吗？</div>
+<dl><dt>原文读感</dt><dd>章首让一厘米走三条路，小结从左右两头算出同一笔 0.14 元，又用角料补齐 0.0003 元。三种运算终于有了共同的验算。</dd>
+<dt>可选微调</dt><dd>保留这一收束。C2.2 改用统一单价时先提醒换了报价单，进入网络前让读者指出这里什么量相当于单价。</dd>
+<dt>合书之后</dt><dd>沿尺寸传变化，沿价格传评分，合起来得到同一笔一阶估价。实际账单还可能有二阶差额。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/">读原文 ↗</a><a href="../src/content/book/topics/c/02/index.mdx">源稿</a><a href="../src/content/book/topics/c/02/summary.md">小结</a><a href="../src/content/book/topics/c/02/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C2">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 3　保留 1</span></div>
+<details class="row" id="s-C2-1" data-grade="2" data-key="C2.1">
+<summary><span class="name"><b>C2.1</b> 雅可比矩阵、局部线性化与秩</span><span class="level g2">局部补强</span><span class="question">从两笔用料能倒推出尺寸改了多少吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头问加长一厘米要追加多少，算完两行增量已经够了。加附板、换起点、反推尺寸到极坐标，读者容易忘掉为何查秩。</dd>
+<dt>建议调整</dt><dd>先预告要从订单反查图纸。让读者在加附板前后各试一次，再用正反试走同量收束。极坐标只作对照。</dd>
+<dt>合书之后</dt><dd>雅可比的核指出一阶用料表漏看的改动，正反两张图纸是否真正同量还得代回原式。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/01/">读原文 ↗</a><a href="../src/content/book/topics/c/02/01.mdx">源稿</a><a class="anchor" href="#s-C2-1">定位</a></div></div>
+</details><details class="row" id="s-C2-2" data-grade="1" data-key="C2.2">
+<summary><span class="name"><b>C2.2</b> 海森矩阵、二阶近似与牛顿方程</span><span class="level g1">重排主线</span><span class="question">两块板各按每平方米一元计价，多付的 0.02 元藏在哪里？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两块小角把二阶项讲得很透，随后换驻点分类、迭代步长和牛顿方程，末段预告加工流程，三个问题没有共同终点。</dd>
+<dt>建议调整</dt><dd>主读到两角抵消题，用海森矩阵核销两分钱。另以沿正确方向为何仍涨价开一段，接步长与牛顿方程，供 C3 回读。</dd>
+<dt>合书之后</dt><dd>海森矩阵记录斜率怎样变，沿一步计算二阶项能补上这份二次报价漏算的角料。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/02/">读原文 ↗</a><a href="../src/content/book/topics/c/02/02.mdx">源稿</a><a class="anchor" href="#s-C2-2">定位</a></div></div>
+</details><details class="row" id="s-C2-3" data-grade="2" data-key="C2.3">
+<summary><span class="name"><b>C2.3</b> 链式法则、计算图与共享输入</span><span class="level g2">局部补强</span><span class="question">图纸上两处都写 2 米，改一处时究竟要算几笔费用？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>共享尺寸这个悬念很自然，但要等两段求导与证明后才操作联动图。最后又只练中间单价，分支的符号容易丢。</dd>
+<dt>建议调整</dt><dd>把四种联动试验提到证明前。先猜方板加大为何反而省 0.19 元，再沿每条路核对正负号，最后解释为何在实际到达处求导。</dd>
+<dt>合书之后</dt><dd>同值的尺寸未必联动。对同一输入，沿途的变化率相乘，各条路径的贡献带符号相加。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/03/">读原文 ↗</a><a href="../src/content/book/topics/c/02/03.mdx">源稿</a><a class="anchor" href="#s-C2-3">定位</a></div></div>
+</details><details class="row" id="s-C2-4" data-grade="3" data-key="C2.4">
+<summary><span class="name"><b>C2.4</b> 前向自动微分与雅可比–向量积（JVP）</span><span class="level g3">保留结构</span><span class="question">尺寸改法已定，只为向两家供应商询价，要先算出所有偏导吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头两笔增量 0.04 和 0.05 平方米可手算。结尾换到百万个输入，读者能明白什么时候得换方向算。</dd>
+<dt>可选微调</dt><dd>保留一趟得到什么的末题，把对偶数写法与节点上已有的值、速度逐项并排，免得像突然另学一套代数。</dd>
+<dt>合书之后</dt><dd>指定一条输入方向，一趟前向传播就能拿到全部输出沿它的变化率，通常还原不了整张导数表。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/04/">读原文 ↗</a><a href="../src/content/book/topics/c/02/04.md">源稿</a><a class="anchor" href="#s-C2-4">定位</a></div></div>
+</details><details class="row" id="s-C2-5" data-grade="1" data-key="C2.5">
+<summary><span class="name"><b>C2.5</b> 反向传播、向量–雅可比积（VJP）与分支累加</span><span class="level g1">重排主线</span><span class="question">输出评分已经选好，怎样一次查出每个输入该为它负责多少？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>分支图讲到抵消时插入称重、探头和换刻度，回图后又讲漏包边、存储与不可微。末尾停在中心差分，最初的调参问题退场了。</dd>
+<dt>建议调整</dt><dd>先在原图连做相加、抵消和漏项，回到第二项输出选调节量。称重与探头保留选读入口，差分边界紧接 C2.14 题。</dd>
+<dt>合书之后</dt><dd>反传把同一输入在各分支的贡献相加。合计为零可能源于抵消，单条路径仍可能有影响。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/05/">读原文 ↗</a><a href="../src/content/book/topics/c/02/05.mdx">源稿</a><a class="anchor" href="#s-C2-5">定位</a></div></div>
+</details><details class="row" id="s-C2-6" data-grade="2" data-key="C2.6">
+<summary><span class="name"><b>C2.6</b> 两层网络的自动微分、梯度核对与参数更新</span><span class="level g2">局部补强</span><span class="question">三个权重的梯度都验对了，照着调就一定更接近目标 4 吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>手算、程序、差分和实调都围绕同一条样本。步长 0.20 使预测跳到 68 后，又换共享参数与激活，最有力的结果留在中段。</dd>
+<dt>建议调整</dt><dd>以小步成功和大步失败结束主读。把共享与激活放到改变计算图的加练，保留旧残差和新权重混用的纠错题。</dd>
+<dt>合书之后</dt><dd>梯度核对的是当前这次计算的局部斜率，整步是否改善，要用同一套新权重重新预测。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/02/06/">读原文 ↗</a><a href="../src/content/book/topics/c/02/06.mdx">源稿</a><a class="anchor" href="#s-C2-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C3" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g2">局部补强</span></div>
+<h2>C3　非线性最小二乘与优化</h2>
+<div class="mainq">遮住动画末帧，能提前一分钟把边长报准到 0.1 厘米吗？</div>
+<dl><dt>原文读感</dt><dd>开头许下 8.14090 和 7.92389 的对照，直到 C3.6 才兑现。中途反复裁板、量杆，小结又先列一轮迭代的记录。</dd>
+<dt>建议调整</dt><dd>沿用裁板演示步长失控，但每次回动画都标清哪些帧参与估计、能调几个参数。让小结先判这次预报是否过关，再交代怎样选步。</dd>
+<dt>合书之后</dt><dd>投影给出候选步，原式检验这一步，留出的画面检验预报。三次检查各有对象。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/">读原文 ↗</a><a href="../src/content/book/topics/c/03/index.mdx">源稿</a><a href="../src/content/book/topics/c/03/summary.md">小结</a><a href="../src/content/book/topics/c/03/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C3">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 4　保留 1</span></div>
+<details class="row" id="s-C3-1" data-grade="2" data-key="C3.1">
+<summary><span class="name"><b>C3.1</b> 残差的局部线性化与加权最小二乘</span><span class="level g2">局部补强</span><span class="question">损失明明不可能为负，为什么边长缩短半米后切线却报出负数？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>裁板为两种近似提供了已知标准答案，转到量杆时又换单位和精度，最后练习忽然回到裁板。</dd>
+<dt>建议调整</dt><dd>把半步算出三份损失的练习放在量杆之前。随后用一列残差引出新问题，不同单位下的两份偏差怎样相加才公平？</dd>
+<dt>合书之后</dt><dd>先估计各项残差再平方，可以保住损失非负。要让各行可比，还需先约定每行的尺度。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/01/">读原文 ↗</a><a href="../src/content/book/topics/c/03/01.mdx">源稿</a><a class="anchor" href="#s-C3-1">定位</a></div></div>
+</details><details class="row" id="s-C3-2" data-grade="2" data-key="C3.2">
+<summary><span class="name"><b>C3.2</b> 切空间投影与高斯–牛顿方程</span><span class="level g2">局部补强</span><span class="question">两把尺分别报 10 和 10.2 厘米，怎样在残差图上找出 10.04？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两尺交换精度能收回垂足问题，曲率与秩亏夹在中间，练习只算直线，标题中最关键的局部近似没被检验。</dd>
+<dt>建议调整</dt><dd>把换尺题前移，曲线图上让读者同时标出切线垂足和代回后的点。把起点导致秩亏与下一节小边长的试步相接。</dd>
+<dt>合书之后</dt><dd>线性残差沿直线走，垂足就是最优解。曲线情形投影只给本轮改动，走完还须重算。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/02/">读原文 ↗</a><a href="../src/content/book/topics/c/03/02.mdx">源稿</a><a class="anchor" href="#s-C3-2">定位</a></div></div>
+</details><details class="row" id="s-C3-3" data-grade="2" data-key="C3.3">
+<summary><span class="name"><b>C3.3</b> 莱文贝格–马夸特法、奇异方向与阻尼</span><span class="level g2">局部补强</span><span class="question">明知边长只要 2 米，切线却把 0.1 米推到 20.05 米，该怎么拦住这一步？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头的失控与中段的阻尼公式相隔多重估计，到验收时起点又换成 0.5，读者不易看清两例的分工。</dd>
+<dt>建议调整</dt><dd>先给 0.1 例一次加罚前后比较。把 0.5 明列为新试验，拒绝后留在原处，接受后用 1.4375 续算，再解释为什么。</dd>
+<dt>合书之后</dt><dd>阻尼能压低过大的试步，是否写回参数还要核对实际下降占预报的多少。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/03/">读原文 ↗</a><a href="../src/content/book/topics/c/03/03.mdx">源稿</a><a class="anchor" href="#s-C3-3">定位</a></div></div>
+</details><details class="row" id="s-C3-4" data-grade="3" data-key="C3.4">
+<summary><span class="name"><b>C3.4</b> 回溯线搜索、信赖域与步长验收</span><span class="level g3">保留结构</span><span class="question">从 0.5 米跳到 4.25 米失败后，缩短旧步和重新选步有何区别？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一次失败支撑两种重试，圆内最优步又接回阻尼。末题只练回溯，容易漏掉接受本步和决定下轮半径的区别。</dd>
+<dt>可选微调</dt><dd>保留圆盘图，收尾让读者试判增益比为 0.2 的一轮，按文中规则分别回答要不要写回、下次能否收紧半径。</dd>
+<dt>合书之后</dt><dd>回溯沿原方向缩短，信赖域内可以另选方向。接受当前点和调节下次半径是两项决定。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/04/">读原文 ↗</a><a href="../src/content/book/topics/c/03/04.mdx">源稿</a><a class="anchor" href="#s-C3-4">定位</a></div></div>
+</details><details class="row" id="s-C3-5" data-grade="1" data-key="C3.5">
+<summary><span class="name"><b>C3.5</b> 可行方向、拉格朗日乘子与 KKT 条件</span><span class="level g1">重排主线</span><span class="question">每分钟最多乘 1.55，预测仍然偏小，为什么停在上限也可能是最好的？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>动画的边界很快看懂，随后换圆、半平面、约束资格证明和分配比例，结尾撤掉上限时读者未必会用乘子解释原题。</dd>
+<dt>建议调整</dt><dd>先用 1.55 的上限写出一元乘子符号，再推广多个约束。把资格条件的证明单列，末尾并排比较临时步长上限与实验上限。</dd>
+<dt>合书之后</dt><dd>只允许往小调时，向大调才会下降并不妨碍最优。乘子说明边界挡住了怎样的改进。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/05/">读原文 ↗</a><a href="../src/content/book/topics/c/03/05.md">源稿</a><a class="anchor" href="#s-C3-5">定位</a></div></div>
+</details><details class="row" id="s-C3-6" data-grade="2" data-key="C3.6">
+<summary><span class="name"><b>C3.6</b> 指数增长拟合、残差诊断与留出检验</span><span class="level g2">局部补强</span><span class="question">同一帧实测 7.9，算得 8.14090 和 7.92389，谁有资格算作预报？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>留出对照与末段报告都有明确结论，但要先经过全局最优证明，之后又被 QR 程序与参数波动隔开。</dd>
+<dt>建议调整</dt><dd>把前三帧的预报先封存，揭晓后再同四帧拟合比较。证明、程序和波动估计分别供查最优性、复算和评精度时读。</dd>
+<dt>合书之后</dt><dd>只有未用末帧拟合的 8.14090 能检验这次提前一分钟预报。偏差约 0.241 厘米，未达标。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/03/06/">读原文 ↗</a><a href="../src/content/book/topics/c/03/06.mdx">源稿</a><a class="anchor" href="#s-C3-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C4" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g3">保留结构</span></div>
+<h2>C4　三维旋转与 SO(3)</h2>
+<div class="mainq">把书绕两根固定轴各转九十度，能用一次转动到达同一朝向吗？能重现原来的过程吗？</div>
+<dl><dt>原文读感</dt><dd>章首选定向右的箭头，小结用三列、斜轴和四元数算同一终点，三套表示有了共同对象。</dd>
+<dt>可选微调</dt><dd>把小结的三种算法原样保留，再并排画出两种走法的半程箭头。让读者亲自划出哪些结论只凭终点就能确定。</dd>
+<dt>合书之后</dt><dd>两次直角转动可以合成绕斜轴的 120° 转动。朝向记录确定了终点，补中间帧仍须选路径和速度。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/">读原文 ↗</a><a href="../src/content/book/topics/c/04/index.mdx">源稿</a><a href="../src/content/book/topics/c/04/summary.md">小结</a><a href="../src/content/book/topics/c/04/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C4">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 2　补强 2　保留 2</span></div>
+<details class="row" id="s-C4-1" data-grade="3" data-key="C4.1">
+<summary><span class="name"><b>C4.1</b> 同轴角度相加与三维旋转的复合次序</span><span class="level g3">保留结构</span><span class="question">要让书上指向右手的箭头朝上，两次直角转动先绕哪根轴？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同轴可交换给出了合理的错误预期，末题换初始向上的箭头来判次序，末段又分清房间轴和书轴。</dd>
+<dt>可选微调</dt><dd>保留先猜、跟踪、换箭头验证的顺序。把随书转轴的情形和房间固定轴分两列，先读动作再写乘积。</dd>
+<dt>合书之后</dt><dd>绕房间固定轴时先转 z 再转 x 才把右箭头送向上。三维转动一般不能交换次序。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/01/">读原文 ↗</a><a href="../src/content/book/topics/c/04/01.mdx">源稿</a><a class="anchor" href="#s-C4-1">定位</a></div></div>
+</details><details class="row" id="s-C4-2" data-grade="1" data-key="C4.2">
+<summary><span class="name"><b>C4.2</b> 旋转矩阵、坐标变换与特殊正交群 SO(3)</span><span class="level g1">重排主线</span><span class="question">三支箭头互相垂直、长度全对，为什么封面还会朝反？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>漏掉负号的例子和补封面练习首尾对应。练完突然再学欧拉角、万向节锁与反求不稳，结尾换成另一项任务。</dd>
+<dt>建议调整</dt><dd>以补封面结束判别旋转的主读。把三角指令和万向节锁移到练习 C4.5 附近作表示法对照，接着问能否只转一次。</dd>
+<dt>合书之后</dt><dd>三列正交归一保住长短和夹角，行列式为正才能排除镜像。绕房间轴还是书轴还决定复合的次序。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/02/">读原文 ↗</a><a href="../src/content/book/topics/c/04/02.md">源稿</a><a class="anchor" href="#s-C4-2">定位</a></div></div>
+</details><details class="row" id="s-C4-3" data-grade="2" data-key="C4.3">
+<summary><span class="name"><b>C4.3</b> 轴角表示、罗德里格斯公式与矩阵指数</span><span class="level g2">局部补强</span><span class="question">右箭头转到正上方只差九十度，整本书为何绕斜轴转了 120°？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>圆心与箭头尖的几何解释很强，接着证明一般定理、推叉积公式与指数，读到反求轴角时容易丢掉书的朝向。</dd>
+<dt>建议调整</dt><dd>把迹算出的角度紧挨圆心算法作复核，再从已知轴角重画三支箭头。指数保正交作为从小步合成有限转动的延伸。</dd>
+<dt>合书之后</dt><dd>真正的转角要在垂直转轴的平面内量。轴向分量不动，箭头首尾的夹角可能比转角小。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/03/">读原文 ↗</a><a href="../src/content/book/topics/c/04/03.mdx">源稿</a><a class="anchor" href="#s-C4-3">定位</a></div></div>
+</details><details class="row" id="s-C4-4" data-grade="2" data-key="C4.4">
+<summary><span class="name"><b>C4.4</b> 单位四元数、半角与旋转的双覆盖</span><span class="level g2">局部补强</span><span class="question">书从 179° 转到 181°，为什么按两次记录取平均，箭头竟指反了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开场的错误补帧很有吸引力。中段乘法与夹乘推导较长，后面改验整圈和交换程序，没让读者亲手修好那一帧。</dd>
+<dt>建议调整</dt><dd>半角图后立即把两帧写作 89.5° 与 90.5° 的同轴半角记录，取中间的 90° 还原书的朝向。再讲整圈变号和格式转换。</dd>
+<dt>合书之后</dt><dd>沿连续选定的记录，半角走到 90° 就是书转过半圈。符号相反的两个单位四元数表示相同朝向。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/04/">读原文 ↗</a><a href="../src/content/book/topics/c/04/04.mdx">源稿</a><a class="anchor" href="#s-C4-4">定位</a></div></div>
+</details><details class="row" id="s-C4-5" data-grade="3" data-key="C4.5">
+<summary><span class="name"><b>C4.5</b> 相对旋转、姿态误差与球面插值</span><span class="level g3">保留结构</span><span class="question">只给起点和一秒后的照片，半秒时箭头该水平还是已经上翘？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先给两种实际走法，公式有了要解决的问题，350° 到 10° 的练习又检验了最短路径约定。</dd>
+<dt>可选微调</dt><dd>保留双解开头。把舍入修正列为实现时再读，练习后让读者回判哪张半程画面是约定所得、哪张有实拍依据。</dd>
+<dt>合书之后</dt><dd>最短匀速插值能给出一种中间朝向。若不掌握真实转动过程，端点相同的运动可以经过不同的中点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/05/">读原文 ↗</a><a href="../src/content/book/topics/c/04/05.mdx">源稿</a><a class="anchor" href="#s-C4-5">定位</a></div></div>
+</details><details class="row" id="s-C4-6" data-grade="1" data-key="C4.6">
+<summary><span class="name"><b>C4.6</b> 相机方向换算、手眼标定与误差检验</span><span class="level g1">重排主线</span><span class="question">同一厘米的相机位移，两套程序一个报向上、一个报向左，怎样判谁对？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>沿相机正 y 方向试一次便能区分。随后标定未知安装、相邻帧修正和端点容差并列，难看出还缺什么证据。</dd>
+<dt>建议调整</dt><dd>分清排除候选和确定安装。先做挑刻度题，再设计第二次运动，末尾用距轴 100 毫米的标记验收。</dd>
+<dt>合书之后</dt><dd>正交检查只能说明各自能表示转动。要确定安装关系，必须用能区分候选的外部测量，并核对位置容差。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/04/06/">读原文 ↗</a><a href="../src/content/book/topics/c/04/06.mdx">源稿</a><a class="anchor" href="#s-C4-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C5" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g2">局部补强</span></div>
+<h2>C5　刚体的位置与运动</h2>
+<div class="mainq">屏幕上硬币偏左，手机该往哪边挪？机身再转九十度，原来的办法还管用吗？</div>
+<dl><dt>原文读感</dt><dd>章首由硬币转到孔，读者容易照做。中途又推门、开车、校准，章末用两张照片重建安装角，尚可更明确交代每次换场景解决了什么。</dd>
+<dt>建议调整</dt><dd>小结让读者在同一张孔位图上依次标出光心、移动箭头和转动时两点的速度，再请他用 C5.6 的两枚标记复核。</dd>
+<dt>合书之后</dt><dd>位置需交代原点，位移需交代方向，刚体转动时说速度还要指明测量的是哪一点。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/">读原文 ↗</a><a href="../src/content/book/topics/c/05/index.mdx">源稿</a><a href="../src/content/book/topics/c/05/summary.md">小结</a><a href="../src/content/book/topics/c/05/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C5">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 3　补强 2　保留 1</span></div>
+<details class="row" id="s-C5-1" data-grade="3" data-key="C5.1">
+<summary><span class="name"><b>C5.1</b> 点与位移的齐次坐标及刚体变换</span><span class="level g3">保留结构</span><span class="question">探针已在孔心，想再往前一毫米，填入同样的两个数应该按哪个按钮？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>去指定位置和再走一段把齐次坐标的末格变成了操作选择。结尾遮住光心位置，再问哪些量还算得出，扣住开场。</dd>
+<dt>可选微调</dt><dd>保留两按钮和缺失记录的练习。三维换算前让读者写下按错键会到哪儿，再从同一矩阵的最后一列解释。</dd>
+<dt>合书之后</dt><dd>点的末格为 1，换算要加上原点位置。位移末格为 0，两点作差时平移会抵消。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/01/">读原文 ↗</a><a href="../src/content/book/topics/c/05/01.mdx">源稿</a><a class="anchor" href="#s-C5-1">定位</a></div></div>
+</details><details class="row" id="s-C5-2" data-grade="2" data-key="C5.2">
+<summary><span class="name"><b>C5.2</b> 特殊欧氏群 SE(3) 的复合、逆与共轭</span><span class="level g2">局部补强</span><span class="question">安装座中心停在原处，转动安装座后光心为什么走到了左边？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>光心从误算的（130，30）改到（100，40）很直观，后面从合成与逆转到两种修正、门轴，第四列的作用没有始终点明。</dd>
+<dt>建议调整</dt><dd>每次换写法都先预测同一个原点落在哪里。门轴题反过来问哪一列能确定不动点，把共轭和开头的偏心安装接上。</dd>
+<dt>合书之后</dt><dd>合成时要先把偏移转到同一套轴。转动中心离开坐标原点，纯转动也可能留下非零平移列。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/02/">读原文 ↗</a><a href="../src/content/book/topics/c/05/02.mdx">源稿</a><a class="anchor" href="#s-C5-2">定位</a></div></div>
+</details><details class="row" id="s-C5-3" data-grade="1" data-key="C5.3">
+<summary><span class="name"><b>C5.3</b> 刚体的瞬时速度、切空间与李代数</span><span class="level g1">重排主线</span><span class="question">录像只拍到门上两个标记的速度，能找出没拍到的铰链吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>第一小段已找出铰链，又接单位位姿求导、六维空间和李代数，最后改问相机一秒后在哪里。</dd>
+<dt>建议调整</dt><dd>把门例分两轮，先由速度差推角速度，再问不保证铰链固定还能确定什么。让速度场解释门例后，再单列李代数的运算。</dd>
+<dt>合书之后</dt><dd>给定竖直转轴方向，两点的速度差能揭示角速度。固定铰链再提供零速度条件，才能据此定位门轴。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/03/">读原文 ↗</a><a href="../src/content/book/topics/c/05/03.mdx">源稿</a><a class="anchor" href="#s-C5-3">定位</a></div></div>
+</details><details class="row" id="s-C5-4" data-grade="1" data-key="C5.4">
+<summary><span class="name"><b>C5.4</b> 恒定机体速度、位姿的指数与对数映射</span><span class="level g1">重排主线</span><span class="question">车走 100 米匀速转过直角，距起点约 90.03 米。只给终点，能倒推出司机怎样开的吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>弧长与弦长开头很清楚，首问很快结束。反求、积分和螺旋运动接连出现，末尾只预告速度换算。</dd>
+<dt>建议调整</dt><dd>用两支笔的练习把正算和倒推分开。反算时先约定机体速度恒定及转角范围，再核对弧长。升高半厘米的门作空间扩展。</dd>
+<dt>合书之后</dt><dd>累计前进量要按沿途朝向逐段合成才得到位移。终点可以用来求一套指令，不能还原唯一轨迹。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/04/">读原文 ↗</a><a href="../src/content/book/topics/c/05/04.mdx">源稿</a><a class="anchor" href="#s-C5-4">定位</a></div></div>
+</details><details class="row" id="s-C5-5" data-grade="2" data-key="C5.5">
+<summary><span class="name"><b>C5.5</b> 机体速度、空间速度与位姿的伴随变换</span><span class="level g2">局部补强</span><span class="question">车里报向前 3 米每秒，路边报向北 3 米每秒。换到车上另一点，也只需把坐标转一下吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同点换轴与异点换速是好对照，推到有限扰动和雅可比时跨度很大。末题回到相机才重新看清分别在量谁。</dd>
+<dt>建议调整</dt><dd>把光心静止、桌面十字处的点仍在动的检验紧接伴随公式，先据此查叉积符号。有限扰动和雅可比留作接 C5.6 的选读。</dd>
+<dt>合书之后</dt><dd>同一点的对地速度只须换轴，换点还要加上转动引起的速度差。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/05/">读原文 ↗</a><a href="../src/content/book/topics/c/05/05.mdx">源稿</a><a class="anchor" href="#s-C5-5">定位</a></div></div>
+</details><details class="row" id="s-C5-6" data-grade="1" data-key="C5.6">
+<summary><span class="name"><b>C5.6</b> 相机位姿的测量与校准</span><span class="level g1">重排主线</span><span class="question">看得见杆两端，看不见光心，怎样确认相机装对了并给出修正指令？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>直尺中点之后，测量、发令、双程序核验和拟合接连登场。到末段才解释各自何时需要。</dd>
+<dt>建议调整</dt><dd>把末段的三种委托放到开头。读者只验到位先交中点与朝向，要发令再比两种指令，多份报告冲突时才引入 101 毫米的加权估计。</dd>
+<dt>合书之后</dt><dd>两端的平均确定中点，差向量给出杆的方向。知道目标位姿后还得按控制器的输入约定写出动作。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/05/06/">读原文 ↗</a><a href="../src/content/book/topics/c/05/06.mdx">源稿</a><a class="anchor" href="#s-C5-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-C6" data-vol="专题 C" data-extra="0">
+<header><div class="eyebrow">专题 C　/　章评　<span class="level g2">局部补强</span></div>
+<h2>C6　机器人运动学、视觉与综合项目</h2>
+<div class="mainq">第一张照片告诉夹爪该往哪儿走，第二张照片能证明已经抓到了吗？</div>
+<dl><dt>原文读感</dt><dd>章首先问转肘五度，再把读者带到两张照片。小结从验收倒查所缺的信息很有力，前四节却要读到末尾才把以格计的目标换成像素。</dd>
+<dt>建议调整</dt><dd>把项目的两张照片和验收单先摆出来，说明前四节暂借一个已知桌面点。项目结束时请读者圈出哪一栏还没有证据。</dd>
+<dt>合书之后</dt><dd>照片到桌面要补深度，桌面到关节要选解，关节到抓取还要验路径和接触。画面对准不能独自证明物块已被提起。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/">读原文 ↗</a><a href="../src/content/book/topics/c/06/index.mdx">源稿</a><a href="../src/content/book/topics/c/06/summary.md">小结</a><a href="../src/content/book/topics/c/06/exercises.mdx">章末习题</a><a class="anchor" href="#ch-C6">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 6 节　重排 1　补强 2　保留 3</span></div>
+<details class="row" id="s-C6-1" data-grade="3" data-key="C6.1">
+<summary><span class="name"><b>C6.1</b> 两连杆的正运动学、工作空间与多解</span><span class="level g3">保留结构</span><span class="question">肩转 30°，肘转 60°，第二根杆相对水平线究竟朝哪儿？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>一个常画错的角让读者先认清相对转角。用两圆找到了两种摆法，最后又让两只肘各动一步，解释了为什么值得保留两解。</dd>
+<dt>可选微调</dt><dd>保留最后的试动。把能否到达和有几种摆法放在同一幅圆图上，提醒读者移动目标到圆环边界时观察两个交点。</dd>
+<dt>合书之后</dt><dd>两段位移相加给出指尖，第二段的方向要合计两个角。同一个指尖位置可能对应不同的肘位。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/01/">读原文 ↗</a><a href="../src/content/book/topics/c/06/01.mdx">源稿</a><a class="anchor" href="#s-C6-1">定位</a></div></div>
+</details><details class="row" id="s-C6-2" data-grade="2" data-key="C6.2">
+<summary><span class="name"><b>C6.2</b> 位置雅可比、瞬时速度与奇异位形</span><span class="level g2">局部补强</span><span class="question">指尖都在（1，1），要水平向右起步，哪种摆法只需转肘？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两张速度表第一小段就答完。后面伸直、有限位移、夹爪朝向轮流进来，最能串联全节的附加任务到末段才露面。</dd>
+<dt>建议调整</dt><dd>起初就把夹爪能否保持朝向列为第二问。分别试动后先保留两组速度，结束时加上角速度那一行，再淘汰其中一组。</dd>
+<dt>合书之后</dt><dd>肘下只转肘就能向右，肘上要肩肘配合。若还要夹爪朝向不变，只有肘上那组满足。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/02/">读原文 ↗</a><a href="../src/content/book/topics/c/06/02.mdx">源稿</a><a class="anchor" href="#s-C6-2">定位</a></div></div>
+</details><details class="row" id="s-C6-3" data-grade="3" data-key="C6.3">
+<summary><span class="name"><b>C6.3</b> 两连杆的逆运动学、牛顿迭代与选解</span><span class="level g3">保留结构</span><span class="question">从相同的两个关节角出发，只把第一步缩短，最后会选到另一只肘吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>圆规先给出两支解，整步和回溯的表格最后分别认出肘上、肘下。结尾还提醒检查行程，读者有办法检验算法。</dd>
+<dt>可选微调</dt><dd>保留同起点的对照。把一毫米停止标准移到两条路线表下，先判断哪一轮能停，再选读局部收敛证明。</dd>
+<dt>合书之后</dt><dd>几何决定候选摆法，起点与试步会影响迭代找到哪一支。误差达标后还要验证关节能否照做。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/03/">读原文 ↗</a><a href="../src/content/book/topics/c/06/03.mdx">源稿</a><a class="anchor" href="#s-C6-3">定位</a></div></div>
+</details><details class="row" id="s-C6-4" data-grade="2" data-key="C6.4">
+<summary><span class="name"><b>C6.4</b> 速度椭圆、阻尼最小二乘与关节限位</span><span class="level g2">局部补强</span><span class="question">同一条手臂，为什么快伸直时指令大到 8.13 弧度，伸直后反而一步也不走？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>小倍率、零步和限位分别讲清了，1.98 与 2.02 的对照尤其好。次级任务夹在诊断与限位之间，打散了查错顺序。</dd>
+<dt>建议调整</dt><dd>把限位接到内外两个目标后，列表分清几何不可达、当前降秩和限位阻挡。次级任务接到有多余关节的情形。</dd>
+<dt>合书之后</dt><dd>小倍率会把反推步子放大。零步只说明当前模型没给出改进，是否真到不了还要查几何与限位。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/04/">读原文 ↗</a><a href="../src/content/book/topics/c/06/04.mdx">源稿</a><a class="anchor" href="#s-C6-4">定位</a></div></div>
+</details><details class="row" id="s-C6-5" data-grade="1" data-key="C6.5">
+<summary><span class="name"><b>C6.5</b> 针孔投影、图像雅可比与手眼标定</span><span class="level g1">重排主线</span><span class="question">相机右移一毫米，标记只挪一个像素，能判它离镜头多远吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>补上焦距后很快算出 500 毫米，后面又串入图像速度、反馈、手眼标定，末句停在软件接口的输入输出。</dd>
+<dt>建议调整</dt><dd>以一条视线缺什么为线索，先做第二张照片的选位题。标定单列为安装数据缺失时再读，主读以项目怎样借桌面定深度收尾。</dd>
+<dt>合书之后</dt><dd>同一镜头下像素位移减半表示深度加倍。要从一张照片定出空间点，还得补充深度或其他几何约束。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/05/">读原文 ↗</a><a href="../src/content/book/topics/c/06/05.mdx">源稿</a><a class="anchor" href="#s-C6-5">定位</a></div></div>
+</details><details class="row" id="s-C6-6" data-grade="3" data-key="C6.6">
+<summary><span class="name"><b>C6.6</b> 桌面抓取项目的定位、路径与误差检验</span><span class="level g3">保留结构</span><span class="question">夹爪对准时，标记为什么应落在（340，260）而非画面中心？实拍吻合能签哪一项？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从第一帧到两支逆解、沿途越界再回第二帧，每一步都有检查对象。末题把 340 改成 342，迫使读者另找证据。</dd>
+<dt>可选微调</dt><dd>把末尾验收表先给一张空表。每完成一次检查只准填有依据的一行，程序复算留在旁边，最后回看空着的接触与提起两行。</dd>
+<dt>合书之后</dt><dd>相机偏装决定目标像素。模型能到、实际对准、已经接触和成功提起，需要分别举证。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/topics/c/06/06/">读原文 ↗</a><a href="../src/content/book/topics/c/06/06.mdx">源稿</a><a class="anchor" href="#s-C6-6">定位</a></div></div>
+</details>
+</article>
+<article id="ch-app" data-vol="附录" data-extra="0">
+<header><div class="eyebrow">附录　/　章评　<span class="level g2">局部补强</span></div>
+<h2>附录：符号、术语与资源</h2>
+<div class="mainq">我遇到的困难该查一个符号、读一个概念，还是回去重做一道题？</div>
+<dl><dt>原文读感</dt><dd>入口已经把任务分开，面板能串起前两节。后两节同时承担下载、训练和整册导览，查资料的人不容易判断还要读多远。</dd>
+<dt>建议调整</dt><dd>沿用入口表，把能立即使用的工具放在最前，完整训练单独开头。逐项给出返回原题的动作，面板留给希望串读的人。</dd>
+<dt>合书之后</dt><dd>查表是为了回到手里的问题。能说清符号的作用、核对一步运算或找到该补的一节，就可以离开附录。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/appendix/">读原文 ↗</a><a href="../src/content/book/appendix/index.mdx">源稿</a><a class="anchor" href="#ch-app">定位</a></div></header>
+<div class="count"><strong>逐节审查</strong><span>共 4 节　重排 0　补强 2　保留 2</span></div>
+<details class="row" id="s-app-1" data-grade="3" data-key="附.1">
+<summary><span class="name"><b>附.1</b> 符号表</span><span class="level g3">保留结构</span><span class="question">转置和伪逆都能接收这三项读数，为什么给的答案不同？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>开头说明查什么，读数 6 又能当场试算。它让查表有明确目的，无须把后面的导数、旋转也读完。</dd>
+<dt>可选微调</dt><dd>保留面板和正规方程的算例，把读数 6 的比较结果做成返回入口，提示只查符号的人在哪里结束。</dd>
+<dt>合书之后</dt><dd>尺寸检查只能排除接不上的运算。合乎尺寸后，还要看算的是权重回传还是最佳还原。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/appendix/01/">读原文 ↗</a><a href="../src/content/book/appendix/01.mdx">源稿</a><a class="anchor" href="#s-app-1">定位</a></div></div>
+</details><details class="row" id="s-app-2" data-grade="3" data-key="附.2">
+<summary><span class="name"><b>附.2</b> 术语表</span><span class="level g3">保留结构</span><span class="question">核、像、残差放回同一块面板，分别指哪一种变化或读数？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>先拿同一组读数辨析术语，后半按主题查询。查词与顺读可以分开，没必要把动作和导数再归回面板。</dd>
+<dt>可选微调</dt><dd>保留分类。面板示例结束时让读者举出一项不动读数的变化和一份不可能的读数，再跳到各词的正文。</dd>
+<dt>合书之后</dt><dd>核在输入一侧，像在输出一侧，残差比较实测和预测。同样是几个数，先问它们属于哪一侧。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/appendix/02/">读原文 ↗</a><a href="../src/content/book/appendix/02.mdx">源稿</a><a class="anchor" href="#s-app-2">定位</a></div></div>
+</details><details class="row" id="s-app-3" data-grade="2" data-key="附.3">
+<summary><span class="name"><b>附.3</b> 习题导出</span><span class="level g2">局部补强</span><span class="question">做错一道题，怎么知道漏的是哪一步，又怎样验证自己真懂了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>标题只承诺导出，后面最有用的错题诊断、补测和两份委托可能被只想学习的人略过。</dd>
+<dt>建议调整</dt><dd>入口并列“下载题库”和“拿一道错题练迁移”。用积木题串一次错因、变式和独立复算，再让读者自己选委托。</dd>
+<dt>合书之后</dt><dd>单独换一个条件，再说清原结论为何保留或失效，比照抄原题的求解过程更能检验理解。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/appendix/03/">读原文 ↗</a><a href="../src/content/book/appendix/03.mdx">源稿</a><a class="anchor" href="#s-app-3">定位</a></div></div>
+</details><details class="row" id="s-app-4" data-grade="2" data-key="附.4">
+<summary><span class="name"><b>附.4</b> 阅读路线</span><span class="level g2">局部补强</span><span class="question">第一次学该从哪里起步，学过的人怎样找到真正缺的一步？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>短读、专业课、自测、同一对数字和章末追问同时出现，查下一站的人很容易进入一份完整的课程安排。</dd>
+<dt>建议调整</dt><dd>先让读者按“选课、找缺口、追一个例子”三选一。自测答案只给首个回读位置和一个回来再试的动作，已有长表供排课。</dd>
+<dt>合书之后</dt><dd>找到一次能独立完成的任务和一道还解释不了的问题，就能确定下一站与回读的终点。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/book/appendix/04/">读原文 ↗</a><a href="../src/content/book/appendix/04.mdx">源稿</a><a class="anchor" href="#s-app-4">定位</a></div></div>
+</details>
+</article>
+<article id="ch-review" data-vol="前言与回望" data-extra="1">
+<header><div class="eyebrow">前言与回望　/　总评　<span class="level g3">保留结构</span></div>
+<h2>全书回望</h2>
+<div class="mainq">走一圈多出三厘米，把读数修好以后，起点的海拔能算出来吗？</div>
+<dl><dt>原文读感</dt><dd>开场两问，末尾回答每段减一厘米、还要接到基准点。中间经过多种分解也能回到原处，是全书可复用的收束范例。</dd>
+<dt>可选微调</dt><dd>保留末段先给修正再要基准点的次序。把两道问题写在概念图旁，允许初读者先直达高差实验。</dd>
+<dt>合书之后</dt><dd>读数之间的矛盾可以通过拟合处理。原本从未量到的共同高度，还得靠新的观测给出。</dd></dl>
+<div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#ch-review">定位</a></div></header>
+<div class="count"><strong>分段审查</strong><span>共 6 段　重排 1　补强 2　保留 3</span></div>
+<details class="row" id="s-review1" data-grade="2" data-key="回1">
+<summary><span class="name"><b>回1</b> 对象、变换与几何</span><span class="level g2">局部补强</span><span class="question">两格照片取平均和两地测高差，各自看不见什么？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>两地海拔同时加一百很清楚。紧接总览向量空间、映射和内积，容易让读者先搁置原来的三厘米。</dd>
+<dt>建议调整</dt><dd>把概念图末句中核与最小二乘的分工移到图前，让读者带着原来的两问去找这两个词。</dd>
+<dt>合书之后</dt><dd>求平均看不见同量反向的变化，量高差看不见整体抬高。先找不影响结果的改动，就能预判哪些量无法还原。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#ideas">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review1">定位</a></div></div>
+</details><details class="row" id="s-review2" data-grade="3" data-key="回2">
+<summary><span class="name"><b>回2</b> 三厘米的误差</span><span class="level g3">保留结构</span><span class="question">三段同样可靠，凭什么把多出的三厘米平分？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从只改末项的质疑到等权投影，再到共同抬高，始终用一份读数。读者能亲手分清两种不确定。</dd>
+<dt>可选微调</dt><dd>保留伪逆给起点怎样一个值的追问。让读者再把所有海拔加十米，检查修正后的三段读数。</dd>
+<dt>合书之后</dt><dd>按等权平方和，每段减一厘米改动最小。这样确定的是三段高差，不能确定绝对海拔。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#heights">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review2">定位</a></div></div>
+</details><details class="row" id="s-review3" data-grade="3" data-key="回3">
+<summary><span class="name"><b>回3</b> 四个基本空间</span><span class="level g3">保留结构</span><span class="question">读数中的冲突与海拔中的自由度，为什么各剩一个方向？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>同一张图分别操作输入与输出，接着解释行空间到列空间的对应，能把四个名字重新放对。</dd>
+<dt>可选微调</dt><dd>保留两端对读。把两个相同奇异值留给选读，先让读者分别说出哪支箭头代表整体升高、哪支代表闭合误差。</dd>
+<dt>合书之后</dt><dd>输入的核容纳整体抬高，输出的左零空间给出闭合核对。可辨的输入部分与可达的高差一一对应。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#spaces">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review3">定位</a></div></div>
+</details><details class="row" id="s-review4" data-grade="2" data-key="回4">
+<summary><span class="name"><b>回4</b> 同一张矩阵的不同分解</span><span class="level g2">局部补强</span><span class="question">找回一千个点，和把一个点连画一千次，该留下同一份计算吗？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>这一对任务到矩阵实验之后才出现。读者先在分解名称之间切换，未必知道观察哪些变化。</dd>
+<dt>建议调整</dt><dd>将两个“一千”提到实验前。先选一项任务再看一行分解表，最后用剪切例子检验特征值是否总能报告最大伸长。</dd>
+<dt>合书之后</dt><dd>反复求解可以复用消元，反复作用要研究矩阵幂。要比较一次作用后的长度还得看奇异值。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#lenses">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review4">定位</a></div></div>
+</details><details class="row" id="s-review5" data-grade="1" data-key="回5">
+<summary><span class="name"><b>回5</b> 相通的数学思想</span><span class="level g1">重排主线</span><span class="question">看到一个零，能否立即断定某种变化彻底消失了？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>从两个零到局部近似、选直线、信号和反传，五段各有启发，但连续读时每段都替换了上一段的问题。</dd>
+<dt>建议调整</dt><dd>主文连读核、局部变化和反传，逐次指出为零的是整个输出、一次项还是某个评分的变化。选直线与频率两段另作可独立对读的短题。</dd>
+<dt>合书之后</dt><dd>必须先说清谁等于零、在哪些改动下为零。一个方向上的读数为零，不能推出全部信息都消失。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#connections">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review5">定位</a></div></div>
+</details><details class="row" id="s-review6" data-grade="3" data-key="回6">
+<summary><span class="name"><b>回6</b> 独立解决一个新问题</span><span class="level g3">保留结构</span><span class="question">换成行李、库存和展厅，能否自己指出还缺什么证据？</span></summary>
+<div class="answer"><dl><dt>原文读感</dt><dd>三题分别检验何时要补称、总体与个别是否同步、局部结论能否推广，最后真回到出发点的三厘米。</dd>
+<dt>可选微调</dt><dd>保留三道题各自的现实决定。每题先写一句能保证的事和一个反例，再打开答案。以接到海拔基准点作全书最后一个动作。</dd>
+<dt>合书之后</dt><dd>求解前先分清哪些结论由现有数据保证，哪些仍有反例。下一次测量应当区分这些尚存的可能。</dd></dl><div class="source"><a target="_blank" rel="noreferrer" href="http://localhost:4323/review/#practice">读原文 ↗</a><a href="../src/components/review/Review.mdx">源稿</a><a class="anchor" href="#s-review6">定位</a></div></div>
+</details>
+</article>
+<a class="up" href="#top">回到目录 ↑</a>
+</main>
+</div>
+<script>
+const el = id => document.getElementById(id);
+const articles = [...document.querySelectorAll('article')];
+const indexed = articles.map(a => ({
+ a,
+ link:document.querySelector('nav a[href="#'+a.id+'"]'),
+ head:a.querySelector('header').textContent.toLowerCase(),
+ rows:[...a.querySelectorAll('details')].map(d=>({d,text:d.textContent.toLowerCase()}))
+}));
+const q=el('query'),g=el('grade'),v=el('volume');
+const filters=()=>q.value.trim()||g.value||v.value;
+function filter(){
+ let n=0, extras=0, ch=0;
+ const term=q.value.trim().toLowerCase();
+ const exact=indexed.some(({rows})=>rows.some(({d})=>d.dataset.key.toLowerCase()===term));
+ for(const {a,link,head,rows} of indexed){
+  const correct=!v.value||a.dataset.vol===v.value;
+  const chapterMatch=correct&&term&&!exact&&head.includes(term);
+  let matched=0;
+  for(const {d,text} of rows){
+   const hit=exact?d.dataset.key.toLowerCase()===term:text.includes(term);
+   d.hidden=!correct||!!(g.value&&d.dataset.grade!==g.value)||!(hit||chapterMatch);
+   if(!d.hidden){
+    matched++;
+    if(term&&hit)d.open=true;
+   }
+  }
+  a.hidden=link.hidden=!matched;
+  if(!a.hidden){
+   a.querySelector('.count span').textContent=filters()?'显示 '+matched+' / '+rows.length:a.dataset.count;
+   if(a.dataset.extra==='1')extras+=matched;
+   else{ch++;n+=matched;}
+  }
+ }
+ document.querySelectorAll('nav section').forEach(s=>s.hidden=!s.querySelector('a:not([hidden])'));
+ el('result').textContent=ch+' 章 · '+n+' 节　另有前言与回望 '+extras+' 段';
+ el('none').hidden=n+extras>0;
+ el('intro').hidden=!!filters();
+}
+for(const a of articles)a.dataset.count=a.querySelector('.count span').textContent;
+function showAll(){q.value=g.value=v.value='';filter()}
+function expand(yes){for(const {a,rows} of indexed)if(!a.hidden)for(const {d} of rows)if(!d.hidden)d.open=yes}
+function unhash(){
+ if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+ document.querySelectorAll('nav a[aria-current]').forEach(a=>a.removeAttribute('aria-current'));
+}
+for(const input of [q,v,g])input.addEventListener('input',()=>{unhash();filter();if(innerWidth>840)window.scrollTo(0,0)});
+el('reset').onclick=()=>{unhash();showAll();expand(false);window.scrollTo(0,0)};
+el('expand').onclick=()=>expand(true);
+el('close').onclick=()=>expand(false);
+function toggleNav(yes){
+ el('toc').classList.toggle('shown',yes);
+ el('mobile').setAttribute('aria-expanded',String(yes));
+}
+el('mobile').onclick=()=>toggleNav(!el('toc').classList.contains('shown'));
+function reveal(){
+ const target=el(location.hash.substring(1));
+ if(!target)return;
+ toggleNav(false);
+ document.querySelectorAll('nav a[aria-current]').forEach(a=>a.removeAttribute('aria-current'));
+ if(target.closest('[hidden]'))showAll();
+ if(target.matches('details'))target.open=true;
+ const art=target.closest('article');
+ if(art){
+  const a=indexed.find(i=>i.a===art).link;
+  a.setAttribute('aria-current','location');
+  if(innerWidth>840)el('toc').scrollTop+=a.getBoundingClientRect().top-el('toc').getBoundingClientRect().top-60;
+ }
+ requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&a.hash===location.hash){e.preventDefault();reveal()}
+});
+window.addEventListener('hashchange',reveal);
+let printState=[];
+window.addEventListener('beforeprint',()=>{printState=[...document.querySelectorAll('details[open]')];expand(true)});
+window.addEventListener('afterprint',()=>{expand(false);printState.forEach(d=>d.open=true)});
+filter();reveal();
+
+</script></body></html>

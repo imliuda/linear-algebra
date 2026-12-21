@@ -171,6 +171,13 @@ a.side-group-label:hover { color: var(--green); }
   --green-soft: var(--ui-soft);
 }
 .article-body { min-width: 0; }
+.article-body > hr {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  width: 4em;
+  margin: 2.6em auto 1.9em;
+  break-after: avoid;
+}
 .article-header { margin-bottom: 1.2rem; padding-bottom: 0.6rem; }
 .article-body > h2:first-child { margin-top: 0; }
 .article-kicker {
@@ -484,7 +491,9 @@ mark { background: color-mix(in srgb, var(--orange) 25%, transparent); color: in
 .svd-cell input { width: 4.4rem; padding: 0.35rem 0.25rem; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); text-align: center; font-family: var(--font-mono); font-size: 0.9rem; }
 .svd-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0.9rem; }
 .svd-presets button { border: 1px solid var(--line); background: var(--paper); color: var(--green); border-radius: 7px; padding: 0.28rem 0.5rem; font-size: 0.72rem; }
-.svd-presets button:hover { background: var(--green-soft); }
+.svd-presets button:hover, .svd-presets button[aria-pressed="true"] { background: var(--green-soft); }
+.svd-presets button[aria-pressed="true"] { border-color: currentColor; }
+.svd-pairs { font-size: 0.81rem; line-height: 1.7; margin-top: 0.8rem; font-variant-numeric: tabular-nums; }
 .svd-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0; }
 .svd-readout div { border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.5rem; background: var(--bg); }
 .svd-readout dt { color: var(--muted); font-size: 0.68rem; }

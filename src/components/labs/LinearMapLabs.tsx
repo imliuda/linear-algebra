@@ -242,18 +242,88 @@ export function CornerTrialLab() {
   );
 }
 
+export function ColumnMoveLab() {
+  const [a, setA] = useState(1);
+  const [b, setB] = useState(0);
+  const [thirds, setThirds] = useState(false);
+  const [up, setUp] = useState(false);
+  const d = thirds ? 3 : 1;
+  const x = 2 * a + b;
+  const y = a + 2 * b;
+  const coord = (n: number) => n % d ? fmt(n) + '/3' : fmt(n / d);
+  const kept = up ? x : y;
+  const moved = up ? y : x;
+  const end: V = [x/d, y/d];
+  const goal: V = up ? [0, 1] : [1, 0];
+  const r = Math.max(3, Math.abs(2*a/d), ...end.map(Math.abs)) + .5;
+  const p = makePlot(-r, r, -r, r);
+  const axis = up ? '横坐标' : '高度';
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="column-move-title">
+      <div className="svd-lab-head">
+        <h3 id="column-move-title">让新图只沿一条轴走</h3>
+        <p>从原点出发，第一段沿 (2,1) 走，第二段沿 (1,2) 走。让终点落到空圈里。</p>
+      </div>
+      <div className="svd-lab-grid">
+        <div className="svd-plot-wrap">
+          <svg viewBox="0 0 500 380" role="img" aria-label={'新图上两段位移合到 (' + coord(x) + ', ' + coord(y) + ')，目标 (' + goal.join(', ') + ')'}>
+            <Grid p={p} />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(2*a/d)} y2={p.y(a/d)} stroke="var(--blue)" strokeWidth={3} />
+            <line x1={p.x(2*a/d)} y1={p.y(a/d)} x2={p.x(x/d)} y2={p.y(y/d)} stroke="var(--orange)" strokeWidth={3} />
+            <Dot p={p} v={[0,0]} color="var(--muted)" />
+            <Dot p={p} v={end} color="var(--ink)" />
+            <circle cx={p.x(goal[0])} cy={p.y(goal[1])} r={10} fill="none" stroke="var(--red)" strokeWidth={2} />
+          </svg>
+        </div>
+        <div className="svd-panel">
+          <div className="vector-presets">
+            <button type="button" aria-pressed={!up} className={up ? '' : 'active'} onClick={() => setUp(false)}>向右一格</button>
+            <button type="button" aria-pressed={up} className={up ? 'active' : ''} onClick={() => setUp(true)}>向上一格</button>
+          </div>
+          <div className="vector-controls">
+            <label>第一列份数 <b>{coord(a)}</b>
+              <input type="range" min="-3" max="3" step="1" aria-valuetext={coord(a)} value={a} onChange={e => setA(Number(e.target.value))} />
+            </label>
+            <label>第二列份数 <b>{coord(b)}</b>
+              <input type="range" min="-3" max="3" step="1" aria-valuetext={coord(b)} value={b} onChange={e => setB(Number(e.target.value))} />
+            </label>
+          </div>
+          <div className="vector-presets">
+            <button type="button" onClick={() => setThirds(!thirds)}>{thirds ? '一起乘回 3' : '一起除以 3'}</button>
+          </div>
+          <dl className="svd-readout">
+            <div><dt>原图走法</dt><dd>({coord(a)}, {coord(b)})</dd></div>
+            <div><dt>新图位移</dt><dd>({coord(x)}, {coord(y)})</dd></div>
+          </dl>
+          <p className="svd-note" role="status">{kept !== 0
+            ? axis + '还没回到零。' + (up ? '第一列横向走 2，第二列走 1。' : '第一列升高 1，第二列升高 2。') + '试试倒着走其中一段。'
+            : moved === 0 ? '这样仍在原点。要让两段都走起来。'
+            : moved < 0 ? axis + '不变了，但方向反了。把两段的步数都改成相反数。'
+            : moved === d ? '恰好一格！两段一起缩放，' + axis + '始终为零。'
+            : '方向对了，走了 ' + coord(moved) + ' 格。试试把两段一起缩短。'}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ColumnsLab() {
   const [x, setX] = useState(3);
   const [y, setY] = useState(2);
-  const c1 = [1, 0, 2];
-  const c2 = [2, 1, -1];
+  const [sum, setSum] = useState(false);
+  const c1 = sum ? [1, 0, 1] : [1, 0, 2];
+  const c2 = sum ? [0, 1, 1] : [2, 1, -1];
   const out = [x * c1[0] + y * c2[0], x * c1[1] + y * c2[1], x * c1[2] + y * c2[2]];
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="cols-title">
       <div className="svd-lab-head">
         <h3 id="cols-title">看矩阵的列如何生成输出</h3>
-        <p>矩阵的每一列是一个输入基向量的像。输出就是两列的加权和。</p>
+        <p>{sum ? '两项和合计分别是 x、y、x + y。能拼出 (3, 2, 6) 吗？' : '三栏分别是 x + 2y、y、2x − y。把 x 减少 1，哪一栏会保持不动？'}</p>
+      </div>
+      <div className="vector-presets" role="group" aria-label="三栏记录的规则">
+        {['方格纸记录','分项合计表'].map((name,i)=><button key={name} type="button" aria-pressed={sum===!!i}
+          className={sum===!!i?'active':''} onClick={()=>{setSum(!!i);setX(3);setY(2);}}>{name}</button>)}
       </div>
       <div className="calc-grid">
         <div className="vector-controls">
@@ -274,7 +344,10 @@ export function ColumnsLab() {
               <tr className="sum"><td>输出</td><td>{fmt(out[0])}</td><td>{fmt(out[1])}</td><td>{fmt(out[2])}</td></tr>
             </tbody>
           </table>
-          <p className="svd-note">A 的两列是 c₁ = (1, 0, 2)ᵀ 和 c₂ = (2, 1, −1)ᵀ。输出 A(x, y)ᵀ = x c₁ + y c₂。</p>
+          <p className="svd-note">两列是 c₁ = ({c1.map(fmt).join(', ')})ᵀ 和 c₂ = ({c2.map(fmt).join(', ')})ᵀ。表中把两份贡献横着写，逐栏相加。</p>
+          <p className="svd-note" role="status">{sum ?
+            (x===3 && y===2 ? '前两栏对上了。要让合计再多 1，至少得改动一个分项。' : out[2]===6 ? '合计到了 6。再看看哪一项偏离了目标。' : '先把前两栏调到 3 和 2，再看合计还能不能单独调。')
+            : '用前两栏复算第三栏。2 × ('+fmt(out[0])+') − 5 × ('+fmt(out[1])+') = '+fmt(out[2])+'。'}</p>
         </div>
       </div>
     </section>
@@ -284,26 +357,30 @@ export function ColumnsLab() {
 export function ComposeLab() {
   const [x, setX] = useState(1);
   const [y, setY] = useState(2);
-  const [rotateFirst, setRotateFirst] = useState(false);
-  const p = makePlot(-7, 7, -7, 7);
+  const [transformFirst, setTransformFirst] = useState(false);
+  const [shear, setShear] = useState(false);
+  const action = shear ? '剪切' : '旋转';
   const input: V = [x, y];
   const stretch = (v: V): V => [2 * v[0], v[1]];
-  const rotate = (v: V): V => [-v[1], v[0]];
-  const mid = rotateFirst ? rotate(input) : stretch(input);
-  const out = rotateFirst ? stretch(mid) : rotate(mid);
+  const transform = (v: V): V => shear ? [v[0] + v[1], v[1]] : [-v[1], v[0]];
+  const mid = transformFirst ? transform(input) : stretch(input);
+  const out = transformFirst ? stretch(mid) : transform(mid);
+  const extent = shear ? Math.max(3, Math.abs(y)+1, 2*Math.abs(x)+1, 2*Math.abs(x+y)+1, Math.abs(2*x+y)+1) : 7;
+  const p = makePlot(-extent, extent, -extent, extent);
+  const separated = (v: V, w: V) => Math.abs(p.x(v[0]) - p.x(w[0])) > 26 || Math.abs(p.y(v[1]) - p.y(w[1])) > 14;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="compose-title">
       <div className="svd-lab-head">
-        <h3 id="compose-title">交换拉伸和旋转的顺序</h3>
-        <p>同一个输入，先拉伸再旋转，和先旋转再拉伸，通常到不了同一个点。</p>
+        <h3 id="compose-title">交换拉伸和{action}的顺序</h3>
+        <p>{shear ? '剪切把 (x,y) 送到 (x+y,y)。试试横步和竖步，在哪一步能看出工序的先后？' : '同一个输入，先拉伸再旋转，和先旋转再拉伸，通常到不了同一个点。'}</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="拉伸和旋转不同顺序的结果">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={'拉伸和' + action + '不同顺序的结果'}>
             <Grid p={p} />
-            <Dot p={p} v={input} color="var(--muted)" label="输入" />
-            <Dot p={p} v={mid} color="var(--orange)" label="中间" />
+            <Dot p={p} v={input} color="var(--muted)" label={separated(input,mid) && separated(input,out) ? '输入' : undefined} />
+            <Dot p={p} v={mid} color="var(--orange)" label={separated(mid,out) ? '中间' : undefined} />
             <Dot p={p} v={out} color="var(--blue)" label="最终" />
             <line x1={p.x(0)} y1={p.y(0)} x2={p.x(out[0])} y2={p.y(out[1])} stroke="var(--blue)" strokeWidth={2} markerEnd="url(#compose-arrow)" />
             <defs>
@@ -323,8 +400,15 @@ export function ComposeLab() {
             </label>
           </div>
           <div className="vector-presets">
-            <button type="button" aria-pressed={!rotateFirst} className={!rotateFirst ? 'active' : ''} onClick={() => setRotateFirst(false)}>先拉伸再旋转</button>
-            <button type="button" aria-pressed={rotateFirst} className={rotateFirst ? 'active' : ''} onClick={() => setRotateFirst(true)}>先旋转再拉伸</button>
+            <button type="button" onClick={() => { setShear(!shear); setX(1); setY(shear ? 2 : 0); setTransformFirst(false); }}>{shear ? '改用旋转' : '改用剪切'}</button>
+            {shear && <>
+              <button type="button" onClick={() => { setX(1); setY(0); }}>试横步</button>
+              <button type="button" onClick={() => { setX(0); setY(1); }}>试竖步</button>
+            </>}
+          </div>
+          <div className="vector-presets">
+            <button type="button" aria-pressed={!transformFirst} className={!transformFirst ? 'active' : ''} onClick={() => setTransformFirst(false)}>先拉伸再{action}</button>
+            <button type="button" aria-pressed={transformFirst} className={transformFirst ? 'active' : ''} onClick={() => setTransformFirst(true)}>先{action}再拉伸</button>
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>输入</dt><dd>({fmt(x)}, {fmt(y)})</dd></div>
@@ -333,6 +417,8 @@ export function ComposeLab() {
           </dl>
           <p className="svd-note">{x === 0 && y === 0
             ? '两种顺序都把原点留在原处。换一支非零箭头，再比较终点。'
+            : shear && y === 0 ? '横轴上的点没有高度，剪切不动它。换一支离开横轴的箭头。'
+            : shear ? '剪切使横坐标增加 ' + fmt(y) + '。如果先剪切，这个增量还会被拉伸一倍。换个次序验证一下。'
             : '保留这支输入箭头，切换两个按钮，对照两次的中间位置和终点。'}</p>
         </div>
       </div>

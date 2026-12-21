@@ -32,7 +32,7 @@ function Grid() {
   );
 }
 
-export function SystemIntersectionLab() {
+export function SystemIntersectionLab({ photo = false }: { photo?: boolean }) {
   const [k, setK] = useState(1);
   const [b, setB] = useState(8);
   const coefficient = k - 2;
@@ -45,25 +45,38 @@ export function SystemIntersectionLab() {
   const rounded = unique && (Math.abs(x - Number(x.toFixed(3))) > 1e-9 || Math.abs(y - Number(y.toFixed(3))) > 1e-9);
   const pointLabel = (rounded ? '≈ ' : '') + '(' + fmt(x) + ', ' + fmt(y) + ')';
   const status = unique ? '两条直线交于一点' : coincident ? '两条直线重合' : '两条直线平行，无解';
+  const brightness = !unique
+    ? coincident ? '粗线段上的每一点都能表示一张符合条件的照片。' : '方程组连实数解都没有，当然也找不到这样的照片。'
+    : x >= 0 && x <= 5 && y >= 0 && y <= 5
+      ? '交点在粗线段上，两格亮度都在 0 到 5 之间。'
+      : '方程组有唯一实数解，但交点落在粗线段以外。' + (x < 0 ? '左格' : '右格') + '亮度为负，找不到这样的照片。';
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="sys-title">
       <div className="svd-lab-head">
-        <h3 id="sys-title">约束相交还是冲突？</h3>
-        <p>第一条固定为 x+y=5，第二条是 2x+ky=b。改变 k 和 b，观察交点数怎样变化。</p>
+        <h3 id="sys-title">{photo ? '交点能表示一张照片吗？' : '约束相交还是冲突？'}</h3>
+        <p>第一条固定为 x+y=5，第二条是 2x+ky=b。{photo
+          ? '横轴是左格亮度，纵轴是右格亮度。粗线段从 (0, 5) 到 (5, 0)。先把 b 调到 11，再把 k 调到 2。'
+          : '改变 k 和 b，观察交点数怎样变化。'}</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两条直线的交点、平行与重合">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={photo ? status + '。' + brightness : '两条直线的交点、平行与重合'}>
             <Grid />
-            <line x1={px(XMIN)} y1={py(5 - XMIN)} x2={px(XMAX)} y2={py(5 - XMAX)} stroke="var(--green)" strokeWidth={2.6} />
+            <line x1={px(XMIN)} y1={py(5 - XMIN)} x2={px(XMAX)} y2={py(5 - XMAX)} stroke="var(--green)" strokeWidth={photo ? 1.4 : 2.6} />
+            {photo && <g fill="var(--ink)" fontSize="16" textAnchor="middle">
+              <line x1={px(0)} y1={py(5)} x2={px(5)} y2={py(0)} stroke="var(--green)" strokeWidth="7" strokeLinecap="round" />
+              <text x={px(0)-14} y={py(0)+18}>0</text>
+              <text x={px(0)-14} y={py(5)+6}>5</text>
+              <text x={px(5)} y={py(0)+22}>5</text>
+            </g>}
             {Math.abs(k) > 1e-9 ? (
               <line x1={px(XMIN)} y1={py((b - 2 * XMIN) / k)} x2={px(XMAX)} y2={py((b - 2 * XMAX) / k)} stroke="var(--orange)" strokeDasharray="7 4" strokeWidth={2.6} />
             ) : (
               <line x1={px(b / 2)} y1={py(YMIN)} x2={px(b / 2)} y2={py(YMAX)} stroke="var(--orange)" strokeDasharray="7 4" strokeWidth={2.6} />
             )}
-            {onGraph && <circle cx={px(x)} cy={py(y)} r={5} fill="var(--red)" />}
-            {onGraph && <text x={px(x) + 8} y={py(y) - 8} fill="var(--red)" fontSize={12} fontWeight={600}>{pointLabel}</text>}
+            {onGraph && <circle cx={px(x)} cy={py(y)} r={photo ? 7 : 5} fill="var(--red)" stroke={photo ? 'var(--paper)' : 'none'} strokeWidth="2"/>}
+            {onGraph && <text x={px(x) + 8} y={py(y) - 8} fill="var(--red)" stroke={photo ? 'var(--paper)' : 'none'} strokeWidth="3" paintOrder="stroke" fontSize={photo ? 16 : 12} fontWeight={600}>{pointLabel}</text>}
           </svg>
         </div>
         <div className="svd-panel">
@@ -77,14 +90,15 @@ export function SystemIntersectionLab() {
           </div>
           <div className="vector-presets">
             <button type="button" onClick={() => { setK(1); setB(8); }}>交于一点</button>
+            {photo && <button type="button" onClick={() => { setK(1); setB(11); }}>k = 1，b = 11</button>}
             <button type="button" onClick={() => { setK(2); setB(10); }}>重合</button>
             <button type="button" onClick={() => { setK(2); setB(11); }}>平行</button>
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>消元后第二式</dt><dd>{equationText(0, coefficient, right)}</dd></div>
-            <div><dt>解</dt><dd>{unique ? pointLabel : coincident ? '无穷多解' : '无解'}</dd></div>
+            <div><dt>{photo ? '实数解' : '解'}</dt><dd>{unique ? pointLabel : coincident ? '无穷多解' : '无解'}</dd></div>
           </dl>
-          <p className="svd-note">{status}。{unique && !onGraph && '交点在当前方格之外，可在上方读取坐标。'}</p>
+          <p className="svd-note" role="status">{status}。{unique && !onGraph && '交点在当前方格之外，可在上方读取坐标。'}{photo && brightness}</p>
         </div>
       </div>
     </section>
@@ -298,14 +312,17 @@ export function LedgerLab() {
         </LedgerPlane>
       </div>
       <div className="vector-controls">
-        <label>果汁单价 <b>{fmt(juice)} 元</b><input type="range" min="0" max="5" step="0.5" value={juice} onChange={e=>setJuice(Number(e.target.value))} /></label>
-        <label>牛奶单价 <b>{fmt(milk)} 元</b><input type="range" min="0" max="5" step="0.5" value={milk} onChange={e=>setMilk(Number(e.target.value))} /></label>
+        <label>果汁单价 <b>{fmt(juice)} 元/杯</b><input type="range" min="0" max="5" step="0.5" value={juice} onChange={e=>setJuice(Number(e.target.value))} /></label>
+        <label>牛奶单价 <b>{fmt(milk)} 元/杯</b><input type="range" min="0" max="5" step="0.5" value={milk} onChange={e=>setMilk(Number(e.target.value))} /></label>
       </div>
       <dl className="svd-readout" aria-live="polite">
-        <div><dt>候选单价</dt><dd>{prices}</dd></div>
-        <div><dt>实际总额</dt><dd>{totals}</dd></div>
+        <div><dt>候选单价（元/杯）</dt><dd>{prices}</dd></div>
+        <div><dt>算得总额（元）</dt><dd>{totals}</dd></div>
         <div><dt>核对账单</dt><dd>{first === 8 && second === 5 ? '两笔都吻合' : first === 8 ? '只有两杯果汁那笔吻合' : second === 5 ? '只有各一杯那笔吻合' : '两笔都需核对'}</dd></div>
       </dl>
+      <p className="svd-note" role="status">{first===8 && second===5 ?
+        '单价图的点在两条线上，总额图的点落在空圈中心。现在试试果汁涨 1 元、牛奶降 1 元。'
+        : '和原单上的 8 元、5 元相比，两笔总额分别相差 '+fmt(first-8)+' 元、'+fmt(second-5)+' 元。正数表示算多了，负数表示算少了。'}</p>
     </section>
   );
 }

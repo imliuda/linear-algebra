@@ -57,7 +57,7 @@ export function ScreenReturn() {
             </g>;
           })}
         </svg>
-        <figcaption>三个空圈是实测值，三个方块是预测值。调滑块时，方块始终满足合计公式。</figcaption>
+        <figcaption>记录{names[record]}的三个空圈标出实测值 {records[record].join('、')}。方块标出预测值 {prediction.map(n=>fraction(n)).join('、')}，末项始终等于前两项之和。</figcaption>
       </figure>
     </div>
     <div role="status">
@@ -70,6 +70,9 @@ export function ScreenReturn() {
         {best ? cost===0 ? '三格都吻合，回传自然是零。' :
           '前两格各自的残差都恰好抵消了合计的残差。回传的两个零说明已经到了垂足，三次称重仍有出入。' :
           '把第一格的残差加上合计的残差，就得到第一个回传值。第二格也这样算。试着让两项都归零。'}</p>
+      {record===2 && <p>{best
+        ? '甲和丙共用这三个方块。丙的每格残差都是甲的 4 倍，平方和从 1/3 增到 16/3。切回甲，再点“照抄前两格”，看看方块怎样移动。'
+        : '先点“沿垂线修正”，再切换甲、丙。观察空圈和方块各有什么变化。'}</p>}
     </div>
   </section>;
 }

@@ -57,6 +57,7 @@ export function AliasingLab() {
   const { first, second, description } = scenarios[scenario];
   const times = Array.from({length: rate + 1}, (_, n) => n / rate);
   const difference = Math.max(...times.map(t => Math.abs(first(t)-second(t))));
+  const mismatch = times.findIndex(t => Math.abs(first(t)-second(t)) > 1e-10);
   const left = (t: number) => 41 + 350*t;
   const top = (v: number) => 108 - 70*v;
   const curve = (fn: (t: number) => number) => Array.from({length: 241}, (_, n) => left(n/240) + ',' + top(fn(n/240))).join(' ');
@@ -81,6 +82,12 @@ export function AliasingLab() {
         <div><dt>第一个采样间隔后，两条曲线的读数</dt><dd>{complexPoint(first(1/rate),second(1/rate))}</dd></div>
         <div><dt>样本之间的最大绝对差</dt><dd>{decimal(difference)}</dd></div>
       </dl>
+      <p className="svd-note" aria-live="polite">
+        {mismatch < 0
+          ? '所有采样点都重合。照这个节奏再录一秒，记录也只会重复。改为 16 Hz，检查原来头两个点的正中间。'
+          : <>第一次能分清两条曲线是在 {mismatch}/{rate} 秒。两条曲线的读数分别为 {decimal(first(times[mismatch]))} 和 {decimal(second(times[mismatch]))}。
+            {scenario===1 && rate===8 && '两支正弦都从零向上起步。如果允许改变初相位，还需另作判断。'}</>}
+      </p>
     </div></div>
   </section>;
 }

@@ -131,7 +131,8 @@ export function Records() {
         <span>{showDifference?'两格之和':'左格'}<b>{showDifference?x+y:x}</b></span>
         <span>{showDifference?'左减右':'右格'}<b>{showDifference?x-y:y}</b></span>
       </div>
-      <p>{showDifference ? '总和加上差，得到左格亮度的两倍。' : '这两个数分别记录左格和右格的亮度。'}</p>
+      <p>{showDifference ? <>把和与差加起来再平分，左格是 ({x+y} + ({x-y})) ÷ 2 = {x}。把差减掉再平分，右格是 ({x+y} − ({x-y})) ÷ 2 = {y}。</> :
+        <>左格 {x}，右格 {y}。换一种记法之前，猜猜差会是正数、负数还是零。</>}</p>
     </div>
   </div>;
 }
@@ -196,6 +197,7 @@ export function MergePhotos() {
     <p className="blend-meter">若亮度只显示一位小数，甲为 ({left}, {right})，乙为 ({right}, {left})。
       {rounded && diff !== 0 && <strong>显示相同，精确读数仍不同。</strong>}
       {diff === 0 && <strong>这次即使多显示几位也分不开。</strong>}
+      {diff < 0 && <strong>甲原来左格亮，现在右格亮。亮暗次序反了，差还在。</strong>}
     </p>
   </div>;
 }

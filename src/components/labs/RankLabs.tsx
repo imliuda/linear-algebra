@@ -121,6 +121,75 @@ export function RankPerturbLab() {
   );
 }
 
+export function ScoreSolutionsLab() {
+  const [medals, setMedals] = useState(1);
+  const [z, setZ] = useState(0);
+  const x = 4 - 2*medals - z;
+  const y = medals - z;
+  const counts = [x, y, z];
+  const negative = counts.findIndex(n => n < 0);
+  const points = x + 2*y + 3*z;
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="score-solutions-title">
+      <div className="svd-lab-head">
+        <h3 id="score-solutions-title">哪些点能填回答卷？</h3>
+        <p>每张单子都写着 4 个积分、折合 8 分。选定奖章数，再沿解直线调整组合题数。</p>
+      </div>
+      <div className="calc-grid">
+        <div className="vector-controls">
+          <div className="vector-presets">
+            {[0,1,2,3].map(n => <button type="button" key={n} className={n===medals ? 'active' : ''} aria-pressed={n===medals} onClick={() => setMedals(n)}>{n} 枚奖章</button>)}
+          </div>
+          <label>组合题数 t <b>{fmt(z)}</b>
+            <input type="range" min="-1" max="3" step="0.5" value={z} onChange={e => setZ(Number(e.target.value))} />
+          </label>
+        </div>
+        <dl className="svd-readout">
+          <div><dt>基础、挑战、组合</dt><dd>({counts.map(fmt).join(', ')})</dd></div>
+          <div><dt>积分、折分、奖章</dt><dd>({points}, {2*points}, {y+z})</dd></div>
+        </dl>
+      </div>
+      <p className="svd-note" role="status">{negative >= 0
+        ? ['基础','挑战','组合'][negative] + '题数算出了 ' + fmt(counts[negative]) + '，不能为负。'
+        : !Number.isInteger(z) ? '三个数都不是整数。半道题也能满足等式，却填不进答卷。'
+        : '这组题数全是非负整数，可以填进答卷。试试再多答对一道组合题。'}
+        {medals===3 && '每枚奖章至少带来 2 个积分。4 个积分够得 3 枚奖章吗？'}
+      </p>
+    </section>
+  );
+}
+
+export function HeaderCheckLab() {
+  const [sum, setSum] = useState(false);
+  const [double, setDouble] = useState(false);
+  const data = sum ? [2,1,3] : [4,8,1];
+  const value = double ? data[1] - 2*data[0] : data[2] - data[1] - data[0];
+  return (
+    <section className="svd-lab vector-lab" aria-labelledby="header-check-title">
+      <div className="svd-lab-head">
+        <h3 id="header-check-title">同一份答卷，两张不同的表</h3>
+        <p>基础题答对两道，挑战题答对一道，组合题没答对。选张表，再试两种核对办法。</p>
+      </div>
+      <div className="vector-presets">
+        <button type="button" className={!sum ? 'active' : ''} aria-pressed={!sum} onClick={() => setSum(false)}>积分表</button>
+        <button type="button" className={sum ? 'active' : ''} aria-pressed={sum} onClick={() => setSum(true)}>小问统计表</button>
+      </div>
+      <dl className="svd-readout">
+        <div><dt>{sum ? '基础小问、挑战小问、合计' : '积分、折分、奖章'}</dt><dd>({data.join(', ')})</dd></div>
+      </dl>
+      <div className="vector-presets">
+        <button type="button" className={!double ? 'active' : ''} aria-pressed={!double} onClick={() => setDouble(false)}>用 (−1, −1, 1)</button>
+        <button type="button" className={double ? 'active' : ''} aria-pressed={double} onClick={() => setDouble(true)}>用 (−2, 1, 0)</button>
+      </div>
+      <p className="svd-note" role="status">
+        {double ? '−2 × ' + data[0] + ' + ' + data[1] : '−' + data[0] + ' − ' + data[1] + ' + ' + data[2]} = {fmt(value)}。
+        {sum === double ? '这张表的三栏都没抄错。看看每个权重乘的是哪一栏。'
+          : sum ? '第三栏是前两栏的合计。' : '第二栏是第一栏的两倍，奖章数不用管。'}
+      </p>
+    </section>
+  );
+}
+
 export function FreeVariableLab() {
   const [y, setY] = useState(1);
   const [b, setB] = useState(5);
@@ -200,6 +269,8 @@ export function ReadingConsistencyLab() {
             <input type="range" min="-3" max="4" step="0.5" value={z} onChange={(event) => setZ(Number(event.target.value))} />
           </label>
           <div className="vector-presets">
+            <button type="button" onClick={()=>{setZ(0); setEditThird(false); setEditFourth(false);}}>重置为 (3, 2, 0) 和正确抄件</button>
+            <button type="button" onClick={()=>setZ(1)}>换成 (2, 1, 1)，保留抄件</button>
             <button type="button" aria-pressed={editThird} className={editThird ? 'active' : ''} onClick={() => setEditThird(!editThird)}>第三项抄录值加 1</button>
             <button type="button" aria-pressed={editFourth} className={editFourth ? 'active' : ''} onClick={() => setEditFourth(!editFourth)}>第四项抄录值加 1</button>
           </div>
@@ -219,6 +290,8 @@ export function ReadingConsistencyLab() {
           <p className="svd-note" aria-live="polite">{consistent
             ? '记录相容。沿 (−1, −1, 1) 改变输入，四栏结果不变。'
             : '记录无解。前两栏一旦固定，后两栏的计算结果就必须是 5 和 4。'}
+            {!consistent && (' 现在只改组合题数，' + (editThird && editFourth ? '两条核对式' : editThird ? '第一条核对式' : '第二条核对式') + '仍会差 1。想让抄件相容，得改记录。')}
+            {z===1 && ' 从 (3, 2, 0) 到 (2, 1, 1)，输入改了 (−1, −1, 1)。两条核对式都只读抄件，换答卷不会改变它们的值。'}
             {(!Number.isInteger(z) || z < 0 || z > 2) && '这里放宽到实数，答卷上的题数不能是负数或小数。'}</p>
         </div>
       </div>

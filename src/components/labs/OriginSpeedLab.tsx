@@ -11,16 +11,17 @@ export function OriginSpeedLab() {
   const [offset,set] = useState(2);
   const [probe,pick] = useState(0);
   const [rate,spin] = useState(1);
-  const [turned,turn] = useState(false);
+  const [degrees,turn] = useState(0);
   const head = useId();
   function reset() {
     set(2);
     pick(0);
     spin(1);
-    turn(false);
+    turn(0);
   }
 
-  const angle = turned ? rate*Math.PI/6 : 0;
+  const turned = degrees !== 0;
+  const angle = degrees*Math.PI/180;
   const s = Math.sin(angle), c = Math.cos(angle);
   const P:XY = [offset-s,c];
   const A:XY = [offset*(1-c),-offset*s];
@@ -67,9 +68,10 @@ export function OriginSpeedLab() {
     </div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">
-        <div className="vector-presets" role="group" aria-label="转动进度" style={{justifyContent:'center',marginBottom:0}}>
-          <button type="button" aria-pressed={!turned} className={!turned?'active':''} onClick={()=>turn(false)}>起步</button>
-          <button type="button" aria-pressed={turned} className={turned?'active':''} onClick={()=>turn(true)}>转过 30°</button>
+        <div className="vector-presets" role="group" aria-label="相机姿态" style={{justifyContent:'center',marginBottom:0}}>
+          {[0,30,-30].map(d=><button key={d} type="button" aria-pressed={degrees===d} className={degrees===d?'active':''} onClick={()=>turn(d)}>
+            {d===0?'起步':'转过 '+fmt(d)+'°'}
+          </button>)}
           <button type="button" onClick={reset}>复位</button>
         </div>
         <svg viewBox={'0 '+top+' 418 '+(bottom-top)} role="img" aria-label={location+' 的桌面速度 '+show(speed)+' 厘米每秒，光心横坐标 '+offset+' 厘米，标记点位于 '+show(A)}>
@@ -82,7 +84,7 @@ export function OriginSpeedLab() {
           <text x="397" y="179" fontSize="16" fill="var(--ink)">x</text>
           <text x="65" y="21" fontSize="16" fill="var(--ink)">y</text>
           {turned && <path d={'M72 173H'+X(offset)+'V84'} stroke="var(--muted)" strokeWidth="1.7" opacity=".65" fill="none" strokeDasharray="5 4"/>}
-          {isApart && <path d={'M72 173 A'+89*offset+' '+89*offset+' 0 0 '+(rate>0?0:1)+' '+X(A[0])+' '+Y(A[1])}
+          {isApart && <path d={'M72 173 A'+89*offset+' '+89*offset+' 0 0 '+(degrees>0?0:1)+' '+X(A[0])+' '+Y(A[1])}
             fill="none" stroke="var(--orange)" strokeWidth="2.5" strokeDasharray="3 4"/>}
           <path d={'M'+X(A[0])+' '+Y(A[1])+' L'+X(offset)+' 173 L'+X(P[0])+' '+Y(P[1])}
             fill="none" stroke="var(--blue)" strokeWidth="2.5"/>
@@ -93,7 +95,7 @@ export function OriginSpeedLab() {
           <circle cx={X(P[0])} cy={Y(P[1])} r="5" fill="var(--blue)"/>
           <circle cx={X(A[0])} cy={Y(A[1])} r="5" fill="var(--orange)"/>
           <g fill="var(--ink)" fontSize="17">
-            <text x="51" y={isApart && rate<0 ? 195 : 161} textAnchor="end">{isApart?'O':'O, A'}</text>
+            <text x="51" y={isApart && degrees<0 ? 195 : 161} textAnchor="end">{isApart?'O':'O, A'}</text>
             {isApart && <text x={X(A[0])-17} y={Y(A[1])+5} textAnchor="end">A</text>}
             <text x={X(offset)+15} y="194">C</text>
             <text x={X(P[0])} y={Y(P[1])-20} textAnchor="middle">P</text>
@@ -114,8 +116,9 @@ export function OriginSpeedLab() {
           <label>光心横坐标 {offset} cm<input type="range" min="0" max="3" step="0.5" value={offset} onChange={e=>set(+e.target.value)}/></label>
           <p className="svd-note">拖动滑块就重做一次试验。先在起步时盖住十字的位置重新标出 A，再转到所选角度。机身上的 P 始终离 C 1 厘米。</p>
         </div>
-        <div className="vector-presets" role="group" aria-label="每秒的角速度">{[1,-1].map(a=>
+        <div className="vector-presets" role="group" aria-label="此刻的角速度">{[1,-1].map(a=>
           <button type="button" key={a} aria-pressed={a===rate} className={a===rate?'active':''} onClick={()=>spin(a)}>{a===1?'正转':'反转'} 1 rad/s</button>)}</div>
+        <p className="svd-note">图上方选相机已经转到的角度。这里选它此刻往哪边转。切换正转和反转，位置不变，速度箭头掉头。</p>
         <dl className="svd-readout" aria-live="polite">
           <div><dt>转动项 ω × p</dt><dd>{show(angular)}</dd></div>
           <div><dt>十字处速度 v<sub>L</sub></dt><dd>{show(linear)}</dd></div>

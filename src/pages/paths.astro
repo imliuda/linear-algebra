@@ -7,12 +7,17 @@ import outline from '@/data/outline.json';
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
     <p>第一次接触线性代数，可以从<a href="/preface/">前言的两格照片</a>开始。已经学过一部分内容，也可以沿下面四条路线中的一条，看看同一个问题在不同章节怎样得到更深入的解答。按章阅读可查<a href="/contents/">全书目录</a>。</p>
-    <p>想一直追着照片读，可以先试<a href="/preface/#loss">左右两格各给一半</a>，再到<a href="/review/#ideas">全书回望</a>对照平均亮度和高差分别丢掉了什么，最后在<a href="/book/appendix/04/#connections">附录</a>算一算，为什么各给 49% 和 50% 只差一点，还原起来却相差很远。</p>
+    <p>每一站只做一件事。先看题目，在正文里算一次或动手试一次，再用“离开前想一想”核对自己的理由。长页可以中途去下一站。若想知道为什么这一步总成立，就留在原节继续读。</p>
     {trails.map(trail => (
       <section class="path">
         <div>
           <h2>{trail.name}</h2>
           <p>{trail.question}</p>
+
+          <details class="trail-end">
+            <summary>读到最后，试着回答</summary>
+            <p>{trail.stops[trail.stops.length-1].check}</p>
+          </details>
         </div>
         <ol>
           {trail.stops.map((stop,i) => <li><a href={stop.href}><span>{i+1}</span>{stop.task}</a></li>)}
@@ -21,6 +26,79 @@ import outline from '@/data/outline.json';
     ))}
     <section class="course">
       <h2>从一个问题读起</h2>
+      <details>
+        <summary>走了一步还和原来一样远，为什么只走半步反而更近？</summary>
+        <a href="/book/core/08/01/">8.1　沿斜槽试走，用内积判断该走还是该停</a>
+        <a href="/book/core/08/02/">8.2　把一步改成两倍长，夹角也会变吗？</a>
+        <a href="/book/appendix/04/#check-slot">遮住解答，分别预报停下的位置和步数</a>
+        <a href="/book/core/08/exercises/#exercise-8.15">8.15 题　只报距离，不给坐标，还能找到最近点吗？</a>
+        <a href="/book/core/08/05/">8.5　把横过槽的那根轴反过来，移动方向要改吗？</a>
+        <a href="/book/core/09/01/#arch-fit">9.1　桥拱既能升降又能倾斜，怎样同时调好？</a>
+        <a href="/book/appendix/04/#check-arch">换一份偏差，只验升降够不够？</a>
+      </details>
+      <details>
+        <summary>四栏成绩能省成两个数，为什么一张图只传一个数就会丢东西？</summary>
+        <a href="/book/core/06/05/">6.5　找出两条线路正好够用的原因</a>
+        <a href="/book/core/12/02/">12.2　遮住新图，只看两行倍率能认出哪张翻了面吗？</a>
+        <a href="/book/core/12/06/">12.6　遮掉一行，算最坏会丢掉多少</a>
+        <a href="/book/core/12/06/#axis-choice-title">重画同一批点，怕一次错得太远和怕平均误差大，选的轴一样吗？</a>
+        <a href="/book/core/12/exercises/#exercise-12.20">12.20 题　如果允许斜着选轴呢？</a>
+        <a href="/book/topics/a/03/">A3　只剩一个名额，留灰底还是留标记？</a>
+      </details>
+      <details>
+        <summary>能把读数全对上，足够签字吗？</summary>
+        <a href="/book/core/06/04/">6.4　先查抄件能否来自同一份答卷</a>
+        <a href="/book/core/13/03/">13.3　把计量和计算分开验收</a>
+        <a href="/book/core/14/04/">14.4　同一件测一百次，哪些偏差还在？</a>
+        <a href="/book/topics/a/05/06/#probe-budget-title">A5.6　把基准挪动 0.002 毫米，21° 的配置还过关吗？</a>
+        <a href="/book/core/14/06/">14.6　切换两路与三路，写交接单第一行</a>
+      </details>
+
+      <details>
+        <summary>两张照片变成了同一张，还能认出原图吗？</summary>
+        <a href="/preface/#loss">左右两格各给一半，丢了什么？</a>
+        <a href="/book/core/10/06/#same-photo">两种混合法都可逆，为什么同样得到 (7, 5)？</a>
+        <a href="/book/core/13/summary/#test-contrast">用试片分清 49% 和 51%，两格该差多少？</a>
+        <a href="/book/core/14/summary/#insight">再量得准些，还是另量一个数？</a>
+        <a href="/book/appendix/04/#connections">对照 49% 和 50% 的还原过程</a>
+      </details>
+      <details>
+        <summary>想知道每块积木有多高，多量一座塔就够了吗？</summary>
+        <a href="/preface/#block-towers">逐座量高，看看哪些猜测会被排除</a>
+        <a href="/book/core/02/exercises/#exercise-3.12">第三座量得很准，为什么还分不清？</a>
+        <a href="/book/core/06/04/#tower-row">怎样搭才能决定剩下的一个数？</a>
+        <a href="/book/core/09/04/#tower-heights">四个高度对不上，能断定哪座量错了吗？</a>
+        <a href="/book/core/09/05/#fifth-tower">亲手搭第五座，查出漏过的误差</a>
+      </details>
+      <details>
+        <summary>一个点画对了，整张变换表就对了吗？</summary>
+        <a href="/book/core/03/03/#column-move-title">2.3　用两列拼出向右一格</a>
+        <a href="/book/core/05/01/#photo-offset-title">5.1　每格都加同一个底数，零输入会怎样？</a>
+        <a href="/book/core/07/04/#triangle-order-title">7.4　顶点次序换了，系数跟着谁走？</a>
+        <a href="/book/core/09/02/#projection-test-title">9.2　两张表都通过了第一次检验，下一次挑哪个点？</a>
+        <a href="/book/core/09/exercises/#exercise-9.17">9.17 题　只知道程序给出的两个结果，能签字吗？</a>
+      </details>
+      <details>
+        <summary>四次车速都拟合得很好，下一秒就报得准吗？</summary>
+        <a href="/book/core/09/05/#ls-lab-title">9.5　比较三条直线为什么画在不同位置</a>
+        <a href="/book/core/09/exercises/#exercise-9.18">9.18 题　零点换了，斜率也得改吗？</a>
+        <a href="/book/topics/a/06/04/#compact-calendar-title">A6.4　换成租车预报，周一早上八点能填哪几列？</a>
+        <a href="/book/topics/a/06/06/">A6.6　把选模型和验预报用的两段记录分开</a>
+        <a href="/book/topics/c/03/06/#blind-forecast-title">C3.6　试着先交预报，再揭开新读数</a>
+      </details>
+      <details>
+        <summary>代回每一行只差一点，什么时候可以停算？</summary>
+        <a href="/book/core/13/06/#rod-stop">13.6　同一根杆上，最大残差相同，能得出相同结论吗？</a>
+        <a href="/book/core/13/exercises/#exercise-13.18">13.18 题　把两端附近的残差改成一正一负</a>
+        <a href="/book/topics/a/02/03/#plate-iteration-title">A2.3　在九个内点上比较两种上界</a>
+        <a href="/book/topics/a/02/06/#temperature">A2.6　换成一百万个点，误差保证怎样算？</a>
+      </details>
+      <details>
+        <summary>把时间间隔加倍，为什么会报错警，甚至越调越偏？</summary>
+        <a href="/book/core/10/05/">10.5　先问两次运行的差会不会消失</a>
+        <a href="/book/topics/b/03/03/#water-alarm-title">B3.3　水量超过了警戒线，还是计算步长过大？</a>
+        <a href="/book/topics/c/06/05/#frame-interval-title">C6.5　两帧之间机器真的在动，这次又该改什么？</a>
+      </details>
       {parts.filter(part => part.question).map(part => (
         <details>
           <summary>{part.question}</summary>
@@ -46,6 +124,9 @@ import outline from '@/data/outline.json';
   .paths p a { margin-inline: .2em; text-decoration: underline; text-underline-offset: .18em; }
   .path { padding: 1.8rem 0; display: grid; grid-template-columns: 1fr 1.8fr; gap: 1rem; border-top: 1px solid var(--cover-line); }
   h2 { font: 700 1.45rem/1.55 var(--song); margin-bottom: .4rem; }
+  .trail-end { margin-top: .8rem; font-size: .9rem; }
+  .trail-end summary { text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
   ol { list-style: none; display: grid; gap: .4rem 1rem; grid-template-columns: repeat(2, minmax(0,1fr)); margin: 0; padding: 0; }
   ol a { display: flex; align-items: baseline; font-size: .96rem; padding-block: .35rem; }
   li span { color: var(--accent); min-width: 2rem; font-variant-numeric: tabular-nums; }

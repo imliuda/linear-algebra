@@ -54,6 +54,12 @@ export function ReadingLab(){
           <div><dt>残差平方和</dt><dd>{fmt(loss)}</dd></div>
           <div><dt>参数长度</dt><dd>{fmt(Math.hypot(a,3,c))}</dd></div>
         </dl>
+        <p className="svd-note" aria-live="polite">
+          {last === 2 ? '左右两窗实测相同，旋钮 a 拨到 2 就能全部对上。' :
+            '左右两窗都接 a，任何预测的首末两项都相同。这份实测不可能完全对上。'}
+          {a === best ? ' 已经到了最近点。' : ' 试着把 a 拨到首末两项的平均值。'}
+          {c !== 0 && ' c 没接线，调回零既不改变预测，又能缩短参数向量。'}
+        </p>
       </div>
     </div>
   </section>;

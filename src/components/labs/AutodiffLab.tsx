@@ -86,5 +86,10 @@ export function BranchLab() {
     </table>
     <dl className="svd-readout" aria-live="polite"><div><dt>总评分 S</dt><dd>{fmt(weight*z*z+4*z)}</dd></div>
       <div><dt>评分对 z 的导数</dt><dd>{fmt(square+linear)}</dd></div></dl>
+    <p className="svd-note" aria-live="polite">
+      {square+linear===0
+        ? <>两条路传回 −4 和 4。若漏掉线性支路，就会报出 −4。两条都算上，一阶项为零，走一步 t 后总分{weight>0?'增加':'减少'} t²。</>
+        : <>若只沿平方支路往回走，会得到 {fmt(square)}。另一条路还要加上 4。{square<0?'两条路的贡献符号相反，能否让它们恰好抵消？':'试着让两条路传回不同符号的数，再移动输入。'}</>}
+    </p>
   </section>;
 }
