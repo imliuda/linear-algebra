@@ -21,8 +21,8 @@ export function ScreenReturn() {
   const best = dx===0 && dy===0;
 
   return <section className="screen-return" id="screen-return" aria-labelledby="screen-lab">
-    <h4 id="screen-lab">换一张照片，需要重调旋钮吗？</h4>
-    <p>用两个滑块调节旋钮，每小格代表 1/3。试着让三格的误差平方和最小。换照片时，两个旋钮的刻度保持不变。</p>
+    <h4 id="screen-lab">换一份记录，两个分项都要重调吗？</h4>
+    <p>先看甲。两个分项记成了 3 和 2，合计却记成了 6。预测时只能调分项 x、y，第三格自动填入 x + y。滑块每次移动 1/3，换记录时保留 x 和 y。试着让三格的误差平方和最小。</p>
     <div className="records">
       {records.map((r,i)=><button type="button" key={i} onClick={()=>selectRecord(i)} aria-pressed={record===i}>
         {names[i]} · ({r.join(', ')})
@@ -30,17 +30,17 @@ export function ScreenReturn() {
     </div>
     <div className="workbench">
       <div>
-        <label>左旋钮 {fraction(x)}
+        <label>第一项 x = {fraction(x)}
           <input type="range" min="0" max="15" value={x} aria-valuetext={'刻度 '+fraction(x)} onChange={e=>setPoint([e.target.valueAsNumber,y])}/>
         </label>
-        <label>右旋钮 {fraction(y)}
+        <label>第二项 y = {fraction(y)}
           <input type="range" min="0" max="12" value={y} aria-valuetext={'刻度 '+fraction(y)} onChange={e=>setPoint([x,e.target.valueAsNumber])}/>
         </label>
         <button type="button" onClick={()=>setPoint([3*a,3*b])}>照抄前两格</button>
         <button type="button" onClick={()=>setPoint([3*a+gap,3*b+gap])}>沿垂线修正</button>
       </div>
       <figure>
-        <svg viewBox="0 0 482 218" role="img" aria-label={'三格预测值 '+prediction.map(n=>fraction(n)).join('、')+'，照片读数 '+records[record].join('、')}>
+        <svg viewBox="0 -12 482 238" role="img" aria-label={'三格预测值 '+prediction.map(n=>fraction(n)).join('、')+'，原始记录 '+records[record].join('、')}>
           {ticks.map(t=><g key={t}>
             <path d={`M${left(t*3)} 12V184`} stroke="var(--line)"/>
             <text x={left(t*3)} y="207" textAnchor="middle">{t}</text>
@@ -48,7 +48,7 @@ export function ScreenReturn() {
           {prediction.map((p,i)=>{
             const goal=left(records[record][i]*3), here=left(p);
             return <g key={i} transform={`translate(0 ${34+i*64})`}>
-              <text x="5" y="5">{['一','二','三'][i]}</text>
+              <text x="5" y="5">{['x','y','和'][i]}</text>
               <path d="M48 0H426" stroke="var(--line-strong)"/>
               <path d={`M${goal} 0H${here}`} stroke="var(--orange)" strokeWidth="4"/>
               <circle cx={goal} r="10" fill="var(--paper)" stroke="var(--orange)" strokeWidth="2"/>
@@ -57,7 +57,7 @@ export function ScreenReturn() {
             </g>;
           })}
         </svg>
-        <figcaption>橙圈是照片上的读数，绿方块是当前预测。</figcaption>
+        <figcaption>空圈是原始记录，实心方块是预测值。</figcaption>
       </figure>
     </div>
     <div role="status">
@@ -66,7 +66,7 @@ export function ScreenReturn() {
         <span>转置回传的误差<b>{pair(dx,dy)}</b></span>
       </div>
       <p>{best ? cost===0 ? '完全吻合。三格读数都能复现。' :
-        '仍有误差，两项回传却都为零。再调任一旋钮，误差平方和只会更大。' :
+        '仍有误差，两项回传却都为零。再改任一分项，误差平方和只会更大。' :
         '回传的第一项是第一格与第三格的误差之和，第二项是第二格与第三格的误差之和。试着让它们同时归零。'}</p>
     </div>
   </section>;

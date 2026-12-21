@@ -28,11 +28,11 @@ export function LeastSquaresLab() {
     <section className="svd-lab vector-lab" aria-labelledby="ls-lab-title">
       <div className="svd-lab-head">
         <h3 id="ls-lab-title">让残差平方和最小</h3>
-        <p>四次观测是 (0,1)、(1,2)、(2,4)、(3,5)。先选“水平均值”，猜一猜提高斜率能否改善拟合，再用“最优直线”核对。</p>
+        <p>横轴是经过的秒数，纵轴是车速，单位为米每秒。四次记录是 (0,1)、(1,2)、(2,4)、(3,5)。先选“水平均值”，试着调大斜率，再用“最优直线”核对。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="最小二乘拟合直线与残差">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="横轴为时间（秒），纵轴为车速（米每秒）。竖线表示实测车速与直线预测的差距。">
             <g className="v-grid">
               {[1, 2, 3, 4, 5].map((v) => <line key={`y${v}`} x1={sx(0)} y1={sy(v)} x2={sx(3.2)} y2={sy(v)} />)}
               {[1, 2, 3].map((v) => <line key={`x${v}`} x1={sx(v)} y1={sy(0)} x2={sx(v)} y2={sy(6)} />)}

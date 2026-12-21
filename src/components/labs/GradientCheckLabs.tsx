@@ -11,7 +11,7 @@ export function WeightChangeLab() {
   const top = (v: number) => 119 - 870*v;
   return <section className="svd-lab vector-lab" aria-labelledby="weight-change-title">
     <div className="svd-lab-head"><h3 id="weight-change-title">保持预测不变的权重改动</h3>
-      <p>横轴是左上权重的改动 h，纵轴是右上权重的改动 k。圆点代表这次调节，斜线上的调节都给出原来的预测。</p></div>
+      <p>原图的点 (2, 1) 要画到 (1, 1)，程序起初照抄坐标。只改第一行，横轴是左上权重的改动 h，纵轴是右上权重的改动 k。圆点代表这次调节，斜线上的调节都给出原来的预测。</p></div>
     <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 418 240" role="img" aria-label={'当前改动 (' + fmt(h) + ', ' + fmt(k) + ')，损失变化 ' + fmt(actual)}>
         {[-0.1,-0.05,0,0.05,0.1].map(v => <g key={v}>
@@ -28,7 +28,7 @@ export function WeightChangeLab() {
           <label>右上权重改动 k = {fmt(k)}<input type="range" min="-0.1" max="0.1" step="0.005" value={k} onChange={e=>setK(Number(e.target.value))}/></label>
         </div>
         <dl className="svd-readout" aria-live="polite">
-          <div><dt>新的第一项预测</dt><dd>{fmt(2+shift)}</dd></div>
+          <div><dt>新的横坐标</dt><dd>{fmt(2+shift)}</dd></div>
           <div><dt>损失的一阶变化</dt><dd>{fmt(shift)}</dd></div>
           <div><dt>损失的实际变化</dt><dd>{fmt(actual)}</dd></div>
           <div><dt>余项</dt><dd>{fmt(actual-shift)}</dd></div>

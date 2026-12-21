@@ -18,7 +18,7 @@ export function PumpReadingLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="pump-reading-title">
     <div className="svd-lab-head">
       <h3 id="pump-reading-title">能确定乙泵每分钟超过 1.5 升吗？</h3>
-      <p>两台泵保持原流量。改变乙泵第二次的运行时间，或换一把更精确的量杯，观察哪些流量仍能与两次读数相符。</p>
+      <p>甲、乙合开 1 分钟，量杯读到 10 升。第二次甲仍开 1 分钟，乙提前停。改变乙的运行时间或量杯精度，观察哪些流量仍与两次读数相符。0.01 分钟是 0.6 秒，0.01 升是 10 毫升。</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 408 156" role="img" aria-label={'乙泵可能的流量从 ' + format(low) + ' 到 ' + format(high) + ' 升每分钟，比较线为 1.5。'}>

@@ -20,15 +20,15 @@ export function BasisLab() {
     : right && left ? '横步和反向横步各走一份，回到了原点。在已有记录中加上这两份，终点不变。'
     : directions === 3 ? (right ? '斜步一份，等于横步一份加竖步一份。拿掉其中任意一个试试。'
                             : '斜步一份加反向横步一份，正好是竖步一份。试着拿掉一个按钮。')
-    : !spans ? '沿这条直线走，没法到达红圈。能到的点各有一份记录。'
-    : slant && up ? '到达红圈，斜步必须走 3 份，竖步要退 1 份。横坐标决定斜步。'
-    : slant ? '到达红圈，斜步只能走 2 份，再补'+(right?' 1 份横步。':' −1 份反向横步。')
-    : '到达红圈，竖步必须走 2 份，'+(right?'横步必须走 3 份。':'反向横步必须取 −3 份。');
+    : !spans ? '沿这条直线走，没法到达目标圈。能到的点各有一份记录。'
+    : slant && up ? '到达目标圈，斜步必须走 3 份，竖步要退 1 份。横坐标决定斜步。'
+    : slant ? '到达目标圈，斜步只能走 2 份，再补'+(right?' 1 份横步。':' −1 份反向横步。')
+    : '到达目标圈，竖步必须走 2 份，'+(right?'横步必须走 3 份。':'反向横步必须取 −3 份。');
   const range = spans ? '整个平面' : !active.length ? '只有原点' : slant ? '直线 y = x' : up ? '竖直轴' : '水平轴';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="basis-test-title">
     <div className="svd-lab-head">
       <h3 id="basis-test-title">每个点都能找到吗？走法唯一吗？</h3>
-      <p>点一次装上，再点一次拿掉。浅绿色标出能到的地方，红圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
+      <p>点一次装上，再点一次拿掉。浅色标出能到的地方，目标圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
     </div>
     <div className="vector-presets">
       {steps.map(({name,tip},i) => <button key={name} type="button" aria-pressed={chosen[i]}
@@ -94,7 +94,7 @@ export function FreedomLab() {
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="free-record-title">
     <div className="svd-lab-head">
       <h3 id="free-record-title">第三栏能单独改变吗？</h3>
-      <p>蓝点是仪器的记录，绿色网格画出了 z = x + y 的一部分。解除接线，单独改动 z，再转动视角。</p>
+      <p>实心点代表这行记录。网格画出合计满足 z = x + y 的平面。点“改为手填”，单独改动 z，再转动视角。</p>
     </div>
     <div className="svd-lab-grid">
       <div>
@@ -133,18 +133,18 @@ export function FreedomLab() {
           <label>第二栏 y = <b>{fmt(y)}</b>
             <input type="range" min="-2" max="2" step=".5" value={y} onChange={e => setY(Number(e.target.value))}/>
           </label>
-          <label>第三栏 z = <b>{fmt(z)}</b>{connected && '（跟随前两栏）'}
+          <label>第三栏 z = <b>{fmt(z)}</b>{connected && '（自动合计）'}
             <input type="range" min="-4" max="4" step=".5" disabled={connected} value={z} onChange={e => setHeight(Number(e.target.value))}/>
           </label>
         </div>
         <div className="vector-presets">
-          <button type="button" onClick={() => setHeight(connected ? z : null)}>{connected ? '解除接线' : '接回 z = x + y'}</button>
+          <button type="button" onClick={() => setHeight(connected ? z : null)}>{connected ? '改为手填' : '恢复合计 z = x + y'}</button>
           <button type="button" onClick={() => {setX(1); setY(1); setHeight(null); setAngle(15);}}>复原</button>
         </div>
         <p role="status" className="svd-note feedback">
           <b>{triple}</b><br/>{connected ? '只要前两栏固定，第三栏就不能变。'
             : z === x+y ? '此刻仍在平面上。让 x 和 y 不动，只移动 z。'
-            : '离开了原来的平面。红虚线表示单独改动的高度，改变量为 '+fmt(z-x-y)+'。'}
+            : '离开了原来的平面。虚线表示单独改动的高度，改变量为 '+fmt(z-x-y)+'。'}
         </p>
       </div>
     </div>

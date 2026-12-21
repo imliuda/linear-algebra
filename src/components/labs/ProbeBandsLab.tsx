@@ -25,7 +25,7 @@ export function ProbeBandsLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="probe-bands-title">
     <div className="svd-lab-head">
       <h3 id="probe-bands-title">哪一个位置能同时解释这些读数？</h3>
-      <p>两条轴都是零件的位移，每格 0.1 毫米。先加上斜探头，再调大每路容许的绝对误差。实心点或填实的区域表示所有启用探头共同允许的位置。</p>
+      <p>俯视台面，横轴向右，纵轴向前。这里放大了十字可能停下的区域，每格 0.1 毫米。先看水平、竖直两把尺，再加上斜探头。调大容许误差，实心点或填实的区域表示所有启用探头共同允许的位置。</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 320 290" role="img" aria-label={feasible ? '共同允许的水平位移范围约为 ' + format(low) + ' 至 ' + format(high) + ' 毫米' : '各测量带没有公共位置'}>

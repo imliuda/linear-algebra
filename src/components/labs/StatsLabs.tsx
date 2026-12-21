@@ -38,7 +38,7 @@ export function PcaLab() {
     <section className="svd-lab vector-lab" aria-labelledby="pca-lab-title">
       <div className="svd-lab-head">
         <h3 id="pca-lab-title">把点云投影到一条直线上</h3>
-        <p>选择方向角，比较绿点到直线的距离。调到 0° 和 180°，再核对第四次的得分和垂足。</p>
+        <p>每次巡检的温度、压力格数各减去 3，得到图中的实心圆点。转动直线，看看四条垂线段怎样变化。调到 0° 和 180°，再核对第四次的得分和垂足。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -61,8 +61,8 @@ export function PcaLab() {
               return (
                 <g key={i}>
                   <line x1={sx(x)} y1={sy(y)} x2={sx(px)} y2={sy(py)} stroke="var(--orange)" strokeDasharray="4 4" strokeWidth={1.4} />
-                  <circle cx={sx(px)} cy={sy(py)} r={4} fill="var(--orange)" />
                   <circle cx={sx(x)} cy={sy(y)} r={6} fill="var(--green)" />
+                  <rect x={sx(px)-4} y={sy(py)-4} width="8" height="8" fill="var(--paper)" stroke="var(--orange)" strokeWidth={2} />
                 </g>
               );
             })}
@@ -86,7 +86,7 @@ export function PcaLab() {
             <div><dt>四条虚线的长度平方和</dt><dd>{fmt(residualSum)}</dd></div>
           </dl>
           <p className="svd-note">
-            绿点是中心化样本，橙点是垂足。第四次巡检沿所选方向的得分是 {fmt(projections[3])}，垂足坐标是 ({fmt(projections[3] * ux)}, {fmt(projections[3] * uy)})。
+            空心方块是垂足。第四次巡检沿所选方向的得分是 {fmt(projections[3])}，垂足坐标是 ({fmt(projections[3] * ux)}, {fmt(projections[3] * uy)})。
           </p>
         </div>
       </div>
@@ -121,7 +121,7 @@ export function WhiteningLab() {
     <section className="svd-lab vector-lab" aria-labelledby="whitening-title">
       <div className="svd-lab-head">
         <h3 id="whitening-title">同一对巡检记录的三种坐标</h3>
-        <p>绿点是四次历史记录。绿线在每根主轴上截出一个标准差。依次切换，观察 A 和 B 到中心的距离。</p>
+        <p>实心点是以格数记录的四次巡检减去均值后的结果。椭圆在每根主轴上截出一个标准差。依次切换，观察 A 和 B 到中心的距离。</p>
       </div>
       <div className="vector-presets">
         {frames.map((label, i) => <button key={label} type="button" aria-pressed={frame === i}
@@ -181,7 +181,7 @@ export function InspectionLab() {
     <section className="svd-lab vector-lab" aria-labelledby="inspection-title">
       <div className="svd-lab-head">
         <h3 id="inspection-title">沿主轴移动，或离开主轴</h3>
-        <p>绿框内及边界上的点都通过。橙圈是新记录，方块是重构点，虚线是被舍去的部分。</p>
+        <p>斜放的矩形内及边界上的点都通过。空心圈是新记录，方块是重构点，虚线是被舍去的部分。</p>
       </div>
       <div className="vector-presets">
         {pairs.map(([x,y]) => <button type="button" key={x+','+y} aria-pressed={x === a && y === b}
@@ -210,10 +210,10 @@ export function InspectionLab() {
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
-            <label>温度 <b>{fmt(a)}</b>
+            <label>温度（格） <b>{fmt(a)}</b>
               <input type="range" min="0" max="6" step="0.5" value={a} onChange={e => setReading([Number(e.target.value),b])} />
             </label>
-            <label>压力 <b>{fmt(b)}</b>
+            <label>压力（格） <b>{fmt(b)}</b>
               <input type="range" min="0" max="6" step="0.5" value={b} onChange={e => setReading([a, Number(e.target.value)])} />
             </label>
           </div>

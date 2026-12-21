@@ -40,29 +40,32 @@ export function HiddenMoveLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="hidden-move-title">
       <div className="svd-lab-head">
-        <h3 id="hidden-move-title">试着改变设置，保住原来的读数</h3>
-        <p>每走一格，前两个旋钮各减 1，第三个加 1。负格数让三个旋钮反向转动。</p>
+        <h3 id="hidden-move-title">成绩相同，答对的题也一样吗？</h3>
+        <p>按基础题、挑战题、组合题的次序记数。组合题多一道，前两类就各少一道。成绩依次记积分、积分折分、奖章数。</p>
       </div>
       <div className="calc-grid">
         <div className="vector-controls">
-          <label>改动格数 <b>{fmt(step)}</b>
+          <label>组合题数 z = <b>{fmt(step)}</b>
             <input type="range" min="-2" max="2" step="0.5" value={step} onChange={event => setStep(Number(event.target.value))} />
           </label>
-          <label>补测什么？
+          <label>补记哪一项？
             <select value={probe} onChange={event => setProbe(event.target.value)}>
-              <option value="x+z">x + z</option><option value="z">z</option>
+              <option value="x+z">基础小问数 x + z</option><option value="z">组合题数 z</option>
             </select>
           </label>
         </div>
-        <table className="calc-table" aria-label="比较原设置与调整后的读数" aria-live="polite">
-          <thead><tr><th scope="col">比较项</th><th scope="col">原设置</th><th scope="col">现设置</th></tr></thead>
+        <table className="calc-table" aria-label="比较两种答法的成绩与补记项" aria-live="polite">
+          <thead><tr><th scope="col">比较项</th><th scope="col">原来</th><th scope="col">调整后</th></tr></thead>
           <tbody>
-            <tr><th scope="row">旋钮 (x, y, z)</th><td>(2, 1, 0)</td><td>({[x,y,z].map(fmt).join(', ')})</td></tr>
-            <tr><th scope="row">三块旧表</th><td>(4, 8, 1)</td><td>({[first,2*first,y+z].map(fmt).join(', ')})</td></tr>
-            <tr><th scope="row">补测表 {probe}</th><td>{initialFourth}</td><td>{fmt(fourth)}</td></tr>
+            <tr><th scope="row">(x, y, z)</th><td>(2, 1, 0)</td><td>({[x,y,z].map(fmt).join(', ')})</td></tr>
+            <tr><th scope="row">成绩</th><td>(4, 8, 1)</td><td>({[first,2*first,y+z].map(fmt).join(', ')})</td></tr>
+            <tr><th scope="row">补记 {probe}</th><td>{initialFourth}</td><td>{fmt(fourth)}</td></tr>
           </tbody>
         </table>
       </div>
+      <p className="svd-note" role="status">{step === 0 || step === 1
+        ? '这组题数可以出现在答卷上，共答对 '+fmt(x+y+z)+' 道题。'
+        : '只有计算表允许这些数。答对的题数必须是非负整数。'}</p>
     </section>
   );
 }
@@ -188,12 +191,12 @@ export function ReadingConsistencyLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="readings-title">
       <div className="svd-lab-head">
-        <h3 id="readings-title">固定前两个读数，还能改动后两个吗？</h3>
-        <p>把前两块表固定在 3 和 2。改变 z 时，x 和 y 随之补偿。也可以单独改一项抄录值，检验这张记录能否复现。</p>
+        <h3 id="readings-title">两类小问的数目固定，合计和校验值还能变吗？</h3>
+        <p>得分的基础小问 3 个、挑战小问 2 个。调节组合题数 z，前两类题数随之改变。试着多抄 1，再看哪一条核对式不再为零。</p>
       </div>
       <div className="calc-grid">
         <div className="vector-controls">
-          <label>输入 z <b>{fmt(z)}</b>
+          <label>组合题数 z = <b>{fmt(z)}</b>
             <input type="range" min="-3" max="4" step="0.5" value={z} onChange={(event) => setZ(Number(event.target.value))} />
           </label>
           <div className="vector-presets">
@@ -208,14 +211,15 @@ export function ReadingConsistencyLab() {
         </div>
         <div>
           <table className="calc-table">
-            <thead><tr><th scope="col">表</th><th scope="col">抄录值</th><th scope="col">实际输出</th></tr></thead>
+            <thead><tr><th scope="col">栏名</th><th scope="col">抄录值</th><th scope="col">计算值</th></tr></thead>
             <tbody>{observed.map((value, i) => (
-              <tr key={i}><th scope="row">第 {i + 1} 块</th><td>{fmt(value)}</td><td>{fmt(predicted[i])}</td></tr>
+              <tr key={i}><th scope="row">{['基础小问','挑战小问','合计','校验值'][i]}</th><td>{fmt(value)}</td><td>{fmt(predicted[i])}</td></tr>
             ))}</tbody>
           </table>
           <p className="svd-note" aria-live="polite">{consistent
-            ? '记录相容。沿 (−1, −1, 1) 改变输入，四块表始终复现同一份记录。'
-            : '记录无解。前两块一旦固定，后两块的真实输出就必须是 5 和 4。'}</p>
+            ? '记录相容。沿 (−1, −1, 1) 改变输入，四栏结果不变。'
+            : '记录无解。前两栏一旦固定，后两栏的计算结果就必须是 5 和 4。'}
+            {(!Number.isInteger(z) || z < 0 || z > 2) && '这里放宽到实数，答卷上的题数不能是负数或小数。'}</p>
         </div>
       </div>
     </section>

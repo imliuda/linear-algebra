@@ -14,8 +14,8 @@ export function FourReadings() {
   const best = errors[0]+errors[1]+errors[2]+errors[3] === 0 && errors[1] === errors[3];
 
   return <section className="inquiry" id="four-readings" aria-labelledby="day-title">
-    <h3 id="day-title">用两个数还原四段车流</h3>
-    <p>圆点是四次记录，方块是你的预测。让底数同时抬高四段，再把一部分从第四段挪到第二段，能把四个方块都放进圆圈吗？</p>
+    <h3 id="day-title">用两个数还原四段租车次数</h3>
+    <p>圆圈表示每段实际租车次数，方块表示预测值。调节底数 a 和起伏 b，能把四个方块都放到圆圈中心吗？</p>
     <div className="choices">
       <button type="button" aria-pressed={!changed} onClick={() => setChanged(false)}>原来的四段</button>
       <button type="button" aria-pressed={changed} onClick={() => setChanged(true)}>第三段多一次</button>
@@ -30,19 +30,19 @@ export function FourReadings() {
           <line x1={x} x2={x} y1={goal} y2={y} stroke="var(--red)" strokeWidth="2" strokeDasharray="3 2"/>
           <circle cx={x} cy={goal} r="9" fill="none" stroke="var(--blue)" strokeWidth="2"/>
           <rect x={x-4} y={y-4} width="8" height="8" fill="var(--green)"/>
-          <text x={x} y="194" fontSize="13" textAnchor="middle" fill="var(--ink)">第{i+1}段</text>
+          <text x={x} y="194" fontSize="13" textAnchor="middle" fill="var(--ink)">{i*6}–{(i+1)*6} 时</text>
         </g>;
       })}
     </svg>
     <p>记录为 ({observed.join(', ')})，预测为 ({model.join(', ')})。</p>
     <label>底数 a = {base}<input type="range" min="2" max="6" step=".25" value={base} onChange={e => setBase(Number(e.target.value))}/></label>
-    <label>挪动 b = {swing}<input type="range" min="-4" max="4" step=".25" value={swing} onChange={e => setSwing(Number(e.target.value))}/></label>
+    <label>起伏 b = {swing}<input type="range" min="-4" max="4" step=".25" value={swing} onChange={e => setSwing(Number(e.target.value))}/></label>
     <p className="result" role="status">平方误差之和为 {loss}。{exact ? '四段都对上了。只改第三段，试试能否再做到。' :
       best ? '已经最近了。哪怕再抬高一点来照顾第三段，也会让其余三段付出更大的代价。' :
-      changed ? '第一段和第三段总是一起动。能把误差分摊得更好吗？' : '先看第一段。哪个旋钮能改变它？'}</p>
+      changed ? '第一段和第三段总是一起动。能把误差分摊得更好吗？' : '先看第一段（0–6 时）。调哪个数能改变它？'}</p>
     <details>
-      <summary>为什么这两根旋钮有时不够用？</summary>
-      <p>两根旋钮只能给出 (a, a+b, a, a−b)。前后两次记录的差是 (0, 0, 1, 0)，沿现有的两种变化永远拼不出它。若把预测当成计数，负数也提示我们要给模型加上现实约束。</p>
+      <summary>第三段多一次，为什么两个数就不够用了？</summary>
+      <p>预测值是 (a, a+b, a, a−b)。第一段和第三段总相等，可改过的记录要求第一段是 4，第三段是 5。即使允许 a、b 取任意实数，也满足不了这两个条件。</p>
       <p>不能完全对齐时，试试让四项偏差加起来为零，同时让第二段和第四段的偏差相等。两种调整都失去了改进的余地。<a href={basePath + '/book/core/09/exercises/#exercise-9.13'}>用投影证明这一次确实最近</a>。</p>
     </details>
   </section>;

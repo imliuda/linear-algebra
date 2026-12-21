@@ -53,7 +53,7 @@ export function ArmLab({ differential = false }) {
     <section className="svd-lab vector-lab" aria-labelledby="arm-lab-title">
       <div className="svd-lab-head">
         <h3 id="arm-lab-title">{differential ? '两个关节给出的瞬时速度' : '同一个目标的两种摆法'}</h3>
-        <p>{differential ? '蓝线从指尖出发，表示所选雅可比列的方向，长度按四分之一绘制。比较不同试转角的预测位移和实际位移。' : '绿杆从肩连到肘，橙杆从肘连到指尖。两杆各长一格。切换“肘下”和“肘上”，看看指尖有没有离开虚圈。'}</p>
+        <p>{differential ? '从指尖出发的箭头表示所选雅可比列的方向，长度按四分之一绘制。比较不同试转角的预测位移和实际位移。' : '第一根杆从原点的肩连到肘，第二根杆从肘连到指尖。两杆各长一格。切换“肘下”和“肘上”，看看指尖有没有离开虚圈。'}</p>
       </div>
       <div className="svd-lab-grid geometry-grid arm-grid">
         <div className="svd-plot-wrap">
@@ -131,7 +131,7 @@ export function ArmLab({ differential = false }) {
               </g>
               <line x1="66" y1="66" x2={66+550*offsetX} y2={66-550*offsetY} stroke="var(--blue)" strokeWidth="3"/>
               <circle cx="66" cy="66" r="5" fill="var(--green)"/>
-              <circle cx={66+550*offsetX} cy={66-550*offsetY} r="5" fill="var(--blue)"/>
+              <circle cx={66+550*offsetX} cy={66-550*offsetY} r="5" fill="var(--paper)" stroke="var(--blue)" strokeWidth="2"/>
               <g fill="var(--ink)" fontSize="15">
                 <text x="138" y="28">指尖附近放大</text>
                 <text x="138" y="56">转前 ({fmt(px)}, {fmt(py)})</text>
@@ -139,7 +139,7 @@ export function ArmLab({ differential = false }) {
                 <text x="138" y="110" fill="var(--blue)">肘角 {q2Deg}° → {q2Deg+5}°</text>
               </g>
             </svg>
-            <figcaption aria-live="polite">肩不动，肘逆时针转 5°。蓝点是试转后的位置，指尖位移为 {formatXY(offsetX,offsetY)} 格。</figcaption>
+            <figcaption aria-live="polite">肩不动，肘逆时针转 5°。放大图中心是起点，空心圆是试转后的位置，指尖位移为 {formatXY(offsetX,offsetY)} 格。</figcaption>
           </figure>}
         </div>
       </div>

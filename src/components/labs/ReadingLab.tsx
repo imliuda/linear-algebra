@@ -13,8 +13,8 @@ export function ReadingLab(){
   const loss=(a-2)**2+(a-last)**2;
   return <section className="svd-lab vector-lab" aria-labelledby="reading-lab-title">
     <div className="svd-lab-head">
-      <h3 id="reading-lab-title">一台仪器的输入与输出</h3>
-      <p>中间读数与旋钮 b 都固定为 3。图中只看第一、第三项。斜线是所有可能的预测，方块是实测，实心点是当前预测，空心圆是最近点。</p>
+      <h3 id="reading-lab-title">模拟面板乙的旋钮和显示窗</h3>
+      <p>左右两窗都接旋钮 a，中间一窗接 b，旋钮 c 没接线。输入和显示都按格计。中间读数与 b 都固定为 3。图中只看第一、第三项。斜线是所有可能的预测，方块是实测，实心点是当前预测，空心圆是最近点。</p>
     </div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">
@@ -34,7 +34,7 @@ export function ReadingLab(){
           <circle cx={X(best)} cy={Y(best)} r="12" stroke="var(--ink)" strokeWidth="2" fill="none"/>
           <circle cx={X(a)} cy={Y(a)} r="5" fill="var(--green)"/>
         </svg>
-        <p className="svd-note">{a!==best?'蓝线比虚线长。试着让预测靠近空心圆。':last===2?'读数相容，三个标记重合。':c===0?'蓝线与斜线垂直。此时也选到了长度最小的最佳参数。':'预测已经最近。只改变 c，仍能让参数的长度更小。'}</p>
+        <p className="svd-note">{a!==best?'从方块到实心点的线段比虚线长。试着让预测靠近空心圆。':last===2?'读数相容，三个标记重合。':c===0?'从方块引出的线段与斜线垂直。此时也选到了长度最小的最佳参数。':'预测已经最近。只改变 c，仍能让参数的长度更小。'}</p>
       </div>
       <div className="svd-panel">
         <div className="vector-controls">
@@ -48,8 +48,8 @@ export function ReadingLab(){
           <button type="button" onClick={()=>{setA(3);setC(0);setLast(4)}}>复原</button>
         </div>
         <dl className="svd-readout" aria-live="polite">
-          <div><dt>输入参数</dt><dd>{triple(a,3,c)}</dd></div>
-          <div><dt>预测读数</dt><dd>{triple(a,3,a)}</dd></div>
+          <div><dt>输入格数 (a, b, c)</dt><dd>{triple(a,3,c)}</dd></div>
+          <div><dt>预计显示 (a, b, a)</dt><dd>{triple(a,3,a)}</dd></div>
           <div style={{gridColumn:'1 / -1'}}><dt>残差（实测减预测）</dt><dd>{triple(2-a,0,last-a)}</dd></div>
           <div><dt>残差平方和</dt><dd>{fmt(loss)}</dd></div>
           <div><dt>参数长度</dt><dd>{fmt(Math.hypot(a,3,c))}</dd></div>

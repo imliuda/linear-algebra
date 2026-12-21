@@ -24,7 +24,7 @@ export function FloorTemperatureLab() {
     <section className="svd-lab vector-lab" aria-labelledby="floor-temperature-title">
       <div className="svd-lab-head">
         <h3 id="floor-temperature-title">同一位置的不同温度估计</h3>
-        <p>每条对角线上的两支表平分这条线的权重。把权重从 B、C 逐渐挪给 A、D，看哪一个读数会变。</p>
+        <p>四支温度计放在地板的四个角。每条对角线两端平分这条线的权重。把权重从 B、C 逐渐挪给 A、D，看看中心的位置和估计温度各有什么变化。</p>
       </div>
       <div className="svd-lab-grid geometry-grid">
         <div className="svd-plot-wrap">

@@ -15,8 +15,8 @@ export function SpeedReadingsLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="speed-readings-title">
       <div className="svd-lab-head">
-        <h3 id="speed-readings-title">两只表怎样变，估计才会跟着动？</h3>
-        <p>两轴分别记录两只表的速度，单位都是千米每小时。空心圈是实测，实心点是对角线上离它最近的一对理想读数。</p>
+        <h3 id="speed-readings-title">哪一种变化会改变车速估计？</h3>
+        <p>横轴是汽车原装速度表的读数，纵轴是另装测速器的读数，单位都是千米每小时。空心圈是实测，实心点是对角线上离它最近的点。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -34,8 +34,8 @@ export function SpeedReadingsLab() {
                 <text x={sx(value)} y={sy(54) + 16} textAnchor="middle">{value}</text>
                 <text x={sx(54) - 7} y={sy(value) + 4} textAnchor="end">{value}</text>
               </g>)}
-              <text x={sx(54)} y={18}>第二只表</text>
-              <text x={sx(70)} y={325} textAnchor="end">第一只表</text>
+              <text x={sx(54)} y={18}>另装测速器</text>
+              <text x={sx(70)} y={325} textAnchor="end">原装速度表</text>
             </g>
             <line x1={sx(54)} x2={sx(70)} y1={sy(54)} y2={sy(70)} stroke="var(--green)" strokeWidth={2} />
             <line x1={sx(mean)} y1={sy(mean)} x2={sx(first)} y2={sy(second)} stroke="var(--orange)" strokeDasharray="4 3" strokeWidth={2} />
@@ -48,7 +48,7 @@ export function SpeedReadingsLab() {
             <label>两只表同时增加 <b>{common}</b>
               <input type="range" min="-2" max="2" step="1" value={common} onChange={e => setCommon(Number(e.target.value))} />
             </label>
-            <label>第一只减去、第二只加上 <b>{split}</b>
+            <label>甲表减去、乙表加上 <b>{split}</b>
               <input type="range" min="-3" max="3" step="1" value={split} onChange={e => setSplit(Number(e.target.value))} />
             </label>
           </div>

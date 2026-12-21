@@ -16,7 +16,7 @@ const plan = [
     units: [
       ['04', '哪些对象可以用坐标表示？加上约束以后还剩多少自由？'],
       ['05', '把两格亮度记成平均与半差，哪一步计算变容易了？'],
-      ['06', '三项读数可能只提供两条独立信息吗？'],
+      ['06', '有了积分、折分和奖章数，能倒推出答对了几道组合题吗？'],
       ['07', '平面被压到一条直线上时，面积怎样变化？'],
     ],
   },
@@ -96,7 +96,7 @@ export const parts = plan.map(part => {
 export const entryChecks: Record<string, [string, string]> = {
   '02': ['matrix', '知道两个点的去向就够了吗？'],
   '03': ['system', '一条线索够找回走法吗？'],
-  '09': ['projection', '三只表互相矛盾怎么办？'],
+  '09': ['projection', '两端的显示窗本该相同，抄下 2 和 4 怎么办？'],
   '10': ['eigen', '变长的箭头一定沿原方向吗？'],
   '12': ['svd', '哪个单位输入产生的输出最长？'],
   '13': ['error', '读数很准就能放心反推吗？'],
@@ -106,11 +106,11 @@ export const entryChecks: Record<string, [string, string]> = {
 
 export const trails = [
   {
-    name: '一块三格屏幕', question: '第三格应当等于前两格之和。沿着这个约束，可以看到消元时用过的三个系数怎样再次出现在误差校正、数据检验和反向传播中。',
+    name: '两个分项和一个合计', question: '两个分项是 3 和 2，合计却抄成了 6。能查出哪格错了吗？如果三格都可能有误，怎样分摊多出来的 1？',
     stops: [
-      ['找出假照片', 'core/02/summary', 'three-screen'], ['分清输入与输出', 'core/06/summary', 'which-side'],
+      ['只存两格够吗？', 'core/01/05', 'three-fields'], ['查出哪份记录有误', 'core/02/summary', 'three-screen'], ['分清输入与输出', 'core/06/summary', 'which-side'],
       ['沿垂线修正', 'core/09/summary', 'screen-repair'], ['为什么又出现了这两列？', 'core/11/summary', 'screen-score'],
-      ['亲手调两个按钮', 'core/12/05', 'screen-return'], ['检验三只探头', 'core/14/04'],
+      ['调整两项预测', 'core/12/05', 'screen-return'], ['检验三只探头', 'core/14/04'],
       ['识别传不回去的评分', 'topics/c/02/05', 'silent-score'],
     ],
   },
@@ -118,23 +118,23 @@ export const trails = [
     name: '一张方格纸', question: '在透明纸上画一支箭头。先按住箭头，换掉底下的格纸。再固定格纸，重画箭头。两次改动有什么区别？',
     stops: [
       ['换格纸', 'core/01'], ['补上第四个角', 'core/03/01'], ['压成直线', 'core/03/06', 'investigation'],
-      ['面积归零', 'core/07/06'], ['找回原来的长度', 'core/08/04'], ['沿两根轴拆开变换', 'core/12/04', 'investigation'],
-      ['把平面旋转带到三维', 'topics/c/04'],
+      ['从 (8, 7) 倒推原来的点', 'core/02'], ['面积归零', 'core/07/06'], ['找回原来的长度', 'core/08/04'], ['沿尺边找最近点', 'core/09/01'], ['沿两根轴拆开变换', 'core/12/04', 'investigation'],
+      ['把平面旋转带到三维', 'topics/c/04'], ['从纸上的点到指尖', 'topics/c/06/summary', 'paper-to-arm'],
     ],
   },
   {
-    name: '一台测量仪', question: '一台仪器少报了一个数。哪些量仍然算得准，哪些从一开始就没有量到？',
+    name: '只看结果，能找回什么？', question: '从重画后的点找回原图，从收成单推算每捆产量，从指尖速度推算关节怎样转。怎样分辨哪些量能确定，哪些只能估计，哪些还得补测？',
     stops: [
-      ['从记录反推', 'core/02'], ['找出看不见的改动', 'core/06/06', 'investigation'], ['核对第四份收成', 'core/09/04', 'machine-comparison'],
-      ['在所有解中选一个', 'core/12/05'], ['估计误差', 'core/13'], ['决定是否复测', 'core/14/06'],
-      ['检查机械臂的盲区', 'topics/c/06/02'],
+      ['从 (8, 7) 找回原图', 'core/02'], ['压成直线后还剩什么', 'core/06/06', 'investigation'], ['比较两幅压平的图', 'core/09/04', 'machine-comparison'],
+      ['找出离原点最近的输入', 'core/12/05'], ['从水量反推泵的流量', 'core/13'], ['分箱前要不要复测', 'core/14/06'],
+      ['从指尖速度反推关节速度', 'topics/c/06/02'],
     ],
   },
   {
-    name: '一天的车流', question: '用几个数可以重建一天车流的大致趋势。早高峰的时间和流量也能准确保留吗？',
+    name: '一天的租车记录', question: '先把一天分成四段，假设租车次数分别是 4、8、4、0。再换成一周逐小时的真实记录。只保留大致趋势，早高峰的租车次数会差多少？',
     stops: [
       ['把一天当向量', 'core/04/summary', 'day-vector'], ['拆成底数与起伏', 'core/05', 'four-readings'], ['检验拟合', 'core/09/exercises', 'exercise-9.13'],
-      ['保留主要变化', 'core/12/06', 'day-vector'], ['用数据选方向', 'topics/a/04'], ['核对早高峰', 'topics/a/06/04'],
+      ['保留主要变化', 'core/12/06', 'day-vector'], ['用数据选方向', 'topics/a/04', 'day-vector'], ['核对早高峰', 'topics/a/06/04'],
       ['改用固定频率', 'topics/b/04/03', 'day-vector'],
     ],
   },

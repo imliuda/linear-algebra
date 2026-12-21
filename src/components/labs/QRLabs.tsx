@@ -19,7 +19,7 @@ export function QRBasisLab() {
     <section className="svd-lab qr-lab" aria-labelledby="qr-basis-title">
       <div className="svd-lab-head">
         <h3 id="qr-basis-title">在原平面内拆开第二列</h3>
-        <p>蓝色斜边是 a₂。先沿 a₁ 走到圆点，再走橙色的那一段，就回到 a₂ 的终点。移动圆点，试着让两段垂直。</p>
+        <p>温差增加 1 度，只有山顶两项加 1，得到 a₁。山脚温度增加 1 度，温差不变，三项都加 1，得到斜边 a₂。沿 a₁ 移动圆点，让余下的一段与 a₁ 垂直。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -143,7 +143,7 @@ export function QRMapLab() {
     <section className="svd-lab qr-lab" aria-labelledby="qr-map-title">
       <div className="svd-lab-head">
         <h3 id="qr-map-title">追踪单位方格上的一个点</h3>
-        <p>橙点标出选中的位置，虚线从原点连到它。长度平方对应虚线，面积对应整块方格。</p>
+        <p>输入点的两个坐标是温差和山脚温度，输出依次是山顶两支温度计、山脚一支温度计的预测。虚线从原点连到选中的点，面积对应整块方格。</p>
       </div>
       <div className="vector-presets" role="group" aria-label="选取输入点">
         {choices.map(([name],i)=><button key={name} type="button" aria-pressed={i===choice}

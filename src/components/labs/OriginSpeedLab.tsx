@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 type XY = [number, number];
 const fmt = (v:number) => String(+v.toFixed(3)).replace('-', '−');
 const show = ([x,y]:XY) => '('+fmt(x)+', '+fmt(y)+')';
-const names = ['基座原点 O','光心 C','机身标记 P','墨点 A'];
+const names = ['基座原点 O','光心 C','机身标记 P','标记点 A'];
 const X = (x:number) => 72+89*x;
 const Y = (y:number) => 173-89*y;
 
@@ -38,11 +38,11 @@ export function OriginSpeedLab() {
   const note = offset===0 && probe!==2
     ? '光心就在十字上，O、C、A 重合。这里没有速度箭头。'
     : [
-        isApart ? '十字留在原地。实线箭头表示此刻经过十字的点的速度，虚线箭头跟着墨点 A。'
-          : '十字画在桌上，墨点在透明片上。此刻两者重合。试着转过 30°。',
+        isApart ? '十字留在原地。实线箭头表示此刻经过十字的点的速度，虚线箭头跟着标记点 A。'
+          : '十字画在桌上，标记点在透明片上。此刻两者重合。试着转过 30°。',
         'C 是转动中心。即使 A 和 P 都在动，C 也留在原地。',
         '从 C 指向 P 是相机的正 x 方向。P 的速度与这条线垂直。',
-        isApart ? '实线箭头跟着墨点 A。虚线箭头表示现在经过十字的点的速度。'
+        isApart ? '实线箭头跟着标记点 A。虚线箭头表示现在经过十字的点的速度。'
           : '此刻 A 正好在 O 处。转过 30°，再看两支箭头的方向。'
       ][probe];
 
@@ -62,8 +62,8 @@ export function OriginSpeedLab() {
 
   return <section className="svd-lab vector-lab" aria-labelledby="origin-speed-title">
     <div className="svd-lab-head">
-      <h3 id="origin-speed-title">十字留在桌上，墨点跟着相机转</h3>
-      <p>俯视桌面，向右为正 x，向前为正 y。按住光心 C，让透明片转动。实线箭头表示透明片在圆环处相对桌面的速度。</p>
+      <h3 id="origin-speed-title">十字留在桌上，标记点跟着相机转</h3>
+      <p>透明片固定在相机上。点 A 标在片上，十字 O 画在桌上。俯视时向右为正 x，向前为正 y。按住光心 C 转动相机。实线箭头表示透明片在圆环处相对桌面的速度。</p>
     </div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">
@@ -72,7 +72,7 @@ export function OriginSpeedLab() {
           <button type="button" aria-pressed={turned} className={turned?'active':''} onClick={()=>turn(true)}>转过 30°</button>
           <button type="button" onClick={reset}>复位</button>
         </div>
-        <svg viewBox={'0 '+top+' 418 '+(bottom-top)} role="img" aria-label={location+' 的桌面速度 '+show(speed)+' 厘米每秒，光心横坐标 '+offset+' 厘米，墨点位于 '+show(A)}>
+        <svg viewBox={'0 '+top+' 418 '+(bottom-top)} role="img" aria-label={location+' 的桌面速度 '+show(speed)+' 厘米每秒，光心横坐标 '+offset+' 厘米，标记点位于 '+show(A)}>
           <defs>
             <marker id={head} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--green)"/></marker>
             <marker id={head+'-ref'} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--muted)"/></marker>
@@ -118,7 +118,7 @@ export function OriginSpeedLab() {
           <div><dt>十字处速度 v<sub>L</sub></dt><dd>{show(linear)}</dd></div>
           <div style={{gridColumn:'1 / -1'}}><dt>两项相加，{location} 的桌面速度</dt><dd>{show(speed)}</dd></div>
         </dl>
-        <p className="svd-note">图上的细虚线保留起步时的两条蓝线。复位后，C 在十字右方 2 厘米，回到正转起步时刻。</p>
+        <p className="svd-note">图上的细虚线保留起步时的两条相机轴。复位后，C 在十字右方 2 厘米，回到正转起步时刻。</p>
       </div>
     </div>
   </section>;

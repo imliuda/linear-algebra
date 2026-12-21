@@ -107,7 +107,7 @@ export function PolyLab() {
     <section className="svd-lab vector-lab" aria-labelledby="poly-title">
       <div className="svd-lab-head">
         <h3 id="poly-title">两处读数不变，拱线能变吗？</h3>
-        <p>{zoom ? '虚线段表示细绳，实线表示选中的曲线。橙色的点标出正中间的高度。' :
+        <p>{zoom ? '虚线段表示细绳，实线表示选中的曲线。圆点标出正中间的高度。' :
           '调节三个系数，观察常数项、一次项和二次项相加后怎样得到整条曲线。'}</p>
         <div className="vector-presets">
           {([[-1, '书中曲线'], [-0.5, '较平的拱线'], [0, '两点连线']] as const).map(([value, label]) =>

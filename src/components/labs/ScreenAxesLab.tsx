@@ -33,8 +33,8 @@ export function ScreenAxesLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="screen-axes-title">
       <div className="svd-lab-head">
-        <h3 id="screen-axes-title">三格读数中的第三根轴</h3>
-        <p>斜看输出空间。绿点是单位输入在屏幕上的读数，橙圈是目标。转动输入，或沿垂直于平面的 u₃ 移动目标。图中角度从输入轴 v₁ 起算。</p>
+        <h3 id="screen-axes-title">两个分项和一个合计，第三根轴量什么？</h3>
+        <p>实心点是按 (x, y, x+y) 算出的一行，空圈是要核对的记录。转动输入，或沿垂直于平面的 u₃ 移动目标。图中角度从输入轴 v₁ 起算。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -74,13 +74,13 @@ export function ScreenAxesLab() {
             <button type="button" aria-pressed={side} className={side?'active':''} onClick={()=>setSide(!side)}>换个视角</button>
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>输入 (x, y)</dt><dd>{coords(x,y)}</dd></div>
+            <div><dt>分项 (x, y)</dt><dd>{coords(x,y)}</dd></div>
             <div><dt>输出长度</dt><dd>{fmt(Math.hypot(a,b))}</dd></div>
-            <div style={{gridColumn:'1 / -1'}}><dt>三格目标读数</dt><dd>{target}</dd></div>
+            <div style={{gridColumn:'1 / -1'}}><dt>目标记录（第一项、第二项、合计）</dt><dd>{target}</dd></div>
             <div style={{gridColumn:'1 / -1'}}><dt>目标在 u₁、u₂、u₃ 上的坐标</dt><dd>{coords(a,b,offset)}</dd></div>
           </dl>
           <p className="svd-note">{offset===0?'此时目标就在平面内，第三格等于前两格之和。':
-            '目标到平面的距离为 '+fmt(Math.abs(offset))+'。所有可达读数在 u₃ 上的坐标都为零。'} 数值显示到小数点后三位。</p>
+            '目标到平面的距离为 '+fmt(Math.abs(offset))+'。所有合格记录在 u₃ 上的坐标都为零。'} 数值显示到小数点后三位。</p>
         </div>
       </div>
     </section>

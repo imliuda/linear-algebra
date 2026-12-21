@@ -32,7 +32,7 @@ export function VertexLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="vertex-title">
     <div className="svd-lab-head">
       <h3 id="vertex-title">沿边界找顶点</h3>
-      <p>方框限制两项各在 0 到 4 之间。虚线标出 x + y = b，橙圈只在这条线的可行部分移动。</p>
+      <p>甲、乙两种散茶各有 4 千克。虚线 x + y = b 表示刚好用满包装线的容量。空心圆只在虚线的可行部分移动。</p>
     </div>
     <div className="vector-presets" role="group" aria-label="总量上限">
       {[0,4,6,8].map(v=><button key={v} type="button" className={v===limit?'active':''}

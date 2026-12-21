@@ -25,7 +25,7 @@ export function PlateModeLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="plate-mode-title">
     <div className="svd-lab-head">
       <h3 id="plate-mode-title">网格上的特征向量</h3>
-      <p>每幅图表示一份温度误差，最大绝对值调为 1 度，外圈误差为零。橙色为正，蓝色为负，空白格为零。沿用左边界 80 度的题目，初值为零。</p>
+      <p>每幅图表示一份温度误差，最大绝对值调为 1 度，外圈误差为零。三行三列时直接读数，格子更多时用 +、−、0 标记正负和零，底色越深，误差绝对值越大。沿用左边界 80 度的题目，初值为零。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">
@@ -37,9 +37,9 @@ export function PlateModeLab() {
             return <g key={i+'-'+j}>
               <rect x={x} y={y} width={cell} height={cell} stroke="var(--muted)" strokeWidth={0.6}
                 fill={v>0?'var(--orange)':'var(--blue)'} fillOpacity={Math.abs(v)*0.45} data-value={fmt(v)}/>
-              {size<=7 && <text x={x+cell/2} y={y+cell/2+5} textAnchor="middle" fill="var(--ink)" fontSize={size===3?17:14}>
+              <text x={x+cell/2} y={y+cell/2+(size===15?4:5)} textAnchor="middle" fill="var(--ink)" fontSize={size===3?17:size===7?14:12}>
                 {size===3?fmt(v):Math.abs(v)<1e-9?'0':v>0?'+':'−'}
-              </text>}
+              </text>
             </g>;
           }))}
           <text x="160" y="322" textAnchor="middle" fontSize="14" fill="var(--ink)">竖向序号 p = {p}</text>

@@ -56,13 +56,13 @@ export function ScaleLab() {
   const hit = goal[0] === k && goal[1] === k;
   const plot = makePlot(-3.5, 4.5, -3.5, 4.5);
   const message = hit ? '碰到了！两栏都等于 ' + fmt(k) + '。换一个目标再试试。'
-    : !touched ? '拖动滑块，让绿色箭尖碰到红圈。' : goal[0] !== goal[1]
+    : !touched ? '拖动滑块，让箭尖落在目标圈的圆心。' : goal[0] !== goal[1]
       ? '试着先对准横坐标，再对准纵坐标。两次需要的倍数一样吗？'
       : k === 0 ? '现在停在原点。要去另一边，可以让倍数变成负数。' : '两栏一起变，看看还差多少。';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="scale-title">
     <div className="svd-lab-head">
       <h3 id="scale-title">同一支箭头，三个目标</h3>
-      <p>从左到右依次选红圈。浅色虚线是这支箭头所在的直线。</p>
+      <p>从左到右依次选三个目标。浅色虚线是这支箭头所在的直线。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">
@@ -112,7 +112,7 @@ export function VectorAdditionLab() {
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="va-title">
       <div className="svd-lab-head">
         <h3 id="va-title">两次移动怎样合成？</h3>
-        <p>绿色代表 a 的倍数，橙色代表 b 的倍数。实线是这次的走法，虚线是另一种顺序。</p>
+        <p>沿 a 和 b 各走一段。实线画出这两段和合位移，虚线表示交换顺序后的走法。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -146,7 +146,7 @@ export function VectorAdditionLab() {
             <div><dt>第二段</dt><dd>{pair(other)}</dd></div>
             <div><dt>合位移</dt><dd>({fmt(sum[0])}, {fmt(sum[1])})</dd></div>
           </dl>
-          <p className="svd-note">{reverse ? '先橙后绿' : '先绿后橙'}，转折点为 {pair(turn)}。{aMul || bMul ? '交换先后，比较蓝点有没有移动。' : '两段都停在原点。'}</p>
+          <p className="svd-note">{reverse ? '先沿 b 再沿 a' : '先沿 a 再沿 b'}，转折点为 {pair(turn)}。{aMul || bMul ? '交换先后，比较终点有没有移动。' : '两段都停在原点。'}</p>
         </div>
       </div>
     </section>
@@ -172,8 +172,8 @@ export function SpanLab() {
   return (
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="span-title">
       <div className="svd-lab-head">
-        <h3 id="span-title">用斜步和横步走到红圈</h3>
-        <p>绿色是斜步，橙色是横步。把蓝点送进红圈。滑块每次走半格，画面会自动缩放。</p>
+        <h3 id="span-title">用斜步和横步走到目标圈</h3>
+        <p>先走斜步，再走横步，把终点送到目标圈的圆心。滑块每次走半格，画面会自动缩放。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -212,9 +212,9 @@ export function SpanLab() {
             <div><dt>目标</dt><dd>{pair(target)}</dd></div>
             <div><dt>当前终点</dt><dd>{pair(result)}</dd></div>
           </dl>
-          {guides && <p className="svd-note">沿绿虚线出发，从目标沿橙虚线往回找。两线的交点就是拐弯处。</p>}
+          {guides && <p className="svd-note">从原点沿斜虚线出发，从目标沿水平虚线往回找。两线的交点就是拐弯处。</p>}
           <p className="svd-note feedback" role="status">{hit
-              ? '到达！用 '+fmt(s)+' 份斜步和 '+fmt(t)+' 份横步。换一个红圈，试试这套办法还管不管用。'
+              ? '到达！用 '+fmt(s)+' 份斜步和 '+fmt(t)+' 份横步。换一个目标圈，试试这套办法还管不管用。'
               : index === 0 && s === 3 && t === 8 ? '高度合适，横向多了三格。保住已有的高度，只动一个滑块。'
               : heightOK ? '高度对了。现在只改变水平方向，还差几格？'
               : result[0] === target[0] ? '横坐标对了。继续调高度，看看横坐标能不能保持不变。'
@@ -246,7 +246,7 @@ export function DependenceLab() {
     <section className="svd-lab vector-lab intro-lab" aria-labelledby="dep-title">
       <div className="svd-lab-head">
         <h3 id="dep-title">第二个方向什么时候变得多余？</h3>
-        <p>固定 u=(1,1)，改变 v=(1,k) 的高度。绿色先走，橙色后走。虚线箭头表示各自的一份，实线表示实际走法。</p>
+        <p>固定 u=(1,1)，改变 v=(1,k) 的高度。先沿 u 走，再沿 v 走。虚线箭头表示各自的一份，实线表示实际走法。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -296,8 +296,8 @@ export function DependenceLab() {
           </dl>
           <p className="svd-note" role="status">
             {outside && (close ? '现在只看终点附近，转折点在图外。' : '图已缩小。两段路在 '+pair([s,s])+' 转弯，网格间距为 2。')}
-            {many ? '改变第二步的份数，绿色转折点跟着变。只要两步合计为 2，终点就留在红圈。'
-              : coincident ? '每一步的横向和纵向位移都相等，合起来无法到达横纵坐标不同的红圈。'
+            {many ? '改变第二步的份数，标出转折处的实心点跟着变。只要两步合计为 2，终点就留在目标圈。'
+              : coincident ? '每一步的横向和纵向位移都相等，合起来无法到达横纵坐标不同的目标圈。'
               : targetY === 2 ? '两份第一步就能到达目标。此时两方向仍不共线，这是唯一走法。'
               : '两份系数的和固定为 2。方向越接近重合，越需要沿两支箭头一正一反地抵消，才能留下所需的高度差。'}
           </p>

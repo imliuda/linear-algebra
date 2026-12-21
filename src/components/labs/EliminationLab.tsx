@@ -40,7 +40,7 @@ export function EliminationLab() {
     <section className="svd-lab vector-lab" aria-labelledby="elim-lab-title">
       <div className="svd-lab-head">
         <h3 id="elim-lab-title">消元让第二条直线绕交点转动</h3>
-        <p>两条直线 2x+y=3 与 4x+3y=7 交于 (1,1)。第二行减去第一行的 m 倍，交点不变，直线绕交点旋转。</p>
+        <p>横轴 x 记果汁单价，纵轴 y 记牛奶单价，单位为元。两笔订单给出 2x+y=3 和 4x+3y=7。第二行减去第一行的 m 倍，两条直线仍交于 (1,1)。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -55,6 +55,8 @@ export function EliminationLab() {
               <line className="v-axis" x1={sx(0)} y1={sy(0)} x2={sx(3.3)} y2={sy(0)} />
               <line className="v-axis" x1={sx(0)} y1={sy(0)} x2={sx(0)} y2={sy(3.2)} />
             </g>
+            <text x={sx(3.3)+6} y={sy(0)+5} fontSize={13} fill="var(--ink)">x（元）</text>
+            <text x={sx(0)+6} y={sy(3.2)-8} fontSize={13} fill="var(--ink)">y（元）</text>
             <path d={line(2, 1, 3)} fill="none" stroke="var(--green)" strokeWidth={2.4} />
             <path d={line(a2, b2, c2)} fill="none" stroke="var(--orange)" strokeWidth={2.4} />
             <circle cx={sx(1)} cy={sy(1)} r={6} fill="var(--ink)" />

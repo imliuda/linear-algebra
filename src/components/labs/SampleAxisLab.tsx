@@ -31,7 +31,7 @@ export function SampleAxisLab() {
     <section className="svd-lab vector-lab" aria-labelledby="sample-axis-title">
       <div className="svd-lab-head">
         <h3 id="sample-axis-title">给三次观测各留一个坐标</h3>
-        <p>绿点是两只表减去均值后的成对读数。转动蓝线，橙圈是只保留沿线坐标后还原的点。虚线段是每次重构的误差。</p>
+        <p>横、纵坐标分别是甲、乙两表的车速减去各自的平均值，单位为千米每小时。实心点是原记录，空圈是沿所选直线重构的点。虚线段表示重构误差。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">

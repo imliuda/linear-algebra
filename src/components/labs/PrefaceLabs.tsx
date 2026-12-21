@@ -67,9 +67,9 @@ export function PhotoPoint() {
         <path d={`M39 ${py(y)}H${px(x)}V241`} strokeDasharray="4 3" stroke={blue} strokeWidth="1.6" fill="none"/>
         <circle cx={px(x)} cy={py(y)} r="14" fill={green} opacity=".15"/>
         <circle cx={px(x)} cy={py(y)} r="6" fill={green}/>
-        <text x={px(x) + (x>3?-16:16)} y={py(y)-11} textAnchor={x>3?'end':'start'} fontSize="17" fontWeight="600" fill={green}>({x}, {y})</text>
+        <text x={px(x) + (x>3?-16:16)} y={py(y)-11} textAnchor={x>3?'end':'start'} fontSize="17" fontWeight="600" fill={green}>P ({x}, {y})</text>
       </svg>
-      <figcaption aria-live="polite">整张照片对应点 ({x}, {y})</figcaption>
+      <figcaption aria-live="polite">整张照片对应点 P ({x}, {y})</figcaption>
     </figure>
   </div>;
 }
@@ -107,7 +107,7 @@ export function BuildPoint() {
         <circle cx={px(x)} cy={py(y)} r="5.5" fill={blue}/>
         <text x={px(3)} y={py(2)-19} fontSize="15" textAnchor="middle" fill="var(--ink)">目标 (3, 2)</text>
       </svg>
-      <figcaption aria-live="polite">{hit ? '蓝点与红圈重合。更换乙后，要几份甲才能得到同一张图？' : step===2 ? '两张底图的右格亮度都是 0，组合后仍为 0。' : y!==2 ? '只有乙能改变右格，目标亮度是 2。' : '右格正好是 2。调整甲的份数只会改变左格。'}</figcaption>
+      <figcaption aria-live="polite">{hit ? '实心点与空圈重合。更换乙后，要几份甲才能得到同一张图？' : step===2 ? '两张底图的右格亮度都是 0，组合后仍为 0。' : y!==2 ? '只有乙能改变右格，目标亮度是 2。' : '右格正好是 2。调整甲的份数只会改变左格。'}</figcaption>
     </figure>
   </div>;
 }
@@ -193,7 +193,7 @@ export function MergePhotos() {
       <div><span>甲的左格减右格</span><strong>{a[0]-a[1]} → {diff}</strong></div>
       <div><span>明暗差乘了几倍</span><strong>{gain}</strong></div>
     </div>
-    <p className="blend-meter">若仪器只显示一位小数，甲为 ({left}, {right})，乙为 ({right}, {left})。
+    <p className="blend-meter">若亮度只显示一位小数，甲为 ({left}, {right})，乙为 ({right}, {left})。
       {rounded && diff !== 0 && <strong>显示相同，精确读数仍不同。</strong>}
       {diff === 0 && <strong>这次即使多显示几位也分不开。</strong>}
     </p>
@@ -239,7 +239,7 @@ export function NearestPhoto() {
         <path d={`M39 241L${px(5)} ${py(5)}`} stroke={green} strokeWidth="2"/>
         <path d={`M${px(v)} ${py(v)}L${px(3)} ${py(1)}`} stroke={orange} strokeWidth="3" strokeDasharray="6 3"/>
         {best && <path d="M130 150l8 9 -8 9" stroke="var(--ink)" strokeWidth="2" fill="none"/>}
-        <circle cx={px(3)} cy={py(1)} r="6" fill={orange}/>
+        <circle cx={px(3)} cy={py(1)} r="7" fill="none" stroke={orange} strokeWidth="2"/>
         <circle cx={px(v)} cy={py(v)} r="6" fill={green}/>
         <text x="176" y="207" fontSize="14" fill="var(--ink)">目标 (3, 1)</text>
       </svg>
@@ -248,7 +248,7 @@ export function NearestPhoto() {
       <div className="photo-row"><Photo caption="可做出的照片" values={[v,v]}/><Photo caption="目标" values={[3,1]}/></div>
       <label>两格亮度 {v}<input type="range" min="0" max="5" step=".1" value={v} onChange={e=>setV(e.target.valueAsNumber)}/></label>
       <div className="choices">{[1,2,3].map(a=><button key={a} type="button" aria-pressed={v===a} onClick={()=>setV(a)}>{label([a,a])}</button>)}</div>
-      <p className="result" role="status">两点距离约为 {Math.sqrt(error).toFixed(2)}。{best ? '距离最短时，虚线与绿线恰好垂直。' : '沿绿线挪动，虚线的长度还会变。'}</p>
+      <p className="result" role="status">两点距离约为 {Math.sqrt(error).toFixed(2)}。{best ? '距离最短时，虚线与对角线恰好垂直。' : '沿对角线挪动，虚线的长度还会变。'}</p>
     </div>
   </div>;
 }
@@ -288,7 +288,7 @@ export function FixedDirections() {
   const [ix,iy] = tip(x,y);
   const [ox,oy] = tip(u,v);
   const note = angle===45 ? '同向，长度变为 3 倍。两个坐标一起增加，差别始终是零。'
-    : angle===135 ? '同向，长度不变。两个坐标一增一减，恰好抵消。' : '橙点离开了虚线，箭头转了方向。';
+    : angle===135 ? '同向，长度不变。两个坐标一增一减，恰好抵消。' : '变换后的点离开了虚线，箭头转了方向。';
   return <div className="inquiry discovery" role="group" aria-label="哪些箭头重画后仍沿原方向？">
     <figure>
       <svg viewBox="0 0 320 320" width="300" role="img" aria-label={`输入角度 ${angle} 度。${note}`}>

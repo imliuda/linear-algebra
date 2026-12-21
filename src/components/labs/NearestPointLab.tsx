@@ -1,47 +1,72 @@
 import { useState } from 'react';
 
-export function NearestPointLab() {
-  const [z, setZ] = useState(2);
-  const rx = 3 - z;
-  const ry = 4 - 2 * z;
+const ticks = [0, 1, 2, 3, 4, 5, 6];
+const sx = (x: number) => 36 + 42 * x;
+const sy = (y: number) => 288 - 42 * y;
+const fmt = (n: number) => String(Number(n.toFixed(3))).replace('-', '−');
+const pair = (x: number, y: number) => '(' + fmt(x) + ', ' + fmt(y) + ')';
+
+export function NearestPointLab({ intro = false, compare = false }: { intro?: boolean; compare?: boolean }) {
+  const [z, setZ] = useState(compare ? 2.2 : 2);
+  const [second, setSecond] = useState(false);
+  const [bx, by] = second ? [5, 3] : [3, 4];
+  const rx = bx - z, ry = by - 2 * z;
   const dot = rx + 2 * ry;
-  const sx = (x: number) => 55 + 44 * x;
-  const sy = (y: number) => 305 - 44 * y;
-  const fmt = (n: number) => Number(n.toFixed(3)).toString();
+  const perpendicular = Math.abs(dot) < 1e-8;
+  const length2 = rx * rx + ry * ry;
+  const change = pair(rx, ry);
+  const point = pair(z, 2 * z);
+  const mark = pair(bx, by);
   return (
     <section className="svd-lab vector-lab" aria-labelledby="nearest-title">
-      <div className="svd-lab-head"><h3 id="nearest-title">沿直线走，哪一步最接近目标？</h3></div>
+      <div className="svd-lab-head">
+        <h3 id="nearest-title">{compare ? '换一个标记，垂足会跟着动吗？' : '沿着尺边移动笔尖，在哪里离 B 最近？'}</h3>
+        <p>每格 1 毫米。实心点是笔尖，空圈是标记 B。笔尖只能沿斜线移动，向右 1 格就要向上 2 格。{compare ? '先保持笔尖不动，轮流选两个标记。' : '看虚线段的长度怎样变。'}</p>
+      </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox="0 0 335 335" role="img" aria-label="候选点沿直线 y=2x 移动，虚线连向目标 (3,4)">
-            <g className="v-grid">
-              {[0,1,2,3,4,5,6].map(k => <line key={k} x1={sx(0)} x2={sx(5)} y1={sy(k)} y2={sy(k)} />)}
-              {[0,1,2,3,4,5].map(k => <line key={k} x1={sx(k)} x2={sx(k)} y1={sy(0)} y2={sy(6)} />)}
-              <line className="v-axis" x1={sx(0)} x2={sx(5)} y1={sy(0)} y2={sy(0)} />
-              <line className="v-axis" x1={sx(0)} x2={sx(0)} y1={sy(0)} y2={sy(6)} />
+          <svg viewBox="0 0 312 334" role="img" aria-label={'笔尖在 ' + point + '，标记 B 在 ' + mark + '，距离平方为 ' + fmt(length2) + ' 平方毫米。' + (perpendicular ? '连线与尺边垂直。' : '')}>
+            <g className="v-grid" stroke="var(--line)">
+              {ticks.map(k => <path key={k} d={`M36 ${sy(k)}H288M${sx(k)} 36V288`} fill="none" />)}
+              <path className="v-axis" d="M36 28V288H296" fill="none" stroke="var(--ink)" />
             </g>
-            <g fill="currentColor" fontSize="12">
-              <text x={sx(0)-14} y={sy(0)+4}>0</text><text x={sx(1)-3} y={sy(0)+16}>1</text>
-              <text x={sx(0)-14} y={sy(1)+4}>1</text><text x={sx(5)+7} y={sy(0)+4}>x</text>
-              <text x={sx(0)-4} y={sy(6)-10}>y</text>
+            <g fill="var(--ink)" fontSize="13" textAnchor="middle">
+              {ticks.map(k => <text key={k} x={sx(k)} y="307">{k}</text>)}
+              {ticks.slice(1).map(k => <text key={k} x="21" y={sy(k)+4}>{k}</text>)}
+              <text x="264" y="329">横向 / 毫米</text>
+              <text x="52" y="17">竖向 / 毫米</text>
             </g>
-            <line x1={sx(0)} y1={sy(0)} x2={sx(3.15)} y2={sy(6.3)} stroke="var(--green)" strokeWidth="2" />
-            <line x1={sx(z)} y1={sy(2*z)} x2={sx(3)} y2={sy(4)} stroke="var(--orange)" strokeWidth="3" strokeDasharray="5 3" />
+            <path d="M36 288L162 36" stroke="var(--green)" strokeWidth="2.5" />
+            <path d={`M${sx(z)} ${sy(2*z)}H${sx(bx)}V${sy(by)}`} stroke="var(--muted)" strokeWidth="1.6" strokeDasharray="2 3" fill="none"/>
+            <line x1={sx(z)} y1={sy(2*z)} x2={sx(bx)} y2={sy(by)} stroke="var(--orange)" strokeWidth="3" strokeDasharray="6 3" />
+            {perpendicular && <path d={`M${sx(z)} ${sy(2*z)}l4 -8 8 4 -4 8`} stroke="var(--ink)" fill="none" strokeWidth="1.6" />}
             <circle cx={sx(z)} cy={sy(2*z)} r="5" fill="var(--green)" />
-            <circle cx={sx(3)} cy={sy(4)} r="5" fill="var(--orange)" />
-            <text x={sx(3)+8} y={sy(4)+5} fontSize="13" fill="currentColor">目标 (3,4)</text>
+            <circle cx={sx(bx)} cy={sy(by)} r="6" stroke="var(--orange)" fill="var(--paper)" strokeWidth="2.5" />
+            <text x={sx(bx)+10} y={sy(by)-7} fontSize="16" fill="var(--ink)">B</text>
+            <text x={sx(z)+(z<0.45?10:-9)} y={sy(2*z)-7} textAnchor={z<0.45 ? 'start' : 'end'} fontSize="15" fill="var(--ink)">{compare && perpendicular ? 'H' : 'P'}</text>
           </svg>
         </div>
         <div className="svd-panel">
-          <label>沿方向 (1,2) 走几倍？ z = <b>{fmt(z)}</b>
-            <input type="range" min="0" max="3" step="0.1" value={z} onChange={e => setZ(Number(e.target.value))} />
-          </label>
+          {compare && <div className="vector-presets" role="group" aria-label="标记 B 的位置">
+            <button type="button" className={!second ? 'active' : undefined} aria-pressed={!second} onClick={()=>setSecond(false)}>B = (3, 4)</button>
+            <button type="button" className={second ? 'active' : undefined} aria-pressed={second} onClick={()=>setSecond(true)}>B = (5, 3)</button>
+          </div>}
+          <div className="vector-controls">
+            <label><span>笔尖的横坐标 z = <b>{fmt(z)}</b> 毫米</span>
+              <input type="range" min="0" max="3" step="0.1" value={z} onChange={e => setZ(Number(e.target.value))} />
+            </label>
+          </div>
+          <div className="vector-presets">
+            {compare ? <button type="button" onClick={()=>setZ(2.2)}>回到垂足 H</button> :
+              ['与 B 同高','取中点','与 B 同列'].map((name,i)=><button type="button" key={name} className={z===2+i/2 ? 'active' : undefined} aria-pressed={z===2+i/2} onClick={()=>setZ(2+i/2)}>{name}</button>)}
+          </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>候选点</dt><dd>({fmt(z)}, {fmt(2*z)})</dd></div>
-            <div><dt>残差 r</dt><dd>({fmt(rx)}, {fmt(ry)})</dd></div>
-            <div><dt>距离平方</dt><dd>{fmt(rx*rx + ry*ry)}</dd></div>
-            <div><dt>方向与残差的内积</dt><dd>{fmt(dot)}</dd></div>
+            <div><dt>笔尖位置</dt><dd>{point}</dd></div>
+            <div><dt>{intro ? '从笔尖到 B' : '残差 r（B 减笔尖）'}</dt><dd>{change}</dd></div>
+            <div><dt>距离平方（平方毫米）</dt><dd>{fmt(length2)}</dd></div>
+            {!intro && <div><dt>方向 (1, 2) 与残差的内积</dt><dd>{fmt(dot)}</dd></div>}
           </dl>
+          <p className="svd-note" role="status">{perpendicular ? '虚线与尺边垂直。' : '试着缩短虚线。'}横、竖方向各差 {fmt(Math.abs(rx))} 和 {fmt(Math.abs(ry))} 毫米。</p>
         </div>
       </div>
     </section>

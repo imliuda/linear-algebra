@@ -196,7 +196,7 @@ export function EquationPencilLab() {
   const b = equation.y - factor;
   const c = equation.total - 5 * factor;
   const hasLine = a !== 0 || b !== 0;
-  const answer = choice === 0 ? '只有 (3, 2)' : choice === 1 ? '绿线上的每一点' : '没有公共点';
+  const answer = choice === 0 ? '只有 (3, 2)' : choice === 1 ? '实线上的每一点' : '没有公共点';
   const equationLabel = equationText(a, b, c);
   const plotLine = b !== 0
     ? { x1: px(XMIN), y1: py((c - a * XMIN) / b), x2: px(XMAX), y2: py((c - a * XMAX) / b) }
@@ -206,7 +206,7 @@ export function EquationPencilLab() {
     <section className="svd-lab vector-lab" aria-labelledby="eq-pencil-title">
       <div className="svd-lab-head">
         <h3 id="eq-pencil-title">改写第二条方程，交点会动吗？</h3>
-        <p>保留绿色实线 x + y = 5。拖动滑块，从第二式两边减去第一式两边的相同倍数，观察橙色虚线。</p>
+        <p>保留实线 x + y = 5。拖动滑块，从第二式两边减去第一式两边的相同倍数，观察虚线。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -284,12 +284,12 @@ export function LedgerLab() {
     <section className="svd-lab vector-lab" aria-labelledby="ledger-title">
       <div className="svd-lab-head">
         <h3 id="ledger-title">改一次单价，两笔总额各变多少？</h3>
-        <p>单价图的绿线要求两杯果汁那笔付 8 元，橙线要求各一杯那笔付 5 元。用两根滑杆调整单价，看总额图的蓝点何时落进红圈。单价图每格是 1 元/杯，总额图每格是 1 元。</p>
+        <p>单价图的实线表示两杯果汁和一杯牛奶共 8 元，虚线表示两种饮料各一杯共 5 元。用两根滑杆调整单价，看总额图的实心点何时落在空圈中心。单价图每格是 1 元/杯，总额图每格是 1 元。</p>
       </div>
       <div className="ledger-planes">
         <LedgerPlane label={'单价图，候选单价 '+prices} horizontal="果汁单价（元/杯）" vertical="牛奶单价（元/杯）" width={5} height={5} scale={28}>
           <line x1="1.5" y1="5" x2="4" y2="0" stroke="var(--green)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-          <line x1="0" y1="5" x2="5" y2="0" stroke="var(--orange)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1="5" x2="5" y2="0" stroke="var(--orange)" strokeDasharray="7 5" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
           <circle cx={juice} cy={milk} r={0.17} fill="var(--blue)" />
         </LedgerPlane>
         <LedgerPlane label={'总额图，两笔实际总额 '+totals} horizontal="两杯果汁那笔（元）" vertical="各一杯那笔（元）" width={15} height={10} scale={14}>

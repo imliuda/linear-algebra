@@ -82,7 +82,7 @@ export function PivotWalkLab() {
 
   return <section className="svd-lab vector-lab" aria-labelledby="pivot-walk-title">
     <div className="svd-lab-head"><h3 id="pivot-walk-title">单纯形法的换基与步长</h3>
-      <p>先选一个约化成本为正的变量，再看哪个基变量最先降到零。每次选完，把两个非基变量设为零就能读出新排班。</p></div>
+      <p>两种散茶各限 4 千克，包装上限是两种合计的千克数。先选一个约化成本为正的变量，再看哪个基变量最先降到零。每次选完，把两个非基变量设为零就能读出新排班。</p></div>
     <div className="svd-lab-grid pivot-grid"><div>
       <div className="vector-presets" role="group" aria-label="包装线容量">
         {[6,4].map(n => <button key={n} type="button" aria-pressed={capacity===n} className={capacity===n?'active':''} onClick={()=>restart(n)}>包装上限 {n}</button>)}

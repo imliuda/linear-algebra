@@ -81,7 +81,9 @@ try {
     await tab.goto(base+path);
     const prompt=tab.locator('article h2#insight');
     assert.match(await prompt.innerText(),/^再想一步/);
-    const solution=tab.locator('article #insight + p + details');
+    const waterTanks = /\/topics\/b\/0[35]\/summary\//.test(path);
+    const solution = tab.locator(waterTanks ? 'article #insight + p + p + details' : 'article #insight + p + details');
+    assert.equal(await solution.count(),1,path+' 应在题干后紧跟一份解答');
     assert.equal(await solution.getAttribute('open'),null);
     await solution.locator('summary').click();
     await solution.locator('p').first().waitFor();
@@ -142,7 +144,7 @@ try {
       const path=tab.locator('.path').nth(i);
       const label=await path.locator('h2').innerText();
       const urls=await path.locator('li a').evaluateAll(links=>links.map(a=>a.href));
-      assert.equal(urls.length,7);
+      assert.equal(urls.length,[8,10,7,7][i]);
       await path.locator('li a').first().click();
       for(const url of urls) {
         await tab.waitForURL(url);

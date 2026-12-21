@@ -30,7 +30,7 @@ export function AffineLab() {
     <div className="svd-lab-head"><h3 id="affine-lab-title">从权重读出位置</h3>
       <p>第一项权重由其余各项决定。调好权重后，试着把所有顶点向右、向上各移一格，看组合点走几格。</p></div>
     <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
-      <svg viewBox="0 0 370 333" role="img" aria-label={'当前组合点 ' + output + (inside ? '，在绿色区域内（含边界）' : '，在绿色区域外')}>
+      <svg viewBox="0 0 370 333" role="img" aria-label={'当前组合点 ' + output + (inside ? '，在所选顶点的凸包内（含边界）' : '，在所选顶点的凸包外')}>
         <g className="v-grid">{[-1,0,1,2,3,4].map(i => <g key={i}>
           <line className={i===0 ? 'v-axis' : ''} x1={sx(i)} x2={sx(i)} y1={sy(-1.2)} y2={sy(4.15)}/>
           <line className={i===0 ? 'v-axis' : ''} y1={sy(i)} y2={sy(i)} x1={sx(-1.2)} x2={sx(4.3)}/>

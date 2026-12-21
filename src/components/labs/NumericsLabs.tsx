@@ -63,7 +63,7 @@ export function RidgeLab() {
     <section className="svd-lab vector-lab" aria-labelledby="ridge-lab-title">
       <div className="svd-lab-head">
         <h3 id="ridge-lab-title">直接反演与岭估计</h3>
-        <p>真值固定为 (1, 1)，第二路读数是 s 加上噪声。先把噪声从 +0.001 调到 0，再调到 −0.001，比较两种方法离真值有多远。</p>
+        <p>零件向右、向上各移动 1 毫米。第二路把竖直位移乘以 s，再加上噪声。位移、读数和误差都以毫米计。先把噪声从 +0.001 调到 0，再调到 −0.001，比较两种方法离真值有多远。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -76,7 +76,7 @@ export function RidgeLab() {
                 <rect y="35" width={bar(error)} height="21" rx="3" fill={i ? 'var(--green)' : 'var(--orange)'} />
               </g>
             ))}
-            <text x="16" y="180" fontSize="15" fill="currentColor">欧氏误差，满格为 {fmt(maxErr, 4)}</text>
+            <text x="16" y="180" fontSize="15" fill="currentColor">欧氏误差，满格为 {fmt(maxErr, 4)} 毫米</text>
           </svg>
         </div>
         <div className="svd-panel">
@@ -84,7 +84,7 @@ export function RidgeLab() {
             <label>第二奇异值 s <b>{fmt(s)}</b>
               <input type="range" min="0.001" max="0.1" step="0.001" value={s} onChange={(e) => setS(Number(e.target.value))} />
             </label>
-            <label>读数噪声 <b>{fmt(noise)}</b>
+            <label>读数噪声（毫米） <b>{fmt(noise)}</b>
               <input type="range" min="-0.01" max="0.01" step="0.001" value={noise} onChange={(e) => setNoise(Number(e.target.value))} />
             </label>
             <label>惩罚强度 λ/s² <b>{fmt(penaltyRatio)}</b>
@@ -123,7 +123,7 @@ export function ConditionLab() {
     <section className="svd-lab vector-lab" aria-labelledby="condition-lab-title">
       <div className="svd-lab-head">
         <h3 id="condition-lab-title">读数误差的方向与反演增益</h3>
-        <p>第一路原样报告位移，第二路只报告位移的 s 倍。固定读数误差的长度为 0.001，从只扰动第一路慢慢转到只扰动第二路。</p>
+        <p>第一路报告水平位移，第二路报告竖直位移的 s 倍。读数误差的长度固定为 0.001 毫米。试着把误差从第一路转到第二路。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -155,7 +155,7 @@ export function ConditionLab() {
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>条件数</dt><dd>{fmt(maxGain, 1)}</dd></div>
-            <div><dt>位移误差 (横向, 竖向)</dt><dd>({fmt(dx, 5)}, {fmt(dy, 5)})</dd></div>
+            <div><dt>位移误差（横、竖，毫米）</dt><dd>({fmt(dx, 5)}, {fmt(dy, 5)})</dd></div>
             <div><dt>本次绝对误差放大倍数</dt><dd>{fmt(gain, 2)}</dd></div>
           </dl>
           <p className="svd-note">曲线顶端的刻度是 1/s。本例的最大奇异值恰为 1，所以最大绝对放大倍数与条件数数值相同。</p>

@@ -112,6 +112,14 @@ try {
   await page.locator('#photo astro-island:not([ssr])').waitFor({state:'attached'});
   await page.getByRole('button',{name:'左右互换',exact:true}).click();
   check('交换亮度后点同步移动',(await page.locator('#photo figcaption').innerText()).includes('(2, 3)'));
+  await page.locator('#distance > summary').click();
+  const ruler=page.locator('#distance [aria-labelledby="nearest-title"]');
+  await ruler.scrollIntoViewIfNeeded();
+  await ruler.locator('xpath=ancestor::astro-island[1][not(@ssr)]').waitFor({state:'attached'});
+  await ruler.getByRole('button',{name:'取中点'}).click();
+  check('前言尺边实验先比较距离，不要求内积', (await ruler.locator('dd').allTextContents()).join('|')==='(2.5, 5)|(0.5, −1)|1.25');
+  await setRange(ruler.getByRole('slider'),2.2);
+  check('前言和第九章的笔尖位置一致', (await ruler.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(0.8, −0.4)|0.8');
   await openingMenu.getByText('矩阵与变换').click();
   await page.locator('#grid > summary').click();
   // client:visible waits for the diagram itself to enter the viewport.
@@ -172,7 +180,7 @@ try {
   await page.getByRole('link',{name:'选读路线'}).click();
   check('按问题选读有独立入口', new URL(page.url()).pathname === '/paths/' &&
     await page.locator('.path ol').count() === 4 &&
-    await page.getByRole('link',{name:/亲手调两个按钮/}).getAttribute('href')==='/book/core/12/05/#screen-return');
+    await page.getByRole('link',{name:/调整两项预测/}).getAttribute('href')==='/book/core/12/05/#screen-return');
 
   await page.goto(base + '/book/core/01/');
   await page.locator('summary').filter({ hasText: /^本章目录$/ }).click();
@@ -233,6 +241,18 @@ try {
   await position.press('ArrowRight');
   check('直线最近点的距离平方和内积', await lab.locator('dd').nth(2).innerText() === '0.8' && await lab.locator('dd').nth(3).innerText() === '0');
 
+  for(const [name,cost] of [['与 B 同列','4'],['取中点','1.25'],['与 B 同高','1']]) {
+    await lab.getByRole('button',{name}).click();
+    check('尺边的三个候选位置 · '+name, await lab.locator('dd').nth(2).innerText()===cost);
+  }
+  lab=await openExperiment('/book/core/09/02/','nearest-title');
+  await lab.getByRole('button',{name:'B = (5, 3)'}).click();
+  check('移动标记保留垂足，残差随之改变', (await lab.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(2.8, −1.4)|9.8|0');
+  await lab.getByRole('slider').press('ArrowLeft');
+  await lab.getByRole('button',{name:'回到垂足 H'}).click();
+  await lab.getByRole('button',{name:'B = (3, 4)'}).click();
+  check('同一条垂线上的另一个标记', (await lab.locator('dd').allTextContents()).join('|')==='(2.2, 4.4)|(0.8, −0.4)|0.8|0');
+
   async function openExperiment(route, titleId) {
     await page.goto(base + route);
     const experiment = page.locator('section[aria-labelledby="' + titleId + '"]');
@@ -273,14 +293,14 @@ try {
 
   lab = await openExperiment('/book/core/12/05/#screen-return', 'screen-lab');
   const score = lab.locator('.checks b');
-  check('三格屏幕照抄前两格仍有误差', await score.first().innerText()==='1' && await score.last().innerText()==='(1, 1)');
+  check('三格记录照抄前两格仍有误差', await score.first().innerText()==='1' && await score.last().innerText()==='(1, 1)');
   await lab.getByRole('button',{name:'沿垂线修正'}).click();
-  check('三格屏幕的垂足', await score.first().innerText()==='1/3' && await score.last().innerText()==='(0, 0)');
+  check('三格记录的垂足', await score.first().innerText()==='1/3' && await score.last().innerText()==='(0, 0)');
   await lab.getByRole('button',{name:/丙 ·/}).click();
-  check('沿法向改读数，最佳按法不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
+  check('沿法向改记录，最优分项不变',await score.first().innerText()==='16/3' && await score.last().innerText()==='(0, 0)');
   await lab.getByRole('button',{name:/乙 ·/}).click();
   await lab.getByRole('button',{name:'照抄前两格'}).click();
-  check('第三章的照片乙可以完全复现',await score.first().innerText()==='0');
+  check('第三章的记录乙可以完全复现',await score.first().innerText()==='0');
   check('同一节两条选读路线分别可用',await page.locator('.trail-step').count()===2);
 
   lab = await openExperiment('/preface/', 'two-trials');
@@ -323,7 +343,7 @@ try {
   await setRange(lab.getByRole('slider').first(), 4.25);
   check('改变一格后达到最小平方误差', (await lab.innerText()).includes('0.75。已经最近了'));
   await page.getByRole('navigation', { name: '按问题选读' }).getByRole('link', { name: /检验拟合/ }).click();
-  check('车流实验定位到投影迁移题', new URL(page.url()).hash === '#exercise-9.13' && await page.locator('[id="exercise-9.13"]').count() === 1);
+  check('租车记录定位到投影迁移题', new URL(page.url()).hash === '#exercise-9.13' && await page.locator('[id="exercise-9.13"]').count() === 1);
 
   lab = await openExperiment('/book/core/03/', 'corner-trial-title');
   for (const [input, left, right] of [
@@ -828,10 +848,10 @@ try {
   lab = await openExperiment('/book/core/01/05/', 'free-record-title');
   const heightField = lab.getByRole('slider', {name:/第三栏/});
   check('接线时高度跟随前两栏', await heightField.isDisabled() && (await heightField.inputValue()) === '2');
-  await toggle('解除接线');
+  await toggle('改为手填');
   await setRange(heightField,3);
   check('第三栏可以独立变化', (await lab.getByRole('status').innerText()).includes('(1, 1, 3)'));
-  await toggle(/接回/);
+  await toggle(/恢复合计/);
   check('恢复约束后重新落回平面', (await lab.getByRole('status').innerText()).includes('(1, 1, 2)'));
 
   lab = await openExperiment('/book/core/01/06/', 'two-papers-title');
@@ -1283,7 +1303,7 @@ try {
     const pair = (x,y)=>'('+textNumber(x)+', '+textNumber(y)+')';
     const coords = await lab.locator('svg circle').evaluateAll(nodes=>nodes.map(el=>[el.cx.baseVal.value,el.cy.baseVal.value]));
     check('左逆与复测 · '+[u,v,rule], fields.join('|')===[pair(u,v),textNumber(c),pair(c,2*c),expected].join('|')
-      && coords[0].join()===[78+30*c,225-25*c].join() && coords[1].join()===[78+30*u,225-12.5*v].join());
+      && coords[0].join()===[78+12.5*c,225-25*c].join() && coords[1].join()===[78+12.5*u,225-12.5*v].join());
   }
 
   lab = await openExperiment('/book/core/02/01/', 'ledger-title');
@@ -1481,7 +1501,7 @@ try {
     await setRange(lab.getByRole('slider'), s);
     await lab.getByRole('combobox').selectOption(probe);
     const rows = await lab.locator('tbody tr td:last-child').allTextContents();
-    check('旧表与补测 · ' + probe + ' · ' + s, rows.join('|') === [change, '(4, 8, 1)', extra].join('|'));
+    check('三栏成绩与补记项 · ' + probe + ' · ' + s, rows.join('|') === [change, '(4, 8, 1)', extra].join('|'));
   }
   await page.goto(base + '/book/core/06/01/');
   lab = page.locator('[aria-labelledby="rank-title"]');
@@ -1615,7 +1635,7 @@ try {
       const reading=await lab.getByRole('status').innerText();
       const areas=await lab.evaluate(viewAreas);
       const scale=120/[6,8,10][j];
-      check('三块表的二阶子式 · '+i+','+j,
+      check('计分矩阵的二阶子式 · '+i+','+j,
         reading.includes('= '+String(det).replace('-','−')) && reading.includes('无法') === (det===0) &&
         areas.length===3 && areas.every((area,k)=>Math.abs(area/scale**2-minors[k][j])<1e-5) &&
         await lab.locator('svg rect').count()===4);
@@ -1625,7 +1645,7 @@ try {
   await lab.getByRole('button',{name:'恢复初始选择'}).click();
   check('由实验回到正文的第一、三行与前两列',
     (await lab.getByRole('status').innerText()).includes('1 × 1 − 2 × 0 = 1') &&
-    await lab.getByRole('button',{name:/表 1、3/}).getAttribute('aria-pressed')==='true');
+    await lab.getByRole('button',{name:/栏 1、3/}).getAttribute('aria-pressed')==='true');
 
   lab = await openExperiment('/book/core/07/06/', 'det-parameter-title');
   for (const t of [-3, -2, -1, 0, 0.5, 1, 2, 3]) {
@@ -2278,7 +2298,7 @@ try {
     const cells = (await lab.locator('tbody td').allTextContents()).map(x => Number(x.replace('−', '-')));
     const circles = await lab.locator('svg circle').evaluateAll(nodes => nodes.map(n => n.cx.baseVal.value));
     const lines = await lab.locator('svg line[y1="-10"]').evaluateAll(nodes => nodes.map(n => n.x1.baseVal.value));
-    check('两只表的预测与实测 · '+point+' / '+direction+' / '+step,
+    check('两批板材面积的预测与实算 · '+point+' / '+direction+' / '+step,
       cells.join() === expected.join() && circles.every((x,i) => Math.abs(x-155-180*expected[3*i]) < 0.001)
       && lines.every((x,i) => Math.abs(x-155-180*expected[3*i+1]) < 0.001));
   }
@@ -2356,7 +2376,9 @@ try {
     const first = Number(await rows.first().locator('td').nth(1).innerText());
     const last = Number(await rows.last().locator('td').nth(1).innerText());
     const cost = Number(await lab.locator('dd').innerText());
-    check('初始读数与投影 · ' + [q, mode], Math.abs(first-start)<0.00001 &&
+    const frame = await lab.locator('svg rect[stroke-dasharray]').last().evaluate(r => r.width.baseVal.value / 8);
+    check('末帧虚线框与预测边长一致 · ' + [q, mode], Math.abs(frame-end)<0.00001);
+    check('初始边长与投影 · ' + [q, mode], Math.abs(first-start)<0.00001 &&
       Math.abs(last-end)<0.00001 && Math.abs(cost-loss)<0.000001);
   }
 
@@ -2553,8 +2575,8 @@ try {
   }
 
   await setRange(lab.getByRole('slider'),2);
-  for (const name of ['正转 1 rad/s','转过 30°','墨点 A']) await lab.getByRole('button',{name,exact:true}).click();
-  check('墨点跟着透明片转动',await lab.locator('dd').last().innerText()==='(1, −1.732)' && (await lab.innerText()).includes('相机轴 (−2, 0)'));
+  for (const name of ['正转 1 rad/s','转过 30°','标记点 A']) await lab.getByRole('button',{name,exact:true}).click();
+  check('标记点跟着透明片转动',await lab.locator('dd').last().innerText()==='(1, −1.732)' && (await lab.innerText()).includes('相机轴 (−2, 0)'));
   await lab.getByRole('button',{name:'基座原点 O',exact:true}).click();
   check('十字处经过了另一个点',await lab.locator('dd').last().innerText()==='(0, −2)');
 
@@ -2919,6 +2941,8 @@ try {
     ['/book/core/10/05/', 'balance-step-title'],
     ['/book/core/11/', 'direction-score-title'],
     ['/book/core/11/01/', 'principal-axes-title'],
+    ['/book/core/09/01/', 'nearest-title'],
+    ['/book/core/09/02/', 'nearest-title'],
     ['/book/core/09/06/', 'probe-lab-title'],
     ['/book/core/12/', 'unit-image-title'],
     ['/book/core/12/03/', 'screen-axes-title'],

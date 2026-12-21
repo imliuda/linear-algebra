@@ -112,7 +112,7 @@ $$
 <details data-pagefind-ignore>
 <summary>5. 若 $\lambda_k=0$ 且输出的第 $k$ 个频率坐标为零，能否推断输入的这个坐标也为零？</summary>
 
-任意 $c_k$ 都能满足 $0=\lambda_kc_k$。仪器已经把这个方向消去了。只有额外信息才能决定输入在该方向的分量。
+任意 $c_k$ 都能满足 $0=\lambda_kc_k$。滤波时这个方向已经被消去了。只有额外信息才能决定输入在该方向的分量。
 </details>
 
 <details data-pagefind-ignore>

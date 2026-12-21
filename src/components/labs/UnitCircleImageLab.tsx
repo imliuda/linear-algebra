@@ -26,7 +26,7 @@ export function UnitCircleImageLab({ paperRadius }: { paperRadius?: number } = {
   return <section className="svd-lab vector-lab" aria-labelledby="unit-image-title">
     <div className="svd-lab-head">
       <h3 id="unit-image-title">哪支单位箭头能碰到最远处？</h3>
-      <p>左右两图每一格等长。转动左图的输入箭头，在右图追踪它的终点。{paperRadius === undefined
+      <p>两图每格等长。原变换把向右一步画到 (2, 1)，向上一步画到 (2, −1)。转动左图的单位箭头，在右图追踪它的终点。{paperRadius === undefined
         ? '再保持输入不动，试着转动输出，或只读它的水平分量。'
         : '右图虚线圆是半径为 ' + display(paperRadius) + ' 的纸边，实线画出箭头终点的轨迹。'}</p>
     </div>

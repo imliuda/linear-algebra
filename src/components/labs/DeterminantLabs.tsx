@@ -238,15 +238,15 @@ export function MinorLab() {
   const meters = rows.map(i => i+1).join('、');
   return <section className="svd-lab math-experiment" aria-labelledby="minor-lab-title">
     <div className="svd-lab-head">
-      <h3 id="minor-lab-title">哪两块表能分辨两个输入？</h3>
-      <p>选两列确定输入的单位方格，再点下方的图，比较同一块方格在三个坐标面上的投影。</p>
+      <h3 id="minor-lab-title">成绩单上哪两栏能分清两类题？</h3>
+      <p>x、y、z 依次是答对的基础题、挑战题、组合题数。成绩单按积分、积分折分、奖章数排列。选两类题，把另一类题数固定为零。看单位方格投到哪两栏上还围得出面积。</p>
     </div>
     <div className="experiment-grid">
       <div className="experiment-plot">
         <svg viewBox="0 0 340 218" role="img" aria-label={'取第 '+meters+' 行和 '+inputs+' 两列。子矩阵的两行分别为 '+a+'、'+b+' 和 '+c+'、'+d+'。'}>
           <g fill="var(--muted)" textAnchor="middle">
             {variables.map((name,j) => <text key={name} x={72+40*j} y="36" fontStyle="italic">{name}</text>)}
-            {readings.map((_,i) => <text key={i} x="25" y={73+43*i}>表 {i+1}</text>)}
+            {readings.map((_,i) => <text key={i} x="25" y={73+43*i}>栏 {i+1}</text>)}
           </g>
           <g fill="none" stroke="var(--ink)" strokeWidth="1.6">
             <path d="M56 47H48V174H56 M168 47H176V174H168"/>
@@ -277,8 +277,8 @@ export function MinorLab() {
         </div>
         <div className="experiment-values" role="status" aria-atomic="true">
           <div><span>令 {fixed} = 0</span><b>{a} × {d} − {b} × {c} = {fmt(det)}</b></div>
-          {det === 0 ? '表 2 总读出表 1 的两倍。投影只剩一条线段，无法唯一确定 '+inputs+'。'
-            : '表 '+meters+' 的读数能唯一确定 '+inputs+'。投影面积为 '+Math.abs(det)+'。'+(det<0?'负号表示定向反转。':'')}
+          {det === 0 ? '积分折分总是积分的两倍。投影只剩一条线段，无法唯一确定 '+inputs+'。'
+            : '第 '+meters+' 栏能唯一确定 '+inputs+'。投影面积为 '+Math.abs(det)+'。'+(det<0?'负号表示定向反转。':'')}
         </div>
         <button type="button" className="experiment-reset" onClick={()=>{setRowPair(1);setColPair(0)}}>恢复初始选择</button>
       </div>
@@ -286,12 +286,12 @@ export function MinorLab() {
     <div className="minor-views" role="group" aria-label="保留的行">
       {pairs.map(([i,j],k) => <button key={k} type="button" aria-pressed={rowPair===k}
         onClick={()=>setRowPair(k)}>
-        表 {i+1}、{j+1}
+        栏 {i+1}、{j+1}
         <ProjectedFace entries={views[k].entries} extent={extent}/>
         <span>子式 {fmt(views[k].signedArea)}</span>
       </button>)}
     </div>
-    <p className="experiment-observation">三幅图的刻度相同。表号较小的一项作横坐标，另一项作纵坐标。四个点是方格四个顶点的投影。</p>
+    <p className="experiment-observation">三幅图的刻度相同。靠前的一栏作横坐标，另一项作纵坐标。四个点是方格四个顶点的投影。</p>
   </section>;
 }
 
@@ -339,7 +339,7 @@ export function FaceShearLab() {
     </div>
     <div className="minor-views">
       {pairs.map(([i,j]) => <div key={i+'-'+j}>
-        表 {i+1}、{j+1}
+        栏 {i+1}、{j+1}
         <ProjectedFace entries={[u[i],v[i],u[j],v[j]]} extent={6}/>
         <span>面积 {fmt(Math.abs(u[i]*v[j]-v[i]*u[j]))}</span>
       </div>)}

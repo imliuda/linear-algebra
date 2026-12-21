@@ -70,7 +70,7 @@ export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox="0 0 370 246" role="img" aria-label={`横轴为混合轮数，纵轴为亮度。蓝色实点为左格，橙色空圈为右格。虚线为${unequal ? '按所选份数计算的初始平均值' : '初始平均值'}。`}>
+          <svg viewBox="0 0 370 246" role="img" aria-label={`横轴为混合轮数，纵轴为亮度。实点为左格，空圈为右格。虚线为${unequal ? '按所选份数计算的初始平均值' : '初始平均值'}。`}>
             {[0, 3, 6, 9, 12].map(level => <g key={level}>
               <line className="v-grid" x1={x(0)} x2={x(6)} y1={y(level)} y2={y(level)} stroke="var(--line)" />
               <text x={x(0) - 8} y={y(level) + 4} textAnchor="end" fontSize={12} fill="currentColor">{level}</text>
@@ -122,7 +122,7 @@ export function CoordinateBasisLab() {
     <section className="svd-lab vector-lab" aria-labelledby="coord-title">
       <div className="svd-lab-head">
         <h3 id="coord-title">同一段位移，三组有序基下的坐标</h3>
-        <p>蓝色箭头的终点固定在 (8,3)。先走绿色的一段，再接上橙色的一段，看看交换两支基向量后，哪一步变了。</p>
+        <p>从原点直达 (8,3) 的箭头固定不动。先沿 b₁ 走一段，再沿 b₂ 走一段，看看交换两支基向量后，拐点移到了哪里。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -223,7 +223,7 @@ export function FrameRotationLab() {
             {turnVector && turnAxes ? '箭头和坐标轴一起旋转，箭头相对这两根轴的坐标保持原样。'
               : turnVector ? '只转箭头，两种读法都记录了新的位移。'
               : turnAxes ? '箭头在地面上没动。沿向西的第二轴取负两份，就向东走了两格。'
-              : '蓝箭头表示位移。先沿第一轴走两格，再沿第二轴走一格。'}</p>
+              : '从原点出发的粗箭头表示位移。先沿第一轴走两格，再沿第二轴走一格。'}</p>
         </div>
       </div>
     </div>
@@ -344,27 +344,28 @@ export function ChangeBasisLab() {
 
 export function OneSidedInverseLab() {
   const [u, setU] = useState(3);
-  const [v, setV] = useState(8);
+  const [v, setV] = useState(6);
   const [rule, setRule] = useState('first');
   const c = rule === 'first' ? u : v / 2;
   const consistent = v === 2 * u;
   const pair = (x: number, y: number) => '(' + fmt(x) + ', ' + fmt(y) + ')';
-  const xPixel = (x: number) => 78 + 30 * x;
+  const xPixel = (x: number) => 78 + 12.5 * x;
   const yPixel = (y: number) => 225 - 12.5 * y;
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="inverse-record-title">
       <div className="svd-lab-head">
-        <h3 id="inverse-record-title">两种还原规则何时给出同一个数？</h3>
-          <p>橙圈是收到的记录，绿点是按所选规则还原后复测的结果。先比较两种规则对 (3, 8) 的处理，再把第二项调到 6，重复比较。</p>
+        <h3 id="inverse-record-title">两种读法会把笔尖放在同一点吗？</h3>
+        <p>每格代表 1 毫米。空圈标出抄下的坐标，实点是按所选规则在直线上找到的点。先试 (3, 6)，再把纵坐标改成 8。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg role="img" aria-label={'收到 ' + pair(u,v) + '，复测 ' + pair(c,2*c)} viewBox="0 0 360 293">
+          <svg role="img" aria-label={'抄录点 ' + pair(u,v) + '，直线上的点 ' + pair(c,2*c)} viewBox="0 0 226 293">
             <g className="v-grid">
               {Array.from({length: 11}, (_, i) => i-2).map(t => <g key={t}>
                 <line x1={xPixel(t)} x2={xPixel(t)} y1={yPixel(-4)} y2={yPixel(16)} />
                 <line x1={xPixel(-2)} x2={xPixel(8)} y1={yPixel(2*t)} y2={yPixel(2*t)} />
+                {t < 8 && <line x1={xPixel(-2)} x2={xPixel(8)} y1={yPixel(2*t+1)} y2={yPixel(2*t+1)} />}
               </g>)}
               <line className="v-axis" x1={xPixel(-2)} x2={xPixel(8)} y1={yPixel(0)} y2={yPixel(0)} />
               <line className="v-axis" x1={xPixel(0)} x2={xPixel(0)} y1={yPixel(-4)} y2={yPixel(16)} />
@@ -384,10 +385,10 @@ export function OneSidedInverseLab() {
         </div>
         <div className="svd-panel">
           <div className="vector-controls">
-            <label>收到的第一项 u <b>{fmt(u)}</b>
+            <label>横坐标 u（毫米） <b>{fmt(u)}</b>
               <input type="range" min="-2" max="8" step="0.5" value={u} onChange={e=>setU(Number(e.target.value))} />
             </label>
-            <label>收到的第二项 v <b>{fmt(v)}</b>
+            <label>纵坐标 v（毫米） <b>{fmt(v)}</b>
               <input type="range" min="-4" max="16" step="0.5" value={v} onChange={e=>setV(Number(e.target.value))} />
             </label>
             <label>还原规则
@@ -398,8 +399,8 @@ export function OneSidedInverseLab() {
           </div>
           <dl className="svd-readout" aria-live="polite">
             <div><dt>收到的记录</dt><dd>{pair(u,v)}</dd></div>
-            <div><dt>按规则还原的 c</dt><dd>{fmt(c)}</dd></div>
-            <div><dt>复测 D(c)</dt><dd>{pair(c,2*c)}</dd></div>
+            <div><dt>还原的横坐标 z</dt><dd>{fmt(c)}</dd></div>
+            <div><dt>笔尖位置 D(z)</dt><dd>{pair(c,2*c)}</dd></div>
             <div><dt>两项能否同时复现</dt><dd>{consistent ? '可以' : '不能'}</dd></div>
           </dl>
         </div>

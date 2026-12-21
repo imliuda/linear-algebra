@@ -31,8 +31,8 @@ export function ProbeQRLab() {
   ];
   return <section className="svd-lab vector-lab" aria-labelledby="probe-qr-title">
     <div className="svd-lab-head">
-      <h3 id="probe-qr-title">四路读数的正交消元</h3>
-      <p>每一对行同时取和与差，再各除以 √2。竖线右边是一起变换的读数，最右列是用同一个估计 (2, 0, 1) 计算的残差。显示值取到小数点后三位。</p>
+      <h3 id="probe-qr-title">把平板的四个高度分成两对</h3>
+      <p>原表右侧是四处高度（毫米）。每一对行同时取和与差，再各除以 √2。竖线右边是一起变换的读数，最右列是用同一个估计 (2, 0, 1) 计算的残差。显示值取到小数点后三位。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">

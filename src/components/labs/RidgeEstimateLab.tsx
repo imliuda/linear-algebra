@@ -21,8 +21,8 @@ export function RidgeEstimateLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="ridge-estimate-title">
       <div className="svd-lab-head">
-        <h3 id="ridge-estimate-title">同一条弱读数的三种估计</h3>
-        <p>标准件的真值用竖虚线标记。每条绿线给出读数偏差从 −0.001 到 0.001 时可能得到的估计，空圈标出无偏差时的结果，橙点是当前估计。</p>
+        <h3 id="ridge-estimate-title">从缩图估计原高度</h3>
+        <p>图上各数均以毫米为单位。竖虚线标出原高度。每行线段表示读数偏差从 −0.001 到 0.001 时的估计范围，空圈标出读数准确时的结果，实心点是当前估计。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -49,7 +49,7 @@ export function RidgeEstimateLab() {
           </svg>
         </div>
         <div className="svd-panel">
-          <div className="vector-presets" role="group" aria-label="标准件的真值">
+          <div className="vector-presets" role="group" aria-label="测试图的真值">
             {[0,1,2].map(n=><button type="button" key={n} aria-pressed={n===truth} className={n===truth?'active':''}
               onClick={()=>setTruth(n)}>真值 {n}</button>)}
           </div>

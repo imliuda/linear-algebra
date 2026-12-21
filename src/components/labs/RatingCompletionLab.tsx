@@ -13,7 +13,7 @@ export function RatingCompletionLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="rating-completion-title">
     <div className="svd-lab-head">
       <h3 id="rating-completion-title">同样的已知评分，多种补全</h3>
-      <p>固定对角两格，令右上格为 x，左下格自动取 4/x。绿色框是训练记录，虚线框是待预测位置，橙色框只用于核对。分数显示到小数点后三位。</p>
+      <p>固定对角两格，令右上格为 x，左下格自动取 4/x。标着“已知”的格子用于训练，虚线框内的评分未知，标着“留出”的格子只用于核对。分数显示到小数点后三位。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">

@@ -19,8 +19,8 @@ export function DirectionScoreLab() {
   return (
     <section className="svd-lab vector-lab" aria-labelledby="direction-score-title">
       <div className="svd-lab-head">
-        <h3 id="direction-score-title">固定向右一格，再改变纵向步数</h3>
-        <p>横轴是位移 (1, s) 的第二个坐标，纵轴是这次位移得到的分数。圆点落在零线下方，就找到了一支得负分的箭头。</p>
+        <h3 id="direction-score-title">固定向右一毫米，再改变纵向偏差</h3>
+        <p>横轴是金属板上的十字向上偏的毫米数 s，负数表示向下。纵轴是这次偏移的得分。圆点落在零线下方，就找到了一支得负分的箭头。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">

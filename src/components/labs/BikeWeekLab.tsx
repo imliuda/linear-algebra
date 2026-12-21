@@ -26,7 +26,7 @@ export function BikeWeekLab() {
   const addition = data.weights[day][rank-1] * data.modes[rank-1][hour];
   return <section className="svd-lab vector-lab" aria-labelledby="bike-week-title">
     <div className="svd-lab-head"><h3 id="bike-week-title">周表的原曲线和重构曲线</h3>
-      <p>实线是训练期同星期、同时段的平均租借次数，虚线是保留所选项数后的重构。移动竖线可以逐小时核对。</p></div>
+      <p>实线是 2011 年初至 2012 年 6 月底，整个共享单车系统在同一星期几、同一小时内的平均租借次数。虚线是重构结果。移动竖线可以逐小时核对。</p></div>
     <div className="svd-lab-grid bike-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 418 220" role="img" aria-label={days[day] + '平均租借曲线和秩 ' + rank + ' 的重构曲线'}>
         {[0, 200, 400, 600].map(n => <g key={n}>
@@ -73,7 +73,7 @@ export function ForecastGapLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="forecast-gap-title">
     <div className="svd-lab-head">
       <h3 id="forecast-gap-title">七个早班的重构和预报</h3>
-      <p>选取 2012 年 7 月第一周的一个早班。先看八点前能报出的两个数，再揭开当班记录。切换传法时仍核对同一个小时。</p>
+      <p>选取 2012 年 7 月第一周的一个早班，预报全系统八点到九点的租借次数。先看八点前能报出的两个数，再揭开当班记录。切换传法时仍核对同一个小时。</p>
     </div>
     <div className="vector-presets">
       {data.mornings.map((r,i) => <button key={r.date} type="button" className={i===index ? 'active' : ''}
@@ -140,7 +140,7 @@ export function TuesdayLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="tuesday-title">
     <div className="svd-lab-head">
       <h3 id="tuesday-title">十三个周二共用一个预报</h3>
-      <p>绿点依次为测试期每个周二 17 时的实际次数。移动横线，观察各条竖线的长度。只有“日历预测”来自预先拟合的模型，其余位置供事后比较。</p>
+      <p>圆点依次为测试期每个周二 17 时到 18 时全系统的实际租借次数。移动预测横线，观察各条竖虚线的长度。只有“日历预测”来自预先拟合的模型，其余位置供事后比较。</p>
     </div>
     <div className="vector-presets">
       {options.map(({name,value})=><button key={name} type="button" aria-pressed={guess===value}

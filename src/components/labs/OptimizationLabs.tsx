@@ -31,7 +31,7 @@ export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
     <section className="svd-lab vector-lab" aria-labelledby="simplex-lab-title">
       <div className="svd-lab-head">
         <h3 id="simplex-lab-title">收益方向与最优面</h3>
-        <p>蓝箭头指向收益增加的方向，虚线标出最大收益。改变系数，看它们分别怎样转动。</p>
+        <p>两种散茶各有 4 千克，一天最多包装 6 千克。改变每千克的收益，观察表示收益增长方向的箭头和标出最高收益的虚线。</p>
       </div>
       <div className="svd-lab-grid geometry-grid">
         <div className="svd-plot-wrap">
@@ -84,7 +84,7 @@ export function SimplexLab({ initialC1 = 2, initialC2 = 3 } = {}) {
             <div><dt>全部最优方案</dt><dd>{!length ? '整个五边形' : (winners.length === 2 ? '线段 ' : '顶点 ') + winners.map(([x, y]) => `(${x},${y})`).join(' — ')}</dd></div>
             <div><dt>目标方向</dt><dd>({fmt(c1, 1)}, {fmt(c2, 1)})</dd></div>
           </dl>
-          <p className="svd-note">{!length ? '任一可行点的收益都为零。' : winners.length === 2 ? '沿橙色边移动时，位移与蓝箭头垂直，收益保持最大值。' : '最大收益的等值线只接触一个顶点。'}</p>
+          <p className="svd-note">{!length ? '任一可行点的收益都为零。' : winners.length === 2 ? '沿两个最优顶点之间的边移动时，位移与箭头垂直，收益保持最大值。' : '最大收益的等值线只接触一个顶点。'}</p>
         </div>
       </div>
     </section>
@@ -123,13 +123,13 @@ export function TrialStepLab({ damping = false }) {
 
   return <section className="svd-lab vector-lab" aria-labelledby={title}>
     <div className="svd-lab-head"><h3 id={title}>{damping ? '阻尼、预测下降与真实下降' : '切线上的预测与曲线上的真实残差'}</h3>
-    <p>横轴是参数，纵轴是残差。实线是实际残差，虚线是当前点处的切线。方块是起点，空心圆按切线预测，实心圆按原式重算。</p></div>
+    <p>方板目标面积为 4 平方米。横轴是边长 x（米），纵轴是面积偏差 x² − 4（平方米）。负半轴只看函数，裁板只取正边长。实线是原函数，虚线是切线。方块是起点，空心圆按切线预测，实心圆按原式重算。</p></div>
     <div className="svd-lab-grid geometry-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 420 260" role="img" aria-label={'从 '+fmt(x)+' 到 '+fmt(trial,4)+'，预测残差 '+fmt(predicted,4)+'，实际残差 '+fmt(actual,4)}>
         <g stroke="var(--line)"><line x1="42" x2="392" y1={sy(0)} y2={sy(0)}/>
           <line x1={sx(0)} x2={sx(0)} y1="38" y2="216"/></g>
-        <text x="12" y="23" fill="var(--ink)" fontSize="13">残差</text>
-        <text x="374" y="250" fill="var(--ink)" fontSize="13">参数</text>
+        <text x="12" y="23" fill="var(--ink)" fontSize="13">残差（平方米）</text>
+        <text x="331" y="250" fill="var(--ink)" fontSize="13">x（米）</text>
         {[left,0,right].map(t => <text key={t} x={sx(t)} y="233" fontSize="12" fill="var(--ink)" textAnchor="middle">{fmt(t)}</text>)}
         <text x="34" y={sy(0)+4} fontSize="12" textAnchor="end" fill="var(--ink)">0</text>
         <polyline points={curve} fill="none" stroke="var(--green)" strokeWidth="2.5"/>
@@ -156,7 +156,7 @@ export function TrialStepLab({ damping = false }) {
         </>}
       </dl>
       <p className="svd-note">{x === 0 ? '切线水平，任何步长都给出相同的线性预测。取最短步 0，实际残差仍为 −4。' :
-        r === 0 ? '当前读数已达到目标，步长和残差都为零。' :
+        r === 0 ? 'x² = 4，达到目标。步长和残差都为零。' :
         damping ? (ratio !== null && ratio > 0.1 ? '按本节阈值接受。下次从新点重新计算斜率。' : '按本节阈值拒绝。保留当前点，加大阻尼后重算。') :
         '两枚圆点的纵向差恰好等于 h²。试试把起点移到 0.1，再移到 0。'}</p>
     </div></div>
@@ -178,25 +178,33 @@ export function GrowthReadingsLab() {
   const sy = (y: number) => 196 - 17 * y;
   const curve = Array.from({ length: 61 }, (_,i) => sx(i/20) + ',' + sy(predict(i/20))).join(' ');
   return <section className="svd-lab vector-lab" aria-labelledby="growth-fit-title">
-    <div className="svd-lab-head"><h3 id="growth-fit-title">增长曲线与四个时刻的残差</h3>
-    <p>每分钟乘同一个数。圆点是原始记录，曲线从所选的起始值出发。竖线越长，这一行的误差越大。</p></div>
+    <div className="svd-lab-head"><h3 id="growth-fit-title">方块放大时，哪一帧的边长误差最大？</h3>
+    <p>下排每分钟截一帧。浅色方块按实测边长画，虚线框按预测边长画，两者的左下角对齐。调节放大倍数，看看哪一帧的两条上边相差最远。上图用圆点记实测值，曲线给出预测值。</p></div>
     <div className="svd-lab-grid geometry-grid growth-grid"><div className="svd-plot-wrap">
-      <svg viewBox="0 0 420 240" role="img" aria-label={'每分钟乘 '+fmt(factor)+'，第三分钟预测 '+fmt(predict(3),4)}>
+      <svg viewBox="0 0 420 350" role="img" aria-label={'每分钟乘 '+fmt(factor)+'，第三分钟预测 '+fmt(predict(3),4)+' 厘米'}>
         {[0,2,4,6,8,10].map(y => <g key={y}><line x1="48" x2="364" y1={sy(y)} y2={sy(y)} stroke="var(--line)"/>
           <text x="40" y={sy(y)+4} textAnchor="end" fontSize="12" fill="var(--ink)">{y}</text></g>)}
-        <text x="14" y="17" fontSize="13" fill="var(--ink)">读数</text>
+        <text x="56" y="17" fontSize="13" fill="var(--ink)">边长（厘米）</text>
         <text x="372" y="222" fontSize="13" fill="var(--ink)">分钟</text>
         <polyline points={curve} fill="none" stroke="var(--green)" strokeWidth="2.5"/>
         {readings.map((y,t) => <g key={t}><line x1={sx(t)} x2={sx(t)} y1={sy(y)} y2={sy(predict(t))} stroke="var(--orange)" strokeWidth="3"/>
           <circle cx={sx(t)} cy={sy(y)} r="4" fill="var(--ink)"/>
           <text x={sx(t)} y="221" textAnchor="middle" fontSize="12" fill="var(--ink)">{t}</text></g>)}
+        {readings.map((y,t) => {
+          const measured = 8*y, expected = 8*predict(t);
+          return <g key={t} transform={'translate('+(sx(t)-36)+' 318)'}>
+            <rect y={-measured} width={measured} height={measured} fill="var(--green)" fillOpacity=".2" stroke="var(--green)" />
+            <rect y={-expected} width={expected} height={expected} fill="none" stroke="var(--ink)" strokeDasharray="4 3" strokeWidth="1.6" />
+            <text x="36" y="21" textAnchor="middle" fill="var(--ink)">{y} cm</text>
+          </g>;
+        })}
       </svg></div><div className="svd-panel">
       <div className="vector-controls"><label>每分钟的倍数 {fmt(factor)}<input type="range" min="1" max="1.7" step="0.01" value={factor} onChange={e => setFactor(Number(e.target.value))}/></label>
       <label>起始值的依据<select value={fitStart ? 'fit' : 'known'} onChange={e => setFitStart(e.target.value === 'fit')}>
-        <option value="known">独立校准，固定为 2</option>
-        <option value="fit">四条读数等权，共同估计</option>
+        <option value="known">原图设定为 2 厘米</option>
+        <option value="fit">四帧都用尺量，等权估计</option>
       </select></label></div>
-      <table className="calc-table"><thead><tr><th>分钟</th><th>实测</th><th>预测</th><th>残差</th></tr></thead>
+      <table className="calc-table"><thead><tr><th>分钟</th><th>实测边长</th><th>预测边长</th><th>残差</th></tr></thead>
         <tbody>{readings.map((y,t) => <tr key={t}><th>{t}</th><td>{y}</td><td>{fmt(predict(t),5)}</td><td>{fmt(errors[t],5)}</td></tr>)}</tbody>
       </table>
       <dl className="svd-readout" aria-live="polite"><div style={{gridColumn:'1 / -1'}}><dt>四项误差平方和的一半</dt><dd>{fmt(errors.reduce((sum,e) => sum + e*e,0)/2,6)}</dd></div></dl>

@@ -1,7 +1,7 @@
 import { basePath } from '@/scripts/site';
 import { useState } from 'react';
 
-const names = ['照片','高差','曲线','车流','镜头','机械臂'];
+const names = ['照片','高差','曲线','租车','镜头','机械臂'];
 const fmt = (v:number)=>Number(v.toFixed(3));
 function Scene({mode,t}:{mode:number;t:number}) {
   const q = 4*t;
@@ -44,7 +44,7 @@ function Scene({mode,t}:{mode:number;t:number}) {
           <text x={55+i*69} y={139-11*v} textAnchor="middle">{v}</text>
         </g>)}
         <path d="M30 155v8H150v-8M168 155v8h120v-8" fill="none" stroke="var(--muted)"/>
-        <text x="90" y="182" textAnchor="middle">共 10 辆</text><text x="228" y="182" textAnchor="middle">共 10 辆</text>
+        <text x="90" y="182" textAnchor="middle">共 10 次</text><text x="228" y="182" textAnchor="middle">共 10 次</text>
       </>;
     case 4:
       return <>
@@ -75,7 +75,7 @@ export default function KernelLab() {
     ['左增右减 '+fmt(2*t),'两格各给对方一半。总和始终为 4，处理后的两格始终为 (2, 2)。','/preface/#loss'],
     ['三点都升高 '+fmt(t)+' 米','共同抬高只改变相对于海平面的高度。三段高差都不变。','/review/#heights'],
     ['加上 '+fmt(4*t)+'t(t−1)','原曲线是 2 + 2t。附加项在 0 和 1 处都为零，两个端点的读数不变，曲线内部却能改变。','/book/core/04/06/'],
-    ['奇数段各多记 '+Math.round(5*t)+' 辆','每相邻两段的合计都是 10 辆。只留这样的合计，就看不见交替增加和减少的分量。','/book/topics/b/04/03/'],
+    ['第 1、3 段各多 '+Math.round(5*t)+' 次','租车点把一天等分成四段，原本每段租出 5 次。第 1、3 段各多几次，第 2、4 段就各少几次。若只留前半天和后半天各自的合计，仍然都是 10 次。','/book/topics/b/04/03/#day-vector'],
     ['深度变为原来的 '+fmt(1+t)+' 倍','把空间点沿视线移远，X、Y、Z 同比增大，像点 (X/Z, Y/Z) 不变。投影本身非线性，在这一点的导数把径向速度送到零。','/book/topics/c/06/05/'],
     ['肩角 '+fmt(60*t)+'°，相对肘角 '+fmt(-120*t)+'°','从伸直处起步，角速度按 1 和 −2 配合，指尖初速度为零。转过 h 后，横坐标变成 2 cos h。零速度只说中了起步那一刻。','/book/topics/c/06/summary/#insight'],
   ];

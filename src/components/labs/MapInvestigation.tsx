@@ -5,7 +5,7 @@ const tasks = [
   ['压平', '拖动 t，让两支箭头落在同一条直线上。还有第二个位置吗？'],
   ['重合', '空心圈标出 (1, 0) 重画后的位置。另找一个点，让它重画后也落进圈里。'],
   ['落空', '三个目标中，哪一个无论怎样选原来的点都画不到？'],
-  ['最近', '红圈在 (3, 1)。拖动蓝点，找出平方误差最小的可达位置。'],
+  ['最近', '目标空圈在 (3, 1)。沿对角线拖动实心点，让连向空圈的虚线尽量短。'],
   ['拆解', '把整张纸的变化拆成三步。试试 t 超过 2 时，哪一步负责翻面？'],
   ['误差', '让 t 靠近 2。给读数加上同样长的误差，沿哪一个方向最难恢复？'],
 ];
@@ -116,7 +116,7 @@ export function MapInvestigation({ start = 0, through = 5 }: { start?: number; t
       <div className="choices">{(task === 5 ? [1,1.9,1.999,2,2.001] : [0,1,2,3]).map(value =>
         <button type="button" key={value} aria-pressed={t===value} onClick={() => setParameter(value)}>t = {value}</button>
       )}</div>
-      <p>实心点和空心圈分别跟着向右、向上的单位步走。蓝线标出单位圆的去向。</p>
+      <p>实心点和空心圈分别跟着向右、向上的单位步走。实线轮廓标出单位圆的去向。</p>
     </>}
     {task === 0 && <p className="result" role="status">两步分别到 {pair(2,t)}、{pair(t,2)}。
       {det === 0 ? (t === 2 ? '两步重合，落点只取决于和 x + y。' : '两步正好相反，落点只取决于差 x − y。') : '两步还能围出一块有面积的平行四边形。'}</p>}
@@ -132,7 +132,7 @@ export function MapInvestigation({ start = 0, through = 5 }: { start?: number; t
     </>}
     {task === 3 && <>
       <label>落点的横坐标 = {position}<input type="range" min="-2" max="4" step=".1" value={position} onChange={e => setPosition(Number(e.target.value))}/></label>
-      <p role="status">输出 {pair(position,position)}，平方误差 {fmt(error)}。{position === 2 ? '再动就远了。剩下的 (1, −1) 与整条线垂直。' : '红色虚线还能缩短。试着让它与可达直线成直角。'}</p>
+      <p role="status">输出 {pair(position,position)}，平方误差 {fmt(error)}。{position === 2 ? '再动就远了。剩下的 (1, −1) 与整条线垂直。' : '连向目标的虚线还能缩短。试着让它与可达直线成直角。'}</p>
     </>}
     {task === 4 && <>
       <p role="status">{[

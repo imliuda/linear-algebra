@@ -23,9 +23,51 @@ order: 0
 
 import { CurveCorrectionLab, PolyLab } from '../../../../components/labs/FunctionSpaceLabs.tsx';
 
-一张测量表只剩两栏。横坐标为 0 时，曲线的高度是 2，横坐标为 1 时，高度是 4。根据这两个数，能把原图画回来吗？
+给一座石拱桥画侧面图时，测量员在桥拱下缘量了两处。A 离水面 2 米，B 离水面 4 米。两点水平相距 4 米。我们想知道，从 A 水平向右量 2 米，拱底离水面多高。
 
-如果原图是一条直线，两点就够了。写成 $a+bt$，由 $a=2$、$a+b=4$ 算出 $a=b=2$。但若原图也可能是一条抛物线，$2+3t-t^2$ 同样符合这两栏。两张图在中间的高度不同。
+<figure class="math-figure">
+<svg viewBox="0 0 440 227" role="img" aria-label="石拱桥侧面图。桥拱左侧的 A、B 两点水平相距 4 米，离水面分别高 2 米和 4 米。两点之间的实线拱弧高于虚线段 AB，问号标出水平走到一半的位置。">
+<g fill="none" stroke="currentColor" stroke-linejoin="round">
+<path d="M8 175V62Q220 18 432 62V175H393.17Q220 -3.5 46.83 175Z" fill="var(--ink)" fill-opacity=".055" stroke-width="1.6"/>
+<path d="M8 69Q220 25 432 69M8 41Q220 -3 432 41" stroke-width="2"/>
+<path d="M8 51Q220 7 432 51M10 40.6v21M40 34.9v21M70 30v21M100 26v21M130 23v21M160 20.8v21M190 19.4v21M220 19v21M250 19.4v21M280 20.8v21M310 23v21M340 26v21M370 30v21M400 34.9v21M430 40.6v21" stroke-width="1.3"/>
+<path d="M10 41V62M100 26V47M220 19V40M340 26V47M430 41V62" stroke-width="4"/>
+<path d="M8 164H42M8 150H55M8 136H70M8 122H87M8 108H103M8 94H131M8 80H167M432 164H398M432 150H385M432 136H370M432 122H353M432 108H337M432 94H309M432 80H273" opacity=".13"/>
+<path d="M33.74 175Q220 -31.5 406.26 175H393.17Q220 -3.5 46.83 175Z" fill="var(--paper)"/>
+<path d="M58 163.9L45.7 162.2M76 147.5L65.1 143.2M94 133L84.4 126.5M112 120.5L103.8 111.9M130 109.9L123.2 99.7M148 101.2L142.5 89.6M166 94.4L161.9 81.8M184 89.6L181.3 76.2M202 86.7L200.6 72.9M220 85.8L220 71.8M238 86.7L239.4 72.9M256 89.6L258.7 76.2M274 94.4L278.1 81.8M292 101.2L297.5 89.6M310 109.9L316.8 99.7M328 120.5L336.2 111.9M346 133L355.6 126.5M364 147.5L374.9 143.2M382 163.9L394.3 162.2" opacity=".5"/>
+<path d="M46.83 175Q220 -3.5 393.17 175" stroke-width="2.2"/>
+<path d="M4 175H436M17 182H66M34 189H53M209 182H292M240 188H266M350 182H421M333 188H365" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M94 133V175M178 91V175" stroke="var(--muted)" stroke-width="1.3"/>
+<path d="M94 133L178 91" stroke-dasharray="4 3" stroke-width="1.6"/>
+<path d="M94 133Q136 101.5 178 91" stroke="var(--green)" stroke-width="4"/>
+<path d="M136 106.75V175" stroke="var(--orange)" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M94 182V207M178 182V207M94 199H114M158 199H178M99 196L94 199L99 202M173 196L178 199L173 202" stroke-width="1.2"/>
+</g>
+<g stroke="var(--paper)" stroke-width="1.7">
+<circle cx="94" cy="133" r="5.3" fill="var(--green)"/>
+<circle cx="178" cy="91" r="5.3" fill="var(--green)"/>
+<circle cx="136" cy="106.75" r="4.5" fill="var(--orange)"/>
+</g>
+<g font-size="16" text-anchor="middle" font-weight="500">
+<g stroke="var(--paper)" stroke-width="5" paint-order="stroke" font-weight="700">
+<text x="78" y="121">A</text>
+<text x="171" y="73">B</text>
+<text x="136" y="139" font-size="21">?</text>
+</g>
+<text x="114" y="163">2 米</text>
+<text x="198" y="141">4 米</text>
+<text x="136" y="205">4 米</text>
+<text x="319" y="166" font-size="14">水面</text>
+</g>
+</svg>
+<figcaption>只量了 A、B 两处。虚线段是拉直的细绳，问号正上方是待测位置。</figcaption>
+</figure>
+
+在 A、B 之间拉直一根细绳。细绳中点离水面 3 米，可图纸上要画的是桥拱。绳子在中点离桥拱还有多远？
+
+把 A 到 B 的水平距离看作一个单位，A 处记作 $t=0$，B 处记作 $t=1$，要求的是 $t=1/2$ 处的高度。先看看仅凭两端的高度能确定什么。
+
+如果只画细绳，写成直线 $a+bt$，由 $a=2$ 和 $a+b=4$ 算出 $a=b=2$。画桥拱时，抛物线 $2+3t-t^2$ 也经过 A、B。它在中点高 $3.25$ 米，比细绳高 25 厘米。这个数是算出来的，还没在桥上量过。
 
 刚才的方程组有唯一解，怎么还会有两张图？因为在列方程以前，写下 $a+bt$ 的时候，我们就已经把所有抛物线排除在外了。**只凭两项读数能恢复什么，取决于允许哪些曲线参加选择。**
 
@@ -41,7 +83,7 @@ import { CurveCorrectionLab, PolyLab } from '../../../../components/labs/Functio
 
 ## 为什么还要研究子空间
 
-再看符合测量表的那两条曲线。抛物线减去直线，得到 $t-t^2$。这个差本身也是一个函数，在 0 和 1 处都等于零。给直线加上它的两倍、三倍，甚至减去它，两栏读数都不会变。
+再看经过 A、B 的那两条曲线。抛物线减去直线，得到 $t-t^2$。这个差本身也是一个函数，在 0 和 1 处都等于零。给直线加上它的两倍、三倍，甚至减去它，两栏读数都不会变。
 
 所以，找到了一个答案以后，可以改问**给它加上什么，已经量过的数才不会变？** [第三章的通解](/book/core/02/04/)里已经有了这个想法。设 $x_0$ 是 $Ax=b$ 的一个解，给它加上一份改动 $h$，就有
 
@@ -57,7 +99,7 @@ $$
 
 ## 只改一个数，整条曲线会怎样变
 
-现在找回了另一栏。完整的[测量表](/book/core/02/summary/)记录了 $t=-1,0,1$ 三处的高度。若只考虑次数不超过二的多项式，这三个数足以确定原图。
+先离开桥拱，回到[第三章的曲线记录](/book/core/02/summary/)。曲线画在坐标纸上，可以延伸到 $t=0$ 的左边。这里在 $t=-1,0,1$ 三处记下高度，负数表示点在横轴下方。$t=-1$ 是纸上的位置，桥上只研究 $0\le t\le 1$ 这一段。
 
 画完图才发现，左栏少记了一格。中栏和右栏都对。除了重新解一次方程组，还有什么办法能把图改对？
 
@@ -80,7 +122,7 @@ $$
 h(-1)=1,\qquad h(0)=0,\qquad h(1)=0.
 $$
 
-先猜一猜。左边的点升高了，在右边两个固定点的正中间，也就是 $t=\tfrac12$ 处，曲线会往哪边动？第一幅图用虚线保留原图，实线画出新图。第二幅图只画它们的差，留意橙点落在零线的哪一侧。
+先猜一猜。左边的点升高了，在右边两个固定点的正中间，也就是 $t=\tfrac12$ 处，曲线会往哪边动？第一幅图用虚线保留原图，实线画出新图。第二幅图只画它们的差，留意中点处的差落在零线的哪一侧。
 
 <CurveCorrectionLab client:visible />
 
@@ -132,51 +174,9 @@ $$
 
 <span id="桥拱比细绳高多少"></span>
 
-## 只量了两处，图纸上能先画出什么
+## 回到桥上，绳子离桥拱有多远
 
-给一座石拱桥画侧面图时，测量员在桥拱下缘量了两处。A 离水面 2 米，B 离水面 4 米。两点水平相距 4 米。我们想知道，从 A 水平向右量 2 米，拱底离水面多高。
-
-<figure class="math-figure">
-<svg viewBox="0 0 440 227" role="img" aria-label="石拱桥侧面图。桥拱左侧的 A、B 两点水平相距 4 米，离水面分别高 2 米和 4 米。两点之间的实线拱弧高于虚线段 AB，问号标出水平走到一半的位置。">
-<g fill="none" stroke="currentColor" stroke-linejoin="round">
-<path d="M8 175V62Q220 18 432 62V175H393.17Q220 -3.5 46.83 175Z" fill="var(--ink)" fill-opacity=".055" stroke-width="1.6"/>
-<path d="M8 69Q220 25 432 69M8 41Q220 -3 432 41" stroke-width="2"/>
-<path d="M8 51Q220 7 432 51M10 40.6v21M40 34.9v21M70 30v21M100 26v21M130 23v21M160 20.8v21M190 19.4v21M220 19v21M250 19.4v21M280 20.8v21M310 23v21M340 26v21M370 30v21M400 34.9v21M430 40.6v21" stroke-width="1.3"/>
-<path d="M10 41V62M100 26V47M220 19V40M340 26V47M430 41V62" stroke-width="4"/>
-<path d="M8 164H42M8 150H55M8 136H70M8 122H87M8 108H103M8 94H131M8 80H167M432 164H398M432 150H385M432 136H370M432 122H353M432 108H337M432 94H309M432 80H273" opacity=".13"/>
-<path d="M33.74 175Q220 -31.5 406.26 175H393.17Q220 -3.5 46.83 175Z" fill="var(--paper)"/>
-<path d="M58 163.9L45.7 162.2M76 147.5L65.1 143.2M94 133L84.4 126.5M112 120.5L103.8 111.9M130 109.9L123.2 99.7M148 101.2L142.5 89.6M166 94.4L161.9 81.8M184 89.6L181.3 76.2M202 86.7L200.6 72.9M220 85.8L220 71.8M238 86.7L239.4 72.9M256 89.6L258.7 76.2M274 94.4L278.1 81.8M292 101.2L297.5 89.6M310 109.9L316.8 99.7M328 120.5L336.2 111.9M346 133L355.6 126.5M364 147.5L374.9 143.2M382 163.9L394.3 162.2" opacity=".5"/>
-<path d="M46.83 175Q220 -3.5 393.17 175" stroke-width="2.2"/>
-<path d="M4 175H436M17 182H66M34 189H53M209 182H292M240 188H266M350 182H421M333 188H365" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M94 133V175M178 91V175" stroke="var(--muted)" stroke-width="1.3"/>
-<path d="M94 133L178 91" stroke-dasharray="4 3" stroke-width="1.6"/>
-<path d="M94 133Q136 101.5 178 91" stroke="var(--green)" stroke-width="4"/>
-<path d="M136 106.75V175" stroke="var(--orange)" stroke-width="1.6" stroke-dasharray="4 3"/>
-<path d="M94 182V207M178 182V207M94 199H114M158 199H178M99 196L94 199L99 202M173 196L178 199L173 202" stroke-width="1.2"/>
-</g>
-<g stroke="var(--paper)" stroke-width="1.7">
-<circle cx="94" cy="133" r="5.3" fill="var(--green)"/>
-<circle cx="178" cy="91" r="5.3" fill="var(--green)"/>
-<circle cx="136" cy="106.75" r="4.5" fill="var(--orange)"/>
-</g>
-<g font-size="16" text-anchor="middle" font-weight="500">
-<g stroke="var(--paper)" stroke-width="5" paint-order="stroke" font-weight="700">
-<text x="78" y="121">A</text>
-<text x="171" y="73">B</text>
-<text x="136" y="139" font-size="21">?</text>
-</g>
-<text x="114" y="163">2 米</text>
-<text x="198" y="141">4 米</text>
-<text x="136" y="205">4 米</text>
-<text x="319" y="166" font-size="14">水面</text>
-</g>
-</svg>
-<figcaption>只量了 A、B 两处。虚线段是拉直的细绳，橙点标出待测位置。</figcaption>
-</figure>
-
-把 A 到 B 的水平距离看作一个单位。A 处是 $t=0$，B 处是 $t=1$。假设这段桥拱离水面的高度可以用次数不超过二的多项式表示，单位是米。这里只用 $0\le t\le1$ 这一段。
-
-在 A、B 之间拉直一根细绳。它的高度 $L(t)=2+2t$ 已经可以画出来，正中间恰好是 3 米。桥拱比绳子高出的那一段呢？
+只看 A 到 B 这一段。现在假定这段拱线可以用次数不超过二的多项式表示。我们刚才在纸上画的原图 $p$ 和改过的图 $q$，两端的高度都是 2 米和 4 米。拿它们各自去和同一根细绳 $L(t)=2+2t$ 比一比。
 
 图中的三个选项都经过 A、B。先看“书中曲线”，它采用上面算过的 $p$。再选“较平的拱线”，这次采用 $q$。“两点连线”只画细绳。前两幅图各自在正中间比细绳高多少？
 

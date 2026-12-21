@@ -81,7 +81,7 @@ export function PlateFillLab() {
           {orders.map(({name},i)=><button type="button" key={name} className={choice===i?'active':''}
             aria-pressed={choice===i} onClick={()=>setChoice(i)}>{name}</button>)}
         </div>
-        <p className="svd-note">顺序为 {order.join('、')}。蓝圈标出下一步要消的点。</p>
+        <p className="svd-note">顺序为 {order.join('、')}。{step<9?'粗圆圈标出下一步要消的 '+order[step]+' 号点。':'九个点都已消去。'}</p>
         <div className="vector-controls">
           <label>已消去的点数 <b>{step}</b>
             <input type="range" min="0" max="9" step="1" value={step} onChange={e=>setStep(e.target.valueAsNumber)}/>

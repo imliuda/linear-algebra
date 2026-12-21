@@ -3,11 +3,11 @@ import PortalLayout from '@/layouts/PortalLayout.astro';
 import { parts, trails } from '@/data/journey';
 import outline from '@/data/outline.json';
 ---
-<PortalLayout title="选读路线" description={`从一个问题进入《${outline.title}》，沿着三格屏幕、方格纸、测量仪或车流读下去，也可以按专业和学时选择课程。`}>
+<PortalLayout title="选读路线" description={`从一个问题进入《${outline.title}》，沿着三格记录、方格纸、从结果倒推或租车记录读下去，也可以按专业和学时选择课程。`}>
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
     <p>第一次接触线性代数，可以从<a href="/preface/">前言的两格照片</a>开始。已经学过一部分内容，也可以沿下面四条路线中的一条，看看同一个问题在不同章节怎样得到更深入的解答。按章阅读可查<a href="/contents/">全书目录</a>。</p>
-    <p><a href="/review/">全书回望</a>用三段高差的测量误差，串联方程、正交投影和四个基本子空间。<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>从交换两个数开始，适合边读边算。</p>
+    <p>想一直追着照片读，可以先试<a href="/preface/#loss">左右两格各给一半</a>，再到<a href="/review/#ideas">全书回望</a>对照平均亮度和高差分别丢掉了什么，最后在<a href="/book/appendix/04/#connections">附录</a>算一算，为什么各给 49% 和 50% 只差一点，还原起来却相差很远。</p>
     {trails.map(trail => (
       <section class="path">
         <div>
