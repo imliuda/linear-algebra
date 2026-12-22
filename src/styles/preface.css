@@ -1,5 +1,6 @@
 .preface .first-question { font-size: clamp(1.12rem,2.6vw,1.36rem); line-height: 1.65; font-weight: 600; }
 .preface .guide { color: var(--muted); font: .95rem/1.85 var(--font-ui); }
+.preface #writing-note { scroll-margin-top: 86px; }
 .exploration, .preface #overview { margin: 2.1rem 0 0; padding: 2rem 0 0; border-top: 1px solid var(--line-strong); }
 .preface .act-path { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 1.35rem; font: 600 .97rem/1.6 var(--font-ui); }
 .preface .act-path a { padding: .65rem .85rem; background: var(--green-soft); text-decoration: none; border-left: 1px solid var(--line-strong); }

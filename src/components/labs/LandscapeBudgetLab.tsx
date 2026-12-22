@@ -2,10 +2,28 @@ import { useState } from 'react';
 import { basePath } from '@/scripts/site';
 
 const bytesPerLayer = 4 * (128 + 80 + 1);
+const initialBudget = 6000;
+const landscape = basePath + '/preface/landscape/';
+
+export function LandscapeSheet() {
+  const limit = Math.floor(initialBudget / bytesPerLayer);
+  return <template data-offline="landscape-budget-title">
+    <div className="sail-sheet">
+      <p>对照原图看船身上方。图下的数是传输所需的总字节数。每层要 {bytesPerLayer} 字节，预算内的 {limit} 种方案都在这里。</p>
+      <div className="sail-grid">
+        {Array.from({length:limit + 1}, (_, k) => <figure key={k}>
+          <img data-offline-png="" src={landscape + (k || 'original') + '.png'}
+            alt={k ? '山水图的前 ' + k + ' 层重建结果' : '原图，船身上方的白帆向右收尖'}/>
+          <figcaption>{k ? k + ' 层 · ' + k * bytesPerLayer + ' 字节' : '原图 · 128 × 80 像素'}</figcaption>
+        </figure>)}
+      </div>
+    </div>
+  </template>;
+}
 
 export function LandscapeBudgetLab() {
   const [rank, setRank] = useState(1);
-  const [budget, setBudget] = useState(6000);
+  const [budget, setBudget] = useState(initialBudget);
   const [verdicts, record] = useState<Record<number, boolean>>({});
   const used = bytesPerLayer * rank;
   const limit = Math.floor(budget / bytesPerLayer);
@@ -16,16 +34,16 @@ export function LandscapeBudgetLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="landscape-budget-title">
     <div className="svd-lab-head">
       <h3 id="landscape-budget-title">预算之内，能看清白帆吗？</h3>
-      <p>看船身上方。能否指出白帆的斜边和帆尖？逐层记下自己的判断，再改预算。每层按 209 个数、每个数 4 字节估算。</p>
+      <p>上图是重建结果，下图是原图。对照船身上方的轮廓，把每层的判断记下来。每层按 209 个数、每个数 4 字节估算。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">
         <figure style={{margin:0}}>
           <img width="384" height="240" style={{width:'100%',height:'auto',imageRendering:'pixelated'}}
-            src={basePath+'/preface/landscape/'+rank+'.png'} alt={'山水图的前 '+rank+' 层重建结果'}/>
+            src={landscape+rank+'.png'} alt={'山水图的前 '+rank+' 层重建结果'}/>
           <figcaption>保留 {rank} 层</figcaption>
           <img width="384" height="240" style={{width:'100%',height:'auto',imageRendering:'pixelated'}}
-            src={basePath+'/preface/landscape/original.png'} alt="原图中船身上方有一面向右收尖的白帆"/>
+            src={landscape+'original.png'} alt="原图中船身上方有一面向右收尖的白帆"/>
           <figcaption>原图 · 128 × 80 像素</figcaption>
         </figure>
       </div>
@@ -43,7 +61,7 @@ export function LandscapeBudgetLab() {
           <button type="button" onClick={()=>record({})}>清空记录</button>
         </div>
         <div className="vector-presets" role="group" aria-label="传输预算">
-          {[5000,6000,8400].map(n=><button key={n} type="button" aria-pressed={budget===n}
+          {[5000,initialBudget,8400].map(n=><button key={n} type="button" aria-pressed={budget===n}
             className={budget===n?'active':''} onClick={()=>setBudget(n)}>{n} 字节</button>)}
         </div>
         <dl className="svd-readout" aria-live="polite">

@@ -18,7 +18,7 @@ export function ShipmentQuoteLab() {
   const tickX = (time: number) => 20 + (time - 20) * 40;
   const demandA = custom ? 5 : 6;
   const demandB = custom ? 7 : 6;
-  const totalA = (4 * demandA + 2 * demandB) / 3;
+  const totalA = (12 * demandA + 6 * demandB) / 9;
   const totalB = (2 * demandA + 16 * demandB) / 9;
   const factoryLimit = chosen[0] ? 14 : 12;
   const rows = [
@@ -35,14 +35,14 @@ export function ShipmentQuoteLab() {
   const unnecessary = upgrades.filter((_, i) => chosen[i] && !required[i]);
   return <section className="svd-lab vector-lab" aria-labelledby="shipment-quote-title">
     <div className="svd-lab-head"><h3 id="shipment-quote-title">客户换了第六箱，还按原价扩容吗？</h3>
-      <p>前五箱各装甲、乙一单位。第六箱的日常净贡献固定为 6 元。选配货方式和扩容项目，逐行比较整张订单的需求与当天的上限。</p></div>
+      <p>前五箱各装甲、乙一单位。第六箱扣过日常成本能赚 6 元。换配货后，先检查两厂和共享产线的用量，再选扩容项目。</p></div>
     <div className="vector-presets" role="group" aria-label="第六箱的配货方式">
       {['甲乙各一单位', '只装乙两单位'].map((label,i)=><button type="button" key={label}
         className={custom === Boolean(i) ? 'active' : ''} aria-pressed={custom === Boolean(i)}
         onClick={()=>setCustom(Boolean(i))}>{label}</button>)}
     </div>
     <div className="svd-lab-grid shipment-grid"><div className="svd-plot-wrap" style={{ padding: '0.7rem' }}>
-      <table style={{ width: '100%', fontSize: '0.9rem' }}><caption>六箱订单资源核算</caption>
+      <table style={{ width: '100%', fontSize: '0.9rem' }}><caption aria-live="polite">六箱共交甲 {demandA} 单位、乙 {demandB} 单位</caption>
         <thead><tr><th>环节</th><th>需求</th><th>上限</th><th>结果</th></tr></thead>
         <tbody>{rows.map(row=><tr key={row.name}><th scope="row">{row.name}（{row.unit}）</th>
           <td>{quantity(row.need)}</td><td>{row.limit}</td><td>{row.need > row.limit ? '不足' : '够用'}</td></tr>)}</tbody>
@@ -51,7 +51,7 @@ export function ShipmentQuoteLab() {
         <input type="range" min="0" max="24" step="1" value={arrival}
           onChange={event => setArrival(Number(event.target.value))} />
       </label>
-      <p className="svd-note">配送时钟从 0 开始，前五箱已经到齐。小车最快在 20 回仓。下图从此刻开始，先走两拍去交货，再走两拍回仓。</p>
+      <p className="svd-note">时刻 0 前五箱已到齐，每趟四拍，小车送完第五箱最快在时刻 20 回仓。图中末趟去程、返程各两拍。</p>
       <svg viewBox="0 0 360 84" role="img" aria-label={`最后一趟在时刻 ${departure} 发车、${departure + 2} 交货、${returnTime} 回仓，收工时刻为 ${deadline}。`}>
         <line x1="20" y1="49" x2="340" y2="49" stroke="var(--muted)" />
         <rect x={tickX(departure)} y="27" width="80" height="22" fill="var(--green)" />
@@ -63,7 +63,7 @@ export function ShipmentQuoteLab() {
         {Array.from({length: 9}, (_, i) => 20 + i).map(time =>
           <text key={time} x={tickX(time)} y="68" textAnchor="middle" fill="var(--ink)" fontSize="13">{time}</text>)}
       </svg>
-      <p className="svd-note" aria-live="polite">假定六箱都能运到发运仓，末车最早在 {departure} 发车、{departure + 2} 交货、{returnTime} 回仓。
+      <p className="svd-note" aria-live="polite">{arrival > 20 ? '小车要等货 ' + (arrival - 20) + ' 拍。' : '小车不必等货。'}若六箱都能运到发运仓，末车最早在 {departure} 发车、{departure + 2} 交货、{returnTime} 回仓。
         {returnTime > deadline ? '晚了 ' + (returnTime - deadline) + ' 拍，交完还得把返程算进去。' :
           returnTime === deadline ? '回仓刚好赶上期限。' : '回仓时还剩 ' + (deadline - returnTime) + ' 拍。'}
       </p>

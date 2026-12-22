@@ -17,7 +17,7 @@ order: 90
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-计算前先在每列坐标旁标明对应的基。遇到几个矩阵连乘，从最右边开始，依次检查前一步的输出与后一步的输入是否使用同一组基。试一支基向量有时就能找出错误。要确认两张表代表同一个线性映射，得把一组基逐支验完。
+坐标旁标明对应的基。几个矩阵连乘时，从最右边开始，核对每一步的输出能否直接交给下一步。
 
 ## 同一个向量的不同记录
 
@@ -208,9 +208,9 @@ $$
 </Exercise>
 
 <Exercise number="5.14" type="证明" difficulty={3}>
-在 $P_2$ 中令 $T(p)(t)=p(-t)$。第四章的幂基 $\mathcal H=(1,t,t^2)$ 对应系数坐标，三点插值基 $\mathcal L$ 对应 $p(-1),p(0),p(1)$ 三个读数。分别写出 $T$ 在这两组基下的矩阵 $A_{\mathcal H}$ 和 $A_{\mathcal L}$。
+在次数不超过二的多项式空间 $P_2$ 中令 $T(p)(t)=p(-t)$。幂基 $\mathcal H=(1,t,t^2)$ 对应系数坐标，三点插值基 $\mathcal L$ 对应 $p(-1),p(0),p(1)$ 三个读数。分别写出 $T$ 在这两组基下的矩阵 $A_{\mathcal H}$ 和 $A_{\mathcal L}$。
 
-记 $M=P_{\mathcal L\leftarrow\mathcal H}$。按[第 5.4 节的约定](/book/core/05/04/#transition-matrix)，从旧基 $\mathcal H$ 到新基 $\mathcal L$ 的过渡矩阵 $S$ 与 $M$ 有什么关系？验证 $MA_{\mathcal H}=A_{\mathcal L}M$，再分别用 $M$ 和 $S$ 写出 $A_{\mathcal L}$ 与 $A_{\mathcal H}$ 的相似关系。
+记 $M=P_{\mathcal L\leftarrow\mathcal H}$。把新基 $\mathcal L$ 的基向量用旧基 $\mathcal H$ 表示，排成[过渡矩阵](/book/core/05/04/#transition-matrix) $S$。$S$ 与 $M$ 有什么关系？验证 $MA_{\mathcal H}=A_{\mathcal L}M$，再分别用 $M$ 和 $S$ 写出两个矩阵的相似关系。
 
 <Fragment slot="hint">
 同一件事，在幂基下只动奇次项，在插值基下却要交换左右两个采样点。沿等式两边都从幂基出发，以插值坐标收尾。
@@ -253,7 +253,7 @@ $$
 </Exercise>
 
 <Exercise number="5.16" type="迁移" difficulty={2}>
-把左右两个数分别改写成 $(3x+y)/4$ 和 $(x+y)/2$。只试 $(8,8)$，有人就断定两数之和保持不变。怎样只改一个输入就推翻他？怎样给两格分配份数，才能对所有初值都保持合计不变？
+左、右两格原来的亮度为 $x,y$，同时更新为 $(3x+y)/4$ 和 $(x+y)/2$。有人只试了 $(8,8)$，就断定两数之和保持不变。怎样只改一个输入就推翻他？怎样给两格分配份数，才能对所有初值都保持合计不变？
 <Fragment slot="hint">
 当两个数相同时，两格各自的改变量都为零。先把左格加 4。
 </Fragment>

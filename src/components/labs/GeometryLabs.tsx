@@ -228,33 +228,36 @@ export function ToleranceLab() {
 }
 
 export function DotAngleLab() {
-  const [deg, setDeg] = useState(45);
+  const [deg, setDeg] = useState(60);
   const theta = (deg * Math.PI) / 180;
-  const p = { xmin: -1.6, xmax: 1.6, ymin: -0.4, ymax: 1.6,
-    x: (v: number) => W / 2 + 140 * v, y: (v: number) => 254 - 140 * v };
-  const a: [number, number] = [1, 0];
-  const b: [number, number] = [Math.cos(theta), Math.sin(theta)];
-  const dot = Math.cos(theta);
+  const p = { xmin: -1.55, xmax: 1.55, ymin: -1.5, ymax: 0.5,
+    x: (v: number) => W / 2 + 150 * v, y: (v: number) => 110 - 150 * v };
+  const dot = deg === 90 ? 0 : Math.cos(theta);
+  const a: [number, number] = [dot, -Math.sin(theta)];
+  const side = dot === 0 ? '就在原点' : dot > 0 ? '在原点右侧' : '在原点左侧';
 
   return (
     <section className="svd-lab vector-lab" aria-labelledby="dot-title">
       <div className="svd-lab-head">
-        <h3 id="dot-title">夹角决定内积符号</h3>
-        <p>单位向量 a 固定向右，转动 b。内积 a·b=cosθ：夹角小于 90° 为正，等于 90° 为零，大于 90° 为负。</p>
+        <h3 id="dot-title">垂足落在哪里？</h3>
+        <p>固定向右的单位向量 b，转动单位向量 a。沿虚线找到水平轴上的圆点，读出它的横坐标。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="两个单位向量的夹角与内积">
+          <svg viewBox="0 0 500 345" role="img" aria-label={'b 水平向右，a 与 b 的夹角为 ' + deg + ' 度，垂足' + side + '，横坐标为 ' + fmt(dot)}>
             <defs>
-              <marker id="dot-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" /></marker>
-              <marker id="dot-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)" /></marker>
+              <marker id="dot-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)" /></marker>
+              <marker id="dot-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)" /></marker>
             </defs>
             <Grid p={p} />
-            <line x1={p.x(b[0])} y1={p.y(b[1])} x2={p.x(b[0])} y2={p.y(0)} stroke="var(--muted)" strokeDasharray="4 3" />
-            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(a[0])} y2={p.y(a[1])} stroke="var(--green)" strokeWidth={2.6} markerEnd="url(#dot-a)" />
-            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(b[0])} y2={p.y(b[1])} stroke="var(--orange)" strokeWidth={2.6} markerEnd="url(#dot-b)" />
-            <text x={p.x(a[0]) + 7} y={p.y(a[1]) + 16} fill="var(--green)" fontSize={12}>a</text>
-            <text x={p.x(b[0]) + 7} y={p.y(b[1]) - 7} fill="var(--orange)" fontSize={12}>b</text>
+            <path d="M100 110 A150 150 0 0 0 400 110" fill="none" stroke="var(--muted)" opacity="0.55" />
+            <line x1={p.x(dot)} y1={p.y(a[1])} x2={p.x(dot)} y2={p.y(0)} stroke="var(--muted)" strokeWidth="2" strokeDasharray="5 4" />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(1)} y2={p.y(0)} stroke="var(--green)" strokeWidth={2.6} markerEnd="url(#dot-b)" />
+            <line x1={p.x(0)} y1={p.y(0)} x2={p.x(a[0])} y2={p.y(a[1])} stroke="var(--orange)" strokeWidth={2.6} markerEnd="url(#dot-a)" />
+            <circle cx={p.x(dot)} cy={p.y(0)} r="5" fill="var(--ink)" />
+            <text x={p.x(0)} y={p.y(0)-13} textAnchor="middle" fill="var(--ink)" fontSize={17}>O</text>
+            <text x={p.x(1) + 10} y={p.y(0) - 9} fill="var(--green)" fontSize={18}>b</text>
+            <text x={p.x(a[0])} y={p.y(a[1]) + 26} textAnchor="middle" fill="var(--orange)" fontSize={18}>a</text>
           </svg>
         </div>
         <div className="svd-panel">
@@ -264,6 +267,8 @@ export function DotAngleLab() {
             </label>
           </div>
           <div className="vector-presets">
+            <button type="button" onClick={() => setDeg(60)}>60°</button>
+            <button type="button" onClick={() => setDeg(120)}>120°</button>
             <button type="button" onClick={() => setDeg(90)}>垂直</button>
             <button type="button" onClick={() => setDeg(0)}>同向</button>
             <button type="button" onClick={() => setDeg(180)}>反向</button>
@@ -272,7 +277,7 @@ export function DotAngleLab() {
             <div><dt>cos θ</dt><dd>{fmt(dot)}</dd></div>
             <div><dt>符号</dt><dd>{dot > 1e-9 ? '正' : dot < -1e-9 ? '负' : '零'}</dd></div>
           </dl>
-          <p className="svd-note">从 b 的终点向水平轴作垂线。垂足的横坐标就是 a·b，它从同向时的 1 降到反向时的 −1。</p>
+          <p className="svd-note">垂足{side}。两支箭头都长 1，垂足的横坐标就是内积 a·b = {fmt(dot)}。</p>
         </div>
       </div>
     </section>

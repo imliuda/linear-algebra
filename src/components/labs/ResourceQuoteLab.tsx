@@ -62,6 +62,7 @@ export function ResourceQuoteLab() {
             <div><dt>上界与利润之差</dt><dd>{upper - profit} 元</dd></div>
           </dl>
           <p className="svd-note" aria-live="polite">
+            {q > 0 && <>一份乙能赚 3 元，包装只计 {packaging} 元，乙限额每份还要计 {q} 元。</>}
             {profit === upper
               ? '每种产品都算足了价，十六元又确实赚得到。两条线在这里相遇，两边都已最优。'
               : packaging === 2

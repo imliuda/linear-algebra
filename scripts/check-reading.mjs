@@ -171,6 +171,17 @@ try {
         assert.equal(await prompt.count(),1,url);
         const question=await prompt.innerText();
         assert.match(question.replace(/\s+/g,''),/^离开前想一想.{5,}？/,url);
+        // Direct entry into these stops must supply the data needed to answer.
+        if (new URL(url).hash==='#which-side') {
+          assert.match(question,/3、2 千克，合称 6 千克/,url);
+        }
+        if (i===2 && new URL(url).pathname.endsWith('/core/12/05/')) {
+          assert.match(question,/\(x\+y,0\).*\(3,1\).*输入.*落点.*输入/,url);
+        }
+        if (new URL(url).pathname.endsWith('/core/12/06/')) {
+          assert.match(question,/平均表.*\(±2,0\).*\(0,±3\).*平均平方误差.*最大偏差/,url);
+          assert.equal(await stop.count(),1,url);
+        }
         routeQuestions.add(question);
         const footer=step.locator('a').last();
         assert.equal(await footer.evaluate(a=>a.href),next);
@@ -189,7 +200,7 @@ try {
       }
       await tab.waitForURL(base+'/paths/#trails');
     }
-    assert.equal(inlineStops,16);
+    assert.equal(inlineStops,17);
     assert.equal(routeQuestions.size,32);
     console.log(width,'两种搜索提交与四条路线通过，正文停点',inlineStops,'独立自检题',routeQuestions.size);
   }

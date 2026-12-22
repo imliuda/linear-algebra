@@ -64,7 +64,7 @@ export function SortingBoundaryLab({ handover = false }: { handover?: boolean })
         <label>水平移动 h（mm） <b>{fmt(h)}</b>
           <input type="range" min="-150" max="150" step="1" value={shift} aria-valuetext={fmt(h)+' 毫米'} onChange={e => setShift(Number(e.target.value))}/>
         </label>
-        <label><input type="checkbox" checked={offsets} onChange={e => setOffsets(e.target.checked)}/> 叠加章首的读数偏差</label>
+        <label><input type="checkbox" checked={offsets} onChange={e => setOffsets(e.target.checked)}/> 叠加读数偏差</label>
       </div></>}
       <div className="vector-presets" role="group" aria-label="用于估计的探头">
         {groups.map(g => <button type="button" key={g} aria-pressed={g === group} className={g === group ? 'active' : ''} onClick={()=>setGroup(g)}>{g}</button>)}

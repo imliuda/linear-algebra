@@ -157,7 +157,13 @@ export function PixelMixLab({ unequal = false }: { unequal?: boolean }) {
               <div><dt>半差（左减右后除以二）</dt><dd>{(current[0] - current[1]) / 2}</dd></div>
             </>}
           </dl>
-          {unequal && <p className="svd-note">虚线把初始合计除以总份数。改变份数只会移动这条参考线，两格仍按原规则更新。</p>}
+          {unequal && <p className="svd-note" aria-live="polite">
+            {round === 0 ? '还没混合，任何份数都能让两次合计相同。把轮数调到 1 再比较。'
+              : left === right ? '两格一样亮，每轮都保持原样。任何份数都能通过这次检验，试着只改一个初值。'
+              : rightWeight === 2 ? '两次合计相同。换一对初值后，还能用这个份数吗？'
+              : '两次合计不同。只调右格的份数，看看合计能否相同。'}
+            虚线标出初始合计除以总份数所得的平均值。份数不影响混合规则。
+          </p>}
           {unequal && <details>
             <summary>换成两桶水，只比较第一轮</summary>
             <p className="svd-note" role="status">

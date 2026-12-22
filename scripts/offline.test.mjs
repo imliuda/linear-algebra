@@ -1,16 +1,63 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { pages, site, verify } from './offline.mjs';
+import { book, pages, site, verify } from './offline.mjs';
 import { frontMatter, offlineLink } from './edition.mjs';
 import { siteBase } from './site-base.mjs';
 import { load } from 'cheerio';
+
+test('许可文件自带 UTF-8 标记，离线版只保留正文', () => {
+  const file = fs.readFileSync('dist/exports/NOTICE.txt', 'utf8');
+  assert.ok(file.startsWith(`\uFEFF《${book.title}》`));
+  const rights = frontMatter(pages).find(p => p.id === 'rights');
+  assert.equal(load(rights.html)('pre').text(), file.slice(1));
+});
+
+test('网页和离线版封面都指向前言的 AI 编写说明，随书许可也保留说明', () => {
+  const home = load(fs.readFileSync('dist/index.html', 'utf8'));
+  const preface = load(fs.readFileSync('dist/preface/index.html', 'utf8'));
+  const cover = load(frontMatter(pages).find(p => p.id === 'cover').html);
+  const target = '/preface/#writing-note';
+  assert.equal(home('.byline a').attr('href'), siteBase + target);
+  assert.equal(cover('.cover a').attr('href'), target);
+  assert.ok(home('.byline').text().includes(book.authorship));
+  assert.equal(cover('.cover a').text(), book.authorship);
+  assert.match(preface('#writing-note').text(), /人工智能（AI）撰写/);
+  assert.match(fs.readFileSync('dist/exports/NOTICE.txt', 'utf8'), /人工智能（AI）撰写/);
+});
 
 test('整本书的习题页与本次生成的题库逐题一致', () => {
   const entries = pages.filter(p => p.route.endsWith('/exercises/')).map(({route}) => ({
     route, html: fs.readFileSync('dist' + route + 'index.html', 'utf8'),
   }));
   verify(entries);
+});
+
+test('白帆实验按原图、第一至第七层给齐预算内的全部图和字节数', () => {
+  const $ = load(fs.readFileSync('dist/book/topics/a/03/03/index.html','utf8'));
+  const sheet = $('template[data-offline="landscape-budget-title"]').contents();
+  const figures = sheet.find('figure');
+  assert.equal(figures.length, 8);
+  figures.each((k, el) => {
+    const path = '/preface/landscape/' + (k || 'original') + '.png';
+    assert.equal($(el).find('img[data-offline-png]').attr('src'), siteBase + path);
+    assert.ok(fs.existsSync('dist' + path));
+    if (k) assert.equal($(el).find('figcaption').text(), k + ' 层 · ' + 836*k + ' 字节');
+  });
+});
+
+test('第一段动画比较两次估计，第二段先交预报，再跳转到独立的核对处', () => {
+  const $ = load(fs.readFileSync('dist/book/topics/c/03/06/index.html','utf8'));
+  const comparison = $('template[data-offline="residual-audit-title"]').contents();
+  assert.deepEqual(comparison.find('tbody tr td:nth-child(2)').toArray().map(el=>$(el).text()), ['8.14090','7.92389']);
+  const task = $('template[data-offline="blind-forecast-title"]').contents();
+  assert.equal(task.find('tbody tr').length, 4);
+  assert.match(task.text(), /6\.90000.*8\.62812.*8\.43723/);
+  assert.doesNotMatch(task.text(), /实测 8\.5/);
+  assert.equal(task.find('a').attr('href'), '#forecast-result');
+  const result = $('template[data-offline=""]').contents().find('#forecast-result');
+  assert.match(result.text(), /实测 8\.5 厘米.*1\.60 厘米/);
+  assert.equal(result.find('a').attr('href'), '#blind-forecast-title');
 });
 
 test('离线选读路线展开所有折叠区并保留各站链接', () => {

@@ -1,0 +1,151 @@
+---
+type Point = [number, number];
+type Ink = 'green' | 'orange' | 'blue';
+type Diagram = {
+  alt: string;
+  caption: string;
+  panels: {
+    // origin and scale in SVG pixels. All other points use mathematical coordinates.
+    origin: Point;
+    unit: number;
+    grid: [number, number, number, number];
+    slant?: boolean;
+    guides?: [Point, Point][];
+    lines?: [Point, Point, Ink][];
+    arrows?: [Point, Point, Ink, 'dashed'?][];
+    dots?: Point[];
+    labels: [Point, string, number, number, ('start' | 'end')?][];
+  }[];
+};
+const O: Point = [0,0];
+const diagrams: Record<Props['plot'], Diagram> = {
+  translation: {
+    alt: '第一支箭头从 P (2,1) 指向 Q (5,3)，第二支从 P′ (−1,0) 指向 Q′ (2,2)。两支箭头都向右三格、向上两格。',
+    caption: '沿虚线数格子。两支箭头的起点不同，横、竖两个方向的变化相同。',
+    panels: [{
+      origin:[111,166], unit:40, grid:[20,20,340,168],
+      guides:[[[2,1],[5,1]],[[5,1],[5,3]],[[-1,0],[-1,2]],[[-1,2],[2,2]]],
+      arrows:[[[2,1],[5,3],'green'],[[-1,0],[2,2],'green']],
+      dots:[[2,1],[-1,0]],
+      labels:[
+        [[2,1],'P (2, 1)',-3,21], [[5,3],'Q (5, 3)',0,-12],
+        [[-1,0],'P′ (−1, 0)',0,21], [[2,2],'Q′ (2, 2)',0,-12],
+        [[3.5,1],'+3',0,20], [[5,2],'+2',9,5,'start'],
+        [[.5,2],'+3',0,-9], [[-1,1],'+2',-9,5,'end'],
+      ],
+    }],
+  },
+  length: {
+    alt: '直角三角形的两条直角边长 3 和 2，连接起点 O 和终点 P 的斜边长根号 13。',
+    caption: '沿两条直角边走，路程是 5。直接量两端的距离，得到位移的长度。',
+    panels: [{
+      origin:[82,167], unit:64, grid:[40,14,300,174],
+      lines:[[O,[3,0],'orange'],[[3,0],[3,2],'orange']],
+      arrows:[[O,[3,2],'green']], dots:[O,[1,0],[2,0],[3,1]],
+      labels:[[O,'O',-13,17],[[3,0],'(3, 0)',0,21],[[3,2],'P (3, 2)',0,-11],
+        [[1.5,0],'3',0,20],[[3,1],'2',16,5],[[1.5,1],'√13',-16,-8]],
+    }],
+  },
+  diagonals: {
+    alt: '从原点 O 沿 a 到 A，沿 b 到 B。平行四边形的对角线从 O 指向 S 表示和，从 B 指向 A 表示差 a−b。',
+    caption: '和从共同起点出发。差 a − b 从 b 的箭尖出发，指向 a 的箭尖。',
+    panels: [{
+      origin:[164,183], unit:51, grid:[45,12,290,188],
+      guides:[[[2,1],[1,3]],[[-1,2],[1,3]]],
+      arrows:[[O,[2,1],'green'],[O,[-1,2],'green'],[O,[1,3],'blue'],[[-1,2],[2,1],'orange','dashed']],
+      dots:[O],
+      labels:[[O,'O',-10,18],[[2,1],'A (2, 1)',9,6,'start'],[[-1,2],'B (−1, 2)',-9,3,'end'],
+        [[1,3],'S (1, 3)',8,-5,'start'],[[1,.5],'a',6,18],[[-.5,1],'b',-15,6],
+        [[.75,2.25],'a + b',-17,10,'end'],[[1.25,1.25],'a − b',0,-13]],
+    }],
+  },
+  intersection: {
+    alt: '过 O 沿 a 的直线与过 P (3,4) 平行于 b 的直线相交于 M (4,2)。从 O 走 2a 到 M，再走 b 到 P。',
+    caption: '两条虚线交于 M。从 O 走 2a 到 M，再走 b 就到 P。',
+    panels: [{
+      origin:[89,176], unit:36, grid:[38,10,304,190],
+      guides:[[[-1.25,-.625],[6.8,3.4]],[[2.65,4.7],[5.25,-.5]]],
+      arrows:[[O,[4,2],'green'],[[4,2],[3,4],'orange']],
+      dots:[O,[2,1],[4,2]],
+      labels:[[O,'O',-6,-12],[[2,1],'2a',6,21],[[3.5,3],'b',14,3],
+        [[4,2],'M (4, 2)',16,19,'start'],[[3,4],'P (3, 4)',-12,-3,'end']],
+    }],
+  },
+  loop: {
+    alt: '从 A (6,2) 沿 u 到 B (7,3)，再沿 v 到 P (8,3)。沿 w 的反方向从 P 回到 A，三段位移的和为零。',
+    caption: '两条路线的末段。沿 u、v 去，沿 −w 回，正好绕一圈。',
+    panels: [{
+      origin:[-482,357], unit:96, grid:[34,20,312,173],
+      arrows:[[[6,2],[7,3],'green'],[[7,3],[8,3],'green'],[[8,3],[6,2],'orange']],
+      dots:[[6,2],[7,3],[8,3]],
+      labels:[[[6,2],'A (6, 2)',0,22],[[7,3],'B (7, 3)',-6,-14],[[8,3],'P (8, 3)',8,-14],
+        [[6.5,2.5],'u',-15,-5],[[7.5,3],'v',0,-12],[[7,2.5],'−w',12,22]],
+    }],
+  },
+  bases: {
+    alt: '同一支从 O 到 P 的箭头，正方格上走三横两竖，斜格上走一横两斜。两次箭尖都在同一位置。',
+    caption: '把两张纸上的 O 对齐，两支箭头就会重合。',
+    panels:[false,true].map((slant,i) => ({
+      origin:[36+190*i,139], unit:38, grid:[10+190*i,14,170,150], slant,
+      lines:[[O,[slant?1:3,0],'orange'],[[slant?1:3,0],[3,2],'orange']],
+      arrows:[[O,[3,2],'green']], dots:[O,[1,0],...(slant ? [] : [[2,0] as Point]),[slant?2:3,1],[slant?1:3,0]],
+      labels:[[O,'O',-11,17],[[3,2],'P',8,-10],[[1.5,0],slant?'横 1，斜 2':'横 3，竖 2',0,52]],
+    })),
+  },
+  corners: {
+    alt: '左图是单位正方形，右上角 C 的坐标为 (1,1)。右图只给出原点和 A′ (2,1)、B′ (1,2)，没有标出 C′。',
+    caption: '左边是原图。右边只画出了三个已知点。',
+    panels:[{
+      origin:[47,141], unit:88, grid:[11,15,160,156],
+      lines:[[O,[1,0],'green'],[O,[0,1],'green'],[[1,0],[1,1],'green'],[[0,1],[1,1],'green']],
+      dots:[O,[1,0],[0,1],[1,1]],
+      labels:[[O,'O',-10,18],[[1,0],'A',9,18],[[0,1],'B',-10,-9],[[1,1],'C (1, 1)',0,-13]],
+    },{
+      origin:[218,154], unit:33, grid:[191,15,178,156],
+      dots:[O,[2,1],[1,2]],
+      labels:[[O,'O',-11,17],[[2,1],'A′ (2, 1)',10,8,'start'],[[1,2],'B′ (1, 2)',0,-14]],
+    }],
+  },
+};
+interface Props { plot: 'translation' | 'length' | 'diagonals' | 'intersection' | 'loop' | 'bases' | 'corners' }
+const {plot} = Astro.props;
+const {alt, caption, panels} = diagrams[plot];
+const colors: Ink[] = ['green','blue','orange'];
+---
+<figure class="math-figure" data-vector-figure={plot}>
+  <svg viewBox={plot === 'corners' ? '0 0 380 182' : '0 0 380 210'} role="img" aria-label={alt}>
+    <defs>
+      {colors.map(color =>
+        <marker id={plot+'-'+color} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="4.8" markerHeight="4.8" orient="auto">
+          <path d="M0 0L10 5 0 10 2 5Z" fill={'var(--'+color+')'}/>
+        </marker>)}
+    </defs>
+    {panels.map(({origin:[ox,oy],unit,grid:[x,y,w,h],slant,guides,lines,arrows,dots,labels},i) => {
+      const pos = ([a,b]: Point) => [ox+unit*a,oy-unit*b].join(',');
+      const id = plot+'-grid-'+i;
+      return <g>
+        <pattern id={id} width={unit} height={unit} patternUnits="userSpaceOnUse"
+          patternTransform={'translate('+ox+' '+oy+')'+(slant ? ' skewX(-45)' : '')}>
+          <path d={'M0 '+unit+'V0H'+unit} fill="none" stroke="var(--line-strong)" stroke-width="1.6" />
+        </pattern>
+        <rect x={x} y={y} width={w} height={h} fill={'url(#'+id+')'} opacity=".55" />
+        {guides?.map(([start,end])=>
+          <path d={'M'+pos(start)+'L'+pos(end)} fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>)}
+        {lines?.map(([start,end,color])=>
+          <path d={'M'+pos(start)+'L'+pos(end)} fill="none" stroke={'var(--'+color+')'} stroke-width="2.6" stroke-linecap="round"/>)}
+        {arrows?.map(([start,end,color,dash])=>
+          <path d={'M'+pos(start)+'L'+pos(end)} fill="none" stroke={'var(--'+color+')'} stroke-width="2.6"
+            stroke-dasharray={dash ? '7 4' : undefined} marker-end={'url(#'+plot+'-'+color+')'}/>)}
+        {plot==='length' && <path d="M264 167v-10h10" stroke="var(--muted)" stroke-width="1.5" fill="none"/>}
+        {dots?.map(p => <circle transform={'translate('+pos(p)+')'} r="3.1" fill="var(--ink)"/>)}
+        {labels.map(([at,text,dx,dy,anchor]) =>
+          <text transform={'translate('+pos(at)+')'} x={dx} y={dy} text-anchor={anchor ?? 'middle'}>{text}</text>)}
+      </g>;
+    })}
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+<style>
+  .math-figure > svg { max-width: 450px; }
+  text { font-size: 15px; font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+</style>

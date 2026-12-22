@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 const cards = [[20,20], [30,20], [40,0]];
-const labels = ['纯灰 (2, 2)', '前言 (3, 2)', '试片 (4, 0)'];
+const labels = ['纯灰 (2, 2)', '亮度 (3, 2)', '试片 (4, 0)'];
 const fmt = (n: number) => (n / 1000).toFixed(n % 10 === 0 ? 2 : 3).replace('-', '−');
 
 // Tenths for the inputs and thousandths for the outputs keep touching endpoints exact.

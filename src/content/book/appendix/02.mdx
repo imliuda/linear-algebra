@@ -16,9 +16,10 @@ legacyIds: []
 order: 2
 ---
 
+import AppliedFigure from '@/components/ui/AppliedFigure.astro';
 import { ReadingLab } from '../../../components/labs/ReadingLab';
 
-“有一种改动看不出来”和“有一份记录怎么也做不出来”常在同一道题里出现。要把这两句话译成数学术语，可以先在一台三个旋钮、三个显示窗的面板上试一试。若只想查一个词，也可以从下面的分类跳过去。
+一处改动为什么看不出来？一份读数为什么怎么也调不出来？在下方的模拟面板上试试，或直接按类别查词。
 
 [向量组与空间](#spaces) · [映射与拟合](#fitting) · [分解与误差](#decomposition) · [优化与动态系统](#applications) · [导数与运动](#local)
 
@@ -26,7 +27,9 @@ import { ReadingLab } from '../../../components/labs/ReadingLab';
 
 <h2 id="fitting">附.2.1 同一组读数中的核、像与残差</h2>
 
-[符号表示例](/book/appendix/01/#normal-reading)里的模拟面板乙有三个旋钮，位置以格计，记作 $(a,b,c)$。左、右两窗都显示 $a$，中间显示 $b$。第三个旋钮 $c$ 没接线。输入和输出都用三个数表示，但前者记录旋钮的位置，后者记录显示窗的读数。
+模拟面板乙有三个旋钮，位置记作 $(a,b,c)$。看接线，哪个旋钮怎么拧都不影响读数？哪些窗口不可能单独调节？
+
+<AppliedFigure plot="panel" />
 
 $$
 B\begin{bmatrix}a\\b\\c\end{bmatrix}
@@ -48,7 +51,7 @@ $$
 
 最贴近实测的预测只有一份，$(3,3,3)^T$。这是 $y$ 在像上的**正交投影**。能给出它的参数却有整整一条直线，$(3,3,c)^T$ 中的 $c$ 任取。
 
-在图中把 $c$ 调到 4，观察预测读数是否改变。再把 $a$ 从 3 调到 2，使第一项预测与实测完全一致，总误差会不会减小？最后可以把第三项实测也改成 2，再比较结果。
+把下方的旋钮 $c$ 调到 4，预测读数变了吗？再把 $a$ 从 3 调到 2，使第一项预测与实测完全一致，总误差会不会减小？最后可以把第三项实测也改成 2，再比较结果。
 
 <ReadingLab client:visible />
 

@@ -9,17 +9,23 @@ const steps: { name: string; tip: V; color: string }[] = [
 ];
 
 export function BasisLab() {
-  const [chosen, setChosen] = useState([true,false,false,false]);
+  const [chosen, setChosen] = useState([true,false,true,true]);
   const active = steps.filter((_,i) => chosen[i]);
   const [right, left, slant, up] = chosen;
   const directions = Number(right || left) + Number(slant) + Number(up);
   const spans = directions >= 2;
   const unique = active.length === directions && directions <= 2;
   const plot = makePlot(-2.5, 3.5, -1.5, 3);
-  const sentence = !active.length ? '没有按钮。空记录只能表示零位移。'
+  // The dotted paths show examples, including two ways to reach the same P.
+  const turns: V[] = [];
+  if (right || left) {
+    if (slant) turns.push([1,0]);
+    if (up) turns.push([3,0]);
+  } else if (slant && up) turns.push([0,-1]);
+  const sentence = !active.length ? '没有选中任何向量，只能留在原点。'
     : right && left ? '横步和反向横步各走一份，回到了原点。在已有记录中加上这两份，终点不变。'
-    : directions === 3 ? (right ? '斜步一份，等于横步一份加竖步一份。拿掉其中任意一个试试。'
-                            : '斜步一份加反向横步一份，正好是竖步一份。试着拿掉一个按钮。')
+    : directions === 3 ? (right ? '横一步、斜两步，或横三步、竖两步，都能到达目标。'
+                            : '斜步一份加反向横步一份，正好是竖步一份。')
     : !spans ? '沿这条直线走，没法到达目标圈。能到的点各有一份记录。'
     : slant && up ? '到达目标圈，斜步必须走 3 份，竖步要退 1 份。横坐标决定斜步。'
     : slant ? '到达目标圈，斜步只能走 2 份，再补'+(right?' 1 份横步。':' −1 份反向横步。')
@@ -28,7 +34,7 @@ export function BasisLab() {
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="basis-test-title">
     <div className="svd-lab-head">
       <h3 id="basis-test-title">每个点都能找到吗？走法唯一吗？</h3>
-      <p>点一次装上，再点一次拿掉。浅色标出能到的地方，目标圈是章首的 (3, 2)。每种步子可取任意实数份。</p>
+      <p>点按按钮增减箭头。浅色标出可达范围，虚线示范怎样走到 (3, 2)。每种步子可取任意实数份。</p>
     </div>
     <div className="vector-presets">
       {steps.map(({name,tip},i) => <button key={name} type="button" aria-pressed={chosen[i]}
@@ -42,6 +48,12 @@ export function BasisLab() {
           <Markers colors={Object.fromEntries(steps.map((s,i) => ['basis-step-'+i,s.color]))} />
           {spans && <rect width="520" height="400" fill="var(--green-soft)" />}
           <Grid plot={plot} />
+          {turns.map(([x,y]) => <g key={x} className="basis-route">
+            <polyline points={[[0,0],[x,y],[3,2]].map(([a,b]) => plot.x(a)+','+plot.y(b)).join(' ')}
+              fill="none" stroke="var(--muted)" strokeDasharray="6 5" strokeWidth="2.5" />
+            <circle cx={plot.x(x)} cy={plot.y(y)} r="4" fill="var(--ink)" />
+            <text x={plot.x(x)} y={plot.y(y)+23} textAnchor="middle" fill="var(--ink)" fontSize="17">{pair([x,y])}</text>
+          </g>)}
           {!spans && active.length > 0 && <line
             x1={plot.x(up?0:-5)} y1={plot.y(slant || up?-5:0)}
             x2={plot.x(up?0:5)} y2={plot.y(slant || up?5:0)}
@@ -57,7 +69,7 @@ export function BasisLab() {
         <dl className="svd-readout" aria-live="polite">
           <div><dt>可达范围</dt><dd>{range}</dd></div>
           <div><dt>可达点的记录</dt><dd>{unique ? '唯一' : '无穷多份'}</dd></div>
-          <div><dt>验收</dt><dd>{spans && unique ? '两关都通过了' : !spans && !unique ? '两关都没过' : !spans ? (active.length ? '还缺一个方向' : '还缺两个方向') : '步子有冗余'}</dd></div>
+          <div><dt>能作平面的基吗？</dt><dd>{spans && unique ? '能' : !spans && !unique ? '既缺方向，又有重复' : !spans ? (active.length ? '还缺一个方向' : '还缺两个方向') : '步子有冗余'}</dd></div>
         </dl>
         <p className="svd-note" role="status">{sentence}</p>
       </div>
@@ -69,9 +81,9 @@ type Triple = [number,number,number];
 const levels = [-3,-2,-1,0,1,2,3];
 
 export function FreedomLab() {
-  const [x,setX] = useState(1);
-  const [y,setY] = useState(1);
-  const [height,setHeight] = useState<number | null>(null);
+  const [x,setX] = useState(3);
+  const [y,setY] = useState(2);
+  const [height,setHeight] = useState<number | null>(6);
   const [angle,setAngle] = useState(15);
   const connected = height === null;
   const z = height ?? x+y;
@@ -95,7 +107,7 @@ export function FreedomLab() {
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="free-record-title">
     <div className="svd-lab-head">
       <h3 id="free-record-title">第三栏能单独改变吗？</h3>
-      <p>实心点代表这行记录。网格画出合计满足 z = x + y 的平面。点“改为手填”，单独改动 z，再转动视角。</p>
+      <p>实心点表示当前记录。网格上的点都满足 z = x + y。选“自动合计”，看看实心点移到哪里。</p>
     </div>
     <div className="svd-lab-grid">
       <div>
@@ -139,8 +151,8 @@ export function FreedomLab() {
           </label>
         </div>
         <div className="vector-presets">
-          <button type="button" onClick={() => setHeight(connected ? z : null)}>{connected ? '改为手填' : '恢复合计 z = x + y'}</button>
-          <button type="button" onClick={() => {setX(1); setY(1); setHeight(null); setAngle(15);}}>复原</button>
+          <button type="button" onClick={() => setHeight(connected ? z : null)}>{connected ? '改为手填' : '自动合计 z = x + y'}</button>
+          <button type="button" onClick={() => {setX(3); setY(2); setHeight(6); setAngle(15);}}>回到三次称量</button>
         </div>
         <p role="status" className="svd-note feedback">
           <b>{triple}</b><br/>{connected ? '只要前两栏固定，第三栏就不能变。'
@@ -182,12 +194,13 @@ function PaperView({shift, fixed}: {shift:number; fixed:boolean}) {
         <line x1={xPos(3)} y1={yPos(2)} x2={xPos(end)} y2={yPos(2)}
           stroke="var(--blue)" strokeDasharray="4 4" strokeWidth="2"/>
         <circle cx={xPos(3)} cy={yPos(2)} r="6" stroke="var(--blue)" fill="var(--paper)" strokeWidth="2"/>
+        <text x={xPos(3)-(shift>0?7:-7)} y={yPos(2)-14} fontSize="20" textAnchor="middle" fill="var(--ink)">P</text>
       </>}
       <line x1={xPos(0)} y1={yPos(0)} x2={xPos(end)} y2={yPos(2)}
         stroke="var(--blue)" strokeWidth="3.5" markerEnd={'url(#'+id+')'} />
       <circle cx={xPos(0)} cy={yPos(0)} r="4" fill="var(--ink)" />
       <circle cx={xPos(end)} cy={yPos(2)} r="5" fill="var(--blue)" />
-      <text x={xPos(end)} y={yPos(2)-14} fontSize="20" textAnchor="middle" fill="var(--blue)">{fixed ? 'P' : 'Q'}</text>
+      <text x={xPos(end)} y={yPos(2)-14} fontSize="20" textAnchor="middle" fill="var(--blue)">{fixed ? 'P' : shift ? 'Q' : 'P = Q'}</text>
     </svg>
     <strong>{label}</strong>
     <div>{fixed ? '终点 (3, 2)' : '步数 (3, 2)'}</div>
@@ -195,11 +208,11 @@ function PaperView({shift, fixed}: {shift:number; fixed:boolean}) {
 }
 
 export function CoordinatesLab() {
-  const [k,setK] = useState(0);
+  const [k,setK] = useState(1);
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="two-papers-title">
     <div className="svd-lab-head">
       <h3 id="two-papers-title">固定终点和固定步数，有什么区别？</h3>
-      <p>左图固定点 P，右图仍向右走三步，再沿第二个方向走两步。拖动滑块，看看哪边的箭头移动了。两图的终点都按正方格读数。</p>
+      <p>左图保留箭头，右图照抄步数。拖动滑块，让右图的 Q 回到原来的 P。此时两边的步数一样吗？</p>
     </div>
     <div className="read-pair">
       <PaperView fixed shift={k} />
@@ -217,6 +230,6 @@ export function CoordinatesLab() {
       </div>
     </div>
     <p className="svd-note feedback" role="status">{k === 0 ? '两边都是横三步、竖两步。把竖步改成斜步，哪边得先调整横步数？'
-      : '左图的横步数要改成 '+fmt(3-2*k)+' 才能到达 P。把斜步的水平分量加回，'+fmt(3-2*k)+(k>0?' + ':' − ')+fmt(2*Math.abs(k))+' = 3。右图仍向右走 3 步，终点 Q 比原来的空心圈向'+(k>0?'右':'左')+'偏了 '+fmt(2*Math.abs(k))+' 格。'}</p>
+      : '两个斜步合计向'+(k>0?'右':'左')+'偏 '+fmt(2*Math.abs(k))+' 格。左图把横步调成 '+fmt(3-2*k)+' 份来抵消，右图的 Q 就比 P 向'+(k>0?'右':'左')+'偏了这么多。'}</p>
   </section>;
 }

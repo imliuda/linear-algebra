@@ -1,0 +1,217 @@
+---
+const figures = {
+  panel: [184, '旋钮 a 同时接到左窗和右窗，旋钮 b 只接到中窗，旋钮 c 没有接线。',
+    '从旋钮往上看，c 没有接线。从窗口往下看，左右两窗接的是同一个旋钮。'],
+  valves: [175, '从上箱十六升、下箱零升开始。下箱先排水时收到的八升全部留下，先收水时有四升随即被排出。',
+    '只调换两次开阀的次序。上箱都剩八升，下箱的读数却不同。'],
+  returns: [162, '原图中第一页和第二页互相链接。添一条从第一页指回自己的链接，第二页就可以两步或三步返回。',
+    '从第 2 页出发。右图在第 1 页多停一步，回程就从两步变成三步。'],
+  links: [155, '第 1 页指向第 2、3 页，第 2 页指向第 3 页，第 3 页指向第 1、4 页，第 4 页没有出链。',
+    '箭头表示可点击的链接。第 4 页有来路，却没有去路。'],
+  alias: [176, '每秒采样八次。二赫兹和六赫兹的余弦在前五个采样时刻都读到一、零、负一、零、一。',
+    '两条曲线在采样点上完全重合，点与点之间的振动次数不同。'],
+  reroute: [172, '五条路各能运一箱。原运单从 s 经 a、b 到 t。新增 s 到 b 和 a 到 t，撤回 a 到 b，即可运两箱。',
+    '左图画已订的线路。右图沿实线加订一箱，沿虚线撤回一箱。'],
+  square: [197, '两次重画都把 O、A、B 画到原点、(2,1)、(1,2)。甲图的 C 在 (3,3)，乙图的 C 在 (3,4)。',
+    '比较两条从 A 出发的边。相同的一步，在乙图中多升高了一格。'],
+  boards: [197, '方板两个方向都增加 h，角上多出 h 的平方。长板增高 h、加宽 k，角上多出 hk。',
+    '沿旧边计算只算进了两条窄带。两个小角各有两条新边，图中放大了增量。'],
+  foot: [222, '两项标准化残差从 (0,−1) 出发，沿 (10,5) 方向变化。原点到直线的垂足位于起点和中点估计之间。',
+    '横、纵坐标是两项标准化残差。垂足比原估计和两次读数的中点都更靠近原点。'],
+  localAxis: [172, '俯视桌面，书逆时针转九十度。房间的 x 轴仍向右，书上的 x 轴已指向前方。',
+    '同样叫 x 轴，一根固定在房间里，另一根随书转动。'],
+  halfTurn: [194, '两张照片里的箭头都接近向左，最短转角分别为正、负 179 度。中间时刻应朝左，直接平均这两个数却会得到朝右。',
+    '左图放大了两支箭头的夹角，实际只差 2°。右图比较真实朝向和按最短转角的平均值画出的朝向。'],
+  parallax: [222, '俯视同一次拍摄，光心向右移动一毫米。甲标记深度为 250 毫米，在照片上左移 2 像素。乙标记深度为 500 毫米，只左移 1 像素。',
+    '左图放大了横向距离，实线、虚线分别是移动前后的视线。右图把两段像素位移的起点对齐。'],
+  turn: [211, '车头向北，后轴中点 C 向北每秒三米。前方两米处的 P 还随转动向西每秒一米，合速度指向西北。',
+    '左图标位置，右图合成车头的速度。向西的分量来自车身左转。'],
+  elbows: [213, '肩在原点，指尖在 (1,1)。以两点为圆心画单位圆，交点 (1,0)、(0,1) 分别给出两种肘位。',
+    '每个圆固定一根杆的长度。沿实线或虚线走，两根杆都恰好连到指尖。'],
+} as const;
+interface Props { plot: keyof typeof figures }
+const {plot} = Astro.props;
+const [height, alt, caption] = figures[plot];
+const ink = 'var(--ink)', grid = 'var(--line-strong)', green = 'var(--green)', accent = 'var(--orange)';
+const arrow = (color = ink) => 'url(#' + plot + '-' + (color === green ? 'main' : color === accent ? 'extra' : 'ink') + ')';
+const wave = (hz: number) => Array.from({length: 241}, (_,j) =>
+  (36 + j*1.3) + ',' + (85 - 48 * Math.cos(Math.PI*hz*j/240))).join(' ');
+---
+<figure class="math-figure" data-applied-figure={plot}>
+  <svg viewBox={'0 0 384 ' + height} role="img" aria-label={alt}>
+    <defs>
+      {[[ink,'ink'],[green,'main'],[accent,'extra']].map(([color,name]) =>
+        <marker id={plot+'-'+name} markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto" viewBox="0 0 10 10">
+          <path d="M0 0L10 5 0 10 2 5Z" fill={color}/>
+        </marker>)}
+    </defs>
+    {plot === 'panel' && <g>
+      <path d="M72 124V78H312V49 M72 78V49" class="line" stroke={green}/>
+      <circle cx="72" cy="78" r="4" fill={green}/>
+      <path d="M192 124V49" stroke="var(--bg)" stroke-width="10"/>
+      <path d="M192 124V49" class="line" stroke={accent}/>
+      {[72,192,312].map((x,i)=><g>
+        <rect x={x-32} y="15" width="64" height="34" rx="3" class="line"/>
+        <text x={x} y="37">{['左窗','中窗','右窗'][i]}</text>
+        <circle cx={x} cy="141" r="17" class="line"/>
+        <path class="line" d={'M'+x+' 141l7 -10'}/>
+        <text x={x} y="176">{['a','b','c'][i]}</text>
+      </g>)}
+    </g>}
+    {plot === 'valves' && [0,1].map(row =>
+      <g transform={'translate(0,'+row*87+')'}>
+        <text x="50" y="21">{row?'先收再排':'先排再收'}</text>
+        {[['上','下'],['16','0'],row?['8','8']:['16','0'],row?['8','4']:['8','8']].map(([u,d],i)=>
+          <g transform={'translate('+[24,80,201,322][i]+',0)'}>
+            <text x="0" y="44">{u}</text>
+            {i>0 && <path d="M-24 51h48" stroke={grid}/>}
+            <text x="0" y="70" fill={i===3?green:ink} font-weight={i===3?700:400}>{d}</text>
+          </g>)}
+        {[0,1].map(i=><g transform={'translate('+(140+121*i)+',0)'}>
+          <text x="0" y="40">{row===i?'下箱排水':'上箱放水'}</text>
+          <path d="M-30 51h60" class="line" marker-end={arrow()}/>
+        </g>)}
+        {row===0 && <path d="M14 83H369" stroke={grid}/>}
+      </g>)}
+    {plot === 'returns' && [0,1].map(i=>
+      <g transform={'translate('+i*192+',0)'}>
+        <path class="line" d="M60 81Q93 43 128 81" marker-end={arrow()}/>
+        <path class="line" d="M128 105Q94 143 60 105" marker-end={arrow()}/>
+        {i===1 && <path d="M31 80C-7 22 78 13 51 75" class="line" stroke={accent} marker-end={arrow(accent)}/>}
+        {[46,142].map((x,j)=><g><circle cx={x} cy="93" r="18" class="line"/><text x={x} y="98">{j+1}</text></g>)}
+        <text x="95" y="151">{i?'2 → 1 → 1 → 2':'2 → 1 → 2'}</text>
+      </g>)}
+    {plot === 'links' && <g>
+      {['M60 86L114 45','M145 45L201 86','M64 98H196','M196 114Q130 171 64 114','M238 104H311'].map(d=>
+        <path d={d} class="line" marker-end={arrow()}/>)}
+      {[[44,104],[130,33],[217,104],[332,104]].map(([x,y],i)=>
+        <g><circle cx={x} cy={y} r="18" class="line" stroke={i===3?accent:ink}/><text x={x} y={y+5}>{i+1}</text></g>)}
+    </g>}
+    {plot === 'alias' && <g>
+      <path d="M36 25V140M29 85H357" stroke={grid} fill="none"/>
+      {[0,1,2,3,4].map(i=><g>
+        <path d={'M'+(36+i*78)+' 32v108'} stroke={grid} stroke-dasharray="2 4"/>
+        <text x={36+i*78} y="159">{['0','1/8','1/4','3/8','1/2 秒'][i]}</text>
+      </g>)}
+      <text x="16" y="42">1</text><text x="16" y="138">−1</text>
+      {[2,6].map((hz,i)=><g>
+        <polyline points={wave(hz)} class="line" stroke={i?accent:green} stroke-dasharray={i?'5 3':undefined}/>
+        <path d={'M'+(109+i*96)+' 14h28'} class="line" stroke={i?accent:green} stroke-dasharray={i?'5 3':undefined}/>
+        <text x={163+i*96} y="19">{hz} Hz</text>
+      </g>)}
+      {[0,1,2,3,4].map(i=><circle cx={36+i*78} cy={85-48*Math.cos(i*Math.PI/2)} r="4"/>)}
+    </g>}
+    {plot === 'reroute' && [false,true].map(change=>
+      <g transform={'translate('+(change?194:2)+',0)'}>
+        {['M38 66L78 35','M110 122L151 90','M38 90L78 122','M110 35L151 66'].map((d,i)=>
+          <path d={d} class="line" stroke={(i>1)===change?green:grid} marker-end={(i>1)===change?arrow(green):undefined}/>)}
+        <path d={change?'M94 114V42':'M94 42V114'} class="line" stroke={change?accent:green}
+          marker-end={arrow(change?accent:green)} stroke-dasharray={change?'5 3':undefined}/>
+        {[[24,78],[94,25],[94,132],[165,78]].map(([x,y],i)=>
+          <g><circle cx={x} cy={y} r="14" class="line"/><text x={x} y={y+5}>{['s','a','b','t'][i]}</text></g>)}
+        <text x="94" y="166">{change?'改派':'原运单'}</text>
+      </g>)}
+    {plot === 'square' && [0,1].map(i=>
+      <g transform={'translate('+(32+192*i)+',0)'}>
+        {[0,1,2,3,4].map(n=><path stroke={grid} fill="none" d={'M-5 '+(151-n*31)+'h135M'+(n*31)+' 21v136'}/>)}
+        <path d={'M0 151L62 120 93 '+(58-i*31)+' 31 89Z'} class="line"/>
+        <path d={'M62 120L93 '+(58-i*31)} class="line" stroke={i?accent:green} marker-end={arrow(i?accent:green)}/>
+        <text x="-11" y="165">O</text><text x="66" y="139">A</text><text x="18" y="81">B</text>
+        <text x="97" y={47-i*31}>{i?'C (3, 4)':'C (3, 3)'}</text><text x="62" y="187">{i?'乙图':'甲图'}</text>
+      </g>)}
+    {plot === 'boards' && [100,150].map((width,i)=>
+      <g transform={'translate('+(i?190:23)+',0)'}>
+        <rect x="0" y="52" width={width} height="100" fill="none" stroke={ink}/>
+        <path d={'M0 52V28h'+width+'v24h24v100h-24V52Z'} stroke={green} fill={green} fill-opacity=".12"/>
+        <rect x={width} y="28" width="24" height="24" stroke={accent} fill={accent} fill-opacity=".42"/>
+        <text x={width+12} y="19">{i?'k':'h'}</text><text x="-12" y="45">h</text>
+        <text x={width/2} y="109">{i?'xy':'x²'}</text>
+        <text x={width/2+12} y="182">{i?'长板':'方板'}</text>
+      </g>)}
+    {plot === 'foot' && <g>
+      <path d="M22 41H357M90 15V197" stroke={grid} fill="none"/>
+      <path d="M28 202L344 44" class="line" stroke={green}/>
+      <path d="M90 171V41L220 106" class="line" stroke-dasharray="5 5"/>
+      <path d="M90 41L142 145" class="line" stroke={accent}/>
+      <path d="M137 135L147 130 152 140" class="line"/>
+      {[[90,41],[90,171],[142,145],[220,106]].map(([x,y])=><circle cx={x} cy={y} r="4"/>)}
+      <text x="71" y="32">O</text><text x="109" y="195">(0, −1)</text>
+      <text x="277" y="126">(1, −0.5)</text><text x="168" y="162">垂足</text>
+    </g>}
+    {plot === 'localAxis' && [0,1].map(i=>
+      <g transform={'translate('+(87+i*192)+',73)'}>
+        <g transform={i?'rotate(-90)':undefined}>
+          <rect x="-40" y="-54" width="80" height="108" stroke={grid} fill={green} fill-opacity=".06"/>
+          <path d="M-34 -54v108" stroke={grid}/>
+          <path d="M0 0H57" stroke={green} class="line" marker-end={arrow(green)}/>
+        </g>
+        <path d={i?'M0 0H75':'M59 0H85'} stroke-dasharray="5 3" class="line" marker-end={arrow()}/>
+        <circle r="3"/>
+        <text x={i?34:19} y={i?-49:-12}>书的 x</text>
+        <text x="50" y="22">房间的 x</text>
+        <text x="5" y="88">{i?'逆时针转 90°':'起初'}</text>
+      </g>)}
+    {plot === 'halfTurn' && <g>
+      <text x="94" y="20">两张照片</text><text x="288" y="20">中间一帧</text>
+      {[94,288].map(x=><g>
+        <circle cx={x} cy="111" r="73" fill="none" stroke={grid} stroke-width="1.4"/>
+        <path d={'M'+(x-81)+' 111h162'} stroke={grid} stroke-dasharray="3 4"/>
+      </g>)}
+      <path d="M94 111L23 94" class="line" stroke={green} marker-end={arrow(green)}/>
+      <path d="M94 111L23 128" class="line" stroke={ink} marker-end={arrow()}/>
+      <circle cx="94" cy="111" r="3.5"/>
+      <text x="81" y="78">+179°</text><text x="81" y="154">−179°</text>
+      <path d="M288 111H215" class="line" stroke={green} marker-end={arrow(green)}/>
+      <path d="M288 111H361" class="line" stroke={accent} marker-end={arrow(accent)} stroke-dasharray="5 3"/>
+      <circle cx="288" cy="111" r="3.5"/>
+      <text x="265" y="94">实际 180°</text><text x="313" y="139">平均 0°</text>
+    </g>}
+    {plot === 'parallax' && <g>
+      <text x="102" y="19">俯视相机和标记</text><text x="296" y="19">照片上的位移</text>
+      <path d="M192 5V212" stroke={grid}/>
+      <path d="M126 47H177M19 117H177" stroke={grid} stroke-dasharray="2 3" fill="none"/>
+      <path d="M42 117L82 187 162 47" class="line" stroke={green}/>
+      <path d="M42 117L122 187 162 47" class="line" stroke={accent} stroke-dasharray="5 4"/>
+      <circle cx="42" cy="117" r="4"/><circle cx="162" cy="47" r="4"/>
+      <text x="71" y="52">乙　500 毫米</text><text x="71" y="103">甲　250 毫米</text>
+      <circle cx="82" cy="187" r="4" fill={green}/>
+      <rect x="118" y="183" width="8" height="8" fill={accent}/>
+      <path d="M89 187H115" class="line" marker-end={arrow()}/>
+      <text x="102" y="212">光心右移 1 毫米</text>
+      <path d="M345 52V177" stroke={grid} stroke-dasharray="3 4"/>
+      {[1,2].map((n,i)=><g transform={'translate(345,'+(74+82*i)+')'}>
+        <text x="-51" y="-13">{i?'甲':'乙'}　左移 {n} 像素</text>
+        <path d={'M0 0h-'+(52*n)} class="line" marker-end={arrow()}/>
+        <circle r="3.5" fill={green}/>
+        {i===1 && <path d="M-52 -5v10" stroke={ink}/>}
+      </g>)}
+    </g>}
+    {plot === 'turn' && <g>
+      <path d="M57 147V53H107V147Z" fill={green} fill-opacity=".08" stroke={grid}/>
+      <path d="M82 136V64" class="line"/>
+      <circle cx="82" cy="136" r="4"/><circle cx="82" cy="64" r="4"/>
+      <text x="62" y="141">C</text><text x="62" y="69">P</text><text x="111" y="106">2 米</text>
+      <text x="82" y="33">北</text><text x="29" y="106">西</text>
+      <path d="M290 156V42" class="line" stroke={green} marker-end={arrow(green)}/>
+      <path d="M290 42H252" class="line" stroke={accent} marker-end={arrow(accent)}/>
+      <path d="M290 156L252 42" class="line" marker-end={arrow()}/>
+      <text x="271" y="29">向西 1</text><text x="328" y="105">向北 3</text>
+      <text x="219" y="82">合速度</text><text x="82" y="193">车身俯视图</text><text x="275" y="193">P 的速度（米/秒）</text>
+    </g>}
+    {plot === 'elbows' && <g>
+      {[[161,136],[223,74]].map(([x,y])=><circle cx={x} cy={y} r="62" fill="none" stroke={grid} stroke-width="1.6"/>)}
+      <path d="M161 136H223V74" class="line" stroke={green}/>
+      <path d="M161 136V74H223" class="line" stroke={accent} stroke-dasharray="6 4"/>
+      {[[161,136],[223,74],[161,74],[223,136]].map(([x,y])=><circle cx={x} cy={y} r="3.6"/>)}
+      <text x="131" y="156">肩 O</text><text x="260" y="62">指尖 P</text>
+      <text x="103" y="62">肘 (0, 1)</text><text x="283" y="156">肘 (1, 0)</text>
+    </g>}
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+<style>
+  .math-figure > svg { max-width: 460px; }
+  .line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .line:not([stroke]) { stroke: var(--ink); }
+  text { font-size: 15px; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+</style>

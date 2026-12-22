@@ -28,6 +28,7 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
     <div class="typeset">
       <p class="running" lang="en">{book.englishTitle}</p>
       <h1 aria-label={book.title}>{title}<span>{subtitle}</span></h1>
+      <p class="byline">{book.authorship} · <a href="/preface/#writing-note">编写说明</a></p>
       <div class="actions">
         <a class="primary" href="/preface/" aria-label="从前言开始阅读">开始阅读 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
         <a class="secondary" href="/contents/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>全书目录</a>
@@ -96,7 +97,7 @@ const firstStop = core[0].units[0].sections.find(section => section.number === '
     <h2 id="start">从哪里读起</h2>
     <div>
       <h3>初学</h3>
-      <p>会看平面坐标、会解一次方程，就可以从前言读起。前言里，两格的亮度可以表示一张照片。到了第一章，同一对数又成了方格纸上横步和斜步的步数。换一张格纸，怎样才能走到原来的位置？</p>
+      <p>会看平面坐标、会解一次方程，就可以从前言读起。也可以从方格纸开始。只用横步和斜步，允许倒着走，能到达纸上的每一个点吗？</p>
       <a href={firstStop.route}>到第 1.4 节试一试 <span aria-hidden="true">→</span></a>
     </div>
     <div>

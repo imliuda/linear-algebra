@@ -1,6 +1,8 @@
 # 理解线性代数：空间、变换与计算 · 教材站点
 
-从旧版单文件 HTML 拆分出来的 Astro 教材项目。
+本书由人工智能（AI）撰写。书中的推导和参考答案可能有误，详见[前言中的编写说明](https://imliuda.github.io/linear-algebra/preface/#writing-note)。
+
+本站是从旧版单文件 HTML 拆分出来的 Astro 教材项目。
 
 当前状态：
 
@@ -205,6 +207,7 @@ order: 3
 - 附录“习题导出”页提供全书习题的 CSV 和 JSON 文件，包含题型、难度、答案和可用的提示。增删题目后，校验程序从本次构建的 `dist/exports/question-bank.json` 读取题号和每题的提示标记。
 - 搜索支持公式片段（构建时把 KaTeX 的 TeX 源文本注入隐藏节点，供 Pagefind 索引）；
 - 先执行 `npm test` 构建并检查网页，再执行 `npm run check:offline`。命令依次生成 PDF 和 EPUB，共用本次构建的网页和 Chrome 生成的静态实验图。两种格式逐题检查答案、提示和题号。PDF 还检查习题定位与书内跳转，EPUB 用 Python 3 标准库复核成品中的题目顺序、公式、资源和链接。Chrome 不在默认位置时设置 `CHROME_PATH`。若有正式站点，构建和导出应使用相同的 `SITE_URL` 和 `SITE_BASE`。
+- 实验的初始画面不足以完成任务时，在交互组件旁放一个服务端渲染的 `<template data-offline="实验标题的ID">`。导出时，模板内容替换实验，首个元素继承标题锚点。用 `data-offline-png` 标记要随书打包的站内 PNG。另放的 `<template data-offline="">` 会在原位置展开，适合放延后揭晓的答案。可参考 [A3.3 的逐层对照](src/components/labs/LandscapeBudgetLab.tsx) 和 [C3.6 的预报与核对](src/components/labs/ResidualAuditLab.tsx)。
 - 交付前运行 `npm run check:reading` 复查旧书签、两种搜索提交、全节检索、路线和窄屏。运行 `python3 scripts/verify-epub.py dist/epub/textbook.epub` 可独立复查电子书。PDF 按题号抽查答案、公式与书内链接。新版构建会清理 dist，交付前应重新导出。
 
 ## 当前限制

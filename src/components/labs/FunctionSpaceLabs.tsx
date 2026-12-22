@@ -151,7 +151,7 @@ export function PolyLab() {
             <div><dt>f(1)=a+b+c</dt><dd>{fmt(at1)}</dd></div>
           </dl>
           <p className="svd-note" aria-live="polite">
-            {zoom ? `两端仍为 2 米和 4 米，中间是 ${fmt(f(0.5))} 米。` :
+            {zoom ? `两端仍为 2 米和 4 米。此时 k = −c = ${fmt(-c)}，中点高 3 + k/4 = ${fmt(f(0.5))} 米。` :
               '三条虚线分别表示 a、bt、ct²，实线是它们的和。' + (matches ? '' : '调到 a = 2，b + c = 2，曲线就会重新通过 A、B。')}
           </p>
         </div>
@@ -255,7 +255,7 @@ export function InterpolationBasisLab() {
     <section className="svd-lab vector-lab" aria-labelledby="interpolation-title">
       <div className="svd-lab-head">
         <h3 id="interpolation-title">用三个高度调节一条曲线</h3>
-        <p>虚线保留章首的曲线，实线经过三个圆点。先把中间的高度从 2 调到 3，观察两端。</p>
+        <p>虚线表示初始曲线，实线经过三个圆点。先把中间的高度从 2 调到 3，观察两端。</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -286,7 +286,7 @@ export function InterpolationBasisLab() {
             </label>)}
           </div>
           <div className="vector-presets">
-            <button type="button" onClick={()=>setValues(originalValues)}>章首曲线</button>
+            <button type="button" onClick={()=>setValues(originalValues)}>恢复初始曲线</button>
             {sampleNodes.map((t,i) => <button type="button" key={t}
               onClick={()=>setValues(sampleNodes.map((_,j)=>i===j ? 1 : 0))}>只在 {fmt(t)} 处取 1</button>)}
           </div>
@@ -358,7 +358,7 @@ export function SampleFreedomLab() {
     <section className="svd-lab vector-lab" aria-labelledby="sample-freedom-title">
       <div className="svd-lab-head">
         <h3 id="sample-freedom-title">第三次在哪里测，才能分辨这些曲线？</h3>
-        <p>虚线连接固定的两个采样点。先改变 k，再把第三个采样位置 s 移到 0 或 1，观察第三次读数还会不会随 k 变化。</p>
+        <p>虚线是连接 (0, 1) 和 (1, 2) 的直线，实线是 rₖ。把第三个位置 s 移到 0 或 1，再调 k，读数还会变吗？</p>
       </div>
       <div className="svd-lab-grid">
         <div className="svd-plot-wrap">
@@ -383,8 +383,8 @@ export function SampleFreedomLab() {
             </label>
           </div>
           <dl className="svd-readout" aria-live="polite">
-            <div><dt>原有读数 p(0), p(1)</dt><dd>({fmt(curve(0))}, {fmt(curve(1))})</dd></div>
-            <div><dt>第三次读数 p(s)</dt><dd>{fmt(reading)}</dd></div>
+            <div><dt>两端读数 rₖ(0), rₖ(1)</dt><dd>({fmt(curve(0))}, {fmt(curve(1))})</dd></div>
+            <div><dt>第三次读数 rₖ(s)</dt><dd>{fmt(reading)}</dd></div>
           </dl>
           <div className="vector-presets">
             <button type="button" onClick={() => setSample(0.5)}>在两点正中量</button>

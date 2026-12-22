@@ -7,7 +7,8 @@ import { chromium } from 'playwright-core';
 import { load } from 'cheerio';
 
 export const book = JSON.parse(fs.readFileSync('src/data/book.json', 'utf8'));
-export const notice = fs.readFileSync('dist/exports/NOTICE.txt', 'utf8');
+// The standalone text file needs a UTF-8 BOM when served without a charset.
+export const notice = fs.readFileSync('dist/exports/NOTICE.txt', 'utf8').replace(/^\uFEFF/, '');
 export const pages = [
   { route:'/preface/', standalone:true, title:'前言 · 线性代数研究什么？' },
   ...book.chapters.flatMap(c => {
@@ -60,12 +61,37 @@ export async function prepare(entries) {
         const response = await tab.goto(base+p.route,{waitUntil:'load'});
         if (!response.ok() || !await tab.locator('article h1').count()) throw Error('无法打印 '+p.route);
         await tab.evaluate(async () => {
+          // An experiment can supply a paper task instead of a frozen control panel.
+          for (const sheet of document.querySelectorAll('article template[data-offline]')) {
+            const id = sheet.dataset.offline;
+            if (id) {
+              const island = document.getElementById(id)?.closest('astro-island');
+              if (!island) throw Error('离线实验缺少对应网页 ' + id);
+              sheet.content.firstElementChild.id = id;
+              island.replaceWith(sheet.content);
+              sheet.remove();
+            } else {
+              sheet.replaceWith(sheet.content);
+            }
+          }
           document.querySelectorAll('article details').forEach(el => el.open = true);
           document.querySelectorAll('article img').forEach(el => el.loading='eager');
           await document.fonts.ready;
         });
         const pics = tab.locator('article astro-island, article .article-body svg:not(astro-island svg, .katex svg)');
         const images = [];
+        // Keep the original PNG pixels and the adjacent captions as reflowable text.
+        for (const el of await tab.locator('article img[data-offline-png]').all()) {
+          const url = new URL(await el.getAttribute('src'), base);
+          if (!url.href.startsWith(base + '/') || !url.pathname.endsWith('.png')) {
+            throw Error('无效的离线插图 ' + url.href);
+          }
+          const file = p.id+'-img-'+images.length+'.png';
+          fs.copyFileSync('dist'+url.pathname.slice(siteBase.length), cache+'/'+file);
+          await el.evaluate((img, name) => img.dataset.offlinePng = name, file);
+          images.push(file);
+        }
+        const snapshots = [];
         for (const [i, el] of (await pics.all()).entries()) {
           const file = p.id+'-'+i+'.png';
           await el.evaluate(node => {
@@ -78,12 +104,16 @@ export async function prepare(entries) {
             setTimeout(()=>node.hasAttribute('ssr') ? reject(Error('实验未就绪')) : resolve(),8000);
           }));
           await el.screenshot({path:cache+'/'+file,animations:'disabled',timeout:10000});
-          images.push(file);
+          snapshots.push(file);
         }
         const data = await tab.evaluate(({images,title}) => {
           const article = document.querySelector('article');
           const body = article.querySelector('.article-body') || article;
           article.querySelector('h1').textContent = title;
+          for (const img of article.querySelectorAll('img[data-offline-png]')) {
+            img.setAttribute('src', img.dataset.offlinePng);
+            img.removeAttribute('data-offline-png');
+          }
           const illustrations = article.querySelectorAll('astro-island, .article-body svg:not(astro-island svg, .katex svg)');
           if (illustrations.length !== images.length) throw Error('图数变化');
           illustrations.forEach((el,i) => {
@@ -132,7 +162,8 @@ export async function prepare(entries) {
           if (!body.textContent.trim() || article.querySelector('.katex-error')) throw Error('正文缺失或公式错误 '+location.pathname);
           const partTitle = article.querySelector('[data-part-title]')?.dataset.partTitle;
           return { html:article.innerHTML, partTitle, math };
-        },{images, title:p.title});
+        },{images:snapshots, title:p.title});
+        images.push(...snapshots);
         Object.assign(p,data,{images});
         fs.writeFileSync(p.file,JSON.stringify(p));
         if (pending.length % 30 === 0) console.log('待处理页面', pending.length);

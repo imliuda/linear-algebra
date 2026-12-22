@@ -10,8 +10,8 @@ export function frontMatter(entries) {
     return part+'<li><a href="'+p.route+'">'+escape(p.title)+'</a></li>';
   }).join('')+'</ul>';
   const cover = {id:'cover',route:'/contents/',title:book.title,
-    html:'<div class="cover"><p>'+escape(book.englishTitle.toUpperCase())+'　 /　'+escape(book.edition)+'</p><h1>'+escape(book.title)+'</h1><p>'+escape(book.subtitle)+'</p></div>'+
-    '<h2>阅读说明</h2><p>初学从前言读起。学过一遍，试试<a href="/book/appendix/04/#connections">从一张照片推回几章公式</a>。实验图保留初始状态。先写下预测，再看推导。练习时可遮住下方的提示与参考答案。</p>'+
+    html:'<div class="cover"><p>'+escape(book.englishTitle.toUpperCase())+'　 /　'+escape(book.edition)+'</p><h1>'+escape(book.title)+'</h1><p>'+escape(book.subtitle)+'　·　<a href="/preface/#writing-note">'+escape(book.authorship)+'</a></p></div>'+
+    '<h2>阅读说明</h2><p>初学从前言读起。学过一遍，试试<a href="/book/appendix/04/#connections">从一张照片推回几章公式</a>。离线版用静态图和表格展示实验。先写下预测，再看推导。练习时可遮住下方的提示与参考答案。</p>'+
     '<p>题库和复算程序见同版网站的附录三与 A6.6。<a href="/exports/NOTICE.txt">署名、许可及第三方说明</a></p>'+
     '<h2>目录</h2>'+links(entries.filter(p=>p.chapter || p.standalone))};
   const paths = load(fs.readFileSync('dist/paths/index.html','utf8'));

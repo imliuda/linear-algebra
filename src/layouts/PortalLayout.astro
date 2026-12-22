@@ -84,7 +84,7 @@ const pageTitle = title ? title + ' · ' + book.title : book.title;
     </div>
     <main id="main"><slot /></main>
     <footer class="site-width portal-footer">
-      <span>{book.title}</span>
+      <span>{book.title}{here !== '/' && <> · <a href="/preface/#writing-note">{book.authorship}</a></>}</span>
       <a href="#top">回到顶部 ↑</a>
     </footer>
   </body>

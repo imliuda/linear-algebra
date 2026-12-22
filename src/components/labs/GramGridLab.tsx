@@ -3,7 +3,7 @@ import { useState } from 'react';
 const fmt = (v: number) => String(v).replace('-', '−');
 const x = (v: number) => 100 + 50 * v;
 const y = (v: number) => 188 - 50 * v;
-const presets = [[0, '正方格'], [1, '第一章的斜格'], [2, '横步后退']] as const;
+const presets = [[0, '正方格'], [1, '斜步 (1, 1)'], [2, '横步后退']] as const;
 const ticks = Array.from({length: 20}, (_, i) => i - 9);
 
 export function GramGridLab() {

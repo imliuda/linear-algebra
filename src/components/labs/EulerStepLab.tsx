@@ -100,7 +100,7 @@ export function WaterAlarmLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="water-alarm-title">
     <div className="svd-lab-head">
       <h3 id="water-alarm-title">下箱的七升警报</h3>
-      <p>实线是连续流动时的水量，圆点是前向欧拉法的估计。两只阀门始终开着，只改程序每分钟算几步。先看第一分钟末，再找最高的圆点。</p>
+      <p>起初上箱 16 升、下箱空着，阀门常开，不补水。实线是下箱的实际水量，圆点是前向欧拉法的估计。改变每分钟的步数，先看第一分钟末，再找最高的圆点。</p>
     </div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">

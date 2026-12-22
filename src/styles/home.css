@@ -54,8 +54,10 @@ main a svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; fill: none; 
   margin: .65em 0 0 .16em;
   letter-spacing: .23em;
 }
+.cover .byline { margin-top: 1rem; color: var(--detail); font-size: .9rem; line-height: 1.6; }
+.byline a { text-decoration: underline; text-underline-offset: .22em; }
 .actions, .actions a, .tabs, .atlas-head { display: flex; align-items: center; }
-.actions { gap: 1.05rem; margin-top: clamp(2.4rem,3.7vw,3.6rem); }
+.actions { gap: 1.05rem; margin-top: clamp(1.4rem,2vw,2rem); }
 .actions a {
   justify-content: center;
   border-radius: 5px;
@@ -176,7 +178,8 @@ main .primary:hover { background: var(--cover-ink); color: var(--cover-paper); }
   .imprint svg { width: 1.72rem; height: 1.72rem; }
   .cover { padding-top: 2rem; }
   .cover h1 span { font-size: 2.9vw; }
-  .actions { gap: .7rem; margin-top: 2rem; }
+  .cover .byline { margin-top: .75rem; }
+  .actions { gap: .7rem; margin-top: 1.25rem; }
   .actions a { font-size: .94rem; min-height: 2.8rem; gap: .65rem; padding-inline: .93rem; }
   .typeset #resume { margin-top: .8rem; font-size: .85rem; }
   .atlas-head { display: block; }

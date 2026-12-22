@@ -68,7 +68,7 @@ export function ScaleLab() {
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="scale-title">
     <div className="svd-lab-head">
       <h3 id="scale-title">同一支箭头，三个目标</h3>
-      <p>从左到右依次选三个目标。浅色虚线是这支箭头所在的直线。</p>
+      <p>拖动滑块，观察箭尖沿虚线移动时，横坐标和纵坐标怎样变化。</p>
     </div>
     <div className="svd-lab-grid">
       <div className="svd-plot-wrap">

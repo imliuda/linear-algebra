@@ -138,7 +138,7 @@ export function FifthTowerLab() {
   return <section className="svd-lab vector-lab" aria-labelledby="fifth-tower-title">
     <div className="svd-lab-head">
       <h3 id="fifth-tower-title">第五座怎么搭，量一次就能分清两种猜法？</h3>
-      <p>把同一座塔横过来画，左端是塔底，右端是塔顶。上图按 A 算，下图按 B 算。先只添一块甲，再试试添一块乙。</p>
+      <p>把同一座塔横过来画，左端是塔底，右端是塔顶。上图按 A 算，下图按 B 算。从各一块开始，只添一块甲。再把甲调回一块，只添一块乙。哪次更容易量出差别？</p>
     </div>
     <div className="svd-lab-grid"><div className="svd-plot-wrap">
       <svg viewBox="0 0 408 208" role="img" aria-label={`甲、乙、丙各用 ${counts.join('、')} 块。两种猜法分别算得 ${totals[0]/10} 和 ${totals[1]/10} 厘米。`}>

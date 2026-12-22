@@ -1,0 +1,210 @@
+---
+const plots = {
+  mirror: [202,
+    '向量 x 的端点 (3,4) 与 z 的端点 (−5,0) 关于一条过原点的直线对称。这条线垂直平分两端点的连线，交点 M 为 (−1,2)。',
+    '镜面穿过原点和中点 M。沿镜面的分量不变，垂直于镜面的分量反向。'],
+  plate: [228,
+    '内点按列从上到下编号。左下角的 3 号点上接 2 号，右接 6 号，左边和下边分别是 80 度和 0 度的定温边界。',
+    '3 号点有四个邻居，其中两个温度未知，两个已知。'],
+  cg: [218,
+    '椭圆等值线的右半边。第一步从 (3,1/3) 走到 (2.4,−4/15)。第二步沿残差会折回横轴上方，改走共轭方向可直达原点。',
+    '从同一个拐点出发，虚线沿新残差走，实线沿共轭方向走。'],
+  norms: [196,
+    '左边的误差矩阵把单位圆映成单位圆。右边把单位圆压成从 (−1.2,0) 到 (1.2,0) 的线段。',
+    '谱范数看最远能离原点多远。右图只沿一个方向出错，却伸得更远。'],
+  residual: [232,
+    '横轴为温度格数，纵轴为压力格数。两次巡检 (3,6) 与 (5,4) 垂直投影到同一点 (4.5,4.5)，两段残差的长度之比为三比一。',
+    '两份记录的得分相同。沿垂线量，原记录离重构点却有远有近。'],
+  round: [122,
+    '六位十进制有效数字下，1.00000 后的下一个数是 1.00001。精确值 1.000001 只在间距的十分之一处，比中点更靠左。',
+    '相邻可表示数相差 0.00001。加上的 0.000001 只占这个间距的十分之一。'],
+  hours: [202,
+    '同一刻度下比较周六和周一的平均租借次数。早八点从 100.81 增至 352.09，下午五点从 300.76 增至 439.04。',
+    '同样从周六变到周一，早八点要放大约 3.49 倍，下午五点只需约 1.46 倍。'],
+  support: [238,
+    '三角形的顶点为 (0,0)、(4,0) 和 (0,4)。从外点 y=(4,2) 向斜边作垂线得到 p=(3,1)，从 p 指向内点 x=(2,1) 的方向与外法线成钝角。',
+    '从最近点 p 看，整个三角形都在支撑线的内侧或线上，订单 y 在外侧。'],
+  prices: [248,
+    '排程的可行区域在 x+y≤6 与 y≤4 的交点 (2,4) 处接触收益线。把两倍的法向量 (1,1) 接上一份 (0,1)，得到收益方向 (2,3)。',
+    '在最优顶点把两条边的外法向量按 2 比 1 相加，就得到收益线的法向量。'],
+  lattice: [246,
+    '可行多边形内的整点表示整件排程。六小时的连续最优点 (10/3,4/3) 在整点之间，四舍五入得到 (3,1)。加班一小时后，(3,2) 也成为可行点。',
+    '实线围出六小时的可行域。第二条线开到七小时，斜边移到虚线，恰好经过 (3,2)。'],
+} as const;
+interface Props { plot: keyof typeof plots }
+const {plot} = Astro.props;
+const [height, alt, caption] = plots[plot];
+const marker = (tone: string) => 'url(#data-' + plot + '-' + tone + ')';
+// Values from the two columns of the training table in § A6.3.
+const hourly = [100.81,352.09,300.76,439.04];
+---
+<figure class="math-figure" data-topic-figure={plot}>
+  <svg viewBox={'0 0 360 '+height} role="img" aria-label={alt}>
+    <defs>
+      {['green','orange','blue'].map(tone =>
+        <marker id={'data-'+plot+'-'+tone} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 0L10 5 0 10 2 5Z" fill={'var(--'+tone+')'}/>
+        </marker>)}
+    </defs>
+    {plot==='mirror' && <g>
+      <path class="axes" d="M24 159H340 M205 20V191"/>
+      <path class="guide" d="M55 159L295 39"/>
+      <path class="edge" d="M134 17L221 191 M183 95l-4 -8 -8 4"/>
+      <path class="move" d="M205 159L295 39" marker-end={marker('green')}/>
+      <path class="turn" d="M205 159H55" marker-end={marker('orange')}/>
+      <circle cx="175" cy="99" r="3.7"/>
+      <text x="120" y="24" text-anchor="end">镜面</text>
+      <text x="253" y="25">x (3, 4)</text>
+      <text x="18" y="182">z (−5, 0)</text>
+      <text x="145" y="91" text-anchor="end">M (−1, 2)</text>
+      <text x="220" y="178">O</text>
+    </g>}
+    {plot==='plate' && <g>
+      <path class="axes" d="M40 24H208V192H40Z M40 66H208 M40 108H208 M40 150H208 M82 24V192 M124 24V192 M166 24V192"/>
+      <path class="move" d="M82 108V150H124"/>
+      <path class="turn" d="M40 150H82V192" stroke-dasharray="5 3"/>
+      {[1,2,3,4,5,6,7,8,9].map(n=>
+        <g transform={'translate('+(82+42*Math.floor((n-1)/3))+' '+(66+42*((n-1)%3))+')'}>
+          <circle r="13" fill="var(--bg)" stroke={n===3?'var(--ink)':n===2||n===6?'var(--green)':'var(--line-strong)'} stroke-width={n===3?2.4:1.3}/>
+          <text y="5" text-anchor="middle">{n}</text>
+        </g>)}
+      <g fill="var(--orange)"><rect x="35" y="145" width="10" height="10"/><rect x="77" y="187" width="10" height="10"/></g>
+      <text x="31" y="155" text-anchor="end">80°</text><text x="82" y="218" text-anchor="middle">0°</text>
+      <text x="124" y="17" text-anchor="middle">0°</text><text x="216" y="70">0°</text>
+      <path class="move" d="M239 106h27"/>
+      <text x="237" y="129">未知内点温度</text>
+      <path class="turn" d="M239 157h27" stroke-dasharray="5 3"/>
+      <text x="237" y="180">已知边界温度</text>
+    </g>}
+    {plot==='cg' && <g>
+      <path class="axes" d="M25 110H337 M53 13V207"/>
+      {[Math.sqrt(10),Math.sqrt(6.4),Math.sqrt(4.096)].map(t =>
+        <path class="contour" d={'M53 '+(110-27*t)+'a'+(81*t)+' '+(27*t)+' 0 0 1 0 '+(54*t)}/>)}
+      <path class="move" d="M296 83L247.4 131.6" marker-end={marker('green')}/>
+      <path class="move" d="M247.4 131.6L53 110" marker-end={marker('green')}/>
+      <path class="turn" d="M247.4 131.6L208.52 92.72" stroke-dasharray="5 3" marker-end={marker('orange')}/>
+      <circle cx="296" cy="83" r="3.6"/><circle cx="53" cy="110" r="3.6"/>
+      <text x="305" y="74">起点</text>
+      <text x="251" y="152">第一步</text>
+      <text x="125" y="82">沿新残差</text>
+      <text x="113" y="146">沿共轭方向</text>
+      <text x="38" y="100" text-anchor="end">O</text>
+    </g>}
+    {plot==='norms' && <g text-anchor="middle">
+      {[90,270].map(x=><g>
+        <path class="axes" d={'M'+(x-82)+' 84h164 M'+x+' 14v140'}/>
+        <text x={x-10} y="104">O</text>
+      </g>)}
+      <circle cx="90" cy="84" r="55" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+      <path class="move" d="M90 84h55" marker-end={marker('green')}/>
+      <text x="117" y="73">1</text>
+      <path class="turn" d="M204 84H336"/>
+      <g fill="var(--orange)"><circle cx="204" cy="84" r="4"/><circle cx="336" cy="84" r="4"/></g>
+      <text x="204" y="70">−1.2</text><text x="336" y="70">1.2</text>
+      <text x="90" y="180">E = diag(1, 1)</text><text x="270" y="180">E = diag(1.2, 0)</text>
+    </g>}
+    {plot==='residual' && <g>
+      {[3,4,5,6].map(n=><g>
+        <path class="axes" d={'M'+(52*n-38)+' 24V204 M93 '+(362-52*n)+'H289'}/>
+        <text x={52*n-38} y="224" text-anchor="middle">{n}</text><text x="81" y={367-52*n} text-anchor="end">{n}</text>
+      </g>)}
+      <path class="edge" d="M118 206L296 28 M188 120l8 -8 8 8"/>
+      <path class="move" d="M196 128L118 50" marker-end={marker('green')}/>
+      <path class="turn" d="M196 128L222 154" marker-end={marker('orange')}/>
+      <circle cx="196" cy="128" r="4"/>
+      <text x="111" y="35">(3, 6)</text><text x="228" y="175">(5, 4)</text>
+      <text x="177" y="126" text-anchor="end">(4.5, 4.5)</text>
+      <text x="277" y="79">主轴</text>
+      <text x="12" y="98">压力</text><text x="304" y="223">温度</text>
+    </g>}
+    {plot==='round' && <g text-anchor="middle">
+      <path class="axes" d="M16 66H344"/>
+      <path class="edge" d="M49 58v16 M311 58v16"/>
+      <path class="guide" d="M180 41V83"/>
+      <path class="turn" d="M75.2 36v30"/>
+      <circle cx="75.2" cy="66" r="4.5" fill="var(--orange)"/>
+      <text x="75.2" y="26">1.000001</text><text x="180" y="32">中点</text>
+      <text x="49" y="100">1.00000</text><text x="311" y="100">1.00001</text>
+    </g>}
+    {plot==='hours' && <g>
+      <path class="axes" d="M91 21V185 M14 103H346"/>
+      <text x="13" y="60">08 时</text><text x="13" y="150">17 时</text>
+      {hourly.map((value,i)=>{
+        const y=39+34*(i%2)+89*Math.floor(i/2);
+        return <g>
+          <rect x="91" y={y-8} width={value*.45} height="16" fill={i%2?'var(--green)':'var(--muted)'}/>
+          <text x="84" y={y+5} text-anchor="end">{i%2?'周一':'周六'}</text>
+          <text x={98+value*.45} y={y+5}>{value.toFixed(2)}</text>
+        </g>;
+      })}
+    </g>}
+    {plot==='support' && <g>
+      <path class="axes" d="M30 207H317 M54 11V221"/>
+      <path class="region" d="M54 207V31L230 207Z"/>
+      <path class="edge" d="M40 17L246 223 M178 155l8 -8 8 8"/>
+      <path class="turn" d="M186 163L230 119" marker-end={marker('orange')}/>
+      <path class="move" d="M186 163H142" marker-end={marker('green')}/>
+      <circle cx="186" cy="163" r="3.6"/>
+      <text x="42" y="34" text-anchor="end">4</text>
+      <text x="40" y="225" text-anchor="end">O</text>
+      <text x="223" y="231" text-anchor="end">4</text>
+      <text x="119" y="59">x₁ + x₂ = 4</text>
+      <text x="237" y="115">y (4, 2)</text>
+      <text x="203" y="168">p (3, 1)</text>
+      <text x="130" y="168" text-anchor="end">x (2, 1)</text>
+    </g>}
+    {plot==='prices' && <g>
+      <path class="axes" d="M48 218H306 M65 12V226"/>
+      <path class="region" d="M65 218V114H117L169 166V218Z"/>
+      <path class="guide" d="M65 79.333L273 218"/>
+      <path class="move" d="M117 114L169 62" marker-end={marker('green')}/>
+      <path class="move" d="M169 62V36" marker-end={marker('green')}/>
+      <path class="turn" d="M117 114L169 36" marker-end={marker('orange')}/>
+      <circle cx="117" cy="114" r="3.6"/>
+      <text x="56" y="128" text-anchor="end">乙 4</text>
+      <text x="53" y="235" text-anchor="end">O</text>
+      <text x="169" y="238" text-anchor="middle">甲 4</text>
+      <text x="106" y="144" text-anchor="middle">(2, 4)</text>
+      <text x="159" y="24" text-anchor="end">(2, 3)</text>
+      <text x="182" y="51">(0, 1)</text>
+      <text x="166" y="89">2 × (1, 1)</text>
+      <text x="213" y="164">2x + 3y = 16</text>
+    </g>}
+    {plot==='lattice' && <g>
+      <path class="axes" d="M28 221H319 M44 24V229"/>
+      <path class="region" d="M44 221V59L224 149L260 221Z"/>
+      <path class="guide" d="M44 32L314 167"/>
+      <path class="edge" d="M151 3L260 221"/>
+      {[0,1,2,3,4].map(i=><g>
+        {Array.from({length:Math.floor(Math.min(8-2*i,(6-i)/2))+1},(_,j)=>
+          <circle cx={44+i*54} cy={221-j*54} r="3.2"/>)}
+        <text x={44+i*54} y="240" text-anchor="middle">{i}</text>
+        {i>0 && i<4 && <text x="30" y={226-i*54} text-anchor="end">{i}</text>}
+      </g>)}
+      <g fill="none" stroke-width="2.2">
+        <circle cx="152" cy="113" r="8" stroke="var(--green)"/>
+        <circle cx="206" cy="113" r="6" stroke="var(--blue)"/>
+        <rect x="219" y="144" width="10" height="10" stroke="var(--orange)" fill="var(--bg)"/>
+      </g>
+      <text x="15" y="17">B 的件数</text>
+      <text x="282" y="240">A 的件数</text>
+      <text x="135" y="103" text-anchor="end">(2, 2)</text><text x="215" y="102">(3, 2)</text>
+      <text x="197" y="188" text-anchor="end">(3, 1)</text>
+      <text x="246" y="187">连续最优</text>
+      <path class="turn" d="M230 154l12 16"/>
+    </g>}
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+<style>
+  .math-figure > svg { max-width: 440px; }
+  text { font-size:15px; font-weight:500; stroke:var(--bg); stroke-width:3px; paint-order:stroke; stroke-linejoin:round; }
+  .axes,.guide,.contour,.edge,.move,.turn { fill:none; }
+  .axes,.contour { stroke:var(--line-strong); stroke-width:1.2px; }
+  .contour { opacity:.68; }
+  .guide,.edge { stroke:var(--muted); stroke-width:1.6px; }
+  .guide { stroke-dasharray:5 4; }
+  .move,.turn { stroke:var(--green); stroke-width:2.7px; }
+  .turn { stroke:var(--orange); }
+  .region { fill:var(--green); fill-opacity:.09; stroke:var(--green); stroke-width:1.8px; }
+</style>
