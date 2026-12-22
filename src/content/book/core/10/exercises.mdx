@@ -17,7 +17,7 @@ order: 90
 
 import Exercise from '../../../../components/ui/Exercise.astro';
 
-第 10.1、10.3 题用同一个矩阵，一题求出全部特征向量，一题核对特征向量与特征值的配对。第 10.6 和 10.14 题用到选读内容。
+先独立检查第 10.3 题交来的结果，再用第 10.1 题复核。第 10.6 和 10.14 题用到选读内容。
 
 ## 从特征空间到换基
 
@@ -40,10 +40,22 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 </Exercise>
 
 <Exercise number="10.3" type="计算" difficulty={1}>
-对第 10.1 题的 $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$，给出 $P=\begin{bmatrix}1&1\\1&-2\end{bmatrix}$ 和 $D=\operatorname{diag}(2,5)$。不用求逆，指出配对错误并修正。再求 $(1,0)$ 在这组基下的坐标。
+一个程序要连续运行一百次，每次把 $(x,y)$ 更新为 $(4x+y,2x+3y)$。程序员准备把一百次更新合成一次，交来的矩阵是 $PD^{100}P^{-1}$，其中
+
+$$
+P=\begin{bmatrix}1&1\\1&-2\end{bmatrix},\qquad D=\operatorname{diag}(2,5).
+$$
+
+你会接受吗？选一组最省算术的输入，说明判断依据。若要修改，请给出可以核验的改法。再写出输入 $(1,0)$ 经过一百次更新的结果，可保留幂次。
+
+<Fragment slot="hint">
+先想哪些输入更新一次之后，所在的直线不会改变。
+</Fragment>
 
 <Fragment slot="answer">
-$AP$ 的第一列为 $(5,5)^T$，原来的 $PD$ 第一列为 $(2,2)^T$。保留 $P$，把 $D$ 改为 $\operatorname{diag}(5,2)$，两边都变为 $\begin{bmatrix}5&2\\5&-4\end{bmatrix}$。又 $\det P=-3\ne0$，所以 $P^{-1}AP=D$。解 $c+d=1,c-2d=0$ 得新坐标 $(2/3,1/3)$。
+取 $(1,1)^T$。每次更新使它变为原来的 5 倍，一百次后应乘 $5^{100}$。它恰是 $P$ 的第一列，交来的方案却乘了 $2^{100}$。
+
+把更新矩阵记作 $A$。$AP$ 的第一列为 $(5,5)^T$，原来的 $PD$ 第一列为 $(2,2)^T$。保留 $P$，把 $D$ 改为 $\operatorname{diag}(5,2)$，两边都变为 $\begin{bmatrix}5&2\\5&-4\end{bmatrix}$。又 $\det P=-3\ne0$，所以 $P^{-1}AP=D$。解 $c+d=1,c-2d=0$ 得新坐标 $(2/3,1/3)$，故结果为 $\tfrac23\cdot5^{100}(1,1)^T+\tfrac13\cdot2^{100}(1,-2)^T$。
 </Fragment>
 </Exercise>
 

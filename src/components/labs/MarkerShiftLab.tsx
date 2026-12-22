@@ -29,6 +29,10 @@ export function MarkerShiftLab(){
   const center:Pair=[(plus[0]+minus[0])/2,(plus[1]+minus[1])/2];
   const error=Math.hypot(center[0]-101,center[1]-42);
   const yaw=d>0 ? Math.atan2(plus[1]-minus[1],plus[0]-minus[0])*180/Math.PI : null;
+  const turn = d === 0 ? '两枚标记重合，只能核对光心。' :
+    d*s < dx ? '两端都向右。加号因转动向左偏的距离小于光心向右移的距离。' :
+    d*s > dx ? '两端分向左右。加号因转动向左偏的距离超过光心向右移的距离。' :
+    '加号的两项水平位移恰好抵消。';
   const pass=error<=limit;
   const colors=['var(--orange)','var(--green)','var(--blue)'];
   const hint=[
@@ -89,10 +93,11 @@ export function MarkerShiftLab(){
         </div>
       </div>
       <div className="svd-panel">
-        <div className="svd-note" style={{marginTop:0}}>前两份指令都能到位。后两份各有一处错误。</div>
+        <div className="svd-note" style={{marginTop:0}}>先选一份指令，判定位置是否合格。再改变标记间距，观察两端位移的横坐标。</div>
         <div className="vector-presets" role="group" aria-label="执行的指令">{modes.map((label,i)=>
           <button type="button" key={i} className={mode===i?'active':''} aria-pressed={mode===i} onClick={()=>change(i)}>{label}</button>)}</div>
         <div className="vector-controls"><label>每侧标记到光心 {d} mm<input type="range" min="0" max="150" step="5" value={d} onChange={e=>move(+e.target.value)}/></label></div>
+        <div className="svd-note" aria-live="polite">间距 {2*d} mm。{turn}</div>
         <div className="svd-note" style={{marginBottom:'.5rem'}}>程序收到的后三个数（毫米）<br/>({fmt(u)}, {fmt(v)}, 0)</div>
         <dl className="svd-readout" aria-live="polite">
           {shifts.map((p,i)=><div key={i} style={{gridColumn:'1 / -1'}}><dt>{names[i]}位移</dt><dd>{show(p)}</dd></div>)}

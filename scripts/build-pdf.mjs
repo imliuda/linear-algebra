@@ -85,6 +85,13 @@ try {
         } else links.push({obj,key});
       }
     }
+    if ($('#blind-forecast-title').length) {
+      const task = marks.get(anchor(p.id,'blind-forecast-title'));
+      const answer = marks.get(anchor(p.id,'forecast-result'));
+      if (!task || !answer || sheets.indexOf(answer[0]) <= sheets.indexOf(task[0])) {
+        throw Error('PDF 预报题必须先作答，实测结果须在后页 ' + p.route);
+      }
+    }
     for (const exercise of $('section.exercise').toArray()) {
       const id = $(exercise).attr('id');
       if (!marks.has(anchor(p.id, id))) throw Error('PDF 缺少习题定位 ' + p.route + '#' + id);

@@ -55,6 +55,7 @@
 .rv-lab input[type="range"] { width: 100%; min-width: 0; accent-color: var(--green); margin: 0; height: 1.8rem; cursor: pointer; }
 .rv-range { display: grid; align-items: center; grid-template-columns: 1fr auto; gap: .12rem .45rem; margin-block: .38rem; }
 .rv-range b { color: var(--green); font-weight: 600; }
+.rv-restore svg { max-width: 30rem; margin-inline: auto; }
 .rv-range input { grid-column: 1 / -1; }
 .rv-split { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items: center; gap: 1.5rem; }
 .rv-split > div { min-width: 0; }

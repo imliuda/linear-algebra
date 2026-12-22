@@ -11,9 +11,9 @@ const description = '从方格纸上的一支箭头出发，理解图像、数�
 const [title, subtitle] = book.title.split('：');
 const core = parts.slice(0,5);
 const topics = [
-  { tab: '计算与数据', short: '计算', title: '矩阵计算与数据分析' },
-  { tab: '优化与动态系统', short: '优化', title: '凸性、优化与动态系统' },
-  { tab: '微分与机器人', short: '机器人', title: '矩阵微分、机器学习与机器人' },
+  { tab: '计算与数据', short: '计算' },
+  { tab: '优化与动态系统', short: '优化' },
+  { tab: '微分与机器人', short: '机器人' },
 ].map((topic,i) => ({ ...parts[5+i], ...topic }));
 const appendix = book.chapters.at(-1)!;
 const volumes = [

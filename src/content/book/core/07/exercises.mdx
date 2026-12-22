@@ -40,7 +40,7 @@ import Exercise from '../../../../components/ui/Exercise.astro';
 ## 展开与消元的相互检验
 
 <Exercise number="7.3" type="计算" difficulty={1}>
-沿第一行展开下式。若改沿某一列展开，可以少算一个余子式。用这条较短的路再验一次。
+想只算一个二阶行列式就得到下式的值，你会先做什么？算完，用另一种方法核对。
 
 $$
 \det\begin{bmatrix}
@@ -50,15 +50,20 @@ $$
 \end{bmatrix}.
 $$
 
+<Fragment slot="hint">
+有哪些行或列已经带零？能否保持行列式不变，再添一个零？
+</Fragment>
 <Fragment slot="answer">
-沿第一行展开可得
+第三行减第一行，第一列只剩顶部的 1。展开只需算一次 $4(6-3)-5(0-2)=22$。
+
+直接沿原矩阵第一行展开可得
 
 $$
 1(4\cdot6-5\cdot0)-2(0\cdot6-5\cdot1)+3(0\cdot0-4\cdot1)
 =24+10-12=22.
 $$
 
-沿第一列只需算两项。两个非零元素都在正号位置，得到 $1\cdot24+1\cdot(2\cdot5-3\cdot4)=22$。
+若沿原矩阵第一列展开，只需算两项。两个非零元素都在正号位置，得到 $1\cdot24+1\cdot(2\cdot5-3\cdot4)=22$。
 </Fragment>
 </Exercise>
 

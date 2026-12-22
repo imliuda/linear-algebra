@@ -14,13 +14,15 @@ const points = Array.from({length:201},(_,i)=>x(i/1000)+','+y(update(i/1000).pre
 export function NetworkStepLab() {
   const [eta, change] = useState(0.01);
   const {a,b,c,z,prediction,loss} = update(eta);
+  const linear = 12-488*eta;
+  const gap = Math.abs(prediction-linear);
   return <section className="svd-lab vector-lab" aria-labelledby="network-step-title">
     <div className="svd-lab-head"><h3 id="network-step-title">同一份梯度，不同的更新幅度</h3>
-      <p>横轴是学习率 η，纵轴是更新后的预测。每次从原来的三个权重出发，只走一步。虚线是目标 4，圆点到虚线的竖直距离是残差的绝对值。</p>
+      <p>每次从原来的三个权重出发，只走一步。圆点是新的预测。看它离横虚线有多远，再看它离起点处的切线有多远。</p>
     </div>
     <div className="svd-lab-grid geometry-grid">
       <div className="svd-plot-wrap">
-        <svg viewBox="0 0 410 300" role="img" aria-label={'学习率 '+fmt(eta)+'，新预测 '+fmt(prediction)+'，新损失 '+fmt(loss)}>
+        <svg viewBox="0 0 410 300" role="img" aria-label={'学习率 '+fmt(eta)+'，新预测 '+fmt(prediction)+'，到目标相差 '+fmt(Math.abs(prediction-4))+'，与切线估计相差 '+fmt(gap)}>
           {[0,12,30,50,70].map(p=><g key={p}>
             <text x="34" y={y(p)+5} fill="var(--ink)" fontSize="14" textAnchor="end">{p}</text>
             <line x1="45" x2="373" y1={y(p)} y2={y(p)} stroke={p===0?'var(--ink)':'var(--line-strong)'}/>
@@ -29,12 +31,13 @@ export function NetworkStepLab() {
           {[0,0.05,0.10,0.15,0.20].map(t=><text key={t} x={x(t)} y="265" fill="var(--ink)" fontSize="14" textAnchor="middle">{t.toFixed(2)}</text>)}
           <text x="375" y="290" fontSize="15" fill="var(--ink)" textAnchor="end">学习率 η</text>
           <path d={'M45 '+y(4)+'H373'} stroke="var(--orange)" strokeWidth="2" strokeDasharray="6 4"/>
+          <line x1={x(0)} y1={y(12)} x2={x(16/488)} y2={y(-4)} stroke="var(--ink)" strokeWidth="2" strokeDasharray="2 3"/>
           <polyline points={points} stroke="var(--green)" strokeWidth="3" fill="none"/>
           <line x1={x(eta)} x2={x(eta)} y1={y(4)} y2={y(prediction)} stroke="var(--ink)" strokeWidth="2.5"/>
           <circle cx={x(eta)} cy={y(prediction)} r="5" fill="var(--orange)" stroke="var(--ink)" strokeWidth="1.5"/>
         </svg>
         <p className="svd-note" aria-live="polite">新权重为 ({fmt(a)}, {fmt(b)}) 和 {fmt(c)}，中间值为 {fmt(z)}。
-          {eta > 0 && <>只按起点斜率估计，预测值为 {fmt(12-488*eta)}。两层同时改动，多出的乘积项为 {fmt(3840*eta*eta)}。</>}
+          <br/>横虚线是目标 4，相差 {fmt(Math.abs(prediction-4))}。斜点线是切线，估计值 {fmt(linear)}，相差 {fmt(gap)}。{linear < -4 && '此时切线上的点已在图下方。'}
         </p>
       </div>
       <div className="svd-panel">

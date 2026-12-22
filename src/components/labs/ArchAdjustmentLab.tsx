@@ -21,18 +21,18 @@ export function ArchAdjustmentLab() {
   const delta = adjust ? [lift - tilt, 6 + lift, lift + tilt] : [0, 6, 0];
   const actual = plan.map((v, i) => v + delta[i] / 3);
   const score = delta.reduce((sum, v) => sum + v * v, 0);
-  const compare = weight === 2 ? '两图同分。再增加一份端点权重，会偏向哪张图？'
+  const compare = weight === 2 ? '两图都得 4 分。若改看三个测点中最大的一条缝，还会打平吗？'
     : weight === 1 ? '乙图两端各差 1 厘米，加起来比甲图中间差 2 厘米的代价小。'
       : '现在甲图更合适。三处高度都没变，变的是两端每差 1 厘米要计几分。';
-  const note = lift === 0 && tilt === 0 ? '从原处只调倾斜，试试往两边各调一格。'
+  const note = lift === 0 && tilt === 0 ? '中间高了 2 厘米。哪一个滑块能改变中点的高度？'
     : tilt !== 0 ? '倾斜会让两端一升一降。把倾斜调回零，比较偏差平方和。'
       : lift === -2 ? '三处偏差加起来是零，左右两端又相等。升降和倾斜都不能再改进。'
-        : '三处偏差之和是 ' + (lift + 2) + ' 厘米。整体' + (lift > -2 ? '再降' : '升高') + ' 1/3 厘米试试。';
+        : '三处偏差之和是 ' + (lift + 2) + ' 厘米。还可以整体升降。向哪边调才能让这个和更接近零？';
   return <section className="svd-lab vector-lab intro-lab" aria-labelledby="arch-adjust-title">
     <div className="svd-lab-head">
       <h3 id="arch-adjust-title">两张图纸，同一段拱架</h3>
-      <p>{adjust ? '只对照甲图，三处等权。每格是 1/3 厘米。正的倾斜量抬高右端，负的抬高左端。试着把偏差平方和降到最低。'
-        : '高度用厘米表示。先看哪张图接近实测，再改变两端的权重。'}</p>
+      <p>{adjust ? '只对照甲图，三处等权。每格是 1/3 厘米。正的倾斜量抬高右端，负的抬高左端。先决定该调哪一项，再试着把偏差平方和降到最低。'
+        : '三处高度用厘米表示，曲线按二次多项式绘制。分数越小越贴合。先猜两端各多计一份，会让哪张图更吃亏。'}</p>
     </div>
     <div className="vector-presets">
       <button type="button" aria-pressed={!adjust} onClick={() => setAdjust(false)}>比较两张图</button>

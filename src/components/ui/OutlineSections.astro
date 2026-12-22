@@ -1,5 +1,5 @@
 ---
-import { parts } from '@/data/journey';
+import { parts, shortCourseNote } from '@/data/journey';
 import { review, lastCorePart } from '@/data/review';
 import { preface as opening } from '@/data/preface';
 import ResumeReading from './ResumeReading.astro';
@@ -13,6 +13,7 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
     <div>
       <h1 class="site-heading">全书目录</h1>
       <p>核心册与三个专题册共 {units.filter(c => c.volume !== '附录').length} 章，含附录共 {count} 节。</p>
+      <p><a href="/book/appendix/04/#route-core">48 学时核心短读</a>　前九章顺读，第十章起按下方标记选节。</p>
       <ResumeReading />
     </div>
     <div id="catalog-tools" hidden>
@@ -60,7 +61,10 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
                 <ol>
                   {unit.sections.map(section => (
                     <li data-number={section.number}>
-                      <a href={section.route}><span>{section.number}</span>{section.title}</a>
+                      <a href={section.route}><span>{section.number}</span><span class="section-name">{section.title}
+                          {unit.number >= 10 && unit.number <= 14 &&
+                            <small>{shortCourseNote(unit.number, Number(section.number.split('.')[1]))}</small>}
+                        </span></a>
                     </li>
                   ))}
                 </ol>
@@ -219,7 +223,9 @@ const chapterLabel = (label: string) => /^\d+$/.test(label) ? '第 ' + Number(la
   details[open] summary svg { transform: rotate(180deg); }
   .toc-unit ol { margin: 0; padding: 0 0 .7rem .7rem; list-style: none; }
   .toc-unit li a { font-size: .95rem; padding-block: .42rem; color: var(--cover-text); }
-  .toc-unit li a span { padding-left: .15rem; color: var(--detail); font-variant-numeric: tabular-nums; }
+  .toc-unit .section-name small { margin-inline-start: .85em; white-space: nowrap; color: var(--detail); font: .82rem/1.65 var(--sans); }
+  .catalog-head p a { text-decoration: underline; text-underline-offset: .18em; }
+  .toc-unit li a > span:first-child { padding-left: .15rem; color: var(--detail); font-variant-numeric: tabular-nums; }
   .study-links { margin-left: 6rem; padding: 0 0 1.1rem; gap: 1.4rem; font-size: .89rem; font-weight: 600; }
   #toc-status:not(:empty) { margin-bottom: 1rem; }
   .catalog-foot { margin-top: 2rem; }

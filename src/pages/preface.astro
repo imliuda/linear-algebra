@@ -29,7 +29,7 @@ const entry = { id: preface.id, data: { kind: 'preface', title: preface.title, c
   <div class="preface">
     <p class="first-question">两张不同的照片，经过同样的处理，会变得一模一样吗？</p>
     <p class="guide">假设照片只有两个像素，左格亮一些，右格暗一些。我们可以把两格的亮度互相交换，也可以把它们调成一样亮。这两种操作都会改变照片，哪一种还能让我们找回原图？</p>
-    <p>初读时先动手试试，折叠的实验可以留到以后。学过线性代数的读者也可以从<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>读起。</p>
+    <p>初读时，先对着图猜一次再动手。折叠的实验可以留到以后。<a href="/book/appendix/04/#route-core">核心短读</a>读到 12.4。学过一遍，可以先试<a href="/book/appendix/03/#mixed">两道没标解法的题</a>，或从<a href="/book/appendix/04/#connections">同一对数字里的线性代数</a>读起。</p>
     <p id="writing-note" class="guide"><strong>编写说明</strong>　本书由人工智能（AI）撰写。书中的推导可能漏掉条件，参考答案也可能有误。如果你的结果和书上不同，先别急着改。比如解方程时，不妨把两份答案分别代回原方程，看看哪一份满足全部条件。有时两份都对。</p>
     <nav class="act-path" aria-label="前言的四幕" data-pagefind-ignore>
       {acts.map((act,i)=><a href={'#'+preface.sections.find(t=>t.act===act)!.id}>

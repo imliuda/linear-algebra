@@ -14,6 +14,12 @@ for (const c of book.chapters) {
   const find = (base) => ['.md', '.mdx'].map((ext) => path.join(dir, base + ext)).find(fs.existsSync);
   // URLs are permanent. Numbering follows the contents, including reordered chapters.
   const prefix = c.label.replace(/^0/, '');
+  for (const file of fs.readdirSync(dir).filter(name => /\.mdx?$/.test(name))) {
+    const source = fs.readFileSync(path.join(dir,file),'utf8');
+    const label = source.split(/^---\s*$/m)[1]?.match(/^chapterLabel:\s*"([^"]+)"/m)?.[1];
+    if (label !== c.label) problems.push(c.route+file+' 缺少正确的章标签 '+c.label);
+    if (source.includes('\\begin{pmatrix}')) problems.push(c.route+file+' 矩阵应使用 bmatrix');
+  }
   if (!find('index')) problems.push(`${c.label}: 缺少章首页`);
   for (const s of c.sections) {
     sectionCount += 1;

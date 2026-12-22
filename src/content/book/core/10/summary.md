@@ -107,7 +107,7 @@ $$
 <details data-pagefind-ignore>
 <summary>1. 若 $A$ 有三个互不相同的实特征值，能否断言它在实数上可对角化？</summary>
 
-还缺矩阵的阶数。三阶时足够。四阶时取 $\operatorname{diag}(J,3,4)$，有 $2,3,4$ 三个不同的根，却只有三个独立特征方向。
+还缺矩阵的阶数。三阶时足够。四阶时取 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$，令 $A=\operatorname{diag}(J,3,4)$，有 $2,3,4$ 三个不同的根，却只有三个独立特征方向。
 </details>
 
 <details data-pagefind-ignore>
@@ -125,7 +125,7 @@ $$
 <details data-pagefind-ignore>
 <summary>4. 对 $A(t)=2I+tT$，$T$ 交换两个坐标。$t$ 取什么值时消去和？什么时候消去差？什么时候每个非零向量都是特征向量？</summary>
 
-沿 $u,v$ 的倍率是 $2+t,2-t$。$t=-2$ 消去和，$t=2$ 消去差，$t=0$ 时为 $2I$，每条过原点的直线都是特征直线。
+沿 $(1,1),(1,-1)$ 的倍率是 $2+t,2-t$。$t=-2$ 消去和，$t=2$ 消去差，$t=0$ 时为 $2I$，每条过原点的直线都是特征直线。
 </details>
 
 <details data-pagefind-ignore>
@@ -149,6 +149,6 @@ P^TP=\begin{bmatrix}1&1\\1&10\end{bmatrix},\qquad
 (P^TP)D=\begin{bmatrix}2&-1\\2&-10\end{bmatrix}.
 $$
 
-所以 $w^TBw=2z_1^2+z_1z_2-10z_2^2$。即使 $D$ 已经是对角矩阵，斜交的两根轴还是给内积带来了交叉项。对 $A(t)$，把两根正交的轴单位化后，$P^TP=I$，式子只剩两个坐标平方的加权和。
+所以 $w^TBw=2z_1^2+z_1z_2-10z_2^2$。即使 $D$ 已经是对角矩阵，斜交的两根轴还是给内积带来了交叉项。对 $A(t)=\begin{bmatrix}2&t\\t&2\end{bmatrix}$，把和、差这两根正交的轴单位化后，$P^TP=I$，式子只剩两个坐标平方的加权和。
 
 [第十一章](/book/core/11/)要判断一个二次式对所有非零位移是否都为正。如果矩阵有一组标准正交的特征基，就只需检查有限个特征值的符号。哪些矩阵能保证存在这样的基？

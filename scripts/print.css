@@ -32,7 +32,10 @@ img { max-width:100%; max-height:212mm; object-fit:contain }
 .sail-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:6pt }
 .sail-grid figure { margin:0 auto }
 .sail-grid img { display:block; width:56mm; max-width:100%; height:auto; image-rendering:pixelated; margin:0 auto }
+#forecast-result { page-break-before:always; break-before:page }
 @media print {
+  p:has(+ #blind-forecast-title), p:has(+ #restore-lab) { break-inside:avoid; break-after:avoid }
+  #restore-lab { break-inside:avoid }
   .sail-sheet { break-inside:avoid; font-size:10pt }
   #blind-forecast-title { font-size:10pt; line-height:1.55; break-inside:avoid }
   #blind-forecast-title table { margin:4pt auto }

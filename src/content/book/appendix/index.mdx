@@ -20,6 +20,8 @@ order: 0
 | 认清公式里的输入、输出和尺寸 | [符号表](/book/appendix/01/) |
 | 分清核、像、投影、残差和最小范数解 | [术语表与读数实验](/book/appendix/02/) |
 | 选一组题，做完再换一个条件 | [习题导出与变式](/book/appendix/03/) |
+| 隔几天试一道没标解法的题 | [隔篇自测](/book/appendix/04/#try-again) |
+| 追查专题中的原始资料 | [数据、论文和课程](#further-reading) |
 | 找到适合自己的起点 | [阅读路线](/book/appendix/04/)与[选读自测](/book/appendix/04/#self-check) |
 
 查一个符号，把输入、输出的尺寸标回原式试乘一次。查一个术语，先分清它描述的是哪个空间里的对象。
@@ -41,3 +43,14 @@ $$
 先试着找一份最接近实测的预测，再找出所有能给出这份预测的旋钮位置。这两步的答案可能一个唯一，另一个却有无穷多个。在[术语表的读数实验](/book/appendix/02/#fitting)里，可以分别改动旋钮和实测读数，分清核和残差。
 
 即使还没学过最小二乘，也可以先计算左右两项的误差平方和 $(a-2)^2+(a-4)^2$。取怎样的 $a$，这个和最小？[下一页](/book/appendix/01/#normal-reading)会用这个例子解释正规方程中的矩阵等式。
+
+<h2 id="further-reading">专题中的数据、论文和课程</h2>
+
+[共享单车的逐时记录](/book/topics/a/06/01/)来自 H. Fanaee-T 的 [UCI Bike Sharing 数据集](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)。要复算本书的结果，先核对时段和缺失记录，再看 [A6.6](/book/topics/a/06/06/) 怎样分开拟合与检验。正文里的三天、四时段小表是为手算设计的。
+
+下面几份材料可以沿着具体问题读。书里的小矩阵和演示参数供推导与试算用，论文的实验条件和结果请看原文。
+
+- [A3.5](/book/topics/a/03/05/)　冻结原矩阵后要训练多少个数？对照 Hu 等人的 [LoRA 原论文](https://arxiv.org/abs/2106.09685)，分别数一数低秩乘积的左右两个因子。
+- [B2.4](/book/topics/b/02/04/)　报价怎样成为最优性的证据？可接读 Boyd 与 Vandenberghe 的 [《凸优化》](https://web.stanford.edu/~boyd/cvxbook/)中关于对偶的讨论。
+- [C1.5](/book/topics/c/01/05/)　矩阵的每个元素都能动，如何一次写出一阶变化？参阅 [MIT 矩阵微分讲义](https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/pages/lecture-notes-and-readings/)。
+- [C6.2](/book/topics/c/06/02/)　机械臂伸直时失去了哪个瞬时运动方向？对照 [《Modern Robotics》5.3 的演示](https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-3-singularities/)，比较不同关节数下的雅可比矩阵。

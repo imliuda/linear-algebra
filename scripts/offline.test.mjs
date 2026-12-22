@@ -102,3 +102,17 @@ test('总数相同也能发现题号重复、提示错位和只剩标题的答�
   assert.throws(() => verify(entry(first), bank), /缺少习题 exercise-1\.2/);
   assert.throws(() => verify(entry(first), {count:2, items:[row]}), /题数不符/);
 });
+
+test('离线读者能从封面进入自测、读完还原任务并用原图逐格核对', () => {
+  const cover = load(frontMatter(pages).find(p => p.id === 'cover').html);
+  for (const target of ['/review/#restore-choice','/book/appendix/04/#try-again','/book/appendix/04/#route-core']) {
+    assert.equal(cover('a[href="'+target+'"]').length,1);
+    const [route,id] = target.split('#');
+    const $ = load(fs.readFileSync('dist'+route+'index.html','utf8'));
+    assert.equal($('#'+id).length,1);
+  }
+  const review = load(fs.readFileSync('dist/review/index.html','utf8'));
+  const task = review('template[data-offline="restore-lab"]').contents();
+  assert.deepEqual(task.find('tbody tr td:first-child').toArray().map(td=>review(td).text()),['(6, 6)','(7, 5)','(8, 4)','(10, 2)']);
+  assert.equal(task.find('tbody td').length,16);
+});

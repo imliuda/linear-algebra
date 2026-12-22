@@ -308,6 +308,19 @@ try {
   await page.getByRole('link', { name: /读前试一题/ }).click();
   check('奇异值章节提供对应自测', new URL(page.url()).hash === '#check-svd' && await page.locator('#check-svd').count() === 1);
 
+  lab = await openExperiment('/review/', 'restore-lab');
+  check('先自己选一张交稿',await lab.getByRole('slider').count() === 0);
+  for (const [guess, real, err, winner] of [
+    ['(8, 4)',0,2,'(6, 6)'], ['(7, 5)',1,0,'(7, 5)'], ['(6, 6)',4,4,'(8, 4)'], ['(8, 4)',4,2,'(8, 4)'],
+  ]) {
+    await lab.getByRole('button',{name:guess,exact:true}).click();
+    await setRange(lab.getByRole('slider'),real);
+    const verdict = await lab.getByRole('status').innerText();
+    check('还原半差 · '+[guess,real],verdict.includes('每格差 '+err) && verdict.includes('最接近的是 '+winner));
+  }
+  await setRange(lab.getByRole('slider'),1.5);
+  check('两份还原方案可以并列', (await lab.getByRole('status').innerText()).includes('(8, 4) 和 (7, 5) 并列'));
+
   lab = await openExperiment('/book/core/06/06/', 'machines-title');
   const screens = page.locator('#two-machines').locator('figure');
   const beforeMove = await screens.allInnerTexts();
@@ -1285,7 +1298,15 @@ try {
     check('按水平误差分箱 · '+[shift, faults, group], fields.slice(1).join('|') === [position,distance,halfWidth,residual,decision].join('|') &&
       Math.abs(dot - (38+(x-1.6)*76)) < 0.001);
   }
+  for (const name of ['三只全用', '丙 4.82 mm']) await lab.getByRole('button', {name, exact:true}).click();
+  for (const [multiple, width, decision] of [[3,'0.26','先复测'], [1,'0.087','进中箱'], [2,'0.173','进中箱']]) {
+    await lab.getByRole('button', {name:multiple+' 倍',exact:true}).click();
+    const values = await lab.locator('dd').allTextContents();
+    check('只改复测阈值 · '+multiple, values[1] === '(4.82, 2)' && values[2] === '0.18' &&
+      values[3] === width && values[5] === decision && (await lab.getByRole('img').getAttribute('aria-label')).includes(multiple+' 倍标准差'));
+  }
   lab = await openExperiment('/book/core/14/06/', 'sort-boundary-title');
+  check('交接单沿用规定的阈值', await lab.getByRole('button',{name:'3 倍',exact:true}).count() === 0);
   const handoverReadings = await lab.locator('dd').first().innerText();
   for (const [group, expected] of [
     ['三只全用', '(4.95, 2.15)|0.05|0.173|0.1|先复测'],
@@ -2128,6 +2149,7 @@ try {
     for (const w of [1,2,3]) {
       await press('各计 '+w+' 份');
       check('只改两端权重 · '+w, await entries() === '4|'+2*w);
+      if (w===2) check('加权得分相同仍须考虑最大缝隙', (await lab.innerText()).includes('最大的一条缝'));
     }
     await press('按甲图调整');
     check('调整从甲图等权计分开始', await entries() === '0，2，0|4');
@@ -2814,6 +2836,10 @@ try {
     check('两层同时更新 '+step,[p,p-4,32,(p-4)**2/2].every((v,i)=>Math.abs(v-fields[i])<0.000001) &&
       Math.abs(dot[0]-45-1640*eta)<0.001 && Math.abs(dot[1]-231+2.8*p)<0.001);
   }
+  for (const [eta, difference] of [[0.02,'1.536'], [0.01,'0.384'], [0.005,'0.096']]) {
+    await setRange(lab.getByRole('slider'),eta);
+    check('步长减半，线性预报和实际输出之差变为四分之一 · '+eta,(await lab.innerText()).includes(difference));
+  }
   lab = await openExperiment('/book/topics/c/02/', 'panel-area-title');
   for (const [direction, step, price, square, rectangle, estimate, actual, corners] of [
     ['只加长 x', '0.5', '1', '2.25', '1.5', '3.5', '3.75', '0.25'],
@@ -3206,6 +3232,8 @@ try {
     const values=(await lab.locator('dd').allTextContents()).flatMap(t=>t.replace(/[()]/g,'').split(', ').map(z=>Number(z.replace('−','-'))));
     const a=d*Math.sin(Math.PI/180), b=d*(Math.cos(Math.PI/180)-1);
     const marks=await lab.locator('svg g circle').evaluateAll(els=>els.map(el=>[el.cx.baseVal.value,el.cy.baseVal.value]));
+    if (mode === '相机系右乘') check('标记间距改变水平移动的方向 · '+d,
+      (await lab.innerText()).includes(d === 50 ? '两端都向右' : '两端分向左右'));
     check('相机修正与对称标记 '+[mode,d], [dx-a,dy+b,dx,dy,dx+a,dy-b,error].every((v,i)=>Math.abs(v-values[i])<1e-5) &&
       marks.length===3 && marks.every(([x,y],i)=>Math.abs(x-188-52*[dx-a,dx+a,dx][i])<0.001 &&
         Math.abs(y-268+52*[dy+b,dy-b,dy][i])<0.001));

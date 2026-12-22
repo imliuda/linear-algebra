@@ -6,8 +6,8 @@ import outline from '@/data/outline.json';
 <PortalLayout title="选读路线" description={`从一个问题进入《${outline.title}》，沿着三格记录、方格纸、从结果倒推或租车记录读下去，也可以按专业和学时选择课程。`}>
   <article class="site-width paths" id="trails">
     <h1 class="site-heading">选读路线</h1>
-    <p>想带着一个问题读下去，任选下面一条路线。也可以从<a href="/preface/">前言</a>开始，或按<a href="/contents/">全书目录</a>逐章阅读。</p>
-    <p>每一站先看题目，在正文里算一次或动手试一次，再用“离开前想一想”核对理由。想看证明，可以留在原节继续读。</p>
+    <p>从头自学，可从<a href="/preface/">前言</a>进入<a href="/book/appendix/04/#route-core">48 学时核心短读</a>，或按<a href="/contents/">全书目录</a>读完十四章。想试试自己会不会选方法，先做<a href="/book/appendix/04/#try-again">隔篇自测</a>。</p>
+    <p>下面四条路线各追一个问题。每一站先自己算一次，再用“离开前想一想”核对理由。</p>
     {trails.map(trail => (
       <section class="path">
         <div>
@@ -26,6 +26,13 @@ import outline from '@/data/outline.json';
     ))}
     <section class="course">
       <h2>从一个问题读起</h2>
+      <details>
+        <summary>同一份读数，为什么有人要保留细节，有人宁愿舍掉它？</summary>
+        <a href="/review/#restore-choice">先试两格照片，写下你愿意交出的结果</a>
+        <a href="/book/core/12/05/">12.5　输出能对上，输入就一定选对了吗？</a>
+        <a href="/book/core/09/05/">9.5　给参数的大小也计分，答案怎么变？</a>
+        <a href="/book/topics/a/03/03/#landscape-budget-title">A3.3　有字节限制，还要让人看清白帆，怎么验收？</a>
+      </details>
       <details>
         <summary>走了一步还和原来一样远，为什么只走半步反而更近？</summary>
         <a href="/book/core/08/01/">8.1　沿斜槽试走，用内积判断该走还是该停</a>
@@ -52,6 +59,7 @@ import outline from '@/data/outline.json';
         <a href="/book/core/14/04/">14.4　同一件测一百次，哪些偏差还在？</a>
         <a href="/book/topics/a/05/06/#probe-budget-title">A5.6　把基准挪动 0.002 毫米，21° 的配置还过关吗？</a>
         <a href="/book/core/14/06/">14.6　切换两路与三路，写交接单第一行</a>
+        <a href="/book/core/14/exercises/#exercise-14.19">14.19 题　测了一百次，凭平均数能放行吗？</a>
       </details>
 
       <details>

@@ -1,4 +1,23 @@
 import book from './book.json';
+import outline from './outline.json';
+
+function volumeTitle(id: string) {
+  const volume = outline.volumes.find(v => v.id === id);
+  if (!volume) throw new Error('缺少专题册名 ' + id);
+  return volume.title;
+}
+
+// Only the last five chapters branch. Use displayed section numbers, not file slugs.
+export function shortCourseNote(chapter: number, section?: number) {
+  if (chapter < 10) return section ? '' : '核心短读';
+  if (chapter > 12) return '核心完整';
+  const shortSections: Record<number, number[]> = { 10: [1,2,3], 11: [1,3,4], 12: [1,2,3,4] };
+  if (!section) return ['短读至 10.3', '短读 11.1、11.3 至 11.4.3', '短读至 12.4'][chapter-10];
+  if (!shortSections[chapter].includes(section)) return '短读可跳过';
+  if (chapter === 11 && section === 4) return '短读至 11.4.3';
+  if (chapter === 12 && section === 4) return '短读终点';
+  return '核心短读';
+}
 
 const plan = [
   {
@@ -46,7 +65,7 @@ const plan = [
     ],
   },
   {
-    id: 'a', label: '专题 A', title: '用有限的计算留住有用的信息',
+    id: 'a', label: '专题 A', title: volumeTitle('a'),
     question: '减少计算量和存储量时，如何控制误差？',
     units: [
       ['A1', '只改变读数，哪些计算可以重复利用？'],
@@ -58,7 +77,7 @@ const plan = [
     ],
   },
   {
-    id: 'b', label: '专题 B', title: '在约束与变化中寻找规律',
+    id: 'b', label: '专题 B', title: volumeTitle('b'),
     question: '在既定约束下，哪些结果可以实现？当同一个过程反复进行，哪些性质能长期保持？',
     units: [
       ['B1', '移动坐标原点以后，同一组权重还表示原来的位置吗？'],
@@ -69,7 +88,7 @@ const plan = [
     ],
   },
   {
-    id: 'c', label: '专题 C', title: '让非线性的世界局部变直',
+    id: 'c', label: '专题 C', title: volumeTitle('c'),
     question: '线性近似在多大范围内有效？',
     units: [
       ['C1', '只想把画错的点移回去，程序里该改哪个数？'],

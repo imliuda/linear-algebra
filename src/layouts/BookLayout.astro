@@ -5,7 +5,7 @@ import ThemeControls from '@/components/ui/ThemeControls.astro';
 import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import book from '@/data/book.json';
-import { parts, trails, entryChecks } from '@/data/journey';
+import { parts, trails, entryChecks, shortCourseNote } from '@/data/journey';
 import { preface } from '@/data/preface';
 import { lastCorePart, review } from '@/data/review';
 
@@ -34,7 +34,8 @@ const labelText = String(data.chapterLabel ?? data.chapter);
 const chapterLabel = /^\d+$/.test(labelText) ? String(Number(labelText)) : labelText;
 const isCore = (data.volume ?? data.part) === '核心册';
 const isChapter = data.kind === 'chapter';
-const partTitle = isChapter && isCore && part?.units[0] === chapter
+const courseNote = isCore && (isChapter || data.kind === 'section') ? shortCourseNote(data.chapter, data.section) : '';
+const partTitle = isChapter && !isAppendix && part?.units[0] === chapter
   ? part.label + '　' + part.title : undefined;
 const pageTitle = `${standalone ? standalone.label + ' · ' : ''}${data.title} · ${book.title}`;
 const kicker = standalone ? standalone.label : isAppendix
@@ -167,6 +168,7 @@ const reportUrl = reportBase
                   {data.difficulty === 'core' ? '核心' : data.difficulty === 'optional' ? '选读' : '进阶'}
                 </span>
                 <span class="pill">约 {data.estimatedMinutes ?? chapter.sections.find(s => s.route === here)?.estimatedMinutes ?? 20} 分钟</span>
+                {courseNote && <a href={data.chapter < 10 ? '/book/appendix/04/#route-core' : '/book/appendix/04/#stops'}>{courseNote}</a>}
                 {isChapter && <a href="/paths/#trails">按问题选读</a>}
                 {isChapter && entryCheck && <a href={'/book/appendix/04/#check-' + entryCheck[0]}>读前试一题 · {entryCheck[1]}</a>}
               </div>}

@@ -19,8 +19,14 @@ try {
     name:a.textContent, title:a.lastElementChild.textContent, path:a.pathname+a.hash, hash:a.hash,
   })));
   assert.equal(parts.length,5);
+  const topics = await tab.locator('.special h3 a').evaluateAll(list=>list.map(a=>[a.hash,a.textContent]));
+  assert.equal(topics.length,3);
   await tab.goto(base+'/contents/');
   assert.equal(await tab.locator('.part-guide-link').count(),0);
+  for (const [hash,name] of topics) assert.ok((await tab.locator(hash+' h2').textContent()).endsWith(name));
+  for (const [number, note] of [['10.3','核心短读'],['10.4','短读可跳过'],['11.2','短读可跳过'],['11.4','短读至 11.4.3'],['12.4','短读终点'],['14.5','核心完整']]) {
+    assert.equal(await tab.locator('li[data-number="'+number+'"] small').textContent(),note,number);
+  }
   const starts=[0,3,7,9,12];
   for (const [i,part] of parts.entries()) {
     const units=chapters.slice(starts[i],starts[i+1] ?? 14);
