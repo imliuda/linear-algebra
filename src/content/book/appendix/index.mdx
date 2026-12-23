@@ -24,15 +24,13 @@ order: 0
 | 追查专题中的原始资料 | [数据、论文和课程](#further-reading) |
 | 找到适合自己的起点 | [阅读路线](/book/appendix/04/)与[选读自测](/book/appendix/04/#self-check) |
 
-查一个符号，把输入、输出的尺寸标回原式试乘一次。查一个术语，先分清它描述的是哪个空间里的对象。
+查一个符号，最管用的做法是把输入、输出的尺寸标回原式试乘一遍；查一个术语，则先分清它指的究竟是输入端还是输出端里的对象。
 
 ## 一组可以反复使用的读数
 
-在模拟面板甲上，旋钮 $a$ 同时控制左右两窗，旋钮 $b$ 控制中窗。旋钮可以停在任意实数刻度上。若调到 $a=2,b=3$，三窗应显示 $(2,3,2)^T$。
+为了把符号表和术语表里的概念落到实处，附录共用一块极简的模拟面板。在面板甲上，旋钮 $a$ 同时控制左右两个显示窗，旋钮 $b$ 单独控制中间窗（旋钮可停在任意实数刻度）；调到 $a=2,\ b=3$ 时，三窗理应显示 $(2,3,2)^T$。
 
-现在让模拟程序给各路读数加入误差，抄下的三个数是 $(2,3,4)^T$。把 $a$ 调到 2，可以解释左边的读数，右边就差了 2。调到 4，难处又换到了左边。两支探头同样可信，调到几比较合适？
-
-再想一个问题。假如多装一个旋钮 $c$，但不给它接线，三支探头能不能看出这个旋钮拧到了哪里？把原来的面板叫作甲，多一个旋钮的叫作乙。两块面板的预测分别是
+现在给各路探头加入测量误差，抄下的读数是 $(2,3,4)^T$。把 $a$ 拧到 2，左边对上了、右边却差 2；拧到 4，难处又换回左边——当两支探头同样可信时，拧到几才最合适？再多想一步：假如我们在面板上多装一个**没有接线**的旋钮 $c$ 构成面板乙，三支探头还能看出 $c$ 拧到了哪里吗？两块面板的映射写成
 
 $$
 A\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}a\\b\\a\end{bmatrix},
@@ -40,17 +38,15 @@ A\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}a\\b\\a\end{bmatrix},
 B\begin{bmatrix}a\\b\\c\end{bmatrix}=\begin{bmatrix}a\\b\\a\end{bmatrix}.
 $$
 
-先试着找一份最接近实测的预测，再找出所有能给出这份预测的旋钮位置。这两步的答案可能一个唯一，另一个却有无穷多个。在[术语表的读数实验](/book/appendix/02/#fitting)里，可以分别改动旋钮和实测读数，分清核和残差。
-
-即使还没学过最小二乘，也可以先计算左右两项的误差平方和 $(a-2)^2+(a-4)^2$。取怎样的 $a$，这个和最小？[下一页](/book/appendix/01/#normal-reading)会用这个例子解释正规方程中的矩阵等式。
+分两步找答案：先找最贴近实测的理想预测，再找所有能给出这份预测的旋钮组合——前者唯一，后者在面板乙上却有整整一条直线！在[术语表的读数实验](/book/appendix/02/#fitting)里，你可以亲手拨动旋钮与实测读数，把核与残差彻底分开；哪怕还没学到最小二乘，直接配方最小化 $(a-2)^2+(a-4)^2$ 也能先看出端倪，[下一页](/book/appendix/01/#normal-reading)会借这个例子逐项拆解正规方程。
 
 <h2 id="further-reading">专题中的数据、论文和课程</h2>
 
-[共享单车的逐时记录](/book/topics/a/06/01/)来自 H. Fanaee-T 的 [UCI Bike Sharing 数据集](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)。要复算本书的结果，先核对时段和缺失记录，再看 [A6.6](/book/topics/a/06/06/) 怎样分开拟合与检验。正文里的三天、四时段小表是为手算设计的。
+[共享单车的逐时记录](/book/topics/a/06/01/)取材自 H. Fanaee-T 的 [UCI Bike Sharing 数据集](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)。准备复算全书结果时，请先核对时段范围与缺失记录，再对照 [A6.6](/book/topics/a/06/06/) 如何把样本内拟合与留出检验分开；正文里的三天、四时段小表则是为便于纸笔手算而专门缩写的。
 
-下面几份材料可以沿着具体问题读。书里的小矩阵和演示参数供推导与试算用，论文的实验条件和结果请看原文。
+下面四份原始资料适合沿着具体问题接续精读（书中演示矩阵仅为讲清推理，正式实验条件与结果请以原文为准）：
 
-- [A3.5](/book/topics/a/03/05/)　冻结原矩阵后要训练多少个数？对照 Hu 等人的 [LoRA 原论文](https://arxiv.org/abs/2106.09685)，分别数一数低秩乘积的左右两个因子。
-- [B2.4](/book/topics/b/02/04/)　报价怎样成为最优性的证据？可接读 Boyd 与 Vandenberghe 的 [《凸优化》](https://web.stanford.edu/~boyd/cvxbook/)中关于对偶的讨论。
-- [C1.5](/book/topics/c/01/05/)　矩阵的每个元素都能动，如何一次写出一阶变化？参阅 [MIT 矩阵微分讲义](https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/pages/lecture-notes-and-readings/)。
-- [C6.2](/book/topics/c/06/02/)　机械臂伸直时失去了哪个瞬时运动方向？对照 [《Modern Robotics》5.3 的演示](https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-3-singularities/)，比较不同关节数下的雅可比矩阵。
+- [A3.5](/book/topics/a/03/05/)　冻结原权重矩阵后究竟少训了多少参数？对照 Hu 等人的 [LoRA 原论文](https://arxiv.org/abs/2106.09685)，数清低秩乘积左右两个因子的尺寸。
+- [B2.4](/book/topics/b/02/04/)　影子价格如何化作最优性的铁证？可接读 Boyd 与 Vandenberghe 的 [《凸优化》](https://web.stanford.edu/~boyd/cvxbook/)对偶章节。
+- [C1.5](/book/topics/c/01/05/)　矩阵元素同时变动时如何一口气写出一阶微分？参阅 [MIT 矩阵微分讲义](https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/pages/lecture-notes-and-readings/)。
+- [C6.2](/book/topics/c/06/02/)　机械臂伸直时失去了哪个瞬时运动方向？对照 [《Modern Robotics》5.3 的演示](https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-3-singularities/)，比较不同自由度机构的雅可比矩阵。

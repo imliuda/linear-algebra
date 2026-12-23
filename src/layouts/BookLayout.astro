@@ -47,7 +47,12 @@ const kicker = standalone ? standalone.label : isAppendix
       : data.kind === 'summary'
         ? `第 ${chapterLabel} 章 · 小结`
         : `第 ${chapterLabel} 章 · 第 ${data.section} 节`;
-const reportTitle = encodeURIComponent(`[勘误] ${standalone ? standalone.label : data.chapter + '.' + (data.section ?? '')} ${data.title}`);
+const reportRef = standalone ? standalone.label
+  : isChapter ? chapterLabel
+  : data.kind === 'summary' ? `${chapterLabel} 小结`
+  : data.kind === 'exercises' ? `${chapterLabel} 习题`
+  : `${chapterLabel}.${data.section}`;
+const reportTitle = encodeURIComponent(`[勘误] ${reportRef} ${data.title}`);
 const reportBody = encodeURIComponent(`页面：${Astro.url.pathname}\n\n问题：\n`);
 const reportBase = import.meta.env.PUBLIC_REPORT_URL;
 const reportUrl = reportBase
